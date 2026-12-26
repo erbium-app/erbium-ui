@@ -371,7 +371,7 @@ describe(ChatLayout, () => {
       expect(document.activeElement).toBe(editor);
     });
 
-    // The same composer: its intro beam has given way to the send and does not play again.
+    // The same composer: its intro beam does not play again.
     expect(beam()).toBeNull();
     expect(screen.getByText("Hello")).toBeDefined();
   });

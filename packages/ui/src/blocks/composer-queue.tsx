@@ -158,11 +158,6 @@ const QueuedPrompt = <Data, Result>({
   );
 };
 
-/**
- * The prompts waiting for a reply to finish, in the order they go out. Render it above the frame,
- * inside the root, so a prompt can go back into the draft to be edited. It also gives the draft
- * its shortcuts for the queue, so keep it mounted while the queue is empty.
- */
 const ComposerQueue = <Data, Result>({
   queue: given,
   onEdit,
@@ -191,7 +186,6 @@ const ComposerQueue = <Data, Result>({
   return (
     <section aria-label={text.list}>
       <ItemGroup {...props}>
-        {/* A failed prompt says why nothing goes out by itself. */}
         {paused && items[0]?.status !== "failed" && (
           <Item size="xs">
             <ItemContent>

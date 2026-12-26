@@ -34,7 +34,7 @@ import { Composer } from "@erbium/ui/blocks/composer";
 
 `onSubmit` receives the captured message, including Markdown, ordered reference parts and upload results. Resolve to accept the draft or reject when the user can safely retry. Use [delivery receipts](/docs/react/composer#messages-and-delivery) for ambiguous outcomes.
 
-`Composer.Beam` sweeps once on mount and again on submission; pass `entrance={false}` to skip the first where mounting is nothing new, such as a saved chat. Pass `active` to orbit while the draft itself is being worked on, such as being translated; a streaming reply shows in the transcript, so leave the composer quiet then. `Composer.Status` tells screen readers what the chat is doing; pass `activity="Searching"` to be more precise.
+`Composer.Beam` sweeps once on mount and stays quiet through sends and replies; pass `entrance={false}` to skip it where mounting is nothing new, such as a saved chat. Pass `active` to orbit while the draft itself is being worked on, such as being translated; a streaming reply shows in the transcript, so leave the composer quiet then. `Composer.Status` tells screen readers what the chat is doing; pass `activity="Searching"` to be more precise.
 
 ## Toolbar
 

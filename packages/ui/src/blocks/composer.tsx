@@ -38,10 +38,6 @@ import type {
 
 const taskItem = createTaskItem(Checkbox);
 
-/*
- * Whether the composer has played its first beam. It belongs to the root, so a frame that moves,
- * such as into a lightbox and back, does not play it again.
- */
 interface Intro {
   played: () => boolean;
   markPlayed: () => void;
@@ -82,7 +78,6 @@ const Root = <Data = undefined, Intent = "send", Result = unknown>({
   ...props
 }: ComposerRootProps<Data, Intent, Result> & {
   resolve?: ReferencePreviewResolver;
-  /** Viewers for attached files that are not images, by media type, such as `application/pdf`. */
   viewers?: ReferenceViewers;
 }) => {
   const intro = useMemo(() => createIntro(), []);
@@ -95,8 +90,6 @@ const Root = <Data = undefined, Intent = "send", Result = unknown>({
       attachments={
         attachments && {
           ...attachments,
-          // No box of its own, so the root's className lays out everything it holds, which can
-          // be a whole chat with the composer docked below it or moved into a lightbox.
           render: attachments.render ?? (
             <div data-slot="dropzone" className="group/dropzone contents" />
           ),
@@ -116,7 +109,6 @@ const Frame = ({ className, ...props }: ComponentProps<typeof InputGroup>) => (
   <InputGroup
     data-slot="composer-frame"
     className={cn(
-      // An unanswered question marks its own choices, not the whole composer.
       "flex-col has-data-[slot=composer-request]:has-[[data-slot][aria-invalid=true]]:[--surface-rim:var(--surface-edge)]",
       className
     )}
@@ -124,10 +116,6 @@ const Frame = ({ className, ...props }: ComponentProps<typeof InputGroup>) => (
   />
 );
 
-/*
- * The text field, with its `@` and `/` menu: wherever the input renders, typing a trigger offers
- * the draft's attachments, the host's `context` and the plugins' commands.
- */
 const Input = ({
   className,
   placeholder,
@@ -135,7 +123,6 @@ const Input = ({
   ...props
 }: ComponentProps<typeof EditorContent> & {
   placeholder?: string;
-  /** The accessible name of the suggestion list. */
   suggestionsLabel?: string;
 }) => (
   <>
@@ -175,7 +162,6 @@ const statusLabels = {
   asking: "Waiting for your answer",
 };
 
-/** Says to a screen reader what the chat is doing. Pass `activity` to say it more precisely. */
 const Status = ({
   activity,
   labels,
@@ -226,13 +212,11 @@ const FileErrors = () => {
   );
 };
 
-/** Offers the text of a long paste that became a file, while the file is in the draft. */
 const PastedText = ({
   children = "Pasted as a file.",
   action = "Paste as text",
 }: {
   children?: ReactNode;
-  /** The label of the button that puts the text in the draft instead. */
   action?: string;
 }) => {
   const { pasted } = useComposerAttachments();
@@ -262,7 +246,6 @@ const Beam = ({
   entrance = true,
 }: {
   active?: boolean;
-  /** Sweep once as the composer mounts. Turn it off where mounting is nothing new. */
   entrance?: boolean;
 }) => {
   const state = useComposerSubmission();
@@ -278,10 +261,6 @@ const Beam = ({
 
   if (initial && (active || state.kind !== "idle")) {
     setInitial(false);
-  }
-
-  if (state.kind === "submitting") {
-    return <BorderBeam key={state.operationId} />;
   }
 
   if (active) {

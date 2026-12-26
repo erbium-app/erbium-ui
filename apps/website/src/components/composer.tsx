@@ -37,7 +37,6 @@ import { Prompt } from "@/chat/schema";
 import { ModelSelector } from "@/components/model-selector";
 import { callApi } from "@/http/client";
 
-// Commands and the suggested prompt match what the agent's tools can do.
 const plugins: ComposerPlugin[] = [
   {
     id: "commands",
@@ -79,10 +78,8 @@ const decodeSource = Schema.decodeUnknownOption(
   })
 );
 
-/** The scope of a prompt's uploads, as its references name them. */
 export const promptScope = "prompt";
 
-// Each file travels inline with the prompt, as TanStack AI's content parts carry it.
 const attachments = {
   accept: "image/*,.txt,.md,.markdown",
   maxSize: 4_000_000,
@@ -91,16 +88,11 @@ const attachments = {
   largePaste: { minLength: 4000 },
 };
 
-/** A prompt as TanStack AI's `sendMessage` takes it, with the draft it came from to show it again. */
 export interface PromptMessage {
   content: ComposerContentPart[];
   metadata: { draft: ComposerDraft };
 }
 
-/*
- * The text the agent reads: the prompt, then a line for each image of the chat it references,
- * which the agent looks up by id. Uploads go as their own parts.
- */
 type Snapshot = ComposerMessage<unknown>;
 
 const promptText = ({ markdown, attachments: sent }: Snapshot) =>
@@ -121,10 +113,6 @@ export const toPrompt = (message: Snapshot): PromptMessage => ({
   metadata: { draft: createComposerDraft(message.document) },
 });
 
-/**
- * Gives a prompt to the chat's running reply. Resolves `false` when the reply ended before its
- * next step. The run's messages carry text, so a prompt with files waits for its own turn.
- */
 export const steerPrompt = async (
   threadId: string,
   message: Snapshot,
@@ -143,7 +131,6 @@ export const steerPrompt = async (
         })
       );
 
-// The bytes travel in the message, so a queued prompt gets its files back from there.
 const readUploads = ({ attachments: sent }: Snapshot): ComposerUpload[] =>
   sent.flatMap(({ id, label, result }) => {
     const source = Option.getOrNull(decodeSource(result));
@@ -168,7 +155,6 @@ const readUploads = ({ attachments: sent }: Snapshot): ComposerUpload[] =>
       : [];
   });
 
-/** What the preview shows: the text, then each file that goes with it. */
 const describePrompt = (message: Snapshot) =>
   [
     promptText(message),
@@ -178,27 +164,17 @@ const describePrompt = (message: Snapshot) =>
   ].join("\n\n");
 
 interface ComposerProps {
-  /** The chat it writes to, which decides what happens to a prompt. */
   session: ComposerSession<Snapshot>;
-  /** Holds the draft set aside in this chat. */
   stash?: ComposerStash;
   placeholder?: string;
   autoFocus?: boolean;
-  /** Sweep the box as it mounts, to greet a new chat. */
   entrance?: boolean;
-  /** Lays out what the composer holds: the chat, with `ComposerPanel` where the box goes. */
   className?: string;
-  /** The chat's images, which the draft may mention or attach. */
   context?: readonly EditorReference[];
-  /** References that go with the draft while they show, such as the image open in the lightbox. */
   attached?: readonly EditorReference[];
-  /** Draws the references in `context` and `attached`. */
   resolve?: ReferencePreviewResolver;
-  /** The chat's prompts, oldest first, which Up recalls in an empty box. */
   history?: readonly ComposerDraft[];
-  /** Gives back what was typed before, once the box mounts. */
   restoreDraft?: () => ComposerDraft | null;
-  /** Called with the unsent draft as it changes, or `null` once it is sent or emptied. */
   onDraftChange?: (draft: ComposerDraft | null) => void;
   children: React.ReactNode;
 }
@@ -267,17 +243,12 @@ const PromptForm = ({ children }: { children: React.ReactNode }) => {
 const hasTouchKeyboard = () =>
   "matchMedia" in globalThis && matchMedia("(pointer: coarse)").matches;
 
-/*
- * Focuses the draft as it mounts, when asked, such as for a new chat. It belongs to the composer,
- * not the box, so moving the box, as into the lightbox, never takes focus.
- */
 const FocusOnMount = ({ enabled }: { enabled: boolean }) => {
   const editor = useEditorInstance();
   const settled = useRef(!enabled);
   useComposerTypingFocus();
 
   useEffect(() => {
-    // Opening a page must not raise a phone's keyboard.
     if (editor && !settled.current && !hasTouchKeyboard()) {
       settled.current = true;
       editor.commands.focus();
@@ -297,11 +268,6 @@ const usePanel = () => {
   return value;
 };
 
-/**
- * The prompt box. The draft, its attachments and its history live in `Composer`, so the box can
- * be rendered in one place and then another, such as under an image in the lightbox, and keep
- * them all. Render it in one place at a time.
- */
 export const ComposerPanel = () => {
   const { form, entrance, placeholder, stash } = usePanel();
 
@@ -317,7 +283,6 @@ export const ComposerPanel = () => {
             />
             {stash && <PromptComposer.Stash stash={stash} />}
             <PromptComposer.Frame>
-              {/* A reply shows in the transcript, so it never draws the eye back to the box. */}
               <PromptComposer.Beam entrance={entrance} />
               <PromptComposer.Status />
               <PromptComposer.DropOverlay className="rounded-lg">
@@ -349,11 +314,6 @@ export const ComposerPanel = () => {
   );
 };
 
-/**
- * The prompt's state: its draft, attachments, history and sending. It wraps the surface the box
- * belongs to and renders it as one box with `className`; place `ComposerPanel` inside where the
- * box goes.
- */
 export const Composer = ({
   className,
   session,

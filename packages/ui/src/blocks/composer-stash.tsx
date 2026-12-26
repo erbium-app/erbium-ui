@@ -34,10 +34,6 @@ import {
 } from "#components/inline-reference";
 import { cn } from "#lib/utils";
 
-/*
- * Control+S saves the page everywhere but on a Mac, where Option+S types a letter in some
- * languages. Each platform gets the one its browsers leave free.
- */
 const stashShortcut: ComposerShortcut = { mac: "Control+S", other: "Alt+S" };
 
 const stashLabels = {
@@ -52,10 +48,6 @@ type ComposerStashLabels = typeof stashLabels;
 
 interface ComposerStashProps {
   stash: Stash;
-  /**
-   * Sets the draft aside, or brings back the one set aside. Control+S on a Mac and Alt+S
-   * elsewhere by default.
-   */
   shortcut?: ComposerShortcut;
   labels?: Partial<ComposerStashLabels>;
   className?: string;
@@ -66,7 +58,6 @@ interface StashedFile {
   file: File;
 }
 
-/** What a stashed draft says, as the Markdown it would be sent as, and the files it holds. */
 const readStashed = ({ draft, uploads }: ComposerHeldDraft) => {
   const { parts, references } = projectEditorReferences(draft.document);
   const labels = new Map(references.map(({ key, label }) => [key, label]));
@@ -77,7 +68,6 @@ const readStashed = ({ draft, uploads }: ComposerHeldDraft) => {
     return upload ? [{ file: upload.file, reference }] : [];
   });
 
-  // The files show under their own names, so a prompt of files alone needs no list of them.
   const onlyFiles =
     files.length === references.length &&
     parts.every((part) => part.type === "reference" || part.text.trim() === "");
@@ -95,7 +85,6 @@ const readStashed = ({ draft, uploads }: ComposerHeldDraft) => {
 
 const pendingFile: ReferencePreviewResolution = { status: "loading" };
 
-/** Reads a held file as the resolution its chip had, for as long as the card shows it. */
 const useHeldFile = (file: File) => {
   const [resolution, setResolution] = useState(pendingFile);
 
@@ -153,11 +142,6 @@ const StashedPrompt = ({ held }: { held: ComposerHeldDraft }) => {
   );
 };
 
-/**
- * Lets the reader set the draft aside from the keyboard to write something else first. While one
- * is set aside, a chip says so: it brings the prompt back, shows it on hover, and can remove it.
- * Render it in the root, above the frame.
- */
 const ComposerStash = ({
   stash,
   shortcut = stashShortcut,
@@ -182,7 +166,6 @@ const ComposerStash = ({
               <HoverCardTrigger
                 render={
                   <ChipTrigger
-                    // A draft being sent, or with a file on its way, cannot change places.
                     disabled={disabled}
                     focusableWhenDisabled
                     onClick={() => {
@@ -209,7 +192,6 @@ const ComposerStash = ({
               label={text.remove}
               onClick={() => {
                 stash.set(null);
-                // The button leaves with the prompt, so the draft takes the focus.
                 focus();
               }}
             />

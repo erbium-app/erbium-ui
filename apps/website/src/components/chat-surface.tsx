@@ -41,15 +41,10 @@ import {
   Transcript,
 } from "@/components/transcript";
 
-// Stop also ends the run on the server; a reload or a dropped connection doesn't.
 const connection = fetchServerSentEvents("/api/chat", {
   cancelUrl: "/api/chat/cancel",
 });
 
-/*
- * The composer's move between the middle of a new chat and its dock. `capture` notes where it is
- * before the change; it then travels from there.
- */
 const useGlide = (docked: boolean) => {
   const ref = useRef<HTMLDivElement>(null);
   const from = useRef<number | null>(null);
@@ -88,19 +83,12 @@ const useGlide = (docked: boolean) => {
 interface ChatSurfaceProps {
   threadId: string;
   workspaceSlug: string;
-  /** No URL names this chat yet: it gets one once its first run starts. */
   draft: boolean;
-  /** Whether a new chat's composer takes focus as it mounts. */
   autoFocus?: boolean;
-  /** What the unsent prompt is stored under. Defaults to the chat's id. */
   draftKey?: string;
   onSend: () => void;
 }
 
-/**
- * One chat: its transcript over the composer, or the composer alone in the middle before the
- * first message. `useChat` sends, loads and rejoins; the server keeps the transcript.
- */
 const ChatSurface = ({
   threadId,
   workspaceSlug,
@@ -114,7 +102,6 @@ const ChatSurface = ({
   const stash = useChatStash(threadId, draftKey);
   const pending = useRef<(() => void) | null>(null);
   const mounted = useRef(true);
-  // The last prompt never started: the composer or the queue holds it and says so.
   const [unsent, setUnsent] = useState(false);
 
   useEffect(() => {
@@ -128,14 +115,12 @@ const ChatSurface = ({
   const chat = useChat({
     connection,
     threadId,
-    // The run log emits RUN_STARTED after persistence saves the prompt.
     onChunk: (chunk) => {
       if (chunk.type === EventType.RUN_STARTED && chunk.threadId === threadId) {
         pending.current?.();
       }
     },
     onFinish: () => {
-      // Moves this chat up the sidebar and picks up its title.
       void router.invalidate();
     },
     forwardedProps: { workspaceSlug },
@@ -157,7 +142,6 @@ const ChatSurface = ({
   const empty = draft && messages.length === 0;
   const { ref, capture } = useGlide(!empty);
 
-  // Until the transcript arrives and any run is rejoined, the chat is still working.
   const catchingUp = (isHydrating || isLoading) && status === "ready";
 
   const settledStatus = unsent && status === "error" ? "ready" : status;
@@ -169,7 +153,6 @@ const ChatSurface = ({
       pending.current = resolve;
     });
 
-    // A stopped or failed stream can resolve without ever starting.
     await Promise.race([
       receipt,
       sendMessage(toPrompt(prompt)).then(() => {
@@ -200,7 +183,6 @@ const ChatSurface = ({
   const sendFirst = async (prompt: ComposerMessage<unknown>) => {
     const { __TSR_key: place } = router.history.location.state;
     onSend();
-    // The sidebar holds its place at once; the server lists it with its first run.
     startChat(workspaceSlug, threadId);
     capture();
 
@@ -208,11 +190,9 @@ const ChatSurface = ({
       await send(prompt);
     } catch (error) {
       if (mounted.current) {
-        // Nothing started: back to the middle, with the draft still in the composer.
         capture();
         setMessages([]);
       } else {
-        // Left before the run reported in, though the server may have it.
         await router.invalidate();
       }
 
@@ -221,11 +201,9 @@ const ChatSurface = ({
       throw error;
     }
 
-    // Lists the chat, untitled, which starts its title streaming in.
     await router.invalidate();
     settleChat(threadId);
 
-    // Sending must not pull back a reader who has moved on.
     if (!mounted.current || router.history.location.state.__TSR_key !== place) {
       return;
     }
@@ -238,9 +216,7 @@ const ChatSurface = ({
 
   const session = useComposerSession({
     queue,
-    // A new chat has no transcript to wait for, though a send into one still loading would lose it.
     chat: { ...chat, isHydrating: !draft && isHydrating },
-    // Not before the chat exists.
     holdQueue: draft,
     send: draft ? sendFirst : sendNext,
     steer: async (prompt: ComposerMessage<unknown>, { id }) =>
@@ -255,11 +231,6 @@ const ChatSurface = ({
     [messages]
   );
 
-  /*
-   * Every generated image is context the draft may mention or attach. The one open in the
-   * lightbox is attached while it shows, from the moment the lightbox mounts, so the box is
-   * measured with it before the image is fitted above. Paging attaches the next; closing lets it go.
-   */
   const gallery = useMemo(() => createLightboxHandle(), []);
   const viewing = useActiveLightbox(gallery);
   const viewed = viewing ? images.at(viewing.index) : undefined;
@@ -289,7 +260,6 @@ const ChatSurface = ({
             : "flex min-h-0 flex-1 flex-col"
         }
         autoFocus={draft && autoFocus}
-        // Only a new chat is greeted; opening or remounting one that exists is quiet.
         entrance={draft}
         session={session}
         stash={stash}
@@ -309,7 +279,6 @@ const ChatSurface = ({
             }}
           />
         )}
-        {/* At the foot of the chat, or under the open image. */}
         <LightboxCompanion
           ref={ref}
           className="mx-auto w-full max-w-3xl px-6 pb-6"
@@ -330,15 +299,10 @@ const ChatSurface = ({
 
 interface Draft {
   id: string;
-  /** The visit it was first sent from, once it has been sent. */
   sentFrom: string | null;
   workspaceSlug: string;
 }
 
-/*
- * The chat on screen is the URL's, or else a draft with an id of its own. The id becomes the
- * URL's when the first run starts, so the surface stays; the next new chat gets another.
- */
 const useThreadId = (chatId: string | undefined, workspaceSlug: string) => {
   const visit = useRouterState({
     select: (state) => state.resolvedLocation?.state.__TSR_key ?? "",

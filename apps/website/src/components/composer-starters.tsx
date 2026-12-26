@@ -2,7 +2,6 @@ import { Button } from "@erbium/ui/components/button";
 import { useEditorInstance } from "@erbium/ui/editor/editor";
 import { useSyncExternalStore } from "react";
 
-// What the agent's tools can do.
 const starters = [
   "List the workspace files",
   "Explain how the workspace is organized",
@@ -36,7 +35,6 @@ const Starters = () => {
   });
 
   return (
-    // It keeps its row when nothing matches, so the box above stays where it is.
     <div className="mx-auto flex min-h-control-sm w-full max-w-3xl flex-wrap gap-related px-6">
       {matching.map((starter) => (
         <Button
@@ -59,6 +57,5 @@ const Starters = () => {
   );
 };
 
-/** Prompts to begin a chat with. They fill the draft, and what is typed narrows them down. */
 export const ComposerStarters = ({ shown }: { shown: boolean }) =>
   shown ? <Starters /> : null;

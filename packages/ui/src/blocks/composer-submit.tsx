@@ -24,7 +24,6 @@ const submitLabels: Record<ComposerActionName, string> = {
 
 type ComposerSubmitLabels = typeof submitLabels;
 
-// An empty draft explains itself.
 const submitReasons: Record<Exclude<ComposerActionBlocker, "empty">, string> = {
   blocked: "Sending is off",
   loading: "Loading the chat",
@@ -39,7 +38,6 @@ const submitReasons: Record<Exclude<ComposerActionBlocker, "empty">, string> = {
 
 type ComposerSubmitReasons = typeof submitReasons;
 
-// Keyed by what they show: an answer is sent, so the icon holds still between the two.
 const icons = {
   send: <Icon name="send" />,
   queue: <Icon name="queue-02" />,
@@ -48,17 +46,11 @@ const icons = {
 };
 
 interface ComposerSubmitProps {
-  /** The name of each action, for the button and its tooltip. */
   labels?: Partial<ComposerSubmitLabels>;
-  /** Why the action has to wait, shown in the tooltip. */
   reasons?: Partial<ComposerSubmitReasons>;
   className?: string;
 }
 
-/**
- * The composer's one button. It sends, queues, answers, stops or resumes, as the root's session
- * and the draft need, and says in its tooltip which, or what it waits for.
- */
 const ComposerSubmit = ({
   labels,
   reasons,
@@ -77,7 +69,6 @@ const ComposerSubmit = ({
       <Primitive.Submit
         aria-label={label}
         aria-description={waitsFor ?? undefined}
-        // Within reach, so the tooltip can say what it waits for.
         focusableWhenDisabled={waitsFor !== null}
         render={
           <TooltipTrigger
@@ -108,11 +99,6 @@ const ComposerSubmit = ({
   );
 };
 
-/**
- * Stops the reply while the submit button queues what is written, so Stop is never out of reach.
- * It slides out from under that button as the icon there changes, and back under it afterwards,
- * where it takes no room. Render it just before the submit button.
- */
 const ComposerStop = ({
   label = submitLabels.stop,
   className,

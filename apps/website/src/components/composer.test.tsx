@@ -182,8 +182,17 @@ describe(Composer, () => {
     expect(findBeam()).toBeNull();
   });
 
-  it("plays its intro beam once, and gives the beam to a send", async () => {
-    render(<PromptBox />);
+  it("plays its intro beam once and stays quiet when it sends", async () => {
+    let settle!: () => void;
+
+    const send = vi.fn<() => Promise<void>>(async () => {
+      // oxlint-disable-next-line promise/avoid-new -- hold the send open to inspect its submitting frame.
+      await new Promise<void>((resolve) => {
+        settle = resolve;
+      });
+    });
+
+    render(<PromptBox send={send} />);
     const surface = await screen.findByRole("textbox");
 
     expect(findBeam()?.dataset.playback).toBe("once");
@@ -191,10 +200,17 @@ describe(Composer, () => {
     paste(surface, "Sent once");
     fireEvent.keyDown(surface, { key: "Enter" });
     await waitFor(() => {
+      expect(send).toHaveBeenCalledOnce();
+    });
+
+    // Submitting gives the intro beam no second run.
+    expect(findBeam()).toBeNull();
+
+    settle();
+    await waitFor(() => {
       expect(screen.getByRole("textbox").textContent).not.toContain("Sent");
     });
 
-    // The send has settled, and the intro does not play again.
     expect(findBeam()).toBeNull();
   });
 
