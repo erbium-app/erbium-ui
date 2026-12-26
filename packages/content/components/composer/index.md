@@ -61,16 +61,29 @@ Supply children to replace the default arrangement. Translate the menu with `lab
 
 ## In a chat
 
-Give the root a [session](/docs/react/composer#session), and the composer follows the chat. Pass it what `useChat` from TanStack AI returns.
+Give the root a [session](/docs/react/composer#session), and the composer follows an OpenCode session. Pass OpenCode's `session.status`, pending permissions and forms.
 
 ```tsx
-const chat = useChat({ connection, threadId });
-
 const session = useComposerSession({
-  chat,
+  chat: { connection, forms, isHydrating, permissions, status, stop },
   queue,
-  send: (message) =>
-    chat.sendMessage({ content: composerContentParts(message) }),
+  send: async (message, { id, signal, delivery }) => {
+    await sessions.prompt({
+      sessionID,
+      id,
+      delivery,
+      ...composerPrompt(message),
+    });
+  },
+  steer: async (message, { id }) =>
+    await sessions
+      .prompt({
+        sessionID,
+        id,
+        delivery: "steer",
+        ...composerPrompt(message),
+      })
+      .then(() => true),
 });
 
 <Composer.Root scopeKey={threadId} label="Prompt" session={session}>
@@ -84,15 +97,15 @@ const session = useComposerSession({
 </Composer.Root>;
 ```
 
-`Composer.Submit` is one button for every state of the chat:
+`Composer.Submit` is one button for every state of the session:
 
-| The chat | Empty box | Something written |
-| --- | --- | --- |
-| Is loading | Send, disabled | Send, disabled |
-| Is ready, or its last reply failed | Send, disabled | Send |
-| Is ready with a held queue | Resume queue | Send |
-| Is replying | Stop | Queue |
-| Asked a question | Send, disabled | Queue, or Answer when the question takes text |
+| The session                   | Empty box      | Something written |
+| ----------------------------- | -------------- | ----------------- |
+| Is loading                    | Send, disabled | Send, disabled    |
+| Is idle                       | Send, disabled | Send              |
+| Is idle with a held queue     | Resume queue   | Send              |
+| Is busy or retrying           | Stop           | Queue             |
+| Asks for a permission or form | Send, disabled | Queue             |
 
 The icons cross over in place, as in [Stateful Icon](/docs/components/stateful-icon). Its tooltip names the action, or says what it waits for, such as an upload. Translate both with `labels` and `reasons`. `Composer.Stop` goes just before it and slides out from under it only while the main button is Queue, so Stop is always within reach. [How the session decides](/docs/react/composer#what-the-button-does) has the full rules.
 
@@ -104,7 +117,7 @@ With a `queue` in the session, the user can write on while a reply runs. Render 
 
 It lists the prompts in order. Each can move up, go back into the composer to be edited, or be removed. A failed one shows its reason and Retry, and a paused queue shows Resume.
 
-- With `steer` in the session, a prompt can join the reply that is running, and its button is Steer. Without it, Send now stops the reply and sends the prompt next.
+- With `steer` in the session, a prompt joins the running turn with OpenCode's `steer` delivery, and its button is Steer. Without it, Send now interrupts the reply and sends the prompt next.
 - `stash` keeps unsent text while a prompt is edited, and brings it back after the send. Without it, or with a draft in it already, editing needs an empty composer.
 - `readUploads` gives back the files of a prompt that is edited. Translate the buttons with `labels`.
 
@@ -166,7 +179,7 @@ To add a shortcut of your own, call `useComposerShortcut("Alt+M", run)` from `@e
 
 ## Requests
 
-An agent can ask for something while the user writes. Wrap the input and toolbar in `Composer.Requests`, and an [Approval](/docs/blocks/approval) or a [Questionnaire](/docs/components/questionnaire) takes their place.
+An OpenCode session can ask for something while the user writes: a `Permission.Request` for once, always or reject, or a `Form.Info` for a question or form. Wrap the input and toolbar in `Composer.Requests`, and an [Approval](/docs/blocks/approval) or a [Questionnaire](/docs/components/questionnaire) takes their place. Reply with `permissions.reply` or `forms.reply`; the draft is queued while the request is open.
 
 ```tsx
 <Composer.Frame>
@@ -183,7 +196,7 @@ An agent can ask for something while the user writes. Wrap the input and toolbar
 
 The frame stays, so give a request no surface or padding of its own. The two cross over while the frame eases to its new height, in step; with reduced motion the change is at once and the request only fades in. The prompt stays mounted while it is hidden, so it takes no focus or keys then. Keep `Composer.Status`, `Composer.Beam` and `Composer.DropOverlay` outside it, directly in the frame.
 
-Each request needs a stable `id`. They come one at a time, after a pause in typing that `idle` sets, and the draft is there again afterwards. [`useComposerRequest`](/docs/react/composer#requests) has the full rules, for a composer of your own.
+Each request needs a stable `id`. They come one at a time, after a pause in typing that `idle` sets, and the draft is there again afterwards. [`useComposerRequest`](/docs/react/composer#requests) has the full rules, for a composer of your own. The [session example](/docs/blocks/composer) maps OpenCode permissions and forms to them.
 
 ## Suggestions
 
@@ -197,4 +210,4 @@ Every file goes into the text as a chip at the caret. The chip shows its upload:
 
 To keep long pastes out of the text, set `largePaste: { minLength: 2000 }` in `attachments`. The paste becomes a text file, and `Composer.PastedText` offers to paste it as text instead.
 
-With TanStack AI, use `fileContentSource` as the `upload` handler and send `composerContentParts(message)` as `sendMessage({ content })`. To show the message as it was written, keep `createComposerDraft(message.document)` in its `metadata` and render its attachments above the bubble with `ReferenceAttachment`.
+Use `fileDataUri` as the `upload` handler to inline a file as a `data:` URI, and spread `composerPrompt(message)` into `sessions.prompt({ sessionID, ...prompt })`: it gives `{ text, files }`, with one OpenCode file entry per upload and host reference your source maps. To show the message as it was written, keep `createComposerDraft(message.document)` in its `metadata` and render its attachments above the bubble with `ReferenceAttachment`.

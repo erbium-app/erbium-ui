@@ -68,14 +68,11 @@ export default function MatrixTraceExample() {
       <Trace key={run}>
         {steps
           .slice(0, current + 1)
-          .map(({ done, matrix, result = "complete", running }, index) => {
+          .map(({ done, matrix, result = "completed", running }, index) => {
             const live = index === current;
 
             return (
-              <TraceLine
-                key={running}
-                status={live ? "input-complete" : result}
-              >
+              <TraceLine key={running} status={live ? "running" : result}>
                 {live ? (
                   <TraceIcon>
                     <Matrix {...matrix} />

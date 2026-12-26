@@ -12,6 +12,6 @@
   "name": "slider",
   "title": "Slider",
   "type": "registry:ui",
-  "dependencies": ["@erbium-ui/react-native@^0.2.2"],
+  "dependencies": ["@erbium-ui/react-native@^0.3.0"],
   "registryDependencies": ["@erbium/types", "@erbium/utils"]
 }

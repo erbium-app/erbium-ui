@@ -7,7 +7,7 @@ Written 2026-12-17 from a comparison of the website chat with Open WebUI (`1a60b
 ## Before a task
 
 - Follow `AGENTS.md`: verify with tests and checks, do not start a dev server or browser. List what the owner has to check by eye.
-- For a new component or public API, report the research and agree the parts and API before writing code. Check what Base UI, TanStack AI (`/Volumes/AlirezaDev/Codes/agents/ai`) and the existing Erbium parts already do.
+- For a new component or public API, report the research and agree the parts and API before writing code. Check what Base UI, OpenCode's session UI (`/Volumes/AlirezaDev/Codes/Chat/opencode`) and the existing Erbium parts already do.
 - Reusable behaviour goes in `packages/react`, presentation in `packages/ui`; the website supplies storage, transport and copy.
 - Run `git status` first. Composer and field resizing was being changed in another session on 2026-12-17.
 
@@ -27,7 +27,7 @@ Build only the missing behaviour and presentation:
 
 | Primitive | Layer | State | Owns | Task |
 | --- | --- | --- | --- | --- |
-| `message-parts` | `@erbium-ui/react` core | Need | Group TanStack AI `UIMessage` parts into turns and runs, visibility and one tool status | [20](./20-chat-experience.md#primitives-to-build) |
+| `message-parts` | `@erbium-ui/react` core | Need (app-local composition) | Group OpenCode `SessionMessage.Info` entries into turns and runs, visibility and one tool status | [20](./20-chat-experience.md#primitives-to-build) |
 | `transcript` | `@erbium-ui/react` core | Need | Stable turn identity, turn status and outline entries | C3, F3 |
 | Trace open state | `@erbium-ui/react` core | Need | Open while running, the reader's choice after a toggle, keyed by step ID | K1, K9 |
 | Follow core | `@erbium-ui/react` core | Need | Following the end and releasing upward, lifted from the message scroller | K2 |
@@ -84,7 +84,7 @@ OpenCode (`/Volumes/AlirezaDev/Codes/Chat/opencode`, `packages/app/src/composer`
 
 ## 2. Show state while things load
 
-- [ ] **B1. Transcript loading state.** Opening a chat renders an empty transcript until `useChat` hydrates. Show a [Skeleton](./16-async-states.md) with the real turn layout, and an error with retry when the load fails.
+- [ ] **B1. Transcript loading state.** Opening a chat renders an empty transcript until the OpenCode-backed chat hydrates. Show a [Skeleton](./16-async-states.md) with the real turn layout, and an error with retry when the load fails.
   - Done when: an existing chat shows the skeleton, then the turns in place with no jump; a new chat never shows it; switching back to an already loaded chat shows it at once (cache it, as `chat-preview.tsx` does, or keep the client).
   - The composer stays usable to type while loading; Send waits.
 - [ ] **B2. Unknown or failed chat.** Cover a missing chat, a server that restarted mid-run and a dropped connection, each with a message and a way forward.
@@ -119,7 +119,7 @@ These do not wait for a real model. Build them against host fixtures so the webs
 
 ## 6. Start and continue faster
 
-- [ ] **F3. Long chats** render the latest turns and load earlier ones on scroll. The scroller already keeps the place when rows are prepended; `useChat` hydration accepts `limit` and `before`.
+- [ ] **F3. Long chats** render the latest turns and load earlier ones on scroll. The scroller already keeps the place when rows are prepended; The chat transcript loader accepts a page limit and a cursor.
 
 ## 7. Needs a real model
 

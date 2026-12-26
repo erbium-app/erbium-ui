@@ -4,7 +4,7 @@
   "type": "registry:item",
   "title": "Relative Time stories",
   "description": "All relative-time variants as portable React CSF stories.",
-  "dependencies": ["@erbium-ui/react@^0.18.2"],
+  "dependencies": ["@erbium-ui/react@^0.19.0"],
   "devDependencies": ["@storybook/react@^10.6.1"],
   "registryDependencies": [
     "@erbium/badge",

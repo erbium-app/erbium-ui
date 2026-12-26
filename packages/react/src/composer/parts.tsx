@@ -177,7 +177,7 @@ const useDraftFocus = () => {
 };
 
 /**
- * The composer's one action: it sends, queues, answers, stops or resumes, as the session and the
+ * The composer's one action: it sends, queues, stops or resumes, as the session and the
  * draft need. `data-action` names it. Read `useComposerAction` to label it.
  */
 const Submit = ({

@@ -1,13 +1,54 @@
 import { StreamingResponse } from "@erbium/ui/blocks/streaming-response";
-import type { ResponseStatus } from "@erbium/ui/blocks/streaming-response";
+import type {
+  ConnectionStatus,
+  SessionStatus,
+  SessionStructuredError,
+} from "@erbium/ui/blocks/streaming-response";
 
-const states: { status: ResponseStatus; text: string; error?: string }[] = [
-  { status: "submitted", text: "" },
-  { status: "streaming", text: "Reading the **configuration" },
-  { status: "ready", text: "The configuration is valid." },
+interface ShownState {
+  connection?: ConnectionStatus;
+  error?: SessionStructuredError;
+  label: string;
+  status: SessionStatus;
+  text: string;
+}
+
+// Each state is one OpenCode `session.status` (plus connection) an app can receive.
+const states: readonly ShownState[] = [
   {
-    error: "The connection closed before the reply finished.",
-    status: "error",
+    label: "idle",
+    status: { type: "idle" },
+    text: "The configuration is valid.",
+  },
+  { label: "busy, waiting", status: { type: "busy" }, text: "" },
+  {
+    label: "busy, streaming",
+    status: { type: "busy" },
+    text: "Reading the **configuration",
+  },
+  {
+    label: "retry",
+    status: {
+      attempt: 2,
+      message: "Provider overloaded",
+      next: 1_760_000_001_000,
+      type: "retry",
+    },
+    text: "",
+  },
+  {
+    connection: "reconnecting",
+    label: "reconnecting",
+    status: { type: "busy" },
+    text: "The first two files are valid, and",
+  },
+  {
+    error: {
+      message: "The connection closed before the reply finished.",
+      type: "ProviderError",
+    },
+    label: "error",
+    status: { type: "idle" },
     text: "The first two files are valid, and",
   },
 ];
@@ -15,13 +56,18 @@ const states: { status: ResponseStatus; text: string; error?: string }[] = [
 export default function StreamingResponseStatesExample() {
   return (
     <dl className="grid w-full max-w-md gap-section">
-      {states.map(({ error, status, text }) => (
-        <div key={status} className="grid gap-related">
+      {states.map(({ connection, error, label, status, text }) => (
+        <div key={label} className="grid gap-related">
           <dt className="font-mono text-metadata text-muted-foreground">
-            {status}
+            {label}
           </dt>
           <dd>
-            <StreamingResponse status={status} text={text} error={error} />
+            <StreamingResponse
+              connection={connection}
+              error={error}
+              status={status}
+              text={text}
+            />
           </dd>
         </div>
       ))}

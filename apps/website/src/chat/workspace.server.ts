@@ -14,8 +14,9 @@ export class Workspace extends Context.Service<
 const files = new Map([
   [
     "src/chat/agent.server.ts",
-    `export const agentModel = (messages) =>
-  fakeText({ model: "erbium-dev-agent" });`,
+    `export async function* scriptedRun(input) {
+  yield event("session.text.delta", { delta: "A scripted reply." });
+}`,
   ],
   [
     "src/chat/store.server.ts",
@@ -27,8 +28,11 @@ const files = new Map([
   ],
   [
     "src/chat/runs.server.ts",
-    `export const startRun = (input) =>
-  AI.chat({ adapter, messages, threadId, tools });`,
+    `export const startRun = (input) => {
+  const run = createRun(input.threadId);
+  void drive(run, scriptedRun(input));
+  return run;
+};`,
   ],
 ]);
 

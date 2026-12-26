@@ -1,14 +1,10 @@
 // @vitest-environment jsdom
 import {
-  composerContentParts,
   createComposerQueue,
   useComposerSession,
 } from "@erbium-ui/react/composer";
 import type { ComposerMessage } from "@erbium-ui/react/composer";
 import { Composer } from "@erbium/ui/blocks/composer";
-import { createChat } from "@shadcn/helpers/tanstack-ai";
-import { useChat } from "@tanstack/ai-react";
-import type { ConnectConnectionAdapter } from "@tanstack/ai-react";
 import {
   act,
   cleanup,
@@ -17,13 +13,14 @@ import {
   screen,
   waitFor,
 } from "@testing-library/react";
+import { useState } from "react";
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 
 import ComposerExample from "#composer/variants/overview";
 
 /*
- * The session on a real `useChat`, wired as the docs say: the chat goes in as it is, and `send`
- * returns `sendMessage`.
+ * The session on an OpenCode session, wired as the docs say: the session status goes in as it is,
+ * and `send` starts the prompt.
  */
 
 // jsdom does no layout, which ProseMirror measures to keep the caret in view.
@@ -46,32 +43,31 @@ Reflect.set(
 
 Reflect.set(Element.prototype, "getAnimations", () => []);
 
-const reply = createChat()
-  .user("Any")
-  .sleep(60)
-  .assistant(({ writer }) => {
-    writer.text("one two three four five", { delayMs: 30 });
-  })
-  .transport({ delayMs: 30 });
-
 const queue = createComposerQueue<ComposerMessage<unknown>>();
 
-const Chat = ({ connection }: { connection: ConnectConnectionAdapter }) => {
-  const chat = useChat({ connection, threadId: "docs" });
+// A host wired to the session as OpenCode reports it: `session.status` drives the button.
+const Chat = () => {
+  const [asked, setAsked] = useState(0);
+  const [status, setStatus] = useState<"idle" | "busy">("idle");
 
   const session = useComposerSession({
-    chat,
-    queue,
-    send: async (message: ComposerMessage<unknown>) => {
-      await chat.sendMessage({ content: composerContentParts(message) });
+    chat: {
+      status: { type: status },
+      stop: () => {
+        setStatus("idle");
+      },
     },
+    send: async () => {
+      await Promise.resolve();
+      setAsked((count) => count + 1);
+      setStatus("busy");
+    },
+    queue,
   });
 
   return (
     <Composer.Root scopeKey="docs" label="Prompt" session={session}>
-      <output aria-label="Asked">
-        {chat.messages.filter(({ role }) => role === "user").length}
-      </output>
+      <output aria-label="Asked">{asked}</output>
       <Composer.Queue />
       <Composer.Input />
       <Composer.Toolbar />
@@ -102,11 +98,11 @@ const click = async (name: string) => {
 
 const asked = () => screen.getByLabelText("Asked").textContent;
 
-describe("a composer session on useChat", () => {
+describe("a composer session on an OpenCode session", () => {
   afterEach(cleanup);
 
   it("clears the box as the reply begins, and holds the queue after Stop", async () => {
-    render(<Chat connection={reply} />);
+    render(<Chat />);
     await screen.findByRole("textbox");
     write("First");
     await click("Send");
@@ -125,14 +121,11 @@ describe("a composer session on useChat", () => {
     await waitFor(() => {
       expect(asked()).toBe("2");
     });
-    // The second reply ends by itself, and nothing is left to do.
-    await waitFor(
-      () => {
-        expect(queue.getSnapshot().items).toStrictEqual([]);
-        expect(screen.getByRole("button", { name: "Send" })).toBeDefined();
-      },
-      { timeout: 3000 }
-    );
+    await click("Stop");
+    await waitFor(() => {
+      expect(queue.getSnapshot().items).toStrictEqual([]);
+      expect(screen.getByRole("button", { name: "Send" })).toBeDefined();
+    });
   });
 });
 

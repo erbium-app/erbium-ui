@@ -22,12 +22,12 @@ Reviewed 2026-11-27; Elavie and the website chat added 2026-12-03; the scroller 
 | --- | --- |
 | Message, Bubble, Marker, Attachment | Shipped |
 | Questionnaire | Shipped, on `@shadcn/react/questionnaire` |
-| Streaming Markdown | Shipped: `StreamingResponse`, fed by the app's AI client (`useChat`). `useTextStream` was removed 2026-12-03 |
+| Streaming Markdown | Shipped: `StreamingResponse`, fed by OpenCode session status, messages and the shared event reducer. `useTextStream` was removed 2026-12-03 |
 | Code, diff and file blocks | Shipped |
 | Message Scroller | Shipped on `@erbium-ui/react/message-scroller` (0.11.0); the router binding is in the styled wrapper. See [Transcript scrolling](#transcript-scrolling) |
 | Transcript outline | Website composition (`PromptOutline`) of the Table of Contents rail and preview |
 | Reasoning and tool steps (Trace) | Shipped as the `trace` block, ported from shadcn; the website renders thinking and tool calls with it. The headless open-state layer and `TraceOutput` are not built |
-| Rendering a list of message parts | Website composition over TanStack AI `UIMessage` parts (`ReplyTurn`); not shared yet |
+| Rendering a list of message parts | Website composition over OpenCode `SessionMessage.Info` content (`ReplyTurn`); not shared yet |
 | Composer | Website uses the shared headless composer and styled block, one mounted instance for new and existing chats. It keeps drafts, one stashed prompt and a queue with steering. Requests are not wired yet ([28](./28-agent-experience.md)). |
 | Message actions | `MessageActions` and `MessageAction` in `components/message`, shown once a reply finishes; the website has Copy and Retry |
 | Loading, failed and stopped replies, edit | Missing in the website ([28](./28-agent-experience.md): B, C2, C3) |
@@ -69,7 +69,7 @@ Surveyed 2026-12-17 by scanning every repo under `/Volumes/AlirezaDev/Codes/{age
 ### Open questions
 
 - **Re-anchor on Retry and Edit.** chat-ui anchors on send, edit and regenerate. `reload` keeps the prompt id, so no turn anchors and a reader who pressed Retry further up is not taken to the new reply. Candidate: an `anchor(messageId)` command on `useMessageScroller`, called by Retry, Edit and branch switching.
-- **Resumed replies must not anchor.** Answering a question or an approval resumes the same turn (TanStack AI interrupts). If the answer renders as a `scrollAnchor` row, a following reader is pulled back to the turn's top. The `message-parts` and `transcript` blocks should mark only rows that start a run.
+- **Resumed replies must not anchor.** Answering a permission or form, or steering, continues the same turn. If the answer renders as a `scrollAnchor` row, a following reader is pulled back to the turn's top. The `message-parts` and `transcript` blocks should mark only rows that start a run.
 - **Someone else's turn while reading.** Any new anchor moves the reader today. For group chat, decide whether only the reader's own sends anchor ([28](./28-agent-experience.md#scrolling) expects a reader in earlier history to stay put).
 - **A composer that floats over the transcript.** "At the end" would have to exclude it (onyx, opencode). Read the viewport's `scroll-padding-bottom` rather than add a prop.
 - **Which visit restores a place.** Router keys positions by history entry, so reopening a thread from the sidebar starts fresh; Elavie keyed by path (`getThreadAwareScrollKey`). Decide whether the wrapper offers both.
@@ -216,16 +216,15 @@ Lessons from the website chat:
 - **Chatbot template:** group consecutive steps into one Trace, join adjacent text parts, show sources and actions after streaming, and pin a pending question to the bottom of the scroll area.
 - **coss:** pause following while an overlay is open, and collapse very long messages. Its composer is the reference if mentions need a token editor.
 
-| Tool part state | Shown as |
+| Tool entry state | Shown as |
 | --- | --- |
-| `input-streaming`, `input-available` | Running; failed if the chat has stopped |
-| `approval-requested` | Approve and Deny |
-| `approval-responded` | Running if approved, otherwise denied |
-| `output-available` | Done |
-| `output-error` | Failed |
-| `output-denied` | Denied |
+| `streaming` | Input arriving; failed if the session stopped |
+| `running` | Running; metadata shows progress |
+| `completed` | Done |
+| `error` | Failed |
+| Pending `Permission.Request` | Approve once, always or reject, as a separate record |
 
-A tool the user answers in the interface stays `input-available` after the stream stops. Show it as waiting, not failed.
+A tool waiting for a permission keeps its state after the turn stops. Show the request separately, not as a failed tool.
 
 ## Design rules
 
@@ -244,7 +243,7 @@ By layer, following [19](./19-erbium-ui-react.md): behaviour in `@erbium-ui/reac
 
 | Layer | Primitive | Covers |
 | --- | --- | --- |
-| `@erbium-ui/react/message-parts` (core) | Helpers over TanStack AI `UIMessage` parts: `turnsOf`, `segmentsOf`, `isPartVisible`, `toolStatus` | Groups messages into turns and consecutive thinking and tool calls into one trace; one tool status from a call's `state` and its result. TanStack AI folds the events, so Erbium does not |
+| `@erbium-ui/react/message-parts` (core) | Helpers over OpenCode `SessionMessage.Info` entries: `turnsOf`, `segmentsOf`, `isPartVisible`, `toolStatus` | Groups messages into turns and consecutive reasoning and tool entries into one trace; one tool status comes straight from `tool.state.status`. `reduceSessionEvents` folds OpenCode events. |
 | `@erbium-ui/react/transcript` (core) | `projectTurns`, `turnStatus`, outline entries from turns | Stable turn identity while a reply streams; feeds the outline and previous and next commands |
 | `@erbium-ui/react/message-scroller` | Shipped: follow state, anchoring, disclosure and selection hold, restore | [Transcript scrolling](#transcript-scrolling) |
 | `@erbium-ui/react` follow core | Following the end and releasing on upward movement, without turns or restore, lifted from the message scroller's controller | `TraceOutput`, tool logs and terminal output, so every streaming pane behaves like the transcript |
@@ -311,8 +310,8 @@ Start with the [existing pieces](./26-composer.md#current-implementation) and fo
 ## Decisions to make
 
 - **Default reading position:** decided 2026-12-18: anchor each new turn near the top, then follow once the reply fills the view; long tool work therefore ends up followed, as t3code's `shouldReleaseTimelineAnchorForToolActivity` intends. `autoScroll` off gives a transcript that never follows.
-- **Part shape:** decided 2026-12-03: TanStack AI with its Effect integration (`/Volumes/AlirezaDev/Codes/agents/ai`, `@tanstack/ai-effect`). The server runs `AI.chat`, an Effect `Stream` whose tools are Effects given services by a Layer, and `withPersistence` saves the thread. The client reads it with `useChat`, whose `UIMessage` parts (`text`, `thinking`, `tool-call`, `tool-result` and more) are what Erbium renders. The wire is AG-UI events, but TanStack AI owns the fold, so Erbium does not consume AG-UI directly. Tool states follow TanStack AI's `ToolCallState` (`awaiting-input`, `input-streaming`, `input-complete`, `approval-requested`, `approval-responded`, `complete`, `error`); the AI SDK table above is reference only.
-- **Website:** runs on this stack since 2026-12-03, with a scripted `fakeText` model and two Effect server tools, so it needs no API key.
+- **Part shape:** decided 2026-12-26: OpenCode v2. `SessionMessage.Info` entries carry text, reasoning and one tool entry with `streaming | running | completed | error` states; `Permission.Request` and `Form.Info` are separate pending records. `reduceSessionEvents` folds ordered `OpenCodeEvent`s for live and replayed runs, and components take those values directly. See [32](./32-opencode.md).
+- **Website:** runs on OpenCode events with a scripted model since 2026-12-26, so it needs no API key.
 - **Approval placement:** inline in the work log (t3code, shadcn) or in a dock that replaces the prompt (OpenCode). t3code docks questions and puts approvals inline.
 
 ## Not planned

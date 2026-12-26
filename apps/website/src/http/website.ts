@@ -1,5 +1,3 @@
-import { chatParamsFromRequestBody } from "@tanstack/ai";
-import { reconstructChat } from "@tanstack/ai-persistence";
 import * as Effect from "effect/Effect";
 import * as HttpApiBuilder from "effect/http-api/HttpApiBuilder";
 import * as HttpApiError from "effect/http-api/HttpApiError";
@@ -9,16 +7,21 @@ import * as HttpServerResponse from "effect/http/HttpServerResponse";
 import * as Layer from "effect/Layer";
 import * as Schema from "effect/Schema";
 
-import { persistence } from "@/chat/persistence.server";
-import { cancelRun, readRun, rejoinRun, startRun } from "@/chat/runs.server";
-import { steerRun } from "@/chat/steering.server";
+import {
+  cancelRun,
+  followRun,
+  hydrateChat,
+  startRun,
+  steerRun,
+} from "@/chat/runs.server";
+import { RunRequest, Steer } from "@/chat/schema";
 import {
   createChat,
   findChat,
   listChats,
   touchChat,
 } from "@/chat/store.server";
-import { startTitle } from "@/chat/titles.server";
+import { followTitle, startTitle } from "@/chat/titles.server";
 import {
   createWorkspace,
   findWorkspace,
@@ -138,123 +141,116 @@ const workspaces = HttpApiBuilder.group(WebsiteApi, "workspaces", (handlers) =>
     })
 );
 
-type ChatParams = Awaited<ReturnType<typeof chatParamsFromRequestBody>>;
+const decodeRun = Schema.decodeUnknownEffect(RunRequest);
+const decodeSteer = Schema.decodeUnknownEffect(Steer);
 
-const isChatId = Schema.is(Schema.String.check(Schema.isUUID()));
+const sse = (stream: ReadableStream<Uint8Array>) =>
+  HttpServerResponse.fromWeb(
+    new Response(stream, {
+      headers: {
+        "cache-control": "no-store",
+        "content-type": "text/event-stream",
+        "x-accel-buffering": "no",
+      },
+    })
+  );
 
-const textOf = (message: ChatParams["messages"][number]) => {
-  if ("parts" in message) {
-    return message.parts
-      .flatMap((part) => (part.type === "text" ? [part.content] : []))
-      .join("");
-  }
+const offsetOf = (value: string | null) => {
+  const parsed = value === null ? 0 : Number(value);
 
-  return Schema.is(Schema.String)(message.content) ? message.content : "";
+  return Number.isFinite(parsed) && parsed > 0 ? parsed : 0;
 };
 
 /*
- * A chat begins with its first run, under the id the page gave it, in the workspace whose slug
- * the page forwards. It is listed at once, untitled, and its title is generated beside the run.
+ * Starts an OpenCode prompt in the chat's scripted session. A chat begins with its first prompt,
+ * in the workspace whose slug the page sends, and its first reply starts a title of its own.
  */
-const WorkspaceForwardedProps = Schema.Struct({ workspaceSlug: Schema.String });
+// oxlint-disable-next-line anti-slop/no-unknown-parameters -- the HTTP payload is decoded by RunRequest below.
+const run = Effect.fn("run")(function* run(payload: unknown) {
+  const input = yield* decodeRun(payload).pipe(
+    Effect.mapError(() => new HttpApiError.BadRequest())
+  );
 
-const openChat = Effect.fn("openChat")(function* openChat({
-  forwardedProps,
-  messages,
-  threadId,
-}: ChatParams) {
-  const forwarded = Schema.is(WorkspaceForwardedProps)(forwardedProps)
-    ? forwardedProps
-    : undefined;
+  const workspace = yield* workspaceBySlug(input.workspaceSlug);
+  const chat = findChat(input.threadId);
 
-  const workspace =
-    forwarded === undefined
-      ? undefined
-      : findWorkspace(forwarded.workspaceSlug);
-
-  if (workspace === undefined) {
-    yield* Effect.fail(new HttpApiError.BadRequest());
+  if (chat === undefined) {
+    createChat(input.threadId, workspace.id);
+    yield* startTitle(input.threadId, input.prompt.text);
   } else {
-    const chat = findChat(threadId);
-
-    if (chat === undefined) {
-      const first = messages.findLast((message) => message.role === "user");
-      const prompt = first === undefined ? "" : textOf(first).trim();
-
-      if (!isChatId(threadId) || prompt === "") {
-        yield* Effect.fail(new HttpApiError.BadRequest());
-      }
-
-      createChat(threadId, workspace.id);
-      yield* startTitle(threadId, prompt);
-    } else {
-      if (chat.workspaceId !== workspace.id) {
-        yield* Effect.fail(new HttpApiError.BadRequest());
-      }
-
-      touchChat(chat);
+    if (chat.workspaceId !== workspace.id) {
+      return yield* Effect.fail(new HttpApiError.BadRequest());
     }
+
+    touchChat(chat);
   }
+
+  const started = startRun({
+    id: input.id,
+    prompt: input.prompt,
+    runId: input.runId,
+    threadId: input.threadId,
+  });
+
+  if (started === null) {
+    return yield* Effect.fail(new HttpApiError.BadRequest());
+  }
+
+  return started;
 });
 
 /*
- * `useChat` sends a prompt: start a run on it and stream the run back. A dropped connection sends
- * the same request again with the last offset it read, and reads on from there.
- */
-const run = Effect.fn("run")(function* run(
-  params: ChatParams,
-  request: HttpServerRequest.HttpServerRequest
-) {
-  const rejoined = rejoinRun(yield* toWeb(request));
-
-  if (rejoined !== undefined) {
-    return HttpServerResponse.fromWeb(rejoined);
-  }
-
-  yield* openChat(params);
-  yield* startRun(params);
-
-  return HttpServerResponse.fromWeb(readRun(params.runId));
-});
-
-/*
- * Where `useChat({ persistence: true })` loads a chat: the saved transcript, any run still going
- * and any approval it waits on. The page then joins a run still going through the same URL.
- * An id no chat has yet loads empty, as a new draft does; check the owner here
- * once chats belong to someone.
+ * Where a page loads a chat's transcript and any run still going, or follows a run (or its chat's
+ * title) from an offset. Events are OpenCode v2 events; replaying them gives the same view.
  */
 const load = Effect.fn("load")(function* load(
   request: HttpServerRequest.HttpServerRequest
 ) {
   const web = yield* toWeb(request);
-  const rejoined = rejoinRun(web);
+  const url = new URL(web.url);
+  const runId = url.searchParams.get("runId");
+  const lastEventId = web.headers.get("last-event-id");
+  const after = offsetOf(lastEventId ?? url.searchParams.get("offset"));
 
-  if (rejoined !== undefined) {
-    return HttpServerResponse.fromWeb(rejoined);
+  if (runId !== null) {
+    const stream = runId.startsWith("title-")
+      ? followTitle(runId, after)
+      : followRun(runId, after);
+
+    return stream === null
+      ? HttpServerResponse.empty({ status: 404 })
+      : sse(stream);
   }
 
-  const chat = yield* Effect.promise(
-    async () =>
-      await reconstructChat(persistence, web, {
-        authorize: () => true,
-      })
-  );
+  const threadId = url.searchParams.get("threadId");
 
-  return HttpServerResponse.fromWeb(chat);
+  if (threadId === null) {
+    return HttpServerResponse.empty({ status: 400 });
+  }
+
+  return yield* HttpServerResponse.json(hydrateChat(threadId), {
+    headers: { "cache-control": "no-store" },
+  }).pipe(Effect.orDie);
 });
 
 const agent = HttpApiBuilder.group(WebsiteApi, "agent", (handlers) =>
   handlers
-    .handle("run", ({ payload, request }) =>
-      // TanStack AI reads the AG-UI `RunAgentInput` that `useChat` sends; anything else is a 400.
-      Effect.tryPromise({
-        catch: () => new HttpApiError.BadRequest(),
-        try: async () => await chatParamsFromRequestBody(payload),
-      }).pipe(Effect.flatMap((params) => run(params, request)))
-    )
+    .handle("run", ({ payload }) => run(payload))
     .handleRaw("load", ({ request }) => load(request))
-    .handle("cancel", ({ payload }) => cancelRun(payload.runId))
-    .handle("steer", ({ payload }) => steerRun(payload))
+    .handle("cancel", ({ payload }) =>
+      Effect.sync(() => {
+        cancelRun(payload.threadId, payload.runId);
+      })
+    )
+    .handle("steer", ({ payload }) =>
+      Effect.gen(function* steer() {
+        const prompt = yield* decodeSteer(payload).pipe(
+          Effect.mapError(() => new HttpApiError.BadRequest())
+        );
+
+        return yield* Effect.promise(async () => await steerRun(prompt));
+      })
+    )
 );
 
 export const websiteApi = HttpApiBuilder.layer(WebsiteApi).pipe(

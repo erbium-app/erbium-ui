@@ -1,6 +1,6 @@
 {
   "name": "@erbium-ui/react",
-  "version": "0.18.2",
+  "version": "0.19.0",
   "description": "Unstyled, accessible React primitives for Erbium UI.",
   "keywords": [
     "accessible",
@@ -246,6 +246,7 @@
     "typecheck": "vp check --no-fmt --no-lint"
   },
   "dependencies": {
+    "@opencode/client": "catalog:",
     "embla-carousel": "catalog:",
     "uqr": "catalog:"
   },

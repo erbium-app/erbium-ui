@@ -1,3 +1,10 @@
+/* oxlint-disable anti-slop/no-runtime-typeof, sonarjs/shorthand-property-grouping -- FormData values and the OpenCode request values are read at this UI boundary. */
+import type {
+  FormAnswer,
+  FormInfo,
+  PermissionReply,
+  PermissionRequest,
+} from "@erbium-ui/react/streaming-response";
 import {
   Approval,
   ApprovalActions,
@@ -12,83 +19,195 @@ import {
   QuestionnaireActions,
   QuestionnaireChoice,
   QuestionnaireChoices,
+  QuestionnaireDescription,
   QuestionnaireItem,
   QuestionnaireSubmit,
   QuestionnaireTitle,
 } from "@erbium/ui/components/questionnaire";
-import { useCallback, useId, useState } from "react";
+import { useCallback, useState } from "react";
 
-interface Request {
-  id: string;
-  kind: "approval" | "question";
-}
+// The two things an OpenCode session asks of a person: a permission request and a form.
+type ExampleRequest =
+  | { id: string; kind: "permission"; request: PermissionRequest }
+  | { form: FormInfo; id: string; kind: "form" };
 
-const pending: Request[] = [
-  { id: "install", kind: "approval" },
-  { id: "router", kind: "question" },
-];
+const sessionID = "ses_showcase";
 
-const questions = [
+const pending = [
   {
-    choices: [{ value: "keep" }, { value: "replace" }],
-    name: "loader",
-    required: true,
+    id: "per_install",
+    kind: "permission",
+    request: {
+      action: "execute",
+      id: "per_install",
+      message: "It installs a package in acme/website.",
+      resources: ["pnpm add @tanstack/react-router"],
+      sessionID,
+    },
   },
-] as const;
+  {
+    form: {
+      fields: [
+        {
+          custom: true,
+          description: "The old loader still runs on every route change.",
+          key: "loader",
+          options: [
+            { label: "Keep it for now", value: "keep" },
+            { label: "Remove it", value: "replace" },
+          ],
+          required: true,
+          title: "What should happen to the old loader?",
+          type: "string",
+        },
+      ],
+      id: "frm_loader",
+      metadata: { kind: "question" },
+      sessionID,
+      title: "Questions",
+    },
+    id: "frm_loader",
+    kind: "form",
+  },
+] as const satisfies readonly ExampleRequest[];
 
-const Install = ({ onAnswer }: { onAnswer: () => void }) => (
+const Install = ({
+  onAnswer,
+  request,
+}: {
+  onAnswer: (reply: PermissionReply) => void;
+  request: PermissionRequest;
+}) => (
   <Approval>
     <ApprovalTitle>
       <Icon name="shield-alert" />
       Run a command?
     </ApprovalTitle>
     <ApprovalDescription>
-      It installs a package in acme/website.
+      {request.message ?? `It runs ${request.action}.`}
     </ApprovalDescription>
-    <ApprovalCommand>pnpm add @tanstack/react-router</ApprovalCommand>
+    <ApprovalCommand>{request.resources.join("\n")}</ApprovalCommand>
     <ApprovalActions>
-      <Button size="sm" variant="ghost" hotkey="Escape" onClick={onAnswer}>
-        Deny
+      <Button
+        size="sm"
+        variant="ghost"
+        hotkey="Escape"
+        onClick={() => {
+          onAnswer("reject");
+        }}
+      >
+        Reject
       </Button>
       <Button
         size="sm"
         variant="outline"
         hotkey="Mod+Shift+Enter"
-        onClick={onAnswer}
+        onClick={() => {
+          onAnswer("always");
+        }}
       >
         Always allow
       </Button>
-      <Button size="sm" hotkey="Mod+Enter" onClick={onAnswer}>
+      <Button
+        size="sm"
+        hotkey="Mod+Enter"
+        onClick={() => {
+          onAnswer("once");
+        }}
+      >
         Allow once
       </Button>
     </ApprovalActions>
   </Approval>
 );
 
-const Loader = ({ onAnswer }: { onAnswer: () => void }) => {
-  const titleId = useId();
+const Loader = ({
+  form,
+  onAnswer,
+}: {
+  form: FormInfo;
+  onAnswer: (answer: FormAnswer) => void;
+}) => {
+  const questions = form.fields.flatMap((field) =>
+    field.type === "string" || field.type === "multiselect"
+      ? [
+          {
+            choices: (field.options ?? []).map((option) => ({
+              description: option.description,
+              label: option.label,
+              value: option.value,
+            })),
+            description: field.description,
+            name: field.key,
+            required: field.required === true,
+            title: field.title ?? field.key,
+          },
+        ]
+      : []
+  );
+
+  if (questions.length === 0) {
+    return null;
+  }
 
   return (
     <Questionnaire
-      defaultItem="loader"
-      items={questions}
+      defaultItem={questions[0]?.name}
+      items={questions.map(({ name, required }) => ({ name, required }))}
       shortcuts="numbers"
       onSubmit={(event) => {
         event.preventDefault();
-        onAnswer();
+        const data = new FormData(event.currentTarget);
+        const answer: FormAnswer = {};
+
+        const multiple = form.fields.some(
+          (field) => field.type === "multiselect"
+        );
+
+        for (const field of form.fields) {
+          if (field.type === "multiselect") {
+            const values = data
+              .getAll(field.key)
+              .filter((value): value is string => typeof value === "string");
+
+            if (values.length > 0) {
+              answer[field.key] = values;
+            }
+          } else {
+            const value = data.get(field.key);
+
+            if (typeof value === "string" && value !== "") {
+              answer[field.key] = value;
+            }
+          }
+        }
+
+        if (multiple || Object.keys(answer).length > 0) {
+          onAnswer(answer);
+        }
       }}
     >
-      <QuestionnaireItem name="loader" aria-labelledby={titleId}>
-        <QuestionnaireTitle id={titleId} className="text-control">
-          What should happen to the old loader?
-        </QuestionnaireTitle>
-        <QuestionnaireChoices>
-          <QuestionnaireChoice value="keep">
-            Keep it for now
-          </QuestionnaireChoice>
-          <QuestionnaireChoice value="replace">Remove it</QuestionnaireChoice>
-        </QuestionnaireChoices>
-      </QuestionnaireItem>
+      {questions.map(({ choices, description, name, title }) => (
+        <QuestionnaireItem
+          key={name}
+          name={name}
+          aria-labelledby={`${name}-title`}
+        >
+          <QuestionnaireTitle id={`${name}-title`} className="text-control">
+            {title}
+          </QuestionnaireTitle>
+          {description === undefined ? null : (
+            <QuestionnaireDescription>{description}</QuestionnaireDescription>
+          )}
+          <QuestionnaireChoices>
+            {choices.map((choice) => (
+              <QuestionnaireChoice key={choice.value} value={choice.value}>
+                {choice.label}
+              </QuestionnaireChoice>
+            ))}
+          </QuestionnaireChoices>
+        </QuestionnaireItem>
+      ))}
       <QuestionnaireActions>
         <QuestionnaireSubmit size="sm">Answer</QuestionnaireSubmit>
       </QuestionnaireActions>
@@ -97,26 +216,46 @@ const Loader = ({ onAnswer }: { onAnswer: () => void }) => {
 };
 
 const useExampleRequests = () => {
-  const [requests, setRequests] = useState<readonly Request[]>([]);
+  const [requests, setRequests] = useState<readonly ExampleRequest[]>([]);
 
-  const answer = (id: string) => {
+  const answer = useCallback((id: string) => {
     setRequests((current) => current.filter((request) => request.id !== id));
-  };
+  }, []);
+
+  const permissions = requests.flatMap((request) =>
+    request.kind === "permission" ? [request.request] : []
+  );
+
+  const forms = requests.flatMap((request) =>
+    request.kind === "form" ? [request.form] : []
+  );
 
   return {
+    forms,
+    permissions,
     requests,
     ask: useCallback(() => {
       setRequests(pending);
 
       return true;
     }, []),
-    renderRequest: ({ id, kind }: Request) => {
-      const Form = kind === "approval" ? Install : Loader;
+    renderRequest: (request: ExampleRequest) => {
+      if (request.kind === "permission") {
+        return (
+          <Install
+            request={request.request}
+            onAnswer={() => {
+              answer(request.id);
+            }}
+          />
+        );
+      }
 
       return (
-        <Form
+        <Loader
+          form={request.form}
           onAnswer={() => {
-            answer(id);
+            answer(request.id);
           }}
         />
       );
@@ -125,3 +264,5 @@ const useExampleRequests = () => {
 };
 
 export { useExampleRequests };
+
+export type { ExampleRequest };

@@ -1,3 +1,4 @@
+import { isResponseBusy } from "@erbium-ui/react/streaming-response";
 import { CopyButton } from "@erbium/ui/blocks/copy-button";
 import {
   StreamingResponse,
@@ -17,6 +18,7 @@ actions appear. Retry reads a new stream from the start.`;
 
 export default function StreamingResponseActionsExample() {
   const { start, status, stop, text } = useSimulatedReply();
+  const busy = isResponseBusy(status);
 
   const ask = useCallback(() => {
     void start(reply, { interval: 80 });
@@ -31,7 +33,7 @@ export default function StreamingResponseActionsExample() {
       <StreamingResponsePending>Reading the docs…</StreamingResponsePending>
       <StreamingResponseContent />
       <StreamingResponseError />
-      {status === "submitted" || status === "streaming" ? (
+      {busy ? (
         <Button
           className="self-start"
           variant="outline"

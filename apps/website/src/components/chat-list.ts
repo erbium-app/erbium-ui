@@ -1,5 +1,4 @@
-import { EventType } from "@tanstack/ai";
-import { fetchServerSentEvents } from "@tanstack/ai-react";
+/* oxlint-disable anti-slop/no-runtime-typeof, sonarjs/expression-complexity, react-doctor/no-fetch-in-effect -- following a title is a streaming fetch whose SSE frames are JSON at the boundary. */
 import { useRouter } from "@tanstack/react-router";
 import { useEffect, useMemo, useSyncExternalStore } from "react";
 
@@ -25,8 +24,6 @@ interface SidebarChat extends ListedChat {
 interface PendingChat extends SidebarChat {
   workspaceSlug: string;
 }
-
-const connection = fetchServerSentEvents("/api/chat");
 
 let starting: readonly PendingChat[] = [];
 let titles: ReadonlyMap<string, string> = new Map();
@@ -68,6 +65,32 @@ const setTitle = (id: string, title: string) => {
   emit();
 };
 
+const titleRenderer = (id: string) => {
+  let title = "";
+
+  return (data: string) => {
+    const event: unknown = JSON.parse(data);
+
+    if (isTitleResult(event)) {
+      setTitle(id, event.summary);
+
+      return;
+    }
+
+    if (
+      typeof event === "object" &&
+      event !== null &&
+      "type" in event &&
+      event.type === "title.delta" &&
+      "delta" in event &&
+      typeof event.delta === "string"
+    ) {
+      title += event.delta;
+      setTitle(id, title);
+    }
+  };
+};
+
 /** Reads a chat's title generation once per page, from its first event. */
 const followTitle = async (id: string, onEnd: () => void) => {
   if (followed.has(id)) {
@@ -75,19 +98,46 @@ const followTitle = async (id: string, onEnd: () => void) => {
   }
 
   followed.add(id);
-  let title = "";
 
   try {
-    for await (const chunk of connection.joinRun(titleRunId(id))) {
-      if (chunk.type === EventType.TEXT_MESSAGE_CONTENT) {
-        title += chunk.delta;
-        setTitle(id, title);
-      } else if (
-        chunk.type === EventType.CUSTOM &&
-        chunk.name === "generation:result" &&
-        isTitleResult(chunk.value)
-      ) {
-        setTitle(id, chunk.value.summary);
+    const response = await fetch(
+      `/api/chat?runId=${encodeURIComponent(titleRunId(id))}&offset=0`
+    );
+
+    if (!response.ok || !response.body) {
+      throw new Error("The title stream is unavailable.");
+    }
+
+    const reader = response.body.getReader();
+    const decoder = new TextDecoder();
+    const receive = titleRenderer(id);
+    let buffer = "";
+
+    for (;;) {
+      // oxlint-disable-next-line eslint/no-await-in-loop -- SSE frames arrive in order.
+      const { done, value } = await reader.read();
+
+      if (done) {
+        break;
+      }
+
+      buffer += decoder.decode(value, { stream: true });
+      let boundary = buffer.indexOf("\n\n");
+
+      while (boundary !== -1) {
+        const frame = buffer.slice(0, boundary);
+        buffer = buffer.slice(boundary + 2);
+        boundary = buffer.indexOf("\n\n");
+
+        const data = frame
+          .split("\n")
+          .filter((line) => line.startsWith("data: "))
+          .map((line) => line.slice(6))
+          .join("");
+
+        if (data !== "") {
+          receive(data);
+        }
       }
     }
   } catch {
@@ -131,7 +181,7 @@ const useSidebarChats = (
 };
 
 /** A listed chat's title, streaming in while the server has none. Empty before its first word. */
-const useChatTitle = ({ id, title, starting: unlisted }: SidebarChat) => {
+const useTitle = ({ id, title, starting: unlisted }: SidebarChat) => {
   const router = useRouter();
 
   const streamed = useSyncExternalStore(
@@ -153,6 +203,6 @@ const useChatTitle = ({ id, title, starting: unlisted }: SidebarChat) => {
   return title === "" ? streamed : title;
 };
 
-export { settleChat, startChat, useChatTitle, useSidebarChats };
+export { settleChat, startChat, useTitle, useSidebarChats };
 
 export type { SidebarChat };

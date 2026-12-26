@@ -1,3 +1,4 @@
+import { isResponseBusy } from "@erbium-ui/react/streaming-response";
 import { StreamingResponse } from "@erbium/ui/blocks/streaming-response";
 import { Bubble, BubbleContent } from "@erbium/ui/components/bubble";
 import { Button } from "@erbium/ui/components/button";
@@ -52,7 +53,7 @@ const UserMessage = ({ id, children }: { id: string; children: string }) => (
 export default function MessageScrollerStreamingReplyExample() {
   const { start, status, stop, text } = useSimulatedReply();
   const [turn, setTurn] = useState(0);
-  const busy = status === "submitted" || status === "streaming";
+  const busy = isResponseBusy(status);
 
   const ask = () => {
     setTurn((current) => current + 1);

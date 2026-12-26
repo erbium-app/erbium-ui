@@ -16,6 +16,13 @@ Object.assign(Range.prototype, {
 
 type Message = ComposerMessage<unknown>;
 
+const permission = {
+  action: "bash",
+  id: "per_1",
+  resources: ["*"],
+  sessionID: "ses_1",
+};
+
 const setup = async (
   chat: Omit<ComposerChat, "status"> & Partial<ComposerChat>,
   draft?: string
@@ -26,7 +33,7 @@ const setup = async (
   const Chat = () => {
     const session = useComposerSession<Message>({
       queue,
-      chat: { status: "ready", stop, ...chat },
+      chat: { status: { type: "idle" }, stop, ...chat },
       send: () => {},
     });
 
@@ -67,9 +74,13 @@ describe("composer submit", () => {
   it.each([
     [{}, undefined, ["Send"]],
     [{}, "Hello", ["Send"]],
-    [{ status: "submitted" }, undefined, ["Stop"]],
-    [{ status: "streaming" }, "Hello", ["Stop", "Queue"]],
-    [{ interrupts: [{}] }, "Hello", ["Queue"]],
+    [{ status: { type: "busy" } }, undefined, ["Stop"]],
+    [{ status: { type: "busy" } }, "Hello", ["Stop", "Queue"]],
+    [
+      { permissions: [permission], status: { type: "idle" } },
+      "Hello",
+      ["Queue"],
+    ],
   ] as const)(
     "in a chat with %o and %s written, offers %o",
     async (chat, draft, names) => {
@@ -79,8 +90,8 @@ describe("composer submit", () => {
     }
   );
 
-  it("changes one icon in place, and holds still between Send and Answer", async () => {
-    await setup({ status: "streaming" });
+  it("changes one icon in place, and holds still between Send and Queue", async () => {
+    await setup({ status: { type: "busy" } });
     const slot = document.querySelector('[data-slot="stateful-icon"]');
 
     const shown = () =>
@@ -104,7 +115,7 @@ describe("composer submit", () => {
   });
 
   it("stops from the button beside it, and leaves the draft", async () => {
-    const { stop } = await setup({ status: "streaming" }, "Hello");
+    const { stop } = await setup({ status: { type: "busy" } }, "Hello");
     await press("Stop");
 
     expect(stop).toHaveBeenCalledOnce();
@@ -126,7 +137,7 @@ describe("composer submit", () => {
   });
 
   it("says that the reply waits for the reader", async () => {
-    await setup({ interrupts: [{}] });
+    await setup({ permissions: [permission], status: { type: "idle" } });
 
     expect(screen.getByText("Waiting for your answer")).toBeDefined();
   });

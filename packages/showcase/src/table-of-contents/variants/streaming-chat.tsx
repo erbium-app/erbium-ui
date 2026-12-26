@@ -1,3 +1,4 @@
+import { isResponseBusy } from "@erbium-ui/react/streaming-response";
 import { StreamingResponse } from "@erbium/ui/blocks/streaming-response";
 import { Bubble, BubbleContent } from "@erbium/ui/components/bubble";
 import { Button } from "@erbium/ui/components/button";
@@ -67,7 +68,7 @@ export default function TableOfContentsStreamingChatExample() {
   const response = useRef<HTMLDivElement>(null);
   const source = useHeadingsSource(response, { history: "none" });
   const { start, status, stop, text } = useSimulatedReply();
-  const busy = status === "submitted" || status === "streaming";
+  const busy = isResponseBusy(status);
 
   const streamReply = () => {
     viewport.current?.scrollTo({ behavior: "instant", top: 0 });

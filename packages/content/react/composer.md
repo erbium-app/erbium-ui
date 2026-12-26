@@ -37,7 +37,7 @@ Pass `history` with the drafts sent before, oldest first, such as `createCompose
 - `useComposerAvailability()` returns `ready`, `empty`, `readonly`, `blocked`, `uploading`, `upload-failed`, `missing-attachment`, `submitting` or `uncertain`. Use `useComposerCanSubmit()` for a boolean.
 - `useComposerActions()` exposes `focus`, `insertText`, `insertReference`, `quote`, `load`, `exchange`, `submit`, `snapshot` and `reconcile`. `quote(text)` adds the text as a blockquote at the end of the draft, with the caret on a new line below it, such as for a selection from a message. Read a snapshot for a preview once uploads are ready. An unavailable attachment or invalid reference prevents capture.
 - `useComposerTypingFocus(enabled)` focuses the draft when the user starts typing anywhere on the page. Fields, buttons, menus, dialogs and handled shortcuts keep their keys. With several composers, the last one used takes it. Pass `false` where the user turned single-character shortcuts off.
-- `useComposerSession({ chat, send, queue, steer, answer })` [connects the composer to a chat](#session), and `useComposerAction()` reads what the submit button does.
+- `useComposerSession({ chat, send, queue, steer })` [connects the composer to an OpenCode session](#session), and `useComposerAction()` reads what the submit button does.
 - `createComposerQueue()` holds [follow-ups](#follow-ups) written while a reply runs.
 - `createComposerStash()` and `useComposerStash(stash)` [set a draft aside](#stash).
 - `useComposerRequest(requests)` shows [approvals and questions](#requests) in place of the prompt.
@@ -49,16 +49,29 @@ Pass `history` with the drafts sent before, oldest first, such as `createCompose
 
 ## Session
 
-In a chat, one button sends, queues, answers, stops and resumes. A session decides which, from what the chat is doing. Call `useComposerSession` beside your chat client and pass the result to the root.
+In a chat, one button sends, queues, stops and resumes. A session decides which, from what the OpenCode session is doing. Call `useComposerSession` beside your OpenCode client and pass the result to the root.
 
 ```tsx
-const chat = useChat({ connection, threadId });
-
 const session = useComposerSession({
-  chat,
+  chat: { connection, forms, isHydrating, permissions, status, stop },
   queue,
-  send: (message) =>
-    chat.sendMessage({ content: composerContentParts(message) }),
+  send: async (message, { id, signal, delivery }) => {
+    await sessions.prompt({
+      sessionID,
+      id,
+      delivery,
+      ...composerPrompt(message),
+    });
+  },
+  steer: async (message, { id }) =>
+    await sessions
+      .prompt({
+        sessionID,
+        id,
+        delivery: "steer",
+        ...composerPrompt(message),
+      })
+      .then(() => true),
 });
 
 <Composer.Root scopeKey={threadId} label="Prompt" session={session}>
@@ -68,7 +81,7 @@ const session = useComposerSession({
 </Composer.Root>;
 ```
 
-`chat` is what `useChat` from [TanStack AI](https://tanstack.com/ai) returns, as it is. With another client, pass `{ status, isLoading, isHydrating, interrupts, stop }`; only `status` is required.
+`chat` is OpenCode's session view: `{ status, permissions, forms, connection, isHydrating, stop }`. Only `status` is required; pass it straight from OpenCode's `session.status` event, pending `Permission.Request`s, pending `Form.Info`s, and `stop` as `sessions.interrupt`.
 
 ### What the chat is doing
 
@@ -77,32 +90,28 @@ const session = useComposerSession({
 | Phase | What happened | Read from |
 | --- | --- | --- |
 | `loading` | The transcript is on its way | `isHydrating` |
-| `ready` | Nothing runs: the chat is new, or its reply finished or was stopped | `status` |
-| `submitted` | A prompt or an answer went out, and nothing has arrived | `status` |
-| `streaming` | The reply is arriving, or a run was joined again after a reload | `status` or `isLoading` |
-| `asking` | The reply stopped to ask a question or for an approval | `interrupts`, with no run going |
-| `error` | The last reply failed | `status` |
+| `idle` | Nothing runs: the session is new, or its turn finished, failed or was interrupted | `status` is `idle` |
+| `busy` | The session is working, or waiting to retry a failed step | `status` is `busy` or `retry` |
+| `asking` | The session waits for a permission reply or a form answer | `permissions` or `forms` is non-empty |
 
-A reply usually goes `ready` → `submitted` → `streaming` → `ready`. When it asks something it goes to `asking` instead, and its answer takes it to `submitted` again. Stop takes it to `ready` from `submitted` or `streaming`.
+A turn usually goes `idle` → `busy` → `idle`. While a permission or a form is pending the phase is `asking`; answering it returns to the session's status.
 
 ### What the button does
 
 The action follows from the phase, the queue and the draft. It is never stored, so it cannot disagree with them.
 
-| Phase                               | Empty draft        | Written draft    |
-| ----------------------------------- | ------------------ | ---------------- |
-| `loading`                           | `send`, disabled   | `send`, disabled |
-| `ready`, `error`                    | `send`, disabled   | `send`           |
-| `ready`, `error`, with a held queue | `resume`           | `send`           |
-| `submitted`, `streaming`            | `stop`             | `queue`          |
-| `asking`                            | `send`, disabled   | `queue`          |
-| `asking`, with `answer`             | `answer`, disabled | `answer`         |
+| Phase                     | Empty draft      | Written draft    |
+| ------------------------- | ---------------- | ---------------- |
+| `loading`                 | `send`, disabled | `send`, disabled |
+| `idle`                    | `send`, disabled | `send`           |
+| `idle`, with a held queue | `resume`         | `send`           |
+| `busy`                    | `stop`           | `queue`          |
+| `asking`                  | `send`, disabled | `queue`          |
 
 - **`send`** starts a turn. The draft stays in the box until the host has taken it, and the button is Stop meanwhile.
-- **`queue`** adds the draft to the [queue](#follow-ups). It goes out by itself once the reply has finished and every question is answered. Prompts that are about to go out keep their place: a draft sent just then is queued behind them.
-- **`answer`** gives the draft to the question, for one that takes text.
-- **`stop`** ends the reply and holds the queue, as stopping is not a request for the next prompt.
-- **`resume`** lets the held queue go on, and tries a failed prompt again. A failed reply holds the queue too.
+- **`queue`** adds the draft to the [queue](#follow-ups). It goes out by itself once the session is idle again. Prompts that are about to go out keep their place: a draft sent just then is queued behind them.
+- **`stop`** interrupts the turn (`sessions.interrupt`) and holds the queue, as stopping is not a request for the next prompt.
+- **`resume`** lets the held queue go on, and tries a failed prompt again.
 
 Only the button and Escape stop a reply, and only the button resumes: Enter never does either. The second click of a double click on Send does not stop the reply it started.
 
@@ -124,33 +133,18 @@ A draft that has to wait keeps its action, and `reason` says for what.
 
 ### Sending
 
-`send(message, { id, signal })` starts a turn. It is called for a draft and for each queued prompt when its turn comes.
+`send(message, { id, signal, delivery })` starts a turn with OpenCode's `queue` delivery (or the `steer` delivery you choose in `steer`). It is called for a draft and for each queued prompt when its turn comes.
 
-- Resolve once the host has the prompt. A reply that starts to stream says so too, so you can return `sendMessage`, which resolves only when the reply ends.
+- Resolve once the host has the prompt, such as when `sessions.prompt` admits it. A reply that starts to stream says so too.
 - Reject when it is safe to try again. The prompt stays in the box with the reason, or in the queue as failed.
 - `signal` is aborted when the user stops before the host has the prompt. If `send` then rejects, the prompt returns to the box or the queue without an error. If it resolves, the prompt counts as sent.
 - `id` stays the same for each attempt at a queued prompt, so the server can recognise a repeat.
 
-A failed run is not a failed send. TanStack AI keeps its prompt in the transcript, so offer Retry there with `reload()`.
+A failed step is not a failed send. OpenCode ends the execution and leaves the assistant message's `error` for the transcript; the next prompt can go out, and Retry in the transcript can send it again.
 
 ### Questions and approvals
 
-A reply that asks something ends its run and waits in `interrupts`. Show the requests with [`useComposerRequest`](#requests), which puts them in place of the input. What the user writes before one appears is queued, as TanStack AI takes no new prompt until every question is answered.
-
-Pass `answer` while the question can be answered in the user's own words, and the draft goes to it instead:
-
-```tsx
-const question = chat.interrupts.find(takesText);
-
-const session = useComposerSession({
-  chat,
-  queue,
-  send,
-  answer: question
-    ? (message) => question.resolveInterrupt({ text: message.text })
-    : undefined,
-});
-```
+OpenCode sends permission requests (`Permission.Request`, replied with `once`, `always` or `reject`) and forms (`Form.Info`, replied with an answer record) as separate pending records, carried in `chat.permissions` and `chat.forms`. Show one in place of the input with [`useComposerRequest`](#requests), an [Approval](/docs/blocks/approval) for a permission and a [Questionnaire](/docs/components/questionnaire) for a form. While they are open the phase is `asking` and a written draft is queued instead of interrupting the waiting turn. Reply through the OpenCode client (`permissions.reply`, `forms.reply` or `forms.cancel`); the pending record clears when its event arrives.
 
 ### A button of your own
 
@@ -160,7 +154,6 @@ const session = useComposerSession({
 const labels = {
   send: "Send",
   queue: "Queue",
-  answer: "Answer",
   stop: "Stop",
   resume: "Resume",
 };
@@ -218,7 +211,7 @@ const queue = createComposerQueue<ComposerMessage<unknown>>();
 
 For custom queue controls, call `useComposerQueueActions({ stash, readUploads, onEdit, shortcuts })` inside the root. It follows the session’s queue unless you pass a `queue`. Keep it mounted even with no `items` so Arrow Up and Mod+Enter work. Check `canEdit(item)` and `editable` before calling `edit(item)`. Pass each row’s key events to `onItemKeyDown(item.id, event)` for reordering and removal. The hook also exposes `move`, `remove`, `retry`, `resume` and `now`.
 
-TanStack AI has a queue of its own, which empties when a reply is stopped or fails. The session sends only when the chat is free, so that queue stays unused and no prompt is lost.
+OpenCode's inbox has its own `queue` and `steer` deliveries. The session sends only when the chat is idle, so its local queue waits behind the running turn and no prompt is lost.
 
 Without a chat client, `useComposerQueue(queue, { ready, send })` sends the next prompt whenever `ready` is true.
 
@@ -297,7 +290,7 @@ Pass `attachments={{ largePaste: { minLength: 2000 } }}` to attach a long paste 
 
 Pass the host's references, such as images earlier in the chat, as `context`. They are offered in `@` suggestions, and the draft may mention them; a host reference is sent with `result: null`. Pass `attached` for references that belong to the draft only while the host shows them, such as the image open in a lightbox. Their chips lead the draft and follow the list: one replaced in the list is swapped in place. They go with a send, but stay out of Undo and stored drafts, and alone they do not make a draft sendable. Deleting one keeps it out until the host passes a different list.
 
-`composerContentParts(message)` turns a message into TanStack AI content parts: the Markdown as a text part, then a part for each upload whose result is a content source, keyed by the upload's id. Use `fileContentSource` as the upload handler to inline files, or pass `source` to map other results and host references. For custom previews, `useComposerResolver(resolve)` resolves attachments and delegates other scopes to your lookup. Use `referenceView` for custom editor node views.
+`composerPrompt(message)` turns a message into OpenCode's prompt input: `{ text, files }`, with the Markdown as `text` and one `files` entry per upload whose result is a URI string, a `{ uri }` file entry, or inline bytes. Use `fileDataUri` as the `upload` handler to inline a file as a `data:` URI, or pass `source` to map other results and host references to `{ uri, description?, source?, mention? }` entries. For custom previews, `useComposerResolver(resolve)` resolves attachments and delegates other scopes to your lookup. Use `referenceView` for custom editor node views.
 
 ## Plugins
 

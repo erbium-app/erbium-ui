@@ -1,6 +1,7 @@
 import { useComposerSession } from "@erbium-ui/react/composer";
 import type { ComposerMessage } from "@erbium-ui/react/composer";
 import { prefersReducedMotion } from "@erbium-ui/react/reduced-motion";
+import type { SessionStatus } from "@erbium-ui/react/streaming-response";
 import {
   createLightboxHandle,
   Lightbox,
@@ -10,8 +11,6 @@ import {
   useActiveLightbox,
 } from "@erbium/ui/blocks/lightbox";
 import { readMotion } from "@erbium/ui/lib/motion";
-import { EventType } from "@tanstack/ai";
-import { fetchServerSentEvents, useChat } from "@tanstack/ai-react";
 import {
   Outlet,
   useParams,
@@ -21,11 +20,11 @@ import {
 import { Schema } from "effect";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 
-import { agentTools } from "@/chat/tools";
-import { newChatDraft, useChatDraft } from "@/components/chat-drafts";
+import { useOpenCodeChat } from "@/chat/client";
+import { newChatDraft, useDraft } from "@/components/chat-drafts";
 import { settleChat, startChat } from "@/components/chat-list";
 import { queueOf } from "@/components/chat-queue";
-import { useChatStash } from "@/components/chat-stash";
+import { useStash } from "@/components/chat-stash";
 import {
   Composer,
   ComposerPanel,
@@ -41,9 +40,7 @@ import {
   Transcript,
 } from "@/components/transcript";
 
-const connection = fetchServerSentEvents("/api/chat", {
-  cancelUrl: "/api/chat/cancel",
-});
+const idleStatus: SessionStatus = { type: "idle" };
 
 const useGlide = (docked: boolean) => {
   const ref = useRef<HTMLDivElement>(null);
@@ -99,8 +96,7 @@ const ChatSurface = ({
 }: ChatSurfaceProps) => {
   const router = useRouter();
   const queue = useMemo(() => queueOf(threadId), [threadId]);
-  const stash = useChatStash(threadId, draftKey);
-  const pending = useRef<(() => void) | null>(null);
+  const stash = useStash(threadId, draftKey);
   const mounted = useRef(true);
   const [unsent, setUnsent] = useState(false);
 
@@ -112,86 +108,72 @@ const ChatSurface = ({
     };
   }, []);
 
-  const chat = useChat({
-    connection,
-    threadId,
-    onChunk: (chunk) => {
-      if (chunk.type === EventType.RUN_STARTED && chunk.threadId === threadId) {
-        pending.current?.();
-      }
-    },
+  const chat = useOpenCodeChat({
     onFinish: () => {
       void router.invalidate();
     },
-    forwardedProps: { workspaceSlug },
-    persistence: true,
-    tools: agentTools,
+    threadId,
+    workspaceSlug,
   });
 
   const {
+    activeRun,
+    chat: composerChat,
+    error: runError,
+    isHydrating,
     messages,
     reload,
     sendMessage,
-    setMessages,
     status,
-    error: runError,
-    isHydrating,
-    isLoading,
   } = chat;
 
   const empty = draft && messages.length === 0;
   const { ref, capture } = useGlide(!empty);
 
-  const catchingUp = (isHydrating || isLoading) && status === "ready";
+  const catchingUp =
+    (isHydrating || activeRun !== null) && status.type === "idle";
 
-  const settledStatus = unsent && status === "error" ? "ready" : status;
-  const shownStatus = catchingUp ? "submitted" : settledStatus;
+  const settledStatus = unsent ? idleStatus : status;
 
-  const send = async (prompt: ComposerMessage<unknown>) => {
-    // oxlint-disable-next-line promise/avoid-new -- bridge the run-start callback on ES2023, which lacks Promise.withResolvers.
-    const receipt = new Promise<void>((resolve) => {
-      pending.current = resolve;
-    });
+  const shownStatus: SessionStatus = catchingUp
+    ? { type: "busy" }
+    : settledStatus;
 
-    await Promise.race([
-      receipt,
-      sendMessage(toPrompt(prompt)).then(() => {
-        throw new Error(
-          "Send unconfirmed. Check the conversation before retrying."
-        );
-      }),
-    ]).finally(() => {
-      pending.current = null;
-    });
+  const send = async (prompt: ComposerMessage<unknown>, id: string) => {
+    await sendMessage({ id, prompt: toPrompt(prompt) });
   };
 
-  const sendNext = async (prompt: ComposerMessage<unknown>) => {
+  const sendNext = async (
+    prompt: ComposerMessage<unknown>,
+    { id }: { id: string }
+  ) => {
     setUnsent(false);
 
     try {
-      await send(prompt);
+      await send(prompt, id);
     } catch (error) {
       if (mounted.current) {
         setUnsent(true);
-        setMessages([...messages]);
       }
 
       throw error;
     }
   };
 
-  const sendFirst = async (prompt: ComposerMessage<unknown>) => {
+  const sendFirst = async (
+    prompt: ComposerMessage<unknown>,
+    { id }: { id: string }
+  ) => {
     const { __TSR_key: place } = router.history.location.state;
     onSend();
     startChat(workspaceSlug, threadId);
     capture();
 
     try {
-      await send(prompt);
+      await send(prompt, id);
     } catch (error) {
       if (mounted.current) {
         capture();
-        setMessages([]);
       } else {
         await router.invalidate();
       }
@@ -216,7 +198,7 @@ const ChatSurface = ({
 
   const session = useComposerSession({
     queue,
-    chat: { ...chat, isHydrating: !draft && isHydrating },
+    chat: { ...composerChat, isHydrating: !draft && isHydrating },
     holdQueue: draft,
     send: draft ? sendFirst : sendNext,
     steer: async (prompt: ComposerMessage<unknown>, { id }) =>
@@ -226,7 +208,7 @@ const ChatSurface = ({
   const images = useMemo(
     () =>
       messages.flatMap((message) =>
-        message.role === "assistant" ? generatedImagesOf(message.parts) : []
+        message.type === "assistant" ? generatedImagesOf(message.content) : []
       ),
     [messages]
   );
@@ -243,7 +225,7 @@ const ChatSurface = ({
 
   const resolve = useMemo(() => resolveImages(images), [images]);
   const history = useMemo(() => sentDrafts(messages), [messages]);
-  const { restoreDraft, onDraftChange } = useChatDraft(draftKey);
+  const { restoreDraft, onDraftChange } = useDraft(draftKey);
 
   return (
     <Lightbox handle={gallery}>
@@ -273,7 +255,7 @@ const ChatSurface = ({
             threadId={threadId}
             messages={messages}
             status={shownStatus}
-            error={unsent ? undefined : runError?.message}
+            error={unsent ? undefined : runError}
             onRetry={() => {
               void reload();
             }}

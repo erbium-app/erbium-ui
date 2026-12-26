@@ -1,6 +1,6 @@
 ---
 title: "States"
-description: "Submitted, streaming, ready and failed responses."
+description: "Idle, busy, retrying, reconnecting and failed responses."
 ---
 
-A failed response keeps the text that arrived.
+A failed response keeps the text that arrived. A retry or reconnecting state shows what is happening while the reply waits.

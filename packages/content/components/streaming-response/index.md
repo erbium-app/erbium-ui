@@ -1,20 +1,33 @@
 ---
 title: "Streaming Response"
-description: "A model's reply as it streams in: Markdown, highlighted code, waiting and error states, and your own UI."
+description: "A model's reply as it streams in: Markdown, highlighted code, waiting, retry and error states, and your own UI."
 ---
 
 ## Usage
 
-Import from `@erbium/ui/blocks/streaming-response`. Your AI client reads the stream, and `StreamingResponse` shows it. With TanStack AI's `useChat`:
+Import from `@erbium/ui/blocks/streaming-response`. Your OpenCode client reads the session's events with the shared reducer, and `StreamingResponse` shows the reply's text, status and error:
 
 ```tsx
-const { messages, status, error } = useChat({ connection, threadId });
-const reply = messages.at(-1);
-const text = reply?.parts
-  .map((part) => (part.type === "text" ? part.content : ""))
-  .join("");
+import {
+  assistantText,
+  isResponseBusy,
+  reduceSessionEvents,
+} from "@erbium-ui/react/streaming-response";
 
-return <StreamingResponse text={text} status={status} error={error?.message} />;
+const session = reduceSessionEvents(events);
+const reply = session.messages.findLast(
+  (message) => message.type === "assistant"
+);
+const text = reply?.type === "assistant" ? assistantText(reply) : "";
+
+return (
+  <StreamingResponse
+    text={text}
+    status={session.status}
+    connection={session.connection}
+    error={reply?.type === "assistant" ? reply.error : undefined}
+  />
+);
 ```
 
 The Markdown is rendered by [Pierre's Words](https://diffs.com) (`@pierre/words`), which parses only the unfinished end of the response on each update, closes syntax that is still open, and highlights code while it arrives. Words is in beta; its API may still change. Code uses the same Vitesse light and dark colors as [Code Block](/docs/blocks/code-block).
@@ -40,23 +53,22 @@ Text wraps plainly, both while a reply streams and after it ends, so no line mov
 
 ## Status
 
-`StreamingResponse` does not read streams. Any source of text works: pass all of the text received so far as `text`, with a `status`. The statuses are TanStack AI's chat status, so `useChat`'s `status` passes straight through. They and their checks come from the [unstyled streaming response](/docs/react/streaming-response).
+`StreamingResponse` does not read streams. Any source of text works: pass all of the text received so far as `text`, with OpenCode's session `status`, optional `connection`, and `error` from the assistant message's `SessionError.Error`. `status` defaults to `{ type: "idle" }` and `connection` to `"connected"`, so a saved message needs only `text`.
 
 | `status` | Meaning | Shows |
 | --- | --- | --- |
-| `submitted` | Waiting for the first text. | Waiting state |
-| `streaming` | Text is arriving. | Markdown with a caret, or the waiting state until there is text |
-| `ready` | Nothing is in flight. The text is final, or was stopped. | Markdown and actions |
-| `error` | The request failed. | Markdown, error, actions |
+| `{ type: "idle" }` | Nothing is running. The text is final, or was stopped. | Markdown and actions |
+| `{ type: "busy" }` | The reply is arriving. | Markdown with a caret, or the waiting state until there is text |
+| `{ type: "retry", attempt, message, next }` | The session waits to retry a failed step. | The waiting state with the attempt, or Markdown when text already arrived |
 
-`ready` is the default, so a saved message needs only `text`.
+`connection: "reconnecting"` shows `Reconnecting…` while waiting. `error` is independent of status: pass OpenCode's structured error (or your own node) and `StreamingResponseError` shows it, keeping any text that arrived. The checks and types come from the [unstyled streaming response](/docs/react/streaming-response).
 
 ## Composition
 
 Without children, `StreamingResponse` renders the waiting state, the content and the error. Pass parts to change one or to add actions.
 
 ```tsx
-<StreamingResponse text={text} status={status} error={error?.message}>
+<StreamingResponse text={text} status={status} error={reply.error}>
   <StreamingResponsePending>Searching the files…</StreamingResponsePending>
   <StreamingResponseContent />
   <StreamingResponseError />
@@ -68,13 +80,13 @@ Without children, `StreamingResponse` renders the waiting state, the content and
 
 | Part | Renders |
 | --- | --- |
-| `StreamingResponse` | The response, with `data-status`. |
-| `StreamingResponsePending` | A marker while there is nothing to read yet. `indicator` replaces its [Matrix](/docs/blocks/matrix). |
+| `StreamingResponse` | The response, with `data-status` and `data-connection`. |
+| `StreamingResponsePending` | A marker while there is nothing to read yet. It says `Retrying (attempt n)…` for a retry, `Reconnecting…` while reconnecting, and `Thinking…` otherwise. `indicator` replaces its [Matrix](/docs/blocks/matrix). |
 | `StreamingResponseContent` | The Markdown. Takes the props of Words' `Markdown` component. |
-| `StreamingResponseError` | An alert with `error`, when `status` is `error`. |
-| `StreamingResponseActions` | Your controls. They hold their place and appear once the response is `ready` or in `error`. |
+| `StreamingResponseError` | An alert with `error` or your children, whenever an error is given. |
+| `StreamingResponseActions` | Your controls. They hold their place and appear once the session is idle or settled. |
 
-`useStreamingResponse()` returns `text`, `status` and `error` for your own parts.
+`useStreamingResponse()` returns `text`, `status`, `connection` and `error` for your own parts.
 
 ## Your own UI in a response
 
@@ -112,25 +124,20 @@ The renderer loads with the first response, and the text shows as plain source u
 
 ## Testing and demos
 
-Stream a reply without a model by scripting it with [`@shadcn/helpers`](https://www.npmjs.com/package/@shadcn/helpers). Its `transport()` is a TanStack AI connection, so `useChat` returns the same `status` and `messages` as it does for a server. The examples on this page run this way.
+The examples script OpenCode v2 events and fold them with the same reducer a live client uses, so `status`, `text` and reasoning behave as they do against an OpenCode server. A scripted reply is a list of events such as `session.text.started`, `session.text.delta`, `session.text.ended`, `session.step.ended` and `session.status`:
 
 ```tsx
-import { createChat } from "@shadcn/helpers/tanstack-ai";
+const state = reduceSessionEvents(events);
 
-const script = createChat()
-  .user("How should I name endpoints?")
-  .assistant(({ writer }) => {
-    writer.reasoning("Name them after the resource.");
-    writer.text("Name them after the **resource**.");
-  });
-
-const { messages, status } = useChat({
-  connection: script.transport({ delayMs: 24 }),
-  threadId,
-});
+<StreamingResponse
+  text={assistantText(state.messages.findLast(isAssistant))}
+  status={state.status}
+  connection={state.connection}
+  error={reply?.error}
+/>;
 ```
 
-The transport answers each user message with the next scripted reply, whatever was typed. `sleep(ms)` between turns or inside a reply sets how long the "model" waits.
+The showcase's `src/opencode-script.ts` builds these scripts and plays them through `applySessionEvent` one at a time, so live playback and replaying the whole list match.
 
 ## Safety
 

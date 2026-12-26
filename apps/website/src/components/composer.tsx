@@ -1,20 +1,20 @@
+/* oxlint-disable anti-slop/no-runtime-typeof, eslint/prefer-named-capture-group -- upload results and data URIs are parsed at this attachment boundary. */
 import {
-  composerContentParts,
+  composerPrompt,
   createComposerDraft,
-  fileContentSource,
+  fileDataUri,
   useComposerActions,
   useComposerAttachments,
   useComposerAvailability,
   useComposerTypingFocus,
 } from "@erbium-ui/react/composer";
 import type {
-  ComposerUpload,
-  ComposerContentPart,
   ComposerDraft,
   ComposerMessage,
   ComposerPlugin,
   ComposerSession,
   ComposerStash,
+  ComposerUpload,
 } from "@erbium-ui/react/composer";
 import type { EditorReference } from "@erbium-ui/react/editor/reference";
 import { Composer as PromptComposer } from "@erbium/ui/blocks/composer";
@@ -23,7 +23,7 @@ import { Button } from "@erbium/ui/components/button";
 import { Form, useAppForm } from "@erbium/ui/components/form";
 import { Textarea } from "@erbium/ui/components/textarea";
 import { useEditorInstance } from "@erbium/ui/editor/editor";
-import { Option, Schema } from "effect";
+import { Schema } from "effect";
 import {
   createContext,
   use,
@@ -70,27 +70,22 @@ const ComposerValues = Schema.toStandardSchemaV1(
   Schema.Struct({ prompt: Prompt })
 );
 
-const decodeSource = Schema.decodeUnknownOption(
-  Schema.Struct({
-    mimeType: Schema.String,
-    type: Schema.Literal("data"),
-    value: Schema.String,
-  })
-);
-
 export const promptScope = "prompt";
 
 const attachments = {
   accept: "image/*,.txt,.md,.markdown",
   maxSize: 4_000_000,
-  upload: fileContentSource,
+  upload: fileDataUri,
   target: "page" as const,
   largePaste: { minLength: 4000 },
 };
 
 export interface PromptMessage {
-  content: ComposerContentPart[];
+  files?:
+    | readonly { description?: string; name?: string; uri: string }[]
+    | undefined;
   metadata: { draft: ComposerDraft };
+  text: string;
 }
 
 type Snapshot = ComposerMessage<unknown>;
@@ -106,10 +101,13 @@ const promptText = ({ markdown, attachments: sent }: Snapshot) =>
     .join("\n\n");
 
 export const toPrompt = (message: Snapshot): PromptMessage => ({
-  content: composerContentParts({
-    ...message,
-    markdown: promptText(message),
-  }),
+  ...composerPrompt(
+    { ...message, markdown: promptText(message) },
+    (attachment) =>
+      typeof attachment.result === "string"
+        ? { description: attachment.id, uri: attachment.result }
+        : null
+  ),
   metadata: { draft: createComposerDraft(message.document) },
 });
 
@@ -131,28 +129,34 @@ export const steerPrompt = async (
         })
       );
 
+const dataUri = /^data:(?<mime>[^;]+);base64,(?<value>.*)$/u;
+
 const readUploads = ({ attachments: sent }: Snapshot): ComposerUpload[] =>
   sent.flatMap(({ id, label, result }) => {
-    const source = Option.getOrNull(decodeSource(result));
+    if (typeof result !== "string") {
+      return [];
+    }
 
-    return source
-      ? [
-          {
-            file: new File(
-              [
-                Uint8Array.from(
-                  atob(source.value),
-                  (byte) => byte.codePointAt(0) ?? 0
-                ),
-              ],
-              label,
-              { type: source.mimeType }
-            ),
-            id,
-            result,
-          },
-        ]
-      : [];
+    const match = dataUri.exec(result);
+
+    if (match === null) {
+      return [];
+    }
+
+    const mimeType = match.groups?.mime ?? "application/octet-stream";
+    const value = match.groups?.value ?? "";
+
+    return [
+      {
+        file: new File(
+          [Uint8Array.from(atob(value), (byte) => byte.codePointAt(0) ?? 0)],
+          label,
+          { type: mimeType }
+        ),
+        id,
+        result,
+      },
+    ];
   });
 
 const describePrompt = (message: Snapshot) =>

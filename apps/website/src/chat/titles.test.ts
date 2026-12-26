@@ -1,4 +1,3 @@
-import { EventType } from "@tanstack/ai";
 import { Effect } from "effect";
 import { HttpRouter } from "effect/http";
 import { describe, expect, it } from "vite-plus/test";
@@ -13,7 +12,7 @@ const { handler } = HttpRouter.toWebHandler(websiteApi, {
   disableLogger: true,
 });
 
-// What `joinRun` reads in the browser: the run's log, from its first event.
+// What the sidebar reads in the browser: the title's log, from its first event.
 const readLog = async (chatId: string) => {
   const response = await handler(
     new Request(
@@ -30,8 +29,8 @@ const events = (log: string) =>
       // SAFETY: each data line of the log is one event the run wrote.
       // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- read by the assertions below.
       JSON.parse(match.groups?.data ?? "") as {
-        type: EventType;
         delta?: string;
+        type: "title.completed" | "title.delta";
       }
   );
 
@@ -46,7 +45,7 @@ describe(startTitle, () => {
     expect(findChat(id)?.title).toBe("");
 
     const deltas = events(await readLog(id)).flatMap((event) =>
-      event.type === EventType.TEXT_MESSAGE_CONTENT ? [event.delta] : []
+      event.type === "title.delta" ? [event.delta] : []
     );
 
     expect(deltas.length).toBeGreaterThan(1);

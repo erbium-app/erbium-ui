@@ -95,7 +95,7 @@ const keep = (threadId: string) => {
  * The prompt set aside in one chat, stored under `chat`. When that changes under a mounted
  * composer, as when a new chat gets its URL, it goes along.
  */
-export const useChatStash = (threadId: string, chat: string) => {
+export const useStash = (threadId: string, chat: string) => {
   const { stash, storeUnder } = useMemo(() => keep(threadId), [threadId]);
 
   // The composer reads the stash as it subscribes, which is after this.

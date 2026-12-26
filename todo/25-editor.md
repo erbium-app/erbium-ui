@@ -84,7 +84,7 @@ The [website composer](../apps/website/src/components/composer.tsx) already supp
 - [ ] Compare Markdown copy with structured submission. Repeated mentions must preserve their positions in the outgoing parts while the manifest resolves a resource once. Refuse an inaccessible resource before dispatch.
 
 - [ ] Complete the [remaining integration checks](./26-composer.md#editor-work-in-commit-order) before extracting a block. Verify both chat routes, simultaneous editors, navigation and late responses.
-- [ ] Follow the [later composer backlog](./26-composer.md#later-composer-backlog) for attachments, mentions, commands, scoped drafts, project selection and the TanStack AI adapter.
+- [ ] Follow the [later composer backlog](./26-composer.md#later-composer-backlog) for attachments, mentions, commands, scoped drafts, project selection and the OpenCode adapter.
 
 ## 4. Persistence and retrieval
 

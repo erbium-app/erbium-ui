@@ -1,60 +1,63 @@
-import { isResponseBusy } from "@erbium/core/streaming-response";
-import type { ResponseStatus } from "@erbium/core/streaming-response";
+import { isResponseBusy } from "@erbium/core/opencode";
+import type {
+  ConnectionStatus,
+  FormInfo,
+  PermissionRequest,
+  SessionStatus,
+} from "@erbium/core/opencode";
 
 /**
- * What the chat is doing, as far as the composer is concerned. The names are TanStack AI's
- * statuses, with two it reports apart from them.
+ * What the chat is doing, as far as the composer is concerned, in OpenCode's words.
  *
  * - `loading`: the transcript is on its way, so nothing can be sent yet.
- * - `ready`: nothing runs. A reply that finished or was stopped ends here.
- * - `submitted`: a reply was asked for, and nothing has arrived.
- * - `streaming`: the reply is arriving, or a run was joined again after a reload.
- * - `asking`: the reply waits for the reader, such as for an answer or an approval.
- * - `error`: the last reply failed. The next prompt can go out.
+ * - `idle`: nothing runs. A reply that finished, was interrupted or failed ends here.
+ * - `busy`: the session is working, or waiting to retry a failed step.
+ * - `asking`: the session waits for a permission reply or a form answer.
  */
-type ComposerPhase = "loading" | ResponseStatus | "asking";
+type ComposerPhase = "loading" | "idle" | "busy" | "asking";
 
-/** The part of a chat client the composer reads. What `useChat` from TanStack AI returns fits. */
+/**
+ * The part of an OpenCode session the composer reads: its live status, the permissions and forms
+ * it waits on, and the call that interrupts it. Pass these straight from an OpenCode client.
+ */
 interface ComposerChat {
-  status: ResponseStatus;
-  /** A run is going, also one that was joined before its status says so. */
-  isLoading?: boolean;
+  /** OpenCode's `session.status` event status. */
+  status: SessionStatus;
+  /** Pending permission requests (`permission.asked`, cleared by `permission.replied`). */
+  permissions?: readonly PermissionRequest[];
+  /** Pending forms (`form.created`, cleared by `form.replied` or `form.cancelled`). */
+  forms?: readonly FormInfo[];
+  /** The client connection status, such as `reconnecting`. */
+  connection?: ConnectionStatus;
   /** The transcript is still being rebuilt. */
   isHydrating?: boolean;
-  /** The questions and approvals the reply waits for. */
-  interrupts?: readonly object[];
-  /** Ends the reply. Without it, the composer never offers Stop. */
+  /** Interrupts the turn, such as `sessions.interrupt`. Without it, Stop is not offered. */
   stop?: () => void;
 }
 
 /**
- * Reads the phase from the chat. A run that is going comes first: while answers are on their way
- * the client still lists their questions, though the reply no longer waits for the reader.
+ * Reads the phase from the session. A pending request comes first: while a permission or form is
+ * open the prompt queues a draft instead of sending it into the waiting turn.
  */
 const composerPhase = ({
   status,
-  isLoading = false,
+  permissions = [],
+  forms = [],
   isHydrating = false,
-  interrupts = [],
 }: ComposerChat): ComposerPhase => {
   if (isHydrating) {
     return "loading";
   }
 
-  if (isResponseBusy(status)) {
-    return status;
+  if (permissions.length > 0 || forms.length > 0) {
+    return "asking";
   }
 
-  if (isLoading) {
-    return "streaming";
-  }
-
-  return interrupts.length > 0 ? "asking" : status;
+  return isResponseBusy(status) ? "busy" : "idle";
 };
 
-/** Whether a reply runs, so a prompt cannot start a turn of its own. */
-const isComposerPhaseBusy = (phase: ComposerPhase) =>
-  phase === "submitted" || phase === "streaming";
+/** Whether a turn runs, so a prompt cannot start one of its own. */
+const isComposerPhaseBusy = (phase: ComposerPhase) => phase === "busy";
 
 /** Why the draft itself cannot go anywhere now. */
 type ComposerBlocker =
@@ -73,14 +76,13 @@ type ComposerAvailability = "ready" | ComposerBlocker;
  * What the submit button does.
  *
  * - `send`: starts a turn with the draft.
- * - `queue`: keeps the draft for after the reply.
- * - `answer`: gives the draft to the question the reply waits on.
- * - `stop`: ends the reply, and holds the queue.
+ * - `queue`: keeps the draft for after the reply, as an OpenCode `queue` delivery.
+ * - `stop`: interrupts the turn, and holds the queue.
  * - `resume`: lets the held queue go on.
  */
-type ComposerActionName = "send" | "queue" | "answer" | "stop" | "resume";
+type ComposerActionName = "send" | "queue" | "stop" | "resume";
 
-/** How a prompt can go ahead of the queue: into the running reply, or in place of it. */
+/** How a prompt can go ahead of the queue: into the running turn, or in place of it. */
 type ComposerShortcutAction = "steer" | "interrupt";
 
 /** What the decision needs to know of the chat. */
@@ -92,7 +94,6 @@ interface ComposerSessionState {
   readonly inLine: boolean;
   readonly canQueue: boolean;
   readonly canStop: boolean;
-  readonly canAnswer: boolean;
 }
 
 /** Why the action cannot run now: the draft, or a chat that cannot take one yet. */
@@ -129,13 +130,13 @@ const decideComposerAction = (
     return { action: "send", reason: blocker };
   }
 
-  const { phase, held, inLine, canQueue, canStop, canAnswer } = session;
+  const { phase, held, inLine, canQueue, canStop } = session;
 
   if (phase === "loading") {
     return { action: "send", reason: "loading" };
   }
 
-  if (isComposerPhaseBusy(phase)) {
+  if (phase === "busy") {
     if (canQueue && written) {
       return { action: "queue", reason: blocker };
     }
@@ -146,10 +147,6 @@ const decideComposerAction = (
   }
 
   if (phase === "asking") {
-    if (canAnswer) {
-      return { action: "answer", reason: blocker };
-    }
-
     return canQueue && written
       ? { action: "queue", reason: blocker }
       : { action: "send", reason: blocker ?? "replying" };

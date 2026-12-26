@@ -69,7 +69,9 @@ const Changes = () => (
 );
 
 export default function ComposerSessionExample() {
-  const { requests, ask, renderRequest } = useExampleRequests();
+  const { forms, permissions, requests, ask, renderRequest } =
+    useExampleRequests();
+
   const { chat, send, steer } = useSimulatedChat();
 
   const queue = useMemo(
@@ -81,8 +83,8 @@ export default function ComposerSessionExample() {
     queue,
     send,
     steer,
-    // TanStack AI reports them as the chat's `interrupts`. What is written meanwhile is queued.
-    chat: { ...chat, interrupts: requests },
+    // OpenCode reports permissions and forms as separate records. What is written meanwhile is queued.
+    chat: { ...chat, forms, permissions },
   });
 
   return (

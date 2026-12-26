@@ -158,6 +158,7 @@ const Toolbar = ({
 
 const statusLabels = {
   sending: "Sending",
+  loading: "Loading the chat",
   replying: "Replying",
   asking: "Waiting for your answer",
 };
@@ -176,10 +177,12 @@ const Status = ({
 
   if (state.kind === "submitting") {
     current = text.sending;
-  } else if (phase === "submitted" || phase === "streaming") {
+  } else if (phase === "busy") {
     current = text.replying;
   } else if (phase === "asking") {
     current = text.asking;
+  } else if (phase === "loading") {
+    current = text.loading;
   }
 
   return (

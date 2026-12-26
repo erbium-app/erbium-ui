@@ -77,7 +77,7 @@ const moveDraft = (from: string, to: string) => {
  * Stores a chat's draft as it is typed and gives it back when the chat opens. Pass both to the
  * composer. When `chat` changes under a mounted composer, the draft goes with it.
  */
-export const useChatDraft = (chat: string) => {
+export const useDraft = (chat: string) => {
   const save = useDebouncer(writeDraft, { wait: 300 });
   const stored = useRef(chat);
 

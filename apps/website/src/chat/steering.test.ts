@@ -1,4 +1,4 @@
-import { EventType } from "@tanstack/ai";
+/* oxlint-disable sonarjs/shorthand-property-grouping -- the request body mirrors OpenCode prompt fields in order. */
 import { Schema } from "effect";
 import { HttpRouter } from "effect/http";
 import { describe, expect, it } from "vite-plus/test";
@@ -18,16 +18,31 @@ const post = async (path: string, body: typeof Schema.Json.Type) =>
     })
   );
 
-const run = async (threadId: string, content: string) =>
-  await post("/api/chat", {
+const start = async (threadId: string, content: string) => {
+  const runId = crypto.randomUUID();
+
+  const response = await post("/api/chat", {
+    id: "prompt",
+    prompt: { text: content },
+    runId,
     threadId,
-    context: [],
-    forwardedProps: { workspaceSlug: "atlas" },
-    messages: [{ content, id: "prompt", role: "user" }],
-    runId: crypto.randomUUID(),
-    state: {},
-    tools: [],
+    workspaceSlug: "atlas",
   });
+
+  expect(response.ok).toBeTruthy();
+
+  return runId;
+};
+
+const log = async (runId: string) => {
+  const response = await handler(
+    new Request(
+      `http://site.test/api/chat?runId=${encodeURIComponent(runId)}&offset=0`
+    )
+  );
+
+  return await response.text();
+};
 
 const steer = async (threadId: string, id: string, text: string) => {
   const response = await post("/api/chat/steer", { id, text, threadId });
@@ -36,9 +51,11 @@ const steer = async (threadId: string, id: string, text: string) => {
 };
 
 const Saved = Schema.Struct({
-  messages: Schema.Array(
-    Schema.Struct({ id: Schema.String, role: Schema.String })
-  ),
+  state: Schema.Struct({
+    messages: Schema.Array(
+      Schema.Struct({ id: Schema.String, type: Schema.String })
+    ),
+  }),
 });
 
 const saved = async (threadId: string) => {
@@ -46,30 +63,34 @@ const saved = async (threadId: string) => {
     new Request(`http://site.test/api/chat?threadId=${threadId}`)
   );
 
-  const { messages } = Schema.decodeUnknownSync(Saved)(await response.json());
+  const { state } = Schema.decodeUnknownSync(Saved)(await response.json());
 
-  return messages.map(({ id, role }) => (role === "user" ? id : role));
+  return state.messages
+    .filter(({ type }) => type !== "idle")
+    .map(({ id, type }) => (type === "user" ? id : "assistant"));
 };
 
 describe("steering a run", () => {
   it("joins between two steps, for the open page and the saved chat alike", async () => {
     const threadId = crypto.randomUUID();
-    const reply = await run(threadId, "Explain the router");
+    const runId = await start(threadId, "Explain the router");
     const taken = steer(threadId, "steered", "Use short sentences");
     const again = steer(threadId, "steered", "Use short sentences");
-    const log = await reply.text();
 
     await expect(Promise.all([taken, again])).resolves.toStrictEqual([
       true,
       true,
     ]);
 
-    const start = `"messageId":"steered"`;
+    const events = await log(runId);
 
-    expect(log.split(start)).toHaveLength(4);
-    // After the tools answered, before the reply that quotes it.
-    expect(log.indexOf(start)).toBeGreaterThan(
-      log.lastIndexOf(EventType.TOOL_CALL_RESULT)
+    expect(events).toContain('"inboxID":"steered"');
+    // Between the tool step and the step that writes the reply.
+    expect(events.indexOf('"inboxID":"steered"')).toBeGreaterThan(
+      events.indexOf('"type":"session.tool.success"')
+    );
+    expect(events.indexOf('"inboxID":"steered"')).toBeLessThan(
+      events.indexOf(`"assistantMessageID":"msg_${runId}_step2"`)
     );
     await expect(saved(threadId)).resolves.toStrictEqual([
       "prompt",
@@ -84,14 +105,19 @@ describe("steering a run", () => {
 
     await expect(steer(threadId, "early", "Hello")).resolves.toBeFalsy();
 
-    const reply = await run(threadId, "Explain the router");
+    const runId = await start(threadId, "Explain the router");
+
+    const response = await handler(
+      new Request(
+        `http://site.test/api/chat?runId=${encodeURIComponent(runId)}&offset=0`
+      )
+    );
+
     let late: Promise<boolean> | undefined;
     const decoder = new TextDecoder();
 
-    for await (const chunk of reply.body ?? []) {
-      if (
-        decoder.decode(chunk, { stream: true }).includes("TEXT_MESSAGE_CONTENT")
-      ) {
+    for await (const chunk of response.body ?? []) {
+      if (decoder.decode(chunk, { stream: true }).includes("session.text")) {
         late ??= steer(threadId, "late", "Too late");
       }
     }

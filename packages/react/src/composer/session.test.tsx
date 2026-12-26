@@ -101,7 +101,7 @@ const setup = async (
     const session = useComposerSession<Message>({
       queue,
       send,
-      chat: { status: "ready", stop, ...chat },
+      chat: { status: { type: "idle" }, stop, ...chat },
       ...options,
     });
 
@@ -158,17 +158,17 @@ describe(useComposerSession, () => {
     expect(action()).toBe("send");
 
     await click("send");
-    await chat({ status: "submitted" });
 
-    // On its way: the draft stays until the host has it, and can be called back.
-    expect([action(), text()]).toStrictEqual(["stop", "written"]);
+    // On its way: the draft stays until the host has it.
+    expect([action(), text()]).toStrictEqual(["send", "written"]);
 
     await settle(() => sent[0]?.take());
+    await chat({ status: { type: "busy" } });
 
     expect([action(), text()]).toStrictEqual(["stop", ""]);
 
     await click("stop");
-    await chat({ status: "ready" });
+    await chat({ status: { type: "idle" } });
 
     expect(stop).toHaveBeenCalledOnce();
     expect(action()).toBe("send");
@@ -178,30 +178,10 @@ describe(useComposerSession, () => {
     const { chat, click, text } = await setup();
     await click("Write");
     await click("send");
-    await chat({ status: "submitted" });
-    await chat({ status: "streaming" });
+    await chat({ status: { type: "busy" } });
 
     expect(text()).toBe("");
     expect(submission()).toBe("idle");
-  });
-
-  it("gives a prompt back without an error when it is stopped on its way", async () => {
-    const { chat, click, sent, text } = await setup();
-    await click("Write");
-    await click("send");
-    await chat({ status: "submitted" });
-    await click("stop");
-
-    expect(sent[0]?.signal.aborted).toBeTruthy();
-
-    await settle(() => sent[0]?.refuse("Aborted"));
-    await chat({ status: "ready" });
-
-    expect([action(), text(), submission()]).toStrictEqual([
-      "send",
-      "written",
-      "idle",
-    ]);
   });
 
   it("keeps a refused prompt and says why", async () => {
@@ -215,7 +195,7 @@ describe(useComposerSession, () => {
 
   it("queues during a reply, keeps Stop beside it, and sends in turn", async () => {
     const { chat, click, press, sent, waiting } = await setup({
-      status: "streaming",
+      status: { type: "busy" },
     });
 
     expect(screen.queryByRole("button", { name: "also stop" })).toBeNull();
@@ -229,7 +209,7 @@ describe(useComposerSession, () => {
 
     expect([waiting(), sent.length]).toStrictEqual([["written:waiting"], 0]);
 
-    await chat({ status: "ready" });
+    await chat({ status: { type: "idle" } });
 
     expect(sent.map(({ text }) => text)).toStrictEqual(["written"]);
   });
@@ -253,7 +233,7 @@ describe(useComposerSession, () => {
       </Composer.Root>
     );
 
-    const { rerender } = render(<Host status="ready" />);
+    const { rerender } = render(<Host status={{ type: "idle" }} />);
     await screen.findByRole("textbox");
     const button = screen.getByText("Stop");
 
@@ -262,18 +242,21 @@ describe(useComposerSession, () => {
       [true, ""]
     );
 
-    rerender(<Host status="streaming" />);
+    rerender(<Host status={{ type: "busy" }} />);
 
     expect(screen.getByRole("button", { name: "Stop" })).toBe(button);
     expect(button.dataset.hidden).toBeUndefined();
   });
 
   it("holds the queue after Stop, until it is resumed", async () => {
-    const { chat, click, sent, waiting } = await setup({ status: "streaming" });
+    const { chat, click, sent, waiting } = await setup({
+      status: { type: "busy" },
+    });
+
     await click("Write");
     await click("queue");
     await click("stop");
-    await chat({ status: "ready" });
+    await chat({ status: { type: "idle" } });
 
     expect(sent).toStrictEqual([]);
     expect(action()).toBe("resume");
@@ -283,39 +266,21 @@ describe(useComposerSession, () => {
     expect(waiting()).toStrictEqual(["written:sending"]);
   });
 
-  it("puts a queued prompt back in line when it is stopped on its way", async () => {
+  it("retries a refused queued prompt from the resume button", async () => {
     const { chat, click, sent, waiting } = await setup({
-      status: "streaming",
+      status: { type: "busy" },
     });
 
     await click("Write");
     await click("queue");
-    await chat({ status: "ready" });
-    await chat({ status: "submitted" });
-    await click("stop");
-    await settle(() => sent[0]?.refuse("Aborted"));
-    await chat({ status: "ready" });
+    await chat({ status: { type: "idle" } });
 
-    expect(waiting()).toStrictEqual(["written:waiting"]);
     expect(sent).toHaveLength(1);
-    expect(action()).toBe("resume");
-  });
 
-  it("holds the queue after a failed reply, and retries a refused prompt", async () => {
-    const { chat, click, sent, waiting } = await setup({
-      status: "streaming",
-    });
-
-    await click("Write");
-    await click("queue");
-    await chat({ status: "error" });
-
-    expect(sent).toStrictEqual([]);
-
-    await click("resume");
     await settle(() => sent[0]?.refuse("Offline"));
 
     expect(waiting()).toStrictEqual(["written:failed"]);
+    expect(action()).toBe("resume");
 
     await click("resume");
 
@@ -323,7 +288,7 @@ describe(useComposerSession, () => {
   });
 
   it("stops with Escape, and never with Enter or a double click", async () => {
-    const { click, press, stop } = await setup({ status: "streaming" });
+    const { click, press, stop } = await setup({ status: { type: "busy" } });
     await press("Enter");
     await click("stop", { detail: 2 });
 
@@ -340,7 +305,10 @@ describe(useComposerSession, () => {
       .mockResolvedValueOnce(true)
       .mockResolvedValueOnce(false);
 
-    const { click, waiting } = await setup({ status: "streaming" }, { steer });
+    const { click, waiting } = await setup(
+      { status: { type: "busy" } },
+      { steer }
+    );
 
     expect(sentNow()).toBe("steer");
 
@@ -357,7 +325,7 @@ describe(useComposerSession, () => {
 
   it("interrupts a reply that cannot be steered, and sends next", async () => {
     const { chat, click, sent, stop } = await setup({
-      status: "streaming",
+      status: { type: "busy" },
     });
 
     expect(sentNow()).toBe("interrupt");
@@ -367,40 +335,34 @@ describe(useComposerSession, () => {
 
     expect(stop).toHaveBeenCalledOnce();
 
-    await chat({ status: "ready" });
+    await chat({ status: { type: "idle" } });
 
     expect(sent.map(({ text }) => text)).toStrictEqual(["written"]);
   });
 
-  it("keeps what is written during a question for after its answer", async () => {
-    const { chat, click, sent, waiting } = await setup({ interrupts: [{}] });
+  it("keeps what is written during a permission request for after it is answered", async () => {
+    const { chat, click, sent, waiting } = await setup({
+      permissions: [
+        { action: "bash", id: "per_1", resources: [], sessionID: "ses_1" },
+      ],
+    });
+
     await click("Write");
     await click("queue");
 
     expect(waiting()).toStrictEqual(["written:waiting"]);
     expect(sent).toStrictEqual([]);
 
-    await chat({ interrupts: [{}], status: "streaming" });
-    await chat({ status: "ready" });
+    await chat({
+      permissions: [
+        { action: "bash", id: "per_1", resources: [], sessionID: "ses_1" },
+      ],
+      status: { type: "busy" },
+    });
+    await chat({ permissions: [], status: { type: "busy" } });
+    await chat({ status: { type: "idle" } });
 
     expect(sent).toHaveLength(1);
-  });
-
-  it("answers a question that takes text with the draft", async () => {
-    const answer = vi.fn<NonNullable<Options["answer"]>>();
-
-    const { click, sent, text, waiting } = await setup(
-      { interrupts: [{}] },
-      { answer }
-    );
-
-    await click("Write");
-    await click("answer");
-
-    expect(
-      answer.mock.calls.map(([message]) => message.markdown)
-    ).toStrictEqual(["written"]);
-    expect([text(), sent.length, waiting().length]).toStrictEqual(["", 0, 0]);
   });
 
   it("sends nothing while the transcript loads", async () => {
@@ -415,13 +377,13 @@ describe(useComposerSession, () => {
 
   it("holds queued prompts while the host asks, and never sends around them", async () => {
     const { chat, click, sent, waiting } = await setup(
-      { status: "streaming" },
+      { status: { type: "busy" } },
       { holdQueue: true }
     );
 
     await click("Write");
     await click("queue");
-    await chat({ status: "ready" });
+    await chat({ status: { type: "idle" } });
     await click("Write");
     await click("queue");
 

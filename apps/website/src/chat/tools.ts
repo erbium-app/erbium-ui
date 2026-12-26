@@ -1,31 +1,15 @@
-import { toolDefinition } from "@tanstack/ai";
-import * as AI from "@tanstack/ai-effect";
-import type { UIMessage } from "@tanstack/ai-react";
+import type {
+  PromptFileAttachment,
+  SessionMessageInfo,
+} from "@erbium-ui/react/streaming-response";
 import { Schema } from "effect";
 
 /*
- * The agent's tools as both sides see them. The server runs them (`agent.server.ts`); the page
- * passes the same definitions to `useChat`, which types each tool call's `name`, `input` and
- * `output` from them. A definition without an implementation never runs in the browser.
+ * The schemas the scripted agent and transcript share: the inputs its tools take and the images
+ * its image tool draws. Tool calls themselves are OpenCode assistant content entries.
  */
 
-export const listFilesDefinition = toolDefinition({
-  description: "List the files in the workspace.",
-  inputSchema: AI.toolSchema(Schema.Struct({})),
-  name: "list_files",
-  outputSchema: AI.toolSchema(
-    Schema.Struct({ paths: Schema.Array(Schema.String) })
-  ),
-});
-
 export const ReadFileInput = Schema.Struct({ path: Schema.String });
-
-export const readFileDefinition = toolDefinition({
-  description: "Read a file in the workspace.",
-  inputSchema: AI.toolSchema(ReadFileInput),
-  name: "read_file",
-  outputSchema: AI.toolSchema(Schema.Struct({ content: Schema.String })),
-});
 
 export const GenerateImageInput = Schema.Struct({ prompt: Schema.String });
 
@@ -37,20 +21,13 @@ export const GeneratedImage = Schema.Struct({
   width: Schema.Number,
 });
 
-export const generateImageDefinition = toolDefinition({
-  description: "Generate images from a prompt.",
-  inputSchema: AI.toolSchema(GenerateImageInput),
-  name: "generate_image",
-  outputSchema: AI.toolSchema(
-    Schema.Struct({ images: Schema.Array(GeneratedImage) })
-  ),
-});
+/** A message in a chat with the agent, as OpenCode stores it. */
+export type AgentMessage = SessionMessageInfo;
 
-export const agentTools = [
-  listFilesDefinition,
-  readFileDefinition,
-  generateImageDefinition,
-] as const;
-
-/** A message in a chat with the agent, its tool calls typed by `agentTools`. */
-export type AgentMessage = UIMessage<typeof agentTools>;
+/** A prompt's words and files, as the run's first inbox item carries them. */
+export interface AgentPrompt {
+  readonly files?: readonly PromptFileAttachment[];
+  // oxlint-disable-next-line anti-slop/no-unsafe-dictionary-type -- prompt metadata is open JSON carried through OpenCode's inbox payload.
+  readonly metadata?: Readonly<Record<string, unknown>>;
+  readonly text: string;
+}

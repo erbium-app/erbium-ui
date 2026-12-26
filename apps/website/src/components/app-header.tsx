@@ -2,14 +2,14 @@ import { AppShellBreadcrumbs } from "@erbium/ui/blocks/app-shell";
 import { Breadcrumb } from "@erbium/ui/components/breadcrumb";
 import { useParams } from "@tanstack/react-router";
 
-import { useChatTitle } from "@/components/chat-list";
+import { useTitle } from "@/components/chat-list";
 import type { ListedChat } from "@/components/chat-list";
 import { ChatTitle } from "@/components/chat-title";
 
 const noAncestors = [] as const;
 
 const ChatCrumb = ({ chat }: { chat: ListedChat }) => {
-  const title = useChatTitle(chat);
+  const title = useTitle(chat);
 
   return title === "" ? (
     <div className="min-w-0 flex-1">

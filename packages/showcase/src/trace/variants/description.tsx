@@ -21,7 +21,7 @@ export default function TraceDescriptionExample() {
         <TraceDescription>14s</TraceDescription>
       </TraceLine>
       <TraceLine>
-        <TraceTitle>Searched for useChat</TraceTitle>
+        <TraceTitle>Searched for useComposerSession</TraceTitle>
         <TraceDescription>8 results</TraceDescription>
       </TraceLine>
     </Trace>

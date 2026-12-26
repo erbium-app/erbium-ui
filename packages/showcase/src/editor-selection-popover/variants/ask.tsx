@@ -8,6 +8,7 @@ import {
   SelectionPopover,
   useSelectionPopover,
 } from "@erbium-ui/react/selection-popover";
+import { isResponseBusy } from "@erbium-ui/react/streaming-response";
 import { searchInputClassName } from "@erbium/ui/classes/menu-search";
 import { Button } from "@erbium/ui/components/button";
 import { Icon } from "@erbium/ui/components/icon";
@@ -131,7 +132,7 @@ const Prompt = () => {
   } | null>(null);
 
   const { text: draft, status, start } = useSimulatedReply();
-  const loading = status === "submitted" || status === "streaming";
+  const loading = isResponseBusy(status);
 
   const run = (instruction: string) => {
     input.current?.focus();

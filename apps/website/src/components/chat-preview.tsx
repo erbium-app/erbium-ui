@@ -32,7 +32,7 @@ const isSavedThread = (
 
 /*
  * Each version of a chat's saved transcript, fetched once, so hovering a chat again shows it at
- * once. The request is where `useChat` loads a chat, without joining a run still going. It never
+ * once. The request loads a chat's transcript, without joining a run still going. It never
  * rejects: a failure resolves to the message the card shows.
  */
 const threads = new Map<string, Promise<Thread>>();
@@ -76,7 +76,7 @@ const Turns = ({ thread }: { thread: Promise<Thread> }) => {
   return (
     <TranscriptTurns
       messages={messages}
-      status="ready"
+      status={{ type: "idle" }}
       targets={false}
       actions={false}
     />

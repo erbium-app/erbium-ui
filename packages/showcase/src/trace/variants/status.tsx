@@ -1,6 +1,7 @@
 import { Matrix } from "@erbium/ui/blocks/matrix";
 import {
   Trace,
+  TraceDescription,
   TraceIcon,
   TraceLine,
   TraceTitle,
@@ -9,23 +10,27 @@ import {
 export default function TraceStatusExample() {
   return (
     <Trace className="max-w-sm">
-      <TraceLine>
+      <TraceLine status="completed">
         <TraceTitle>Ran pnpm install</TraceTitle>
       </TraceLine>
       <TraceLine status="error">
         <TraceTitle>Failed to run pnpm lint</TraceTitle>
       </TraceLine>
-      <TraceLine status="input-complete">
+      <TraceLine status="running">
         <TraceIcon>
           <Matrix motion="columns" />
         </TraceIcon>
         <TraceTitle>Running pnpm build</TraceTitle>
+        <TraceDescription>12s</TraceDescription>
       </TraceLine>
-      <TraceLine status="awaiting-input">
+      <TraceLine status="streaming">
         <TraceIcon>
-          <Matrix motion="bubble" />
+          <Matrix motion="scan" />
         </TraceIcon>
-        <TraceTitle>Run pnpm test</TraceTitle>
+        <TraceTitle>Preparing read</TraceTitle>
+        <TraceDescription className="font-mono">
+          {'{"path":"src/'}
+        </TraceDescription>
       </TraceLine>
     </Trace>
   );

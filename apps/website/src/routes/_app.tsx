@@ -36,7 +36,7 @@ import {
 import { useEffect } from "react";
 
 import { AppHeader } from "@/components/app-header";
-import { useChatTitle, useSidebarChats } from "@/components/chat-list";
+import { useTitle, useSidebarChats } from "@/components/chat-list";
 import type { SidebarChat } from "@/components/chat-list";
 import { ChatPreview } from "@/components/chat-preview";
 import { ChatTitle } from "@/components/chat-title";
@@ -63,7 +63,7 @@ const ChatRow = ({
   workspaceSlug: string;
 }) => {
   const href = `/w/${workspaceSlug}/chats/${chat.id}`;
-  const title = useChatTitle(chat);
+  const title = useTitle(chat);
 
   return (
     <SidebarItem value={chat.id}>

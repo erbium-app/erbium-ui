@@ -215,8 +215,10 @@ export const registryRequest = async (root: string, override: string) => {
 
       try {
         headers.set(name, value);
-      } catch {
-        throw new Error("Invalid value for an authenticated registry header.");
+      } catch (error) {
+        throw new Error("Invalid value for an authenticated registry header.", {
+          cause: error,
+        });
       }
     }
   } else if (
@@ -232,8 +234,10 @@ export const registryRequest = async (root: string, override: string) => {
         "Authorization",
         `Bearer ${process.env.ERBIUM_REGISTRY_TOKEN}`
       );
-    } catch {
-      throw new Error("Invalid ERBIUM_REGISTRY_TOKEN value.");
+    } catch (error) {
+      throw new Error("Invalid ERBIUM_REGISTRY_TOKEN value.", {
+        cause: error,
+      });
     }
   }
 

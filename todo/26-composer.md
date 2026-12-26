@@ -2,14 +2,14 @@
 
 **Implementation checkpoint, 2026-12-15.** The [headless composer](../packages/react/src/composer/index.ts) and [styled block](../packages/ui/src/blocks/composer.tsx) now exist. See the [prompt example](../packages/showcase/src/composer/variants/overview.tsx) and [image draft](../packages/showcase/src/dropzone/variants/composer.tsx). The [website](../apps/website/src/components/composer.tsx) uses the headless draft, delivery, attachments, suggestions and reset through the styled block. The app supplies form validation and text-only transport.
 
-Drafts, recall, large pastes, typing anywhere and the [queue](../packages/react/src/composer/queue.ts) work in the library and on the website. So do the stash, steering, starter prompts and the [session](../packages/react/src/composer/use-session.ts), which reads `useChat` and decides what the submit button does ([rules](../packages/react/src/composer/action.ts), [docs](../packages/content/react/composer.md#session)). The library also has [requests](../packages/react/src/composer/use-request.ts), [Approval](../packages/ui/src/blocks/approval.tsx) and [Context Meter](../packages/ui/src/blocks/context-meter.tsx); the [agent](../packages/showcase/src/composer/variants/agent.tsx) and [session](../packages/showcase/src/composer/variants/session.tsx) examples show them with a simulated host. **Next for the library:** prove the compact reply and edit flows with the same controller. The phase table below describes the target, including unfinished work.
+Drafts, recall, large pastes, typing anywhere and the [queue](../packages/react/src/composer/queue.ts) work in the library and on the website. So do the stash, steering, starter prompts and the [session](../packages/react/src/composer/use-session.ts), which reads OpenCode session status, permissions and forms and decides what the submit button does ([rules](../packages/react/src/composer/action.ts), [docs](../packages/content/react/composer.md#session)). The library also has [requests](../packages/react/src/composer/use-request.ts), [Approval](../packages/ui/src/blocks/approval.tsx) and [Context Meter](../packages/ui/src/blocks/context-meter.tsx); the [agent](../packages/showcase/src/composer/variants/agent.tsx) and [session](../packages/showcase/src/composer/variants/session.tsx) examples show them with a simulated host. **Next for the library:** prove the compact reply and edit flows with the same controller. The phase table below describes the target, including unfinished work.
 
 - [x] Capture JSON only on submit, with scope, revision, typed host data and intent. Lock duplicate submissions. Reconcile receipts by operation ID. Reset Undo only on unchanged acceptance. Abort on scope teardown.
 - [x] Support Enter or modified Enter, cancellable ghost text, Tab acceptance, Escape dismissal, local and async grouped providers, and a typed plugin composition helper.
 - [x] Compose page drops, attachment cards, inline references, status and submit controls. Keep the upload transport in the host.
 - [ ] Recover missing files of a restored draft. Changing scope remounts the editor.
 - [ ] Add submenu navigation, and source prefetch. Queue and stash shortcuts can be remapped. Of the preset's, only the submit shortcut updates live; other preset extensions initialize on mount.
-- [ ] Prove permission checks, destination validation and TanStack AI projection with a fake host before wiring real services.
+- [ ] Prove permission checks, destination validation and OpenCode prompt projection (`composerPrompt`, `fileDataUri`) with a fake host before wiring real services.
 
 ## Composer surfaces
 
@@ -73,7 +73,7 @@ Local checkout `Packages/base-ui` at `03fb4c0c2`. The async Autocomplete demo un
 | `packages/react/src/editor` | Tiptap instance lifetime, schema, document, mapped selection, history, input order, suggestion interaction and clipboard conversion | Knows no chat, filesystem, provider, upload client, storage key or agent SDK. |
 | `@erbium-ui/react/composer` | Scoped draft identity, revisions, submission decisions and receipts. Optional parts handle resources, recall and queue ordering | Composes editor primitives. Exposes narrow selectors and transition callbacks. No second editor state tree. |
 | `packages/ui/src/blocks/composer.tsx` | Ready-to-use styled block with composable context, attachments, input, actions, status and submit regions | Uses Erbium controls and tokens, RTL, focus and reduced motion. No transport decisions in the block. |
-| Host application | Identity, permissions, project, branch, worktree, providers, prefetch, storage adapter, upload execution, speech and TanStack AI | Resolves IDs at send time. Owns the final allowed tools, request routing and acknowledgement. |
+| Host application | Identity, permissions, project, branch, worktree, providers, prefetch, storage adapter, upload execution, speech and OpenCode client/session | Resolves IDs at send time. Owns the final allowed tools, request routing and acknowledgement. |
 
 **Keep the working contracts.** [Editor.Root](../packages/react/src/editor/parts.tsx) already supports managed and externally owned instances. Keep `defaultValue` initial-only, `onDocumentChange(doc, details)` immutable and `useEditorInstance()` available for integration. Do not feed JSON back on each edit. Keep the existing [EditorCommand](../packages/react/src/editor/core.ts) synchronous and safe to probe. A capability check must never fetch, upload, run a plugin or send a message.
 
@@ -118,7 +118,7 @@ Done 2026-12-13. `@erbium-ui/react/editor/reference` stores `{ scope, id, kind, 
 The website tracks document changes while submission is pending. The fixture covers a single paragraph with formatted text around a reference.
 
 - [x] Project references in order with Markdown text parts and a deduplicated manifest. A fake host resolves each key to media and refuses unresolved or string-only sends.
-- [ ] Compare the preview with outgoing parts in an app. Keep attachments and quotes separate. Wire a real transport only through the TanStack AI adapter.
+- [ ] Compare the preview with outgoing parts in an app. Keep attachments and quotes separate. Wire a real transport only through OpenCode prompt input.
 - [ ] Track scope, draft generation, attachment changes and tool settings through delayed validation and receipt. Test navigation, rejected sends and Undo after successful submission. Use a fresh keyed history for a new draft.
 
 ## Foundation and delivery order
@@ -138,7 +138,7 @@ These are proposed responsibilities. Only promote an independent package entry w
 | P5 | **Context and command sources** using the editor menu. Add scoped search, prefetch, cancellation, submenus and approval boundaries. Compose model, permission, skill, context budget and execution destination pickers in UI. | Mention a file twice, add a host source, preview the ordered outgoing parts, then change project or sandbox. Reject stale or unauthorized items before dispatch. |
 | P6 | **Drag to reorder** the queue. Reuse [sorting work](./22-drag-and-drop.md). | Moving a prompt by pointer keeps the unsent draft. Handle concurrent changes by item ID and revision. |
 | P7 | **Questions and approvals from a real host.** `Composer.Requests` holds them while the reader types and keeps the draft. | Test expiry, reconnect and an answer given in another tab. Keep partial answers through a remount. |
-| P8 | **Session integration** in the app. Add the structured TanStack AI adapter, replay, transcript follow-ups and empty-to-docked layout. | Run the [acceptance scenario](#acceptance-scenario) on new and existing chats. Compare preview, submitted parts and replay. Verify exact-size loading states. |
+| P8 | **Session integration** in the app. Add the structured OpenCode session adapter, replay, transcript follow-ups and empty-to-docked layout. | Run the [acceptance scenario](#acceptance-scenario) on new and existing chats. Compare preview, submitted parts and replay. Verify exact-size loading states. |
 | Later | **Voice and media variants** through host adapters and typed draft settings. Keep storage transport independent. | Final dictation inserts once at a valid range. Changing model revalidates image and video settings. Plain text works without either variant. |
 
 ### Build or reuse first
@@ -314,10 +314,10 @@ Resolve application defaults, saved user preferences and per-surface overrides i
 
 ## Chat state and delivery
 
-The [session](../packages/content/react/composer.md#session) reads the phase from TanStack AI and derives the submit button's action from it, the queue and the draft. Open:
+The [session](../packages/content/react/composer.md#session) reads the phase from OpenCode session status, permissions and forms and derives the submit button's action from it, the queue and the draft. Open:
 
 - [ ] Show a stop that is still on its way to the server. The client's stop is immediate, and a durable run ends a little later.
-- [ ] Hold the queue and explain it while disconnected, from TanStack AI's `connectionStatus`. The host passes `holdQueue` today.
+- [ ] Hold the queue and explain it while disconnected, from OpenCode's `ConnectionStatus`. The host passes `holdQueue` today.
 - [ ] Follow a run started in another tab (`sessionGenerating`), which this client cannot stop.
 - [ ] Wire `interrupts` and `answer` in the website once its agent asks questions ([28](./28-agent-experience.md)).
 - [ ] For a new turn, validate nonempty content, supported attachment-only sends, pending uploads, final transcription, references, model compatibility and permissions before any dispatch. Recheck at queue drain. Reject stale events by scope and request ID. Never auto-send text typed while waiting.
@@ -367,7 +367,7 @@ The host owns keys, storage, Pacer and navigation. The website debounces writes 
 
 An attachment restores as its reference. Its upload is gone after a reload, so the card shows it as unavailable and Send stays blocked until the reader removes it, rather than dropping it silently. Restoring them needs their bytes in storage; the upload store can already `adopt` a known id and result.
 
-Rejected: a storage adapter prop (`draft={{ load, save, remove }}`), because flush timing, keys and deletion markers depend on the host's router and storage, so the library would either own them badly or need more options; a built-in debounce, which would add Pacer to `@erbium-ui/react` while the host already needs its own flush; an imperative `useComposerActions().restore`, which leaves every host to repeat the after-hydration and not-yet-edited checks; and reusing `onDocumentChange` with `onClear`, which hands hosts ProseMirror nodes, no version and no notion of an empty draft. TanStack AI's storage adapters persist transcripts, not drafts, and Base UI has nothing here.
+Rejected: a storage adapter prop (`draft={{ load, save, remove }}`), because flush timing, keys and deletion markers depend on the host's router and storage, so the library would either own them badly or need more options; a built-in debounce, which would add Pacer to `@erbium-ui/react` while the host already needs its own flush; an imperative `useComposerActions().restore`, which leaves every host to repeat the after-hydration and not-yet-edited checks; and reusing `onDocumentChange` with `onClear`, which hands hosts ProseMirror nodes, no version and no notion of an empty draft. Session clients persist transcripts, not drafts, and Base UI has nothing here.
 
 - [ ] Persist versioned editor JSON, safe context, durable attachment IDs, permitted settings and partial answers separately by identity. Restore after hydration only if the user has not already edited. Cancel stale writes, protect newer revisions across tabs and retain a deletion marker after accepted sends so old timers cannot resurrect drafts. Reconcile queued requests with the host separately.
 - [ ] Test typing then navigating before debounce, A → B → A, refresh, sign-out, private sessions, denied storage, stale schema, missing files and a late receipt for the previous page. Indicate unsaved work and provide recovery on failure. Never persist raw audio, temporary transcripts or privileged approvals.
@@ -408,7 +408,7 @@ Use these implementation details alongside the phases above.
 - [ ] Add opt-in localStorage after hydration. Key by user, workspace or space, project and chat or new-draft ID. Save versioned JSON, safe context and durable attachment IDs with Pacer. Flush on switch, protect newer generations across tabs and recover from quota, corruption and unknown versions. Do not store raw files, local paths without consent, tokens or secrets. Allow private spaces to disable persistence.
 - [ ] Keep prompt history, the stashed draft, pending requests and queued follow-ups separate from Undo. Preserve the unsent draft when browsing history. Limit recall to caret boundaries with no popup. Test queue edit, reorder, cancellation, rejection and Stop.
 - [ ] Add project, repository, branch, worktree, agent, model, effort and permission controls only when supplied by the host. Pin scope at dispatch. On retarget, revalidate references, invalidate stale results and require a decision about incompatible draft items. Never silently run against another checkout.
-- [ ] Use an app adapter for TanStack AI. Translate versioned parts on both new and existing chat paths and in replay. Correlate send, acceptance, streaming, Stop and failure by request ID. Retain the draft on ambiguous delivery and support idempotent retry. Keep streaming available alongside the next draft. Separate send, queue and steer policies.
+- [ ] Use an app adapter for OpenCode. Project prompts with `composerPrompt` and replay OpenCode events through the shared reducer on new and existing chat paths. Correlate send, acceptance, streaming, Stop and failure by request ID. Retain the draft on ambiguous delivery and support idempotent retry. Keep streaming available alongside the next draft. Separate send, queue and steer policies.
 - [ ] Reserve a voice control and a mapped insertion target. Keep partial transcripts transient. Commit final text as one undoable edit only if the original scope and range remain valid. Handle cancellation, permission denial and manual typing. Defer recording and transcription.
 - [ ] Evaluate intent-based recommendations only after local recent items work. Treat Jev as an unverified candidate until the exact product, data boundary, latency and cost are known. Allow opt-out, avoid shipping private draft text by default and require explicit acceptance. Recommendations never execute a plugin or submit.
 
