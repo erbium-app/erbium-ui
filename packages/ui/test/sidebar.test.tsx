@@ -1,25 +1,45 @@
-import { render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 
 // jsdom has neither media queries, which the sidebar's links read as they load, nor animations,
-// which the scroll area waits for.
-vi.hoisted(() => {
+// which the scroll area waits for. `breakpoint` stands in for the sidebar's mobile one.
+const breakpoint = vi.hoisted(() => {
   Object.assign(Element.prototype, { getAnimations: () => [] });
 
-  window.matchMedia = (media) => {
-    const query = new EventTarget();
+  const queries = new Set<EventTarget>();
+  let isMobile = false;
 
-    return Object.assign(query, {
+  window.matchMedia = (media) => {
+    const query = Object.assign(new EventTarget(), {
       media,
       matches: false,
       onchange: null,
       addListener: () => {},
       removeListener: () => {},
     });
+
+    Object.defineProperty(query, "matches", {
+      get: () => isMobile && media === "(width < 48rem)",
+    });
+
+    queries.add(query);
+
+    return query;
+  };
+
+  return {
+    resize: (to: "mobile" | "desktop") => {
+      isMobile = to === "mobile";
+
+      for (const query of queries) {
+        query.dispatchEvent(new Event("change"));
+      }
+    },
   };
 });
 
 const {
+  SidebarInset,
   SidebarItem,
   SidebarItemButton,
   SidebarItemLabel,
@@ -27,7 +47,12 @@ const {
   SidebarItemPreview,
   SidebarList,
   SidebarNav,
+  SidebarPanel,
+  SidebarRoot,
+  SidebarTrigger,
 } = await import("#components/sidebar");
+
+const { TooltipProvider } = await import("#components/tooltip");
 
 const viewportHeight = 400;
 const rowHeight = 32;
@@ -128,5 +153,88 @@ describe("SidebarItem", () => {
     expect(screen.getByRole("listitem")).toBe(item);
     expect(screen.getByRole("button", { name: "Chat" })).toBe(button);
     expect(button.hasAttribute("disabled")).toBeFalsy();
+  });
+});
+
+const renderFrame = (props: React.ComponentProps<typeof SidebarRoot> = {}) => {
+  const { container } = render(
+    <TooltipProvider>
+      <SidebarRoot {...props}>
+        <SidebarPanel variant="inset">Navigation</SidebarPanel>
+        <SidebarInset>
+          <SidebarTrigger />
+        </SidebarInset>
+      </SidebarRoot>
+    </TooltipProvider>
+  );
+
+  return (slot: string) =>
+    container.querySelector<HTMLElement | SVGElement>(`[data-slot=${slot}]`);
+};
+
+const resize = (to: "mobile" | "desktop") => {
+  act(() => {
+    breakpoint.resize(to);
+  });
+};
+
+describe("SidebarRoot", () => {
+  afterEach(() => {
+    breakpoint.resize("desktop");
+  });
+
+  // jsdom runs no transitions, so this reads what each part would transition. Its geometry must
+  // not be there: a breakpoint or a new viewport width would then play the open motion.
+  it("transitions the open state and never the geometry", () => {
+    const part = renderFrame();
+
+    const transitions = ["sidebar-gap", "sidebar-container", "sidebar-inset"]
+      .flatMap((slot) => [...(part(slot)?.classList ?? [])])
+      .filter((name) => /(?:^|:)transition(?:-|$)/u.test(name))
+      .filter((name) => !name.endsWith("transition-none!"));
+
+    expect(new Set(transitions)).toStrictEqual(
+      new Set([
+        "transition-[--sidebar-reveal]",
+        "peer-data-[collapsible=offcanvas]:transition-[--sidebar-reveal,box-shadow]",
+      ])
+    );
+  });
+
+  // The page reads its state from the panel before it. If a breakpoint took that away, a
+  // collapsed sidebar would look open on mobile and collapse again on the way back.
+  it.each([
+    ["expanded", true, ""],
+    ["collapsed", false, "offcanvas"],
+  ])(
+    "keeps the page beside a sidebar that is %s across the breakpoint",
+    (state, defaultOpen, collapsible) => {
+      const part = renderFrame({ defaultOpen });
+      const panel = part("sidebar");
+
+      for (const size of ["mobile", "desktop"] as const) {
+        resize(size);
+
+        expect(part("sidebar-container") === null).toBe(size === "mobile");
+        expect(part("sidebar")).toBe(panel);
+        expect(part("sidebar-inset")?.previousElementSibling).toBe(panel);
+        expect(panel?.dataset.state).toBe(state);
+        expect(panel?.dataset.collapsible).toBe(collapsible);
+      }
+    }
+  );
+
+  it("slides the trigger's icon on a click and replaces it at the breakpoint", () => {
+    const part = renderFrame();
+    const icon = part("sidebar-toggle-icon");
+
+    fireEvent.click(screen.getByRole("button", { name: /Toggle Sidebar/u }));
+
+    expect(part("sidebar-toggle-icon")).toBe(icon);
+    expect(icon?.dataset.state).toBe("closed");
+
+    resize("mobile");
+
+    expect(part("sidebar-toggle-icon")).not.toBe(icon);
   });
 });

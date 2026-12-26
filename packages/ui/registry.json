@@ -3436,6 +3436,11 @@
           "type": "registry:file"
         },
         {
+          "path": "src/styles/sidebar.css",
+          "target": "~/src/styles/sidebar.css",
+          "type": "registry:file"
+        },
+        {
           "path": "src/styles/sizing.css",
           "target": "~/src/styles/sizing.css",
           "type": "registry:file"

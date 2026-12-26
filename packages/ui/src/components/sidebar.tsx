@@ -312,7 +312,7 @@ const SidebarRoot = ({
           // Override a width with a class, e.g. `[--sidebar-width:20rem]`; `cn` keeps the last
           // one. `--sidebar-inset-gap` spaces an inset panel and the page from the viewport.
           className={cn(
-            "group/sidebar-wrapper flex min-h-svh w-full [--sidebar-drag-width:initial] [--sidebar-inset-gap:var(--space-related)] [--sidebar-width-icon:calc(var(--control-height-large)+2*var(--space-related))] [--sidebar-width:16rem] has-data-[variant=inset]:bg-sidebar data-resizing:cursor-ew-resize data-resizing:select-none",
+            "group/sidebar-wrapper flex min-h-svh w-full [--sidebar-drag-width:initial] [--sidebar-inset-gap:var(--space-related)] [--sidebar-width-icon:calc(var(--control-height-large)+2*var(--space-related))] [--sidebar-width:16rem] data-resizing:cursor-ew-resize data-resizing:select-none md:has-data-[variant=inset]:bg-sidebar",
             sidebarHeaderSizing,
             className
           )}
@@ -353,24 +353,50 @@ const SidebarSheetHotkey = ({ onClose }: { onClose: () => void }) => {
   return null;
 };
 
+// The gap, the panel and the page move by transitioning `--sidebar-reveal`, never their own
+// geometry; see sidebar.css. The overrides carry `!` to also beat the transition the page takes as
+// it collapses.
+const sidebarRevealClassName =
+  "transition-[--sidebar-reveal] duration-panel ease-ui-out group-data-resizing/sidebar-wrapper:transition-none! motion-reduce:transition-none!";
+
+// An icon panel narrows to its icons' column, and its place in the layout narrows with it.
+const sidebarIconWidthClassName =
+  "w-[calc(var(--sidebar-icon-width)+(var(--sidebar-rendered-width)-var(--sidebar-icon-width))*var(--sidebar-reveal))]";
+
 const sidebarGapVariants = cva(
-  "relative w-(--sidebar-rendered-width) bg-transparent transition-[width] duration-panel ease-ui-out group-data-resizing/sidebar-wrapper:transition-none group-data-[collapsible=offcanvas]/sidebar:w-0 group-data-[side=right]/sidebar:rotate-180 motion-reduce:transition-none",
+  cn(
+    "relative bg-transparent group-data-[side=right]/sidebar:rotate-180 group-data-[state=collapsed]/sidebar:[--sidebar-reveal:0]",
+    sidebarRevealClassName
+  ),
   {
     variants: {
-      variant: {
-        inset:
-          "group-data-[collapsible=icon]/sidebar:w-[calc(var(--control-height-large)+2*var(--sidebar-inset-gap))]",
-        sidebar:
-          "group-data-[collapsible=icon]/sidebar:w-(--sidebar-width-icon)",
+      collapsible: {
+        icon: sidebarIconWidthClassName,
+        none: "w-(--sidebar-rendered-width)",
+        offcanvas:
+          "w-[calc(var(--sidebar-rendered-width)*var(--sidebar-reveal))]",
       },
     },
   }
 );
 
 const sidebarContainerVariants = cva(
-  "fixed inset-y-0 z-10 hidden h-svh w-(--sidebar-rendered-width) transition-[left,right,width] duration-panel ease-ui-out group-data-resizing/sidebar-wrapper:transition-none data-[side=left]:left-0 data-[side=left]:group-data-[collapsible=offcanvas]/sidebar:-left-(--sidebar-rendered-width) data-[side=right]:right-0 data-[side=right]:group-data-[collapsible=offcanvas]/sidebar:-right-(--sidebar-rendered-width) motion-reduce:transition-none md:flex",
+  cn(
+    "fixed inset-y-0 z-10 hidden h-svh group-data-[state=collapsed]/sidebar:[--sidebar-reveal:0] md:flex",
+    sidebarRevealClassName
+  ),
   {
     variants: {
+      collapsible: {
+        icon: cn(
+          "data-[side=left]:left-0 data-[side=right]:right-0",
+          sidebarIconWidthClassName
+        ),
+        none: "w-(--sidebar-rendered-width) data-[side=left]:left-0 data-[side=right]:right-0",
+        // Slides out by its own width.
+        offcanvas:
+          "w-(--sidebar-rendered-width) data-[side=left]:left-[calc(var(--sidebar-rendered-width)*(var(--sidebar-reveal)-1))] data-[side=right]:right-[calc(var(--sidebar-rendered-width)*(var(--sidebar-reveal)-1))]",
+      },
       variant: {
         // The inset gap already spaces the panel from the viewport and the page, so its
         // sections add no inline padding of their own and rows line up with the page's edges.
@@ -378,10 +404,9 @@ const sidebarContainerVariants = cva(
         // shadow around a full-width control has the gap to draw in. It paints no background
         // there: the page's rim is a shadow just outside its box, under this panel, and the root
         // already fills the frame with the sidebar colour.
-        inset:
-          "group-data-[collapsible=icon]/sidebar:w-[calc(var(--control-height-large)+2*var(--sidebar-inset-gap))]",
+        inset: "",
         sidebar:
-          "group-data-[collapsible=icon]/sidebar:w-(--sidebar-width-icon) group-data-[side=left]/sidebar:*:data-[slot=sidebar-inner]:ltr:carve-end group-data-[side=right]/sidebar:*:data-[slot=sidebar-inner]:ltr:carve-start group-data-[side=left]/sidebar:*:data-[slot=sidebar-inner]:rtl:carve-start group-data-[side=right]/sidebar:*:data-[slot=sidebar-inner]:rtl:carve-end",
+          "group-data-[side=left]/sidebar:*:data-[slot=sidebar-inner]:ltr:carve-end group-data-[side=right]/sidebar:*:data-[slot=sidebar-inner]:ltr:carve-start group-data-[side=left]/sidebar:*:data-[slot=sidebar-inner]:rtl:carve-start group-data-[side=right]/sidebar:*:data-[slot=sidebar-inner]:rtl:carve-end",
       },
     },
   }
@@ -414,77 +439,88 @@ const SidebarPanel = ({
     register?.({ collapsible, side, variant });
   }, [collapsible, register, side, variant]);
 
-  if (isMobile) {
-    return (
-      <Sheet open={openMobile} onOpenChange={setOpenMobile}>
-        <SheetPanel
-          container={container}
-          dir={dir}
-          data-slot="sidebar"
-          data-mobile="true"
-          data-variant={variant}
-          className={cn(
-            "group/sidebar w-(--sidebar-width) bg-sidebar p-0 text-sidebar-foreground duration-ui-slow ease-ui-drawer [--sidebar-width:18rem]",
-            sidebarHeaderSizing
-          )}
-          showCloseButton={false}
-          side={side}
-        >
-          <SidebarSheetHotkey
-            onClose={() => {
-              setOpenMobile(false);
-            }}
-          />
-          <SheetHeader className="sr-only">
-            <SheetTitle>Sidebar</SheetTitle>
-            <SheetDescription>Displays the mobile sidebar.</SheetDescription>
-          </SheetHeader>
-          <div
-            data-slot="sidebar-inner"
-            className={cn(sidebarInnerClassName, "w-full flex-1")}
-          >
-            {children}
-          </div>
-        </SheetPanel>
-      </Sheet>
-    );
-  }
-
   return (
-    <div
-      className="group/sidebar peer hidden text-sidebar-foreground [--sidebar-rendered-width:var(--sidebar-drag-width,var(--sidebar-width))] md:block ltr:data-[side=right]:order-last rtl:data-[side=left]:order-last"
-      data-state={state}
-      data-collapsible={state === "collapsed" ? collapsible : ""}
-      data-variant={variant}
-      data-side={side}
-      data-slot="sidebar"
-    >
-      {/* Holds the panel's place in the layout, since the panel itself is fixed. `side` is
-          physical, so the placeholder moves to the side the panel is on in either direction. */}
+    <>
+      {/* Carries the panel's state for the page beside it. It stays on mobile, empty and hidden,
+          so a breakpoint changes how the page is laid out and never what state it is in. */}
       <div
-        data-slot="sidebar-gap"
-        className={sidebarGapVariants({ variant })}
-      />
-      <div
-        data-slot="sidebar-container"
-        data-side={side}
-        // While a drawer indents the page, the fixed panel stays at the top of the screen.
         className={cn(
-          sidebarContainerVariants({ variant }),
-          "top-(--drawer-indent-top,0px)",
-          className
+          "group/sidebar peer hidden text-sidebar-foreground [--sidebar-rendered-width:var(--sidebar-drag-width,var(--sidebar-width))] md:block ltr:data-[side=right]:order-last rtl:data-[side=left]:order-last",
+          variant === "inset"
+            ? "[--sidebar-icon-width:calc(var(--control-height-large)+2*var(--sidebar-inset-gap))]"
+            : "[--sidebar-icon-width:var(--sidebar-width-icon)]"
         )}
-        {...props}
-        data-sidebar-container=""
+        data-state={state}
+        data-collapsible={state === "collapsed" ? collapsible : ""}
+        data-variant={variant}
+        data-side={side}
+        data-slot="sidebar"
       >
-        <div
-          data-slot="sidebar-inner"
-          className={cn(sidebarInnerClassName, "size-full")}
-        >
-          {children}
-        </div>
+        {!isMobile && (
+          <>
+            {/* Holds the panel's place in the layout, since the panel itself is fixed. `side` is
+                physical, so the placeholder moves to the side the panel is on in either
+                direction. */}
+            <div
+              data-slot="sidebar-gap"
+              className={sidebarGapVariants({ collapsible })}
+            />
+            <div
+              data-slot="sidebar-container"
+              data-side={side}
+              // While a drawer indents the page, the fixed panel stays at the top of the screen.
+              className={cn(
+                sidebarContainerVariants({ collapsible, variant }),
+                "top-(--drawer-indent-top,0px)",
+                className
+              )}
+              {...props}
+              data-sidebar-container=""
+            >
+              <div
+                data-slot="sidebar-inner"
+                className={cn(sidebarInnerClassName, "size-full")}
+              >
+                {children}
+              </div>
+            </div>
+          </>
+        )}
       </div>
-    </div>
+      {isMobile && (
+        <Sheet open={openMobile} onOpenChange={setOpenMobile}>
+          <SheetPanel
+            container={container}
+            dir={dir}
+            data-slot="sidebar"
+            data-mobile="true"
+            data-variant={variant}
+            className={cn(
+              "group/sidebar w-(--sidebar-width) bg-sidebar p-0 text-sidebar-foreground duration-ui-slow ease-ui-drawer [--sidebar-width:18rem]",
+              sidebarHeaderSizing
+            )}
+            showCloseButton={false}
+            side={side}
+          >
+            <SidebarSheetHotkey
+              onClose={() => {
+                setOpenMobile(false);
+              }}
+            />
+            <SheetHeader className="sr-only">
+              <SheetTitle>Sidebar</SheetTitle>
+              <SheetDescription>Displays the mobile sidebar.</SheetDescription>
+            </SheetHeader>
+            <div
+              data-slot="sidebar-inner"
+              className={cn(sidebarInnerClassName, "w-full flex-1")}
+            >
+              {children}
+            </div>
+          </SheetPanel>
+        </Sheet>
+      )}
+    </>
   );
 };
 
@@ -570,7 +606,13 @@ const SidebarTrigger = ({
       }}
       {...props}
     >
-      <SidebarToggleIcon isOpen={isOpen} side={side} />
+      {/* The mobile sheet and the desktop panel open separately. Keyed by which one the trigger
+          controls, so a breakpoint shows the other's state instead of sliding to it. */}
+      <SidebarToggleIcon
+        key={isMobile ? "sheet" : "panel"}
+        isOpen={isOpen}
+        side={side}
+      />
       {children ?? <span className="sr-only">Toggle Sidebar</span>}
       <KbdHint hotkey={SIDEBAR_KEYBOARD_SHORTCUT} container={hotkeyContainer} />
     </Button>
@@ -932,10 +974,14 @@ const SidebarInset = ({
     <main
       data-slot="sidebar-inset"
       className={cn(
-        "relative flex min-h-0 w-full min-w-0 flex-1 flex-col overflow-clip transition-[margin,border-radius,box-shadow] duration-panel ease-ui-out group-data-resizing/sidebar-wrapper:transition-none motion-reduce:transition-none",
+        "relative flex min-h-0 w-full min-w-0 flex-1 flex-col overflow-clip",
+        sidebarRevealClassName,
         variant === "inset" ? "bg-surface-panel" : "bg-background",
-        "md:peer-data-[variant=inset]:m-(--sidebar-inset-gap) md:peer-data-[variant=inset]:rounded-xl md:peer-data-[variant=inset]:surface-panel md:peer-data-[variant=inset]:peer-data-[side=left]:ml-0 md:peer-data-[variant=inset]:peer-data-[side=right]:mr-0",
-        "md:peer-data-[variant=inset]:peer-data-[collapsible=offcanvas]:m-0 md:peer-data-[variant=inset]:peer-data-[collapsible=offcanvas]:rounded-none md:peer-data-[variant=inset]:peer-data-[collapsible=offcanvas]:shadow-none",
+        // oxlint-disable-next-line erbium-sizing/use-nested-radius -- The page's own radius, scaled as it opens; it nests in no rounded parent.
+        "md:peer-data-[variant=inset]:m-[calc(var(--sidebar-inset-gap)*var(--sidebar-reveal))] md:peer-data-[variant=inset]:rounded-[calc(var(--radius-xl)*var(--sidebar-reveal))] md:peer-data-[variant=inset]:surface-panel md:peer-data-[variant=inset]:peer-data-[side=left]:ml-0 md:peer-data-[variant=inset]:peer-data-[side=right]:mr-0",
+        // The elevation fades only on the way out. Opening, the page starts at the frame's edges,
+        // so the gap uncovers its shadow.
+        "peer-data-[collapsible=offcanvas]:transition-[--sidebar-reveal,box-shadow] peer-data-[collapsible=offcanvas]:[--sidebar-reveal:0] md:peer-data-[variant=inset]:peer-data-[collapsible=offcanvas]:shadow-none",
         className
       )}
       {...props}

@@ -1,0 +1,15 @@
+/*
+ * How far the sidebar is open, from 0 (collapsed) to 1. The gap, the panel and the page beside
+ * them each transition this number and nothing else, and compute their width, offset, margin and
+ * corners from it. So only opening and closing moves the frame: a breakpoint, a viewport unit or
+ * a new width changes what the number is multiplied by, and lands at once. A transition on those
+ * properties themselves would play for either cause.
+ *
+ * It does not inherit. The page holds the whole app, and an inherited number would restyle every
+ * element in it on each frame.
+ */
+@property --sidebar-reveal {
+  inherits: false;
+  initial-value: 1;
+  syntax: "<number>";
+}
