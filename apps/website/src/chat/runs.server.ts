@@ -300,6 +300,10 @@ export const hydrateChat = (threadId: string) => {
     : { activeRun: chat.active.runId, state: chat.active.base };
 };
 
+interface StreamControl {
+  stop?: () => void;
+}
+
 /** A run's events from an offset, then live until it ends, as Server-Sent Events. */
 export const followRun = (runId: string, after: number) => {
   const run = store.runs.get(runId);
@@ -308,7 +312,12 @@ export const followRun = (runId: string, after: number) => {
     return null;
   }
 
+  const stream: StreamControl = {};
+
   return new ReadableStream<Uint8Array>({
+    cancel() {
+      stream.stop?.();
+    },
     start(controller) {
       let sent = after;
       let closed = false;
@@ -317,33 +326,50 @@ export const followRun = (runId: string, after: number) => {
         run.listeners.delete(flush);
       };
 
-      const flush = () => {
-        while (sent < run.events.length) {
-          const event = run.events[sent];
-
-          if (event === undefined) {
-            break;
-          }
-
-          sent += 1;
-          controller.enqueue(
-            encoder.encode(
-              `id: ${String(sent)}\ndata: ${JSON.stringify(event)}\n\n`
-            )
-          );
+      const stop = () => {
+        if (closed) {
+          return;
         }
 
-        if (run.done && sent >= run.events.length && !closed) {
-          closed = true;
-          cleanup();
-          controller.close();
+        closed = true;
+        cleanup();
+      };
+
+      stream.stop = stop;
+
+      const flush = () => {
+        if (closed) {
+          return;
+        }
+
+        try {
+          while (sent < run.events.length) {
+            const event = run.events[sent];
+
+            if (event === undefined) {
+              break;
+            }
+
+            sent += 1;
+            controller.enqueue(
+              encoder.encode(
+                `id: ${String(sent)}\ndata: ${JSON.stringify(event)}\n\n`
+              )
+            );
+          }
+
+          if (run.done && sent >= run.events.length) {
+            stop();
+            controller.close();
+          }
+        } catch {
+          // The reader went away between enqueues; dropping it is harmless.
+          stop();
         }
       };
 
       run.listeners.add(flush);
       flush();
-
-      return cleanup;
     },
   });
 };

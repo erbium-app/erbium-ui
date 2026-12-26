@@ -161,6 +161,10 @@ export const startTitle = (chatId: string, prompt: string) =>
     void runTitle(chatId, prompt, run);
   });
 
+interface StreamControl {
+  stop?: () => void;
+}
+
 /** A title log from an offset, then live until it ends, as Server-Sent Events. */
 export const followTitle = (runId: string, after: number) => {
   const run = runs.get(runId);
@@ -169,31 +173,55 @@ export const followTitle = (runId: string, after: number) => {
     return null;
   }
 
+  const stream: StreamControl = {};
+
   return new ReadableStream<Uint8Array>({
+    cancel() {
+      stream.stop?.();
+    },
     start(controller) {
       let sent = after;
       let closed = false;
 
-      const flush = () => {
-        while (sent < run.events.length) {
-          const event = run.events[sent];
-
-          if (event === undefined) {
-            break;
-          }
-
-          sent += 1;
-          controller.enqueue(
-            encoder.encode(
-              `id: ${String(sent)}\ndata: ${JSON.stringify(event)}\n\n`
-            )
-          );
+      const stop = () => {
+        if (closed) {
+          return;
         }
 
-        if (run.done && sent >= run.events.length && !closed) {
-          closed = true;
-          run.listeners.delete(flush);
-          controller.close();
+        closed = true;
+        run.listeners.delete(flush);
+      };
+
+      stream.stop = stop;
+
+      const flush = () => {
+        if (closed) {
+          return;
+        }
+
+        try {
+          while (sent < run.events.length) {
+            const event = run.events[sent];
+
+            if (event === undefined) {
+              break;
+            }
+
+            sent += 1;
+            controller.enqueue(
+              encoder.encode(
+                `id: ${String(sent)}\ndata: ${JSON.stringify(event)}\n\n`
+              )
+            );
+          }
+
+          if (run.done && sent >= run.events.length) {
+            stop();
+            controller.close();
+          }
+        } catch {
+          // The reader went away between enqueues; dropping it is harmless.
+          stop();
         }
       };
 
