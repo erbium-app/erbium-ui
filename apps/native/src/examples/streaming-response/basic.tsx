@@ -1,6 +1,6 @@
 import { Button } from "@erbium/ui-native/components/button";
 import { StreamingResponse } from "@erbium/ui-native/components/streaming-response";
-import type { ResponseStatus } from "@erbium/ui-native/components/streaming-response";
+import type { SessionStatus } from "@erbium/ui-native/components/streaming-response";
 import * as React from "react";
 import { View } from "react-native";
 
@@ -16,8 +16,8 @@ Start in **Alfama** and take [tram 28](https://www.carris.pt) up the hill.
 
 const Example = () => {
   const [length, setLength] = React.useState(reply.length);
-  const [status, setStatus] = React.useState<ResponseStatus>("ready");
-  const isBusy = status !== "ready";
+  const [status, setStatus] = React.useState<SessionStatus>({ type: "idle" });
+  const isBusy = status.type !== "idle";
 
   React.useEffect(() => {
     if (!isBusy) {
@@ -26,10 +26,10 @@ const Example = () => {
 
     const timer = setTimeout(
       () => {
-        setStatus(length >= reply.length ? "ready" : "streaming");
+        setStatus(length >= reply.length ? { type: "idle" } : { type: "busy" });
         setLength((current) => Math.min(reply.length, current + 6));
       },
-      status === "submitted" ? 900 : 40
+      length === 0 ? 900 : 40
     );
 
     return () => {
@@ -45,7 +45,7 @@ const Example = () => {
         disabled={isBusy}
         onPress={() => {
           setLength(0);
-          setStatus("submitted");
+          setStatus({ type: "busy" });
         }}
         size="sm"
         variant="outline"

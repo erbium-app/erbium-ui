@@ -1,6 +1,6 @@
 import { Toolbar as ToolbarPrimitive } from "@base-ui/react/toolbar";
 import { isResponseBusy } from "@erbium-ui/react/streaming-response";
-import type { ResponseStatus } from "@erbium-ui/react/streaming-response";
+import type { SessionStatus } from "@erbium-ui/react/streaming-response";
 import * as React from "react";
 
 import { settledClassName } from "#classes/settled";
@@ -14,6 +14,8 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "./tooltip";
  * `bg-footer` with a carved top edge is for a footer attached to a card. It lines up with the
  * bubble's text: inset by the bubble's padding, flush where there is no bubble or a ghost one.
  */
+const idleStatus: SessionStatus = { type: "idle" };
+
 const messageEdgeClassName =
   "flex max-w-full min-w-0 items-center px-3 text-metadata font-medium text-muted-foreground group-has-data-[variant=ghost]/message:px-0 group-not-has-data-[slot=bubble]/message:px-0";
 
@@ -102,16 +104,16 @@ const MessageFooter = ({
  * The footer as a toolbar of actions on the message. The actions share one tab stop, and the
  * arrow keys move between them, so a long transcript doesn't add a stop per button.
  *
- * Pass the reply's `status`, as the chat client gives it: while the reply is `submitted` or
- * `streaming` the row holds its place, invisible and out of reach, and it fades in when the reply
- * is done, whether it finished, stopped or failed. Without a status the row is always shown.
+ * Pass OpenCode's session `status`: while it is `busy` or `retry` the row holds its place,
+ * invisible and out of reach, and it fades in when the session is idle, whether the reply
+ * finished, stopped or failed. Without a status the row is always shown.
  */
 const MessageActions = ({
   className,
-  status = "ready",
+  status = idleStatus,
   "aria-label": ariaLabel = "Message actions",
   ...props
-}: ToolbarPrimitive.Root.Props & { status?: ResponseStatus }) => {
+}: ToolbarPrimitive.Root.Props & { status?: SessionStatus }) => {
   const busy = isResponseBusy(status);
 
   return (

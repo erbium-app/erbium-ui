@@ -1,38 +1,65 @@
-import type { ModelMessage } from "@tanstack/ai";
-import * as AI from "@tanstack/ai-effect";
-import { FakeTextAdapter } from "@tanstack/ai/testing";
+/* oxlint-disable unicorn/no-array-method-this-argument, jsdoc/require-yields, eslint/func-style, eslint/no-await-in-loop, sonarjs/shorthand-property-grouping, anti-slop/no-unsafe-dictionary-type, anti-slop/no-chained-type-assertions, anti-slop/require-safety-comment-for-type-assertion, anti-slop/no-conditional-empty-object-spread, sonarjs/no-undefined-assignment, react-doctor/async-parallel, typescript/no-unsafe-type-assertion -- a scripted OpenCode turn yields events in order on timers, with JSON tool data and OpenCode envelopes. */
+import type {
+  OpenCodeEvent,
+  SessionInboxDelivery,
+  SessionMessageToolStateCompleted,
+} from "@erbium-ui/react/streaming-response";
 import { Effect } from "effect";
 
-import {
-  generateImageDefinition,
-  listFilesDefinition,
-  readFileDefinition,
-} from "./tools";
-import { Workspace } from "./workspace.server";
+import type { AgentPrompt } from "./tools";
+import { Workspace, WorkspaceLive } from "./workspace.server";
 
 /*
- * A stand-in agent, so the app runs end to end without a model or an API key. A scripted model
- * thinks, calls its tools and then answers in Markdown, streamed as a model would. The tools are
- * real Effect server tools: they read files through the `Workspace` service, which a Layer opens
- * for each run (`runs.server.ts`). To answer for real, replace `agentModel` with a
- * provider adapter such as `openaiText("…")`; the tools and the API stay as they are.
+ * A scripted OpenCode session, so the website runs end to end without a model or SDK. Each run
+ * emits the OpenCode v2 events a real session emits (`session.status`, `session.step.*`,
+ * `session.reasoning.*`, `session.tool.*`, `session.text.*`, `session.inbox.*`), and the client
+ * folds them with the same reducer that replays them after a reload. To run a real model, replace
+ * `scriptedRun` with an OpenCode client calling `sessions.prompt` and following `events.subscribe`.
  */
 
-export const listFiles = AI.serverTool(listFilesDefinition, () =>
-  Effect.gen(function* listWorkspace() {
-    const workspace = yield* Workspace;
+export interface ScriptedPrompt {
+  readonly delivery: SessionInboxDelivery;
+  readonly id: string;
+  readonly payload: AgentPrompt;
+}
 
-    return { paths: [...(yield* workspace.list)] };
-  })
-);
+export interface ScriptControl {
+  readonly signal: AbortSignal;
+  /** Takes the prompts steered before the next model call. */
+  readonly takeSteering: () => readonly ScriptedPrompt[];
+}
 
-export const readFile = AI.serverTool(readFileDefinition, ({ path }) =>
-  Effect.gen(function* readWorkspaceFile() {
-    const workspace = yield* Workspace;
+const model = { id: "workspace", providerID: "erbium" } as const;
 
-    return { content: yield* workspace.read(path) };
-  })
-);
+const tokens = {
+  cache: { read: 0, write: 0 },
+  input: 2400,
+  output: 180,
+  reasoning: 90,
+};
+
+const aborted = () => new DOMException("The run was stopped.", "AbortError");
+
+const pause = async (ms: number, signal: AbortSignal) => {
+  if (signal.aborted) {
+    throw aborted();
+  }
+
+  // oxlint-disable-next-line promise/avoid-new -- a timer settles the scripted pause.
+  await new Promise<void>((resolve, reject) => {
+    const timer = setTimeout(() => {
+      signal.removeEventListener("abort", stop);
+      resolve();
+    }, ms);
+
+    const stop = () => {
+      clearTimeout(timer);
+      reject(aborted());
+    };
+
+    signal.addEventListener("abort", stop, { once: true });
+  });
+};
 
 /** A small, stable number for a string, so a prompt always draws the same picture. */
 const hashOf = (text: string) => {
@@ -45,11 +72,8 @@ const hashOf = (text: string) => {
   return hash;
 };
 
-/*
- * A stand-in for an image model: a picture drawn from the prompt as SVG, so the chat shows real
- * generations without a provider. The same prompt draws the same picture.
- */
-const drawImage = (prompt: string, index: number) => {
+/* A stand-in for an image model: a picture drawn from the prompt as SVG. */
+export const drawImage = (prompt: string, index: number) => {
   const seed = hashOf(`${prompt}#${String(index)}`);
   const portrait = index % 2 === 1;
   const width = portrait ? 768 : 1024;
@@ -70,36 +94,18 @@ const drawImage = (prompt: string, index: number) => {
 
   return {
     alt: `Generated image ${String(index + 1)} for: ${prompt}`,
+    height,
     id: `image-${seed.toString(36)}`,
     src: `data:image/svg+xml,${encodeURIComponent(svg)}`,
-    height,
     width,
   };
 };
 
-// Long enough for the step to show that it is working.
-const generationTime = "1200 millis";
-
-export const generateImage = AI.serverTool(
-  generateImageDefinition,
-  ({ prompt }) =>
-    Effect.sleep(generationTime).pipe(
-      Effect.as({ images: [0, 1].map((index) => drawImage(prompt, index)) })
-    )
-);
-
-/** Whether a prompt asks for pictures, which the scripted model then generates. */
+/** Whether a prompt asks for pictures, which the scripted agent then generates. */
 const asksForImages = (prompt: string) =>
   /\b(?:image|images|picture|photo|draw|illustration|poster|generate)\b/iu.test(
     prompt
   );
-
-const textOf = ({ content }: ModelMessage) =>
-  Array.isArray(content)
-    ? content
-        .flatMap((part) => (part.type === "text" ? [part.content] : []))
-        .join("")
-    : (content ?? "");
 
 const draftReply = (prompt: string, turn: number) => `${
   turn === 1 ? "Here is a first pass" : "Building on that"
@@ -115,7 +121,7 @@ const draftReply = (prompt: string, turn: number) => `${
 
 \`\`\`ts
 // src/chat/runs.server.ts
-AI.chat({ adapter, messages, threadId, tools });
+const prompt = await sdk.sessions.prompt({ sessionID, text });
 \`\`\`
 
 | Part | Where it lives |
@@ -124,79 +130,325 @@ AI.chat({ adapter, messages, threadId, tools });
 | Agent | \`src/chat/agent.server.ts\` |
 | Runs | \`src/chat/runs.server.ts\` |
 
-This reply comes from the development agent. Replace \`agentModel\` with a provider adapter to answer for real.
+This reply comes from the development agent. Replace \`scriptedRun\` with a model to answer for real.
 `;
 
-/*
- * The scripted model, with a fixed id for each step that calls tools. A provider names the message
- * a tool call belongs to; without one, every reader makes up its own id, and a reader who rejoins a
- * run keeps the step twice: once from the saved chat and once from the log.
- */
-class AgentModel extends FakeTextAdapter<"erbium-dev-agent"> {
-  override async *chatStream(
-    options: Parameters<FakeTextAdapter<"erbium-dev-agent">["chatStream"]>[0]
-  ) {
-    const step = `${options.runId ?? "run"}-step-${this.state.callCount}`;
+const wordsOf = (text: string) => text.match(/\S+\s*/gu) ?? [];
 
-    for await (const chunk of super.chatStream(options)) {
-      yield chunk.type === "TOOL_CALL_START" &&
-      chunk.parentMessageId === undefined
-        ? { ...chunk, parentMessageId: step }
-        : chunk;
-    }
-  }
+const chunksOf = (text: string, size = 8) =>
+  text.match(new RegExp(`.{1,${String(size)}}`, "gu")) ?? [];
+
+interface ToolCall {
+  error?: string;
+  input: Record<string, unknown>;
+  metadata?: Record<string, unknown>;
+  name: string;
+  output?: string;
 }
 
-/**
- * The scripted model for one run: it thinks and looks around the workspace, then answers the
- * conversation's last prompt once the tool results come back.
- */
-export const agentModel = () => {
-  const model = new AgentModel("erbium-dev-agent", {
-    model: "erbium-dev-agent",
-    tokensPerSecond: 75,
+const listWorkspace = async () =>
+  await Effect.runPromise(
+    Effect.flatMap(Workspace, (workspace) => workspace.list).pipe(
+      Effect.provide(WorkspaceLive)
+    )
+  );
+
+const readWorkspace = async (
+  path: string
+): Promise<{ content?: string; error?: string }> =>
+  await Effect.runPromise(
+    Effect.flatMap(Workspace, (workspace) => workspace.read(path)).pipe(
+      Effect.provide(WorkspaceLive),
+      Effect.map((content) => ({ content })),
+      Effect.catchTag("FileNotFound", (error) =>
+        Effect.succeed({ error: error.message })
+      )
+    )
+  );
+
+/** Runs one scripted OpenCode turn, emitting its events in order. */
+export async function* scriptedRun({
+  control,
+  prompt,
+  runId,
+  sessionID,
+}: {
+  control: ScriptControl;
+  prompt: ScriptedPrompt;
+  runId: string;
+  sessionID: string;
+}): AsyncGenerator<OpenCodeEvent> {
+  const { signal } = control;
+  const started = Date.now();
+  let sequence = 0;
+  let durable = 0;
+
+  const event = (
+    type: string,
+    data: Record<string, unknown>,
+    isDurable = true
+  ): OpenCodeEvent => {
+    sequence += 1;
+
+    if (isDurable) {
+      durable += 1;
+    }
+
+    // SAFETY: the script states the OpenCode type and data; the envelope fields are filled here.
+    // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- a scripted event for the shared reducer.
+    return {
+      ...(isDurable
+        ? {
+            durable: {
+              aggregateID: sessionID,
+              seq: durable,
+              version: 1,
+            },
+          }
+        : {}),
+      created: started + sequence,
+      data,
+      id: `evt_${runId}_${String(sequence)}`,
+      type,
+    } as unknown as OpenCodeEvent;
+  };
+
+  const { text } = prompt.payload;
+  const turn = 1 + Math.max(0, Math.floor((Date.now() - started) / 1000));
+  const assistant1 = `msg_${runId}_step1`;
+  const assistant2 = `msg_${runId}_step2`;
+
+  yield event("session.inbox.enqueued", {
+    inboxID: prompt.id,
+    item: { delivery: prompt.delivery, payload: prompt.payload, type: "user" },
+    sessionID,
+  });
+  yield event("session.status", { sessionID, status: { type: "busy" } }, false);
+  yield event("session.execution.started", { sessionID });
+  yield event("session.inbox.delivered", { inboxID: prompt.id, sessionID });
+  await pause(60, signal);
+
+  yield event("session.step.started", {
+    agent: "workspace",
+    assistantMessageID: assistant1,
+    credentialID: undefined,
+    model,
+    sessionID,
+    started: Date.now(),
   });
 
-  model.setResponses([
-    ({ request }) => {
-      const prompt = textOf(
-        request.messages.findLast((message) => message.role === "user") ?? {
-          content: "",
-          role: "user",
-        }
+  const thinking = asksForImages(text)
+    ? `The request asks for pictures of "${text.split("\n", 1)[0] ?? ""}". Generate two takes, one wide and one tall, so there is a choice.`
+    : `The question is about "${text.split("\n", 1)[0] ?? ""}". Before answering, list the workspace, read how runs start and look for a README, so the plan points at real files.`;
+
+  yield event("session.reasoning.started", {
+    assistantMessageID: assistant1,
+    ordinal: 0,
+    sessionID,
+  });
+  await pause(40, signal);
+
+  for (const delta of wordsOf(thinking)) {
+    yield event(
+      "session.reasoning.delta",
+      { assistantMessageID: assistant1, delta, ordinal: 0, sessionID },
+      false
+    );
+    await pause(8, signal);
+  }
+
+  yield event("session.reasoning.ended", {
+    assistantMessageID: assistant1,
+    ordinal: 0,
+    sessionID,
+    text: thinking,
+  });
+
+  let tools: ToolCall[];
+
+  if (asksForImages(text)) {
+    tools = [
+      {
+        input: { prompt: text },
+        metadata: { images: [0, 1].map((index) => drawImage(text, index)) },
+        name: "generate_image",
+        output: "Generated 2 images.",
+      },
+    ];
+  } else {
+    const listed = await listWorkspace();
+    const taskRun = await readWorkspace("src/chat/runs.server.ts");
+    const readme = await readWorkspace("README.md");
+
+    tools = [
+      {
+        input: {},
+        name: "list_files",
+        output: JSON.stringify({ paths: listed }),
+      },
+      {
+        input: { path: "src/chat/runs.server.ts" },
+        name: "read_file",
+        output: JSON.stringify(taskRun),
+      },
+      readme.error === undefined
+        ? {
+            input: { path: "README.md" },
+            name: "read_file",
+            output: JSON.stringify(readme),
+          }
+        : {
+            error: readme.error,
+            input: { path: "README.md" },
+            name: "read_file",
+          },
+    ];
+  }
+
+  for (const [index, tool] of tools.entries()) {
+    const id = `call_${runId}_${String(index + 1)}`;
+    const input = JSON.stringify(tool.input);
+
+    yield event("session.tool.input.started", {
+      assistantMessageID: assistant1,
+      id,
+      name: tool.name,
+      sessionID,
+    });
+
+    for (const delta of chunksOf(input)) {
+      await pause(6, signal);
+      yield event(
+        "session.tool.input.delta",
+        { assistantMessageID: assistant1, delta, id, sessionID },
+        false
       );
+    }
 
-      if (asksForImages(prompt)) {
-        return {
-          thinking: `The request asks for pictures of "${prompt.split("\n", 1)[0] ?? ""}". Generate two takes, one wide and one tall, so there is a choice.`,
-          toolCalls: [{ input: { prompt }, name: "generate_image" }],
-        };
-      }
+    yield event("session.tool.input.ended", {
+      assistantMessageID: assistant1,
+      id,
+      sessionID,
+      text: input,
+    });
+    yield event("session.tool.called", {
+      assistantMessageID: assistant1,
+      executed: true,
+      id,
+      input: tool.input,
+      sessionID,
+    });
 
-      return {
-        thinking: `The question is about "${prompt.split("\n", 1)[0] ?? ""}". Before answering, list the workspace, read how runs start and look for a README, so the plan points at real files.`,
-        toolCalls: [
-          { input: {}, name: "list_files" },
-          { input: { path: "src/chat/runs.server.ts" }, name: "read_file" },
-          // Not in the workspace: the tool fails with `FileNotFound`, and the run carries on.
-          { input: { path: "README.md" }, name: "read_file" },
-        ],
-      };
-    },
-    ({ request }) => {
-      const prompts = request.messages.filter(
-        (message) => message.role === "user"
+    if (tool.name === "generate_image") {
+      await pause(200, signal);
+      yield event(
+        "session.tool.progress",
+        {
+          assistantMessageID: assistant1,
+          id,
+          metadata: { stage: "rendering" },
+          sessionID,
+        },
+        false
       );
+    } else {
+      await pause(40, signal);
+    }
 
-      const prompt = textOf(prompts.at(-1) ?? prompts[0]);
-
-      return {
-        text: asksForImages(prompt)
-          ? "Here are two takes, one wide and one tall. Open one to look closer, and describe what to change."
-          : draftReply(prompt, prompts.length),
+    if (tool.error === undefined) {
+      // SAFETY: the scripted tool input and metadata are JSON values.
+      // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- scripted JSON data for the completed state.
+      const completed: SessionMessageToolStateCompleted = {
+        content: [{ text: tool.output ?? "", type: "text" }],
+        input: tool.input as SessionMessageToolStateCompleted["input"],
+        metadata: tool.metadata as SessionMessageToolStateCompleted["metadata"],
+        status: "completed",
       };
-    },
-  ]);
 
-  return model;
-};
+      yield event("session.tool.success", {
+        assistantMessageID: assistant1,
+        content: completed.content,
+        executed: true,
+        id,
+        metadata: completed.metadata,
+        sessionID,
+      });
+    } else {
+      yield event("session.tool.failed", {
+        assistantMessageID: assistant1,
+        error: { message: tool.error, type: "FileNotFound" },
+        executed: true,
+        id,
+        sessionID,
+      });
+    }
+  }
+
+  yield event("session.step.ended", {
+    assistantMessageID: assistant1,
+    cost: 0.002,
+    finish: "tool-calls",
+    sessionID,
+    tokens,
+  });
+
+  const steered = control.takeSteering();
+
+  for (const item of steered) {
+    yield event("session.inbox.enqueued", {
+      inboxID: item.id,
+      item: { delivery: item.delivery, payload: item.payload, type: "user" },
+      sessionID,
+    });
+    yield event("session.inbox.delivered", { inboxID: item.id, sessionID });
+  }
+
+  yield event("session.step.started", {
+    agent: "workspace",
+    assistantMessageID: assistant2,
+    credentialID: undefined,
+    model,
+    sessionID,
+    started: Date.now(),
+  });
+  await pause(40, signal);
+
+  const steeredNote =
+    steered.length > 0
+      ? `\n\n> Steering: ${steered.map((item) => item.payload.text).join(" ")}\n`
+      : "";
+  const answer = asksForImages(text)
+    ? "Here are two takes, one wide and one tall. Open one to look closer, and describe what to change."
+    : `${draftReply(text, turn)}${steeredNote}`;
+
+  yield event("session.text.started", {
+    assistantMessageID: assistant2,
+    ordinal: 0,
+    sessionID,
+  });
+
+  for (const delta of wordsOf(answer)) {
+    await pause(12, signal);
+    yield event(
+      "session.text.delta",
+      { assistantMessageID: assistant2, delta, ordinal: 0, sessionID },
+      false
+    );
+  }
+
+  yield event("session.text.ended", {
+    assistantMessageID: assistant2,
+    ordinal: 0,
+    sessionID,
+    text: answer,
+  });
+  yield event("session.step.ended", {
+    assistantMessageID: assistant2,
+    cost: 0.004,
+    finish: "stop",
+    sessionID,
+    tokens,
+  });
+  yield event("session.execution.succeeded", { sessionID });
+  yield event("session.status", { sessionID, status: { type: "idle" } }, false);
+}

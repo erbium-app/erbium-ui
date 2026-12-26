@@ -2,8 +2,15 @@ import {
   isRemoteUrl,
   isResponseBusy,
   isResponsePending,
+  isResponseReconnecting,
+  isSessionError,
+  sessionErrorText,
 } from "@erbium-ui/react/streaming-response";
-import type { ResponseStatus } from "@erbium-ui/react/streaming-response";
+import type {
+  ConnectionStatus,
+  SessionStatus,
+  SessionStructuredError,
+} from "@erbium-ui/react/streaming-response";
 import type { ThemeOptions } from "@pierre/highlights";
 import type { MarkdownProps } from "@pierre/words/react";
 import {
@@ -106,7 +113,8 @@ const preloadStreamingResponse = async () => {
 
 interface StreamingResponseState {
   text: string;
-  status: ResponseStatus;
+  status: SessionStatus;
+  connection: ConnectionStatus;
   error: ReactNode;
 }
 
@@ -130,26 +138,36 @@ const useStreamingResponse = () => {
 type StreamingResponseProps = ComponentProps<"div"> & {
   /** The Markdown received so far. Pass all of it on each update. */
   text?: string;
-  status?: ResponseStatus;
-  /** What went wrong, shown when `status` is `error`. */
-  error?: ReactNode;
+  /** OpenCode's session status: idle, busy or retrying. */
+  status?: SessionStatus;
+  /** The client connection status, so a lost event stream shows as reconnecting. */
+  connection?: ConnectionStatus;
+  /** What went wrong, as OpenCode's assistant `error` or your own node. */
+  error?: ReactNode | SessionStructuredError;
 };
 
 /**
  * One response from a model. Without children it shows the waiting state, the Markdown and the
  * error; pass parts to arrange them or add actions.
  */
+const idleStatus: SessionStatus = { type: "idle" };
+
 const StreamingResponse = ({
   text = "",
-  status = "ready",
+  status = idleStatus,
+  connection = "connected",
   error,
   children,
   className,
   ...props
 }: StreamingResponseProps) => {
+  const shownError = isSessionError(error)
+    ? sessionErrorText(error)
+    : (error ?? undefined);
+
   const context = useMemo(
-    () => ({ error, status, text }),
-    [error, status, text]
+    () => ({ error: shownError, connection, status, text }),
+    [connection, shownError, status, text]
   );
 
   return (
@@ -157,7 +175,8 @@ const StreamingResponse = ({
       <div
         {...props}
         data-slot="streaming-response"
-        data-status={status}
+        data-connection={connection}
+        data-status={status.type}
         className={cn("flex w-full min-w-0 flex-col gap-related", className)}
       >
         {children ?? (
@@ -257,7 +276,7 @@ const StreamingResponseContent = ({
           className={contentClassName}
           components={{ ...responseElementHooks, ...components }}
           data-slot="streaming-response-content"
-          isAnimating={status === "streaming"}
+          isAnimating={status.type === "busy"}
           onClick={handleClick}
         >
           {text}
@@ -276,7 +295,7 @@ const defaultIndicator = <Matrix />;
 
 /** Shown while a request is in flight and no text has arrived. */
 const StreamingResponsePending = ({
-  children = "Thinking…",
+  children,
   indicator = defaultIndicator,
   ...props
 }: ComponentProps<typeof Marker> & {
@@ -286,10 +305,22 @@ const StreamingResponsePending = ({
    */
   indicator?: ReactNode;
 }) => {
-  const { status, text } = useStreamingResponse();
+  const { connection, status, text } = useStreamingResponse();
 
   if (!isResponsePending(status, text)) {
     return null;
+  }
+
+  let label = children;
+
+  if (label === undefined) {
+    if (isResponseReconnecting(connection)) {
+      label = "Reconnecting…";
+    } else if (status.type === "retry") {
+      label = `Retrying (attempt ${String(status.attempt)})…`;
+    } else {
+      label = "Thinking…";
+    }
   }
 
   return (
@@ -299,7 +330,7 @@ const StreamingResponsePending = ({
       data-slot="streaming-response-pending"
     >
       <MarkerIcon>{indicator}</MarkerIcon>
-      <MarkerContent className="shimmer">{children}</MarkerContent>
+      <MarkerContent className="shimmer">{label}</MarkerContent>
     </Marker>
   );
 };
@@ -309,9 +340,9 @@ const StreamingResponseError = ({
   children,
   ...props
 }: Omit<ComponentProps<typeof Alert>, "variant">) => {
-  const { error, status } = useStreamingResponse();
+  const { error } = useStreamingResponse();
 
-  if (status !== "error") {
+  if (error === undefined) {
     return null;
   }
 
@@ -364,4 +395,8 @@ export type {
 
 export type { ReactiveIslands as StreamingResponseIslands } from "@pierre/words/react";
 
-export type { ResponseStatus } from "@erbium-ui/react/streaming-response";
+export type {
+  ConnectionStatus,
+  SessionStatus,
+  SessionStructuredError,
+} from "@erbium-ui/react/streaming-response";

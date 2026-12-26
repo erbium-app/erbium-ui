@@ -10,12 +10,12 @@ import {
 
 describe("StreamingResponse", () => {
   it("waits, then closes what is still open while text arrives", async () => {
-    await renderApp(<StreamingResponse status="submitted" />);
+    await renderApp(<StreamingResponse status={{ type: "busy" }} />);
 
     expect(screen.getByText("Thinking…")).toBeTruthy();
 
     await screen.rerender(
-      <StreamingResponse status="streaming" text="A **bold wo" />
+      <StreamingResponse status={{ type: "busy" }} text="A **bold wo" />
     );
 
     expect(screen.queryByText("Thinking…")).toBeNull();

@@ -60,8 +60,12 @@ describe("package manifest", () => {
     );
 
     expect([...new Set(names)].toSorted()).toEqual(["react", "react-native"]);
-    // The build bundles the shared logic, but not the package that encodes its QR codes.
-    expect(Object.keys(manifest.dependencies)).toEqual(["uqr"]);
+    // The build bundles the shared logic, but not the package that encodes its QR codes. The
+    // OpenCode contracts are type-only: its client types are erased at build time and ship no code.
+    expect(Object.keys(manifest.dependencies)).toEqual([
+      "@opencode/client",
+      "uqr",
+    ]);
   });
 
   it("names the licence of every file that adapts another project", () => {

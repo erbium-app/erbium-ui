@@ -1,3 +1,5 @@
+import { isResponseBusy } from "@erbium-ui/react-native/streaming-response";
+import type { SessionStatus } from "@erbium-ui/react-native/streaming-response";
 import { Toolbar as ToolbarPrimitive } from "@erbium-ui/react-native/toolbar";
 import type { ToolbarRootProps } from "@erbium-ui/react-native/toolbar";
 import * as React from "react";
@@ -116,25 +118,22 @@ const MessageFooter = ({ className, ...props }: BoxProps) => {
   );
 };
 
-/** The status of a reply, in the words of TanStack AI and the AI SDK. */
-type ResponseStatus = "error" | "ready" | "streaming" | "submitted";
-
 interface MessageActionsProps extends Styled<ToolbarRootProps> {
   /**
-   * The reply's status. While it is `submitted` or `streaming` the actions keep their room but
+   * OpenCode's session status. While it is `busy` or `retry` the actions keep their room but
    * cannot be seen or reached.
    */
-  status?: ResponseStatus | undefined;
+  status?: SessionStatus | undefined;
 }
 
 /** The footer as a toolbar of actions on the message. */
 const MessageActions = ({
   children,
   className,
-  status = "ready",
+  status = { type: "idle" },
   ...props
 }: MessageActionsProps) => {
-  const busy = status === "streaming" || status === "submitted";
+  const busy = isResponseBusy(status);
   const edge = useEdgeClassName();
   const isFilled = React.useContext(MessageContext)?.bubble === "filled";
   useHeldFooter();
@@ -192,5 +191,5 @@ export type {
   MessageActionProps,
   MessageActionsProps,
   MessageProps,
-  ResponseStatus,
+  SessionStatus,
 };

@@ -4,7 +4,7 @@
   "type": "registry:component",
   "title": "Lightbox: With composer",
   "description": "Open an image. The prompt box moves under it with the image attached, keeping the draft. Paging attaches the next image, and closing moves the box back without it.",
-  "dependencies": ["@erbium-ui/react@^0.18.2"],
+  "dependencies": ["@erbium-ui/react@^0.19.0"],
   "registryDependencies": [
     "@erbium/composer",
     "@erbium/lightbox",

@@ -13,12 +13,14 @@
     "#test/*": [
       "./test/*",
       "./test/*.ts"
-    ]
+    ],
+    "#opencode": "./src/opencode/index.ts"
   },
   "exports": {
     "./cascader": "./src/cascader/index.ts",
     "./locale": "./src/locale/index.ts",
     "./number": "./src/number/index.ts",
+    "./opencode": "./src/opencode/index.ts",
     "./pagination": "./src/pagination/index.ts",
     "./qr-code": "./src/qr-code/index.ts",
     "./relative-time": "./src/relative-time/index.ts",
@@ -39,6 +41,7 @@
     "uqr": "catalog:"
   },
   "devDependencies": {
+    "@opencode/client": "catalog:",
     "@resvg/resvg-js": "catalog:",
     "@types/node": "catalog:",
     "jsqr": "catalog:",

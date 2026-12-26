@@ -1946,6 +1946,7 @@
         "usage": [
           "src/composer/variants/overview.tsx",
           "src/composer/examples/requests.tsx",
+          "src/opencode-script.ts",
           "src/simulated-chat.ts",
           "src/uploading.ts"
         ],
@@ -1964,6 +1965,7 @@
         "source": "src/composer/variants/follow-ups.tsx",
         "usage": [
           "src/composer/variants/follow-ups.tsx",
+          "src/opencode-script.ts",
           "src/simulated-chat.ts",
           "src/uploading.ts"
         ],
@@ -1975,6 +1977,7 @@
         "source": "src/composer/variants/agent.tsx",
         "usage": [
           "src/composer/variants/agent.tsx",
+          "src/opencode-script.ts",
           "src/simulated-chat.ts",
           "src/uploading.ts"
         ],
@@ -1986,6 +1989,7 @@
         "source": "src/composer/variants/model.tsx",
         "usage": [
           "src/composer/variants/model.tsx",
+          "src/opencode-script.ts",
           "src/select/examples/select-models.tsx",
           "src/simulated-chat.ts",
           "src/uploading.ts"
@@ -1999,6 +2003,7 @@
         "usage": [
           "src/composer/variants/session.tsx",
           "src/composer/examples/requests.tsx",
+          "src/opencode-script.ts",
           "src/simulated-chat.ts",
           "src/uploading.ts"
         ],
@@ -2839,6 +2844,7 @@
         "source": "src/editor-selection-popover/variants/ask.tsx",
         "usage": [
           "src/editor-selection-popover/variants/ask.tsx",
+          "src/opencode-script.ts",
           "src/streaming.ts"
         ],
         "title": "Ask AI"
@@ -4170,6 +4176,7 @@
         "source": "src/message-scroller/variants/streaming-reply.tsx",
         "usage": [
           "src/message-scroller/variants/streaming-reply.tsx",
+          "src/opencode-script.ts",
           "src/streaming.ts"
         ],
         "title": "Streaming Reply"
@@ -6119,6 +6126,7 @@
         "source": "src/streaming-response/variants/overview.tsx",
         "usage": [
           "src/streaming-response/variants/overview.tsx",
+          "src/opencode-script.ts",
           "src/streaming.ts"
         ],
         "title": "Overview"
@@ -6136,6 +6144,7 @@
         "source": "src/streaming-response/variants/actions.tsx",
         "usage": [
           "src/streaming-response/variants/actions.tsx",
+          "src/opencode-script.ts",
           "src/streaming.ts"
         ],
         "title": "Actions"
@@ -6153,6 +6162,7 @@
         "source": "src/streaming-response/variants/custom-ui.tsx",
         "usage": [
           "src/streaming-response/variants/custom-ui.tsx",
+          "src/opencode-script.ts",
           "src/streaming.ts"
         ],
         "title": "Custom UI"
@@ -6396,6 +6406,7 @@
         "source": "src/table-of-contents/variants/streaming-chat.tsx",
         "usage": [
           "src/table-of-contents/variants/streaming-chat.tsx",
+          "src/opencode-script.ts",
           "src/streaming.ts"
         ],
         "title": "Streaming Chat"
@@ -6850,7 +6861,11 @@
         "exportName": "Overview",
         "slug": "overview",
         "source": "src/trace/variants/overview.tsx",
-        "usage": ["src/trace/variants/overview.tsx", "src/trace/run.ts"],
+        "usage": [
+          "src/trace/variants/overview.tsx",
+          "src/opencode-script.ts",
+          "src/streaming.ts"
+        ],
         "title": "Overview"
       },
       {
@@ -6948,14 +6963,22 @@
         "exportName": "Thinking",
         "slug": "thinking",
         "source": "src/trace/variants/thinking.tsx",
-        "usage": ["src/trace/variants/thinking.tsx", "src/streaming.ts"],
+        "usage": [
+          "src/trace/variants/thinking.tsx",
+          "src/opencode-script.ts",
+          "src/streaming.ts"
+        ],
         "title": "Reasoning"
       },
       {
         "exportName": "ToolCalls",
         "slug": "tool-calls",
         "source": "src/trace/variants/tool-calls.tsx",
-        "usage": ["src/trace/variants/tool-calls.tsx", "src/trace/run.ts"],
+        "usage": [
+          "src/trace/variants/tool-calls.tsx",
+          "src/opencode-script.ts",
+          "src/streaming.ts"
+        ],
         "title": "Tool Calls"
       }
     ]

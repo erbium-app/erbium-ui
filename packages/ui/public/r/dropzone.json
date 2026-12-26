@@ -4,7 +4,7 @@
   "type": "registry:block",
   "title": "Dropzone",
   "description": "Erbium dropzone block.",
-  "dependencies": ["@erbium-ui/react@^0.18.2"],
+  "dependencies": ["@erbium-ui/react@^0.19.0"],
   "registryDependencies": [
     "@erbium/attachment",
     "@erbium/icon",

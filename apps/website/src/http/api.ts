@@ -5,7 +5,7 @@ import * as HttpApiGroup from "effect/http-api/HttpApiGroup";
 import * as HttpApiSchema from "effect/http-api/HttpApiSchema";
 import * as Schema from "effect/Schema";
 
-import { Chat, Steer } from "@/chat/schema";
+import { Chat, RunRequest, Steer } from "@/chat/schema";
 import {
   AccountSchema,
   CreateWorkspace,
@@ -86,18 +86,16 @@ const chats = HttpApiGroup.make("chats").add(
 );
 
 /*
- * The endpoints `useChat` talks to. TanStack AI owns their wire format, so their bodies are its
- * own: an AG-UI `RunAgentInput` in, the run's Server-Sent Events out, and the saved thread as JSON.
+ * The endpoints the chat client talks to: an OpenCode prompt in (`RunRequest`), the session state
+ * it starts from out, the run's OpenCode events as Server-Sent Events, and the saved thread as JSON.
  */
 const agent = HttpApiGroup.make("agent").add(
   HttpApiEndpoint.post("run", "/api/chat", {
     error: [HttpApiError.BadRequest, HttpApiError.NotFound],
-    payload: Schema.Unknown,
-    success: HttpApiSchema.StreamUint8Array({
-      contentType: "text/event-stream",
-    }),
+    payload: RunRequest,
+    success: Schema.Unknown,
   }),
-  // A chat's saved thread by `threadId`, or a replay of a run's log by `runId` and `offset`.
+  // A chat's saved transcript by `threadId`, or a run's events from `offset` by `runId`.
   HttpApiEndpoint.get("load", "/api/chat", {
     query: {
       offset: Schema.optional(Schema.String),
@@ -106,13 +104,14 @@ const agent = HttpApiGroup.make("agent").add(
     },
     success: Schema.Unknown,
   }),
-  // What `stop()` sends. Nothing else ends a run early: a reload or a dropped connection doesn't.
+  // What Stop sends: interrupts the turn. A dropped connection does not.
   HttpApiEndpoint.post("cancel", "/api/chat/cancel", {
     payload: Schema.Struct({ runId: Schema.String, threadId: Schema.String }),
     success: HttpApiSchema.NoContent,
   }),
-  // Answers once the running reply has taken the prompt in, or `false` when it ended first.
+  // Answers once the running turn has taken the prompt in, or `false` when it ended first.
   HttpApiEndpoint.post("steer", "/api/chat/steer", {
+    error: HttpApiError.BadRequest,
     payload: Steer,
     success: Schema.Boolean,
   })

@@ -1,3 +1,5 @@
+/* oxlint-disable anti-slop/no-runtime-typeof -- this module parses upload results and stored drafts, the boundary where host values enter. */
+import type { SessionPromptInput } from "@opencode/client";
 import type { JSONContent } from "@tiptap/core";
 
 import type { EditorReference } from "#editor/reference/core";
@@ -217,28 +219,29 @@ const readComposerDraft = (value: unknown): ComposerDraft | null => {
   return createComposerDraft(document);
 };
 
-/** Where a file's bytes are, as TanStack AI and AG-UI name it: inline, at a URL, or a provider's handle. */
-type ComposerContentSource =
-  | { type: "data"; value: string; mimeType: string }
-  | { type: "url"; value: string; mimeType?: string }
-  | { type: "file"; value: string; provider?: string; mimeType?: string };
+/** One file of an OpenCode prompt, as `sessions.prompt` takes it in `files`. */
+type ComposerFile = NonNullable<SessionPromptInput["files"]>[number];
 
-/** A part of a message as TanStack AI's `ContentPart` names it, so it goes to `sendMessage` as it is. */
-type ComposerContentPart =
-  | { type: "text"; content: string }
-  | { type: ComposerModality; id: string; source: ComposerContentSource };
+/**
+ * What an upload handler may return for a file: an OpenCode file URI (`data:`, `file:` or a
+ * media ref), a prepared `file` entry, or inline bytes as `fileDataUri` and older uploads return.
+ */
+type ComposerFileSource =
+  | string
+  | ComposerFile
+  | { type: "data"; value: string; mimeType: string }
+  | { type: "url"; value: string; mimeType?: string };
+
+/** An OpenCode `sessions.prompt` input without its session id, ready to pass as it is. */
+type ComposerPrompt = Pick<
+  SessionPromptInput,
+  "agents" | "files" | "metadata" | "skills" | "text"
+>;
 
 type ComposerAttachment<Result> = ComposerMessage<
   unknown,
   Result
 >["attachments"][number];
-
-const modalities = ["image", "audio", "video", "document"] as const;
-
-/** What a file part holds, as TanStack AI's modalities name it. */
-type ComposerModality = (typeof modalities)[number];
-
-const sourceTypes = new Set(["data", "url", "file"]);
 
 // The string a field's descriptor holds, read without running getters.
 const textOf = (field: PropertyDescriptor | undefined) => {
@@ -248,76 +251,99 @@ const textOf = (field: PropertyDescriptor | undefined) => {
   return typeof found === "string" ? found : null;
 };
 
-/** Whether an upload's result is already a content source, as `fileContentSource` returns. */
-// oxlint-disable-next-line anti-slop/no-unknown-parameters -- an upload's result is whatever the host's handler returned.
-const isContentSource = (value: unknown): value is ComposerContentSource => {
-  if (typeof value !== "object" || value === null) {
-    return false;
+const uriFrom = (value: ComposerFileSource): ComposerFile | null => {
+  if (typeof value === "string") {
+    return { uri: value };
   }
 
-  const type = textOf(Object.getOwnPropertyDescriptor(value, "type"));
+  if ("uri" in value) {
+    return value;
+  }
 
-  return (
-    type !== null &&
-    sourceTypes.has(type) &&
-    textOf(Object.getOwnPropertyDescriptor(value, "value")) !== null
-  );
-};
+  if (value.type === "data") {
+    const mimeType = value.mimeType || "application/octet-stream";
 
-// The part a file becomes: by its MIME type, then by its reference kind, else a document.
-const modality = (
-  kind: string,
-  mimeType: string | undefined
-): ComposerModality => {
-  const media = mimeType?.split("/")[0];
+    return { uri: `data:${mimeType};base64,${value.value}` };
+  }
 
-  const found = modalities.find(
-    (name) => name !== "document" && name === media
-  );
+  if (value.type === "url") {
+    return { uri: value.value };
+  }
 
-  return found ?? (kind === "image" ? "image" : "document");
+  return null;
 };
 
 /**
- * The message as TanStack AI content parts, ready for `sendMessage({ content })`: its Markdown as
- * a text part, then one part per attachment that has a source. Each part's `id` is the
- * reference's id. By default an upload whose result is a content source, such as one from
- * `fileContentSource`, becomes a part; pass `source` to map other results and host references,
- * returning `null` to leave one out.
+ * The message as OpenCode's prompt input, ready for `sessions.prompt({ sessionID, ...prompt })`:
+ * its Markdown as `text`, then one `files` entry per attachment that has a source, named by the
+ * attachment's label. By default an upload whose result is a URI string, a `{ uri }` entry, or the
+ * inline bytes `fileDataUri` returns becomes a file; pass `source` to map other results and host
+ * references, returning `null` to leave one out.
  */
-const composerContentParts = <Result>(
+const composerPrompt = <Result>(
   message: Pick<ComposerMessage<unknown, Result>, "markdown" | "attachments">,
   source: (
     attachment: ComposerAttachment<Result>
-  ) => ComposerContentSource | null = ({ result }) =>
-    isContentSource(result) ? result : null
-): ComposerContentPart[] => {
-  const parts: ComposerContentPart[] = message.markdown.trim()
-    ? [{ type: "text", content: message.markdown }]
-    : [];
+  ) => ComposerFileSource | null = ({ result }) =>
+    isFileSource(result) ? result : null
+): ComposerPrompt => {
+  const files: ComposerFile[] = [];
 
   for (const attachment of message.attachments) {
     const found = source(attachment);
 
-    if (found) {
-      parts.push({
-        type: modality(attachment.kind, found.mimeType),
-        id: attachment.id,
-        source: found,
+    if (found === null) {
+      continue;
+    }
+
+    const file = uriFrom(found);
+
+    if (file !== null) {
+      files.push({
+        name: attachment.label,
+        ...file,
       });
     }
   }
 
-  return parts;
+  return files.length > 0
+    ? { text: message.markdown, files }
+    : { text: message.markdown };
+};
+
+/** Whether an upload's result is a source `composerPrompt` can turn into a file. */
+// oxlint-disable-next-line anti-slop/no-unknown-parameters -- an upload's result is whatever the host's handler returned.
+// oxlint-disable-next-line anti-slop/no-object-parameters -- inspects an upload result's own fields at the boundary.
+const hasStringField = (value: object, field: string) =>
+  textOf(Object.getOwnPropertyDescriptor(value, field)) !== null;
+
+const isFileSource = (value: unknown): value is ComposerFileSource => {
+  if (typeof value === "string") {
+    return true;
+  }
+
+  if (typeof value !== "object" || value === null) {
+    return false;
+  }
+
+  if (hasStringField(value, "uri")) {
+    return true;
+  }
+
+  const type = textOf(Object.getOwnPropertyDescriptor(value, "type"));
+
+  if (type === "data") {
+    return hasStringField(value, "value") && hasStringField(value, "mimeType");
+  }
+
+  return type === "url" && hasStringField(value, "value");
 };
 
 /**
- * Reads a file as an inline content source, for an upload handler without storage of its own. It
- * travels with each request, so keep files small, or upload to storage and return a `url` source.
+ * Reads a file as an OpenCode `data:` URI, for an upload handler without storage of its own. It
+ * travels with each request, so keep files small, or upload to storage and return a `file:` URL.
  */
-const fileContentSource = async (
-  file: File
-): Promise<ComposerContentSource> => {
+const fileDataUri = async (file: File): Promise<string> => {
   const bytes = new Uint8Array(await file.arrayBuffer());
   let binary = "";
 
@@ -326,16 +352,12 @@ const fileContentSource = async (
     binary += String.fromCodePoint(...bytes.subarray(index, index + 0x80_00));
   }
 
-  return {
-    type: "data",
-    value: btoa(binary),
-    mimeType: file.type || "application/octet-stream",
-  };
+  return `data:${file.type || "application/octet-stream"};base64,${btoa(binary)}`;
 };
 
 export {
-  composerContentParts,
-  fileContentSource,
+  composerPrompt,
+  fileDataUri,
   canSubmit,
   createComposerDelivery,
   acceptSubmission,
@@ -345,9 +367,10 @@ export {
 };
 
 export type {
-  ComposerContentPart,
-  ComposerContentSource,
   ComposerDraft,
+  ComposerFile,
+  ComposerFileSource,
+  ComposerPrompt,
   ComposerMessage,
   ComposerRequest,
   ComposerReceipt,

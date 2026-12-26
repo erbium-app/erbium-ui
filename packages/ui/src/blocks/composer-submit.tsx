@@ -17,7 +17,6 @@ import { cn } from "#lib/utils";
 const submitLabels: Record<ComposerActionName, string> = {
   send: "Send",
   queue: "Queue",
-  answer: "Answer",
   stop: "Stop",
   resume: "Resume queue",
 };
@@ -86,10 +85,7 @@ const ComposerSubmit = ({
           />
         }
       >
-        <StatefulIcon
-          state={action === "answer" ? "send" : action}
-          icons={icons}
-        />
+        <StatefulIcon state={action} icons={icons} />
       </Primitive.Submit>
       <TooltipContent>
         {waitsFor ?? label}

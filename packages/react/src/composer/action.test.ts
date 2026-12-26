@@ -1,7 +1,12 @@
 import { describe, expect, it } from "vite-plus/test";
 
 import { composerPhase, decideComposerAction } from "./action";
-import type { ComposerAvailability, ComposerSessionState } from "./action";
+import type {
+  ComposerAvailability,
+  ComposerChat,
+  ComposerPhase,
+  ComposerSessionState,
+} from "./action";
 
 const decide = (
   availability: ComposerAvailability,
@@ -9,12 +14,11 @@ const decide = (
 ) => {
   const { action, reason } = decideComposerAction(
     {
-      canAnswer: false,
       canQueue: true,
       canStop: true,
       held: false,
       inLine: false,
-      phase: "ready",
+      phase: "idle",
       ...state,
     },
     availability
@@ -23,21 +27,48 @@ const decide = (
   return reason === null ? action : `${action}: ${reason}`;
 };
 
+const phases: readonly (readonly [ComposerPhase, ComposerChat])[] = [
+  ["loading", { isHydrating: true, status: { type: "busy" } }],
+  [
+    "asking",
+    {
+      permissions: [
+        { action: "bash", id: "per_1", resources: [], sessionID: "ses_1" },
+      ],
+      status: { type: "idle" },
+    },
+  ],
+  [
+    "asking",
+    {
+      forms: [
+        {
+          fields: [{ key: "q", type: "string" }],
+          id: "frm_1",
+          sessionID: "ses_1",
+          title: "Questions",
+        },
+      ],
+      status: { type: "busy" },
+    },
+  ],
+  ["busy", { status: { type: "busy" } }],
+  [
+    "busy",
+    {
+      status: {
+        attempt: 2,
+        message: "Overloaded",
+        next: 1000,
+        type: "retry",
+      },
+    },
+  ],
+  ["idle", { status: { type: "idle" } }],
+];
+
 describe(composerPhase, () => {
-  it.each([
-    ["loading", { isHydrating: true, status: "streaming" }],
-    ["submitted", { isLoading: true, status: "submitted" }],
-    ["streaming", { isLoading: true, status: "streaming" }],
-    // A run joined after a reload, before the status follows.
-    ["streaming", { isLoading: true, status: "ready" }],
-    ["asking", { interrupts: [{}], status: "ready" }],
-    // The answers are on their way, and the client still lists the questions.
-    ["submitted", { interrupts: [{}], isLoading: true, status: "submitted" }],
-    // Answers that did not get through leave the question open.
-    ["asking", { interrupts: [{}], status: "error" }],
-    ["error", { interrupts: [], status: "error" }],
-    ["ready", { status: "ready" }],
-  ] as const)("reads %s", (phase, chat) => {
+  it.each(phases)("reads %s", (phase, chat) => {
     expect(composerPhase(chat)).toBe(phase);
   });
 });
@@ -45,11 +76,9 @@ describe(composerPhase, () => {
 describe(decideComposerAction, () => {
   it.each([
     ["loading", "send: loading", "send: loading"],
-    ["ready", "send: empty", "send"],
-    ["submitted", "stop", "queue"],
-    ["streaming", "stop", "queue"],
+    ["idle", "send: empty", "send"],
+    ["busy", "stop", "queue"],
     ["asking", "send: empty", "queue"],
-    ["error", "send: empty", "send"],
   ] as const)(
     "offers, while %s, %s for an empty draft and %s for a written one",
     (phase, empty, written) => {
@@ -61,8 +90,8 @@ describe(decideComposerAction, () => {
   it("resumes a held queue from an empty draft, and sends a written one", () => {
     expect(decide("empty", { held: true })).toBe("resume");
     expect(decide("ready", { held: true })).toBe("send");
-    expect(decide("empty", { held: true, phase: "error" })).toBe("resume");
-    expect(decide("empty", { held: true, phase: "streaming" })).toBe("stop");
+    expect(decide("empty", { held: true, phase: "idle" })).toBe("resume");
+    expect(decide("empty", { held: true, phase: "busy" })).toBe("stop");
   });
 
   it("joins the line of prompts that are about to go out", () => {
@@ -70,24 +99,15 @@ describe(decideComposerAction, () => {
     expect(decide("empty", { inLine: true })).toBe("send: empty");
   });
 
-  it("answers a question that takes text", () => {
-    const asked = { canAnswer: true, phase: "asking" } as const;
-
-    expect(decide("ready", asked)).toBe("answer");
-    expect(decide("empty", asked)).toBe("answer: empty");
-  });
-
   it("keeps the action of a draft that is held up, and says by what", () => {
     expect(decide("uploading")).toBe("send: uploading");
-    expect(decide("uploading", { phase: "streaming" })).toBe(
-      "queue: uploading"
-    );
-    expect(decide("submitting", { phase: "submitted" })).toBe("stop");
+    expect(decide("uploading", { phase: "busy" })).toBe("queue: uploading");
+    expect(decide("submitting", { phase: "busy" })).toBe("stop");
     expect(decide("submitting")).toBe("send: submitting");
   });
 
   it("offers only what the chat supports", () => {
-    const busy = { canQueue: false, phase: "streaming" } as const;
+    const busy = { canQueue: false, phase: "busy" } as const;
 
     expect(decide("ready", busy)).toBe("stop");
     expect(decide("ready", { ...busy, canStop: false })).toBe("send: replying");

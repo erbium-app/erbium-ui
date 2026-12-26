@@ -1,26 +1,34 @@
-import {
-  EventType,
-  memoryStream,
-  toServerSentEventsResponse,
-} from "@tanstack/ai";
-import type {
-  StreamChunk,
-  SummarizationOptions,
-  SummarizeAdapter,
-} from "@tanstack/ai";
-import * as AI from "@tanstack/ai-effect";
-import { Effect, Latch, Stream } from "effect";
+/* oxlint-disable eslint/no-await-in-loop -- the scripted title streams one word at a time. */
+import { Effect } from "effect";
 
-import { isTitleResult, titleRunId } from "./schema";
 import { findChat, nameChat } from "./store.server";
 
 /*
- * Titles a chat from its first prompt with TanStack AI's streaming `summarize`, beside the chat's
- * first run. The stream goes to a log of its own, which the sidebar and the header read, so the
- * title arrives wherever the reader is. A scripted summarizer stands in for a model, as
- * `agentModel` does for chat. To title chats for real, replace `titleModel` with a provider's
- * summarize adapter, such as `openaiSummarize("…")`.
+ * Titles a chat from its first prompt beside the chat's first run, with a scripted summarizer.
+ * The stream goes to a log of its own, which the sidebar and the header read, so the title
+ * arrives wherever the reader is.
  */
+
+interface TitleEvent {
+  summary?: string;
+  delta?: string;
+  type: "title.completed" | "title.delta";
+}
+
+interface TitleRun {
+  done: boolean;
+  events: TitleEvent[];
+  listeners: Set<() => void>;
+}
+
+declare global {
+  // oxlint-disable-next-line no-var -- a global declaration is how `globalThis` gains a property.
+  var erbiumTitleRuns: Map<string, TitleRun> | undefined;
+}
+
+globalThis.erbiumTitleRuns ??= new Map();
+
+const runs = globalThis.erbiumTitleRuns;
 
 // Openings that ask rather than name the task, longest first.
 const askingOpenings = [
@@ -80,117 +88,117 @@ const firstLine = (prompt: string) => {
 };
 
 // How long the scripted summarizer takes to start and then per word, like a model's.
-const firstWordMs = 400;
-const wordMs = 120;
+const firstWordMs = 200;
+const wordMs = 30;
 
-const pause = async (ms: number) => {
-  await Effect.runPromise(Effect.sleep(ms));
+const sleep = async (ms: number) => {
+  // oxlint-disable-next-line promise/avoid-new -- a timer settles the scripted pause.
+  await new Promise<void>((resolve) => {
+    setTimeout(resolve, ms);
+  });
 };
 
-const resultOf = ({ model, text }: SummarizationOptions<object>) => ({
-  model,
-  id: crypto.randomUUID(),
-  summary: summarizeTitle(text),
-  usage: { completionTokens: 0, promptTokens: 0, totalTokens: 0 },
-});
-
-/**
- * The events a provider's summarize adapter streams, from the text alone.
- *
- * @yields {StreamChunk} The summary word by word, then the whole result.
- */
-// oxlint-disable-next-line eslint/func-style -- a generator has no arrow form.
-async function* streamTitle(
-  options: SummarizationOptions<object>
-): AsyncGenerator<StreamChunk> {
-  const { threadId, runId = threadId } = options;
-  const messageId = crypto.randomUUID();
-  const result = resultOf(options);
-
-  yield { runId, threadId, type: EventType.RUN_STARTED };
-  yield { messageId, type: EventType.TEXT_MESSAGE_START, role: "assistant" };
-  await pause(firstWordMs);
-
-  for (const [index, word] of result.summary.split(" ").entries()) {
-    const delta = index === 0 ? word : ` ${word}`;
-    yield { delta, messageId, type: EventType.TEXT_MESSAGE_CONTENT };
-    // oxlint-disable-next-line eslint/no-await-in-loop -- the pause between words is the point.
-    await pause(wordMs);
+const notify = (run: TitleRun) => {
+  for (const listener of run.listeners) {
+    listener();
   }
+};
 
-  yield { messageId, type: EventType.TEXT_MESSAGE_END };
-  yield { type: EventType.CUSTOM, name: "generation:result", value: result };
-  yield { runId, threadId, type: EventType.RUN_FINISHED };
-}
+const emit = (run: TitleRun, event: TitleEvent) => {
+  run.events.push(event);
+  notify(run);
+};
 
-const titleModel = (): SummarizeAdapter<"erbium-dev-titles", object> => ({
-  kind: "summarize",
-  model: "erbium-dev-titles",
-  name: "erbium-dev",
-  summarize: async (options) => await Promise.resolve(resultOf(options)),
-  summarizeStream: streamTitle,
-  "~types": { providerOptions: {} },
-});
+const runTitle = async (chatId: string, prompt: string, run: TitleRun) => {
+  try {
+    const summary = summarizeTitle(prompt);
 
-// A title arrives quickly or not at all: the chat takes its first line instead.
-const titleTimeoutMs = 10_000;
+    await sleep(firstWordMs);
+
+    for (const [index, word] of summary.split(" ").entries()) {
+      if (word === "") {
+        continue;
+      }
+
+      emit(run, {
+        delta: index === 0 ? word : ` ${word}`,
+        type: "title.delta",
+      });
+      await sleep(wordMs);
+    }
+
+    if (summary !== "") {
+      nameChat(chatId, summary);
+    }
+
+    emit(run, { summary, type: "title.completed" });
+  } finally {
+    if (findChat(chatId)?.title === "") {
+      nameChat(chatId, firstLine(prompt));
+    }
+
+    run.done = true;
+    notify(run);
+  }
+};
+
+const encoder = new TextEncoder();
 
 /**
  * Starts titling a new chat and resolves once its log can be read. The chat is named by the
- * summary, or by the prompt's first line when the summary fails.
+ * summary, or by the prompt's first line when the summary is empty.
  */
-export const startTitle = Effect.fn("startTitle")(function* start(
-  chatId: string,
-  prompt: string
-) {
-  const runId = titleRunId(chatId);
-  const started = yield* Latch.make();
+export const startTitle = (chatId: string, prompt: string) =>
+  Effect.sync(() => {
+    const runId = `title-${chatId}`;
+    const run: TitleRun = {
+      done: false,
+      events: [],
+      listeners: new Set(),
+    };
 
-  const events = yield* Stream.toAsyncIterableEffect(
-    AI.summarize({
-      runId,
-      adapter: titleModel(),
-      maxLength: titleLength,
-      stream: true,
-      style: "concise",
-      text: prompt,
-      threadId: chatId,
-      timeout: titleTimeoutMs,
-    }).pipe(
-      Stream.tap((event) => {
-        // Named before the result goes out, so a reader who then reloads finds it.
-        if (
-          event.type === EventType.CUSTOM &&
-          event.name === "generation:result" &&
-          isTitleResult(event.value) &&
-          event.value.summary !== ""
-        ) {
-          nameChat(chatId, event.value.summary);
-        }
-
-        return started.open;
-      }),
-      Stream.catch((error) =>
-        Stream.fromEffectDrain(Effect.logWarning("Untitled chat", error))
-      ),
-      Stream.ensuring(
-        Effect.andThen(
-          started.open,
-          Effect.sync(() => {
-            if (findChat(chatId)?.title === "") {
-              nameChat(chatId, firstLine(prompt));
-            }
-          })
-        )
-      )
-    )
-  );
-
-  const log = toServerSentEventsResponse(events, {
-    durability: { adapter: memoryStream({ runId }) },
+    runs.set(runId, run);
+    void runTitle(chatId, prompt, run);
   });
 
-  void log.body?.pipeTo(new WritableStream());
+/** A title log from an offset, then live until it ends, as Server-Sent Events. */
+export const followTitle = (runId: string, after: number) => {
+  const run = runs.get(runId);
 
-  yield* started.await;
-});
+  if (run === undefined) {
+    return null;
+  }
+
+  return new ReadableStream<Uint8Array>({
+    start(controller) {
+      let sent = after;
+      let closed = false;
+
+      const flush = () => {
+        while (sent < run.events.length) {
+          const event = run.events[sent];
+
+          if (event === undefined) {
+            break;
+          }
+
+          sent += 1;
+          controller.enqueue(
+            encoder.encode(
+              `id: ${String(sent)}\ndata: ${JSON.stringify(event)}\n\n`
+            )
+          );
+        }
+
+        if (run.done && sent >= run.events.length && !closed) {
+          closed = true;
+          run.listeners.delete(flush);
+          controller.close();
+        }
+      };
+
+      run.listeners.add(flush);
+      flush();
+    },
+  });
+};

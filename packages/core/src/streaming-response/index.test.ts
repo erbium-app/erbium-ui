@@ -5,11 +5,16 @@ import { isRemoteUrl, isResponsePending } from "./index";
 
 describe(isResponsePending, () => {
   it("waits until there is something to read", () => {
-    expect(isResponsePending("submitted", "")).toBeTruthy();
-    expect(isResponsePending("streaming", " \n")).toBeTruthy();
-    expect(isResponsePending("streaming", "Hi")).toBeFalsy();
-    expect(isResponsePending("submitted", "Hi")).toBeFalsy();
-    expect(isResponsePending("ready", "")).toBeFalsy();
+    expect(isResponsePending({ type: "busy" }, "")).toBeTruthy();
+    expect(isResponsePending({ type: "busy" }, " \n")).toBeTruthy();
+    expect(isResponsePending({ type: "busy" }, "Hi")).toBeFalsy();
+    expect(isResponsePending({ type: "idle" }, "")).toBeFalsy();
+    expect(
+      isResponsePending(
+        { attempt: 1, message: "Retrying", next: 1000, type: "retry" },
+        ""
+      )
+    ).toBeTruthy();
   });
 });
 

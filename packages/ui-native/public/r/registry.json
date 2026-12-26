@@ -16,7 +16,7 @@
       "name": "accordion",
       "title": "Accordion",
       "type": "registry:ui",
-      "dependencies": ["@erbium-ui/react-native@^0.2.2"],
+      "dependencies": ["@erbium-ui/react-native@^0.3.0"],
       "registryDependencies": [
         "@erbium/children",
         "@erbium/reveal",
@@ -63,7 +63,7 @@
       "title": "Alert Dialog",
       "type": "registry:ui",
       "dependencies": [
-        "@erbium-ui/react-native@^0.2.2",
+        "@erbium-ui/react-native@^0.3.0",
         "react-native-reanimated@>=4.1.0",
         "react-native-worklets@>=0.5.0"
       ],
@@ -130,7 +130,7 @@
       "name": "autocomplete",
       "title": "Autocomplete",
       "type": "registry:ui",
-      "dependencies": ["@erbium-ui/react-native@^0.2.2"],
+      "dependencies": ["@erbium-ui/react-native@^0.3.0"],
       "registryDependencies": ["@erbium/combobox", "@erbium/picker-drawer"]
     },
     {
@@ -146,7 +146,7 @@
       "name": "avatar",
       "title": "Avatar",
       "type": "registry:ui",
-      "dependencies": ["@erbium-ui/react-native@^0.2.2"],
+      "dependencies": ["@erbium-ui/react-native@^0.3.0"],
       "registryDependencies": [
         "@erbium/box",
         "@erbium/children",
@@ -248,7 +248,7 @@
       "title": "Button",
       "type": "registry:ui",
       "dependencies": [
-        "@erbium-ui/react-native@^0.2.2",
+        "@erbium-ui/react-native@^0.3.0",
         "class-variance-authority@^0.7.1"
       ],
       "registryDependencies": [
@@ -330,7 +330,7 @@
       "name": "calendar",
       "title": "Calendar",
       "type": "registry:ui",
-      "dependencies": ["@erbium-ui/react-native@^0.2.2"],
+      "dependencies": ["@erbium-ui/react-native@^0.3.0"],
       "registryDependencies": [
         "@erbium/button",
         "@erbium/hit-slop",
@@ -374,7 +374,7 @@
       "name": "cascader",
       "title": "Cascader",
       "type": "registry:ui",
-      "dependencies": ["@erbium-ui/react-native@^0.2.2"],
+      "dependencies": ["@erbium-ui/react-native@^0.3.0"],
       "registryDependencies": [
         "@erbium/button",
         "@erbium/button-variants",
@@ -402,7 +402,7 @@
       "title": "Checkbox",
       "type": "registry:ui",
       "dependencies": [
-        "@erbium-ui/react-native@^0.2.2",
+        "@erbium-ui/react-native@^0.3.0",
         "react-native-reanimated@>=4.1.0",
         "react-native-worklets@>=0.5.0"
       ],
@@ -490,7 +490,7 @@
       "name": "collapsible",
       "title": "Collapsible",
       "type": "registry:ui",
-      "dependencies": ["@erbium-ui/react-native@^0.2.2"],
+      "dependencies": ["@erbium-ui/react-native@^0.3.0"],
       "registryDependencies": [
         "@erbium/reveal",
         "@erbium/text-scope",
@@ -510,7 +510,7 @@
       "name": "combobox",
       "title": "Combobox",
       "type": "registry:ui",
-      "dependencies": ["@erbium-ui/react-native@^0.2.2"],
+      "dependencies": ["@erbium-ui/react-native@^0.3.0"],
       "registryDependencies": [
         "@erbium/box",
         "@erbium/button",
@@ -539,7 +539,7 @@
       "name": "command",
       "title": "Command",
       "type": "registry:ui",
-      "dependencies": ["@erbium-ui/react-native@^0.2.2"],
+      "dependencies": ["@erbium-ui/react-native@^0.3.0"],
       "registryDependencies": [
         "@erbium/box",
         "@erbium/button-variants",
@@ -564,7 +564,7 @@
       "name": "context-menu",
       "title": "Context Menu",
       "type": "registry:ui",
-      "dependencies": ["@erbium-ui/react-native@^0.2.2"],
+      "dependencies": ["@erbium-ui/react-native@^0.3.0"],
       "registryDependencies": ["@erbium/menu"]
     },
     {
@@ -580,7 +580,7 @@
       "name": "control",
       "title": "Control",
       "type": "registry:ui",
-      "dependencies": ["@erbium-ui/react-native@^0.2.2"],
+      "dependencies": ["@erbium-ui/react-native@^0.3.0"],
       "registryDependencies": [
         "@erbium/box",
         "@erbium/collapsible",
@@ -610,7 +610,7 @@
       "name": "date-picker",
       "title": "Date Picker",
       "type": "registry:ui",
-      "dependencies": ["@erbium-ui/react-native@^0.2.2"],
+      "dependencies": ["@erbium-ui/react-native@^0.3.0"],
       "registryDependencies": [
         "@erbium/button-variants",
         "@erbium/calendar",
@@ -638,7 +638,7 @@
       "title": "Dialog",
       "type": "registry:ui",
       "dependencies": [
-        "@erbium-ui/react-native@^0.2.2",
+        "@erbium-ui/react-native@^0.3.0",
         "react-native-reanimated@>=4.1.0",
         "react-native-worklets@>=0.5.0"
       ],
@@ -665,7 +665,7 @@
       "name": "direction",
       "title": "Direction",
       "type": "registry:ui",
-      "dependencies": ["@erbium-ui/react-native@^0.2.2"]
+      "dependencies": ["@erbium-ui/react-native@^0.3.0"]
     },
     {
       "description": "Erbium drawer for React Native.",
@@ -681,7 +681,7 @@
       "title": "Drawer",
       "type": "registry:ui",
       "dependencies": [
-        "@erbium-ui/react-native@^0.2.2",
+        "@erbium-ui/react-native@^0.3.0",
         "@swmansion/react-native-bottom-sheet@>=1.1.0",
         "react-native-reanimated@>=4.1.0",
         "react-native-worklets@>=0.5.0"
@@ -709,7 +709,7 @@
       "name": "editable",
       "title": "Editable",
       "type": "registry:ui",
-      "dependencies": ["@erbium-ui/react-native@^0.2.2"],
+      "dependencies": ["@erbium-ui/react-native@^0.3.0"],
       "registryDependencies": [
         "@erbium/hit-slop",
         "@erbium/text",
@@ -746,7 +746,7 @@
       "title": "Field",
       "type": "registry:ui",
       "dependencies": [
-        "@erbium-ui/react-native@^0.2.2",
+        "@erbium-ui/react-native@^0.3.0",
         "class-variance-authority@^0.7.1",
         "react-native-reanimated@>=4.1.0",
         "react-native-worklets@>=0.5.0"
@@ -775,7 +775,7 @@
       "title": "Form",
       "type": "registry:ui",
       "dependencies": [
-        "@erbium-ui/react-native@^0.2.2",
+        "@erbium-ui/react-native@^0.3.0",
         "@tanstack/react-form@^1.33.6",
         "react-native-reanimated@>=4.1.0",
         "react-native-worklets@>=0.5.0"
@@ -843,7 +843,7 @@
       "title": "Input",
       "type": "registry:ui",
       "dependencies": [
-        "@erbium-ui/react-native@^0.2.2",
+        "@erbium-ui/react-native@^0.3.0",
         "class-variance-authority@^0.7.1"
       ],
       "registryDependencies": [
@@ -865,7 +865,7 @@
       "name": "input-group",
       "title": "Input Group",
       "type": "registry:ui",
-      "dependencies": ["@erbium-ui/react-native@^0.2.2"],
+      "dependencies": ["@erbium-ui/react-native@^0.3.0"],
       "registryDependencies": [
         "@erbium/box",
         "@erbium/button",
@@ -977,7 +977,7 @@
       "title": "Markdown",
       "type": "registry:ui",
       "dependencies": [
-        "@erbium-ui/react-native@^0.2.2",
+        "@erbium-ui/react-native@^0.3.0",
         "@tanstack/markdown@^1.2.4",
         "remend@^1.5.3"
       ],
@@ -1026,7 +1026,7 @@
       "title": "Menu",
       "type": "registry:ui",
       "dependencies": [
-        "@erbium-ui/react-native@^0.2.2",
+        "@erbium-ui/react-native@^0.3.0",
         "react-native-reanimated@>=4.1.0",
         "react-native-worklets@>=0.5.0"
       ],
@@ -1046,7 +1046,7 @@
       "description": "Erbium message for React Native.",
       "files": [
         {
-          "content": "import { Toolbar as ToolbarPrimitive } from \"@erbium-ui/react-native/toolbar\";\nimport type { ToolbarRootProps } from \"@erbium-ui/react-native/toolbar\";\nimport * as React from \"react\";\n\nimport { scoped } from \"@/registry/erbium/ui/text-scope\";\nimport { MessageContext } from \"@/registry/erbium/lib/message-context\";\nimport type { BubbleKind } from \"@/registry/erbium/lib/message-context\";\nimport type { Styled } from \"@/registry/erbium/lib/types\";\nimport { cn } from \"@/registry/erbium/lib/erbium-utils\";\n\nimport { Box } from \"@/registry/erbium/ui/box\";\nimport type { BoxProps } from \"@/registry/erbium/ui/box\";\nimport type { ButtonProps } from \"@/registry/erbium/ui/button\";\nimport { ToolbarButton } from \"@/registry/erbium/ui/toolbar\";\nimport { Tooltip, TooltipContent, TooltipTrigger } from \"@/registry/erbium/ui/tooltip\";\n\n/* A header or footer has no surface. It lines up with the text of a filled bubble, and with the\n   message's edge otherwise. */\nconst edgeClassName =\n  \"flex-row items-center text-metadata font-sans-medium text-muted-foreground\";\n\nconst footerClassName = \"min-h-10\";\n\nconst MessageGroup = ({ className, ...props }: BoxProps) => (\n  <Box {...props} className={cn(\"gap-related\", className)} />\n);\n\ninterface MessageProps extends BoxProps {\n  align?: \"end\" | \"start\" | undefined;\n}\n\n/** One turn: who said it, what they said, and what can be done with it. */\nconst Message = ({ align = \"start\", className, ...props }: MessageProps) => {\n  const [bubble, setBubble] = React.useState<BubbleKind | null>(null);\n  const [footers, setFooters] = React.useState(0);\n\n  const holdBubble = React.useCallback((kind: BubbleKind) => {\n    setBubble(kind);\n\n    return () => {\n      setBubble(null);\n    };\n  }, []);\n\n  const holdFooter = React.useCallback(() => {\n    setFooters((count) => count + 1);\n\n    return () => {\n      setFooters((count) => count - 1);\n    };\n  }, []);\n\n  const context = React.useMemo(\n    () => ({ hasFooter: footers > 0, align, bubble, holdBubble, holdFooter }),\n    [align, bubble, footers, holdBubble, holdFooter]\n  );\n\n  return (\n    <MessageContext.Provider value={context}>\n      <Box\n        {...props}\n        className={cn(\n          \"w-full gap-related text-caption\",\n          align === \"end\" ? \"flex-row-reverse\" : \"flex-row\",\n          className\n        )}\n      />\n    </MessageContext.Provider>\n  );\n};\n\n/** Stands beside the bottom of the bubble, above the footer when there is one. */\nconst MessageAvatar = ({ className, ...props }: BoxProps) => (\n  <Box\n    {...props}\n    className={cn(\n      \"min-w-8 shrink-0 items-center justify-center self-end\",\n      React.useContext(MessageContext)?.hasFooter === true && \"mb-12\",\n      className\n    )}\n  />\n);\n\nconst MessageContent = ({ className, ...props }: BoxProps) => (\n  <Box {...props} className={cn(\"flex-1 gap-related\", className)} />\n);\n\nconst useEdgeClassName = () => {\n  const message = React.useContext(MessageContext);\n\n  return cn(\n    edgeClassName,\n    message?.bubble === \"filled\" && \"px-3\",\n    message?.align === \"end\" && \"self-end\"\n  );\n};\n\nconst MessageHeader = ({ className, ...props }: BoxProps) => (\n  <Box {...props} className={cn(useEdgeClassName(), className)} />\n);\n\nconst useHeldFooter = () => {\n  const holdFooter = React.useContext(MessageContext)?.holdFooter;\n\n  React.useLayoutEffect(() => holdFooter?.(), [holdFooter]);\n};\n\nconst MessageFooter = ({ className, ...props }: BoxProps) => {\n  useHeldFooter();\n\n  return (\n    <Box\n      {...props}\n      className={cn(useEdgeClassName(), footerClassName, className)}\n    />\n  );\n};\n\n/** The status of a reply, in the words of TanStack AI and the AI SDK. */\ntype ResponseStatus = \"error\" | \"ready\" | \"streaming\" | \"submitted\";\n\ninterface MessageActionsProps extends Styled<ToolbarRootProps> {\n  /**\n   * The reply's status. While it is `submitted` or `streaming` the actions keep their room but\n   * cannot be seen or reached.\n   */\n  status?: ResponseStatus | undefined;\n}\n\n/** The footer as a toolbar of actions on the message. */\nconst MessageActions = ({\n  children,\n  className,\n  status = \"ready\",\n  ...props\n}: MessageActionsProps) => {\n  const busy = status === \"streaming\" || status === \"submitted\";\n  const edge = useEdgeClassName();\n  const isFilled = React.useContext(MessageContext)?.bubble === \"filled\";\n  useHeldFooter();\n\n  return (\n    <ToolbarPrimitive.Root\n      aria-hidden={busy}\n      aria-label=\"Message actions\"\n      importantForAccessibility={busy ? \"no-hide-descendants\" : \"auto\"}\n      pointerEvents={busy ? \"none\" : \"auto\"}\n      {...props}\n      {...scoped(\n        cn(\n          edge,\n          footerClassName,\n          // An icon stands inside its button, so the button moves out to line the icon up.\n          isFilled ? \"px-0.5\" : \"-mx-2.5\",\n          \"gap-tight\",\n          busy && \"opacity-0\",\n          className\n        ),\n        children\n      )}\n    />\n  );\n};\n\ninterface MessageActionProps extends Omit<ButtonProps, \"aria-label\" | \"size\"> {\n  /** The name of the action. A long press shows it. */\n  label: string;\n}\n\n/** One action, as an icon named by `label`. */\nconst MessageAction = ({ label, ...props }: MessageActionProps) => (\n  <Tooltip>\n    <TooltipTrigger\n      render={<ToolbarButton aria-label={label} size=\"icon\" {...props} />}\n    />\n    <TooltipContent>{label}</TooltipContent>\n  </Tooltip>\n);\n\nexport {\n  Message,\n  MessageAction,\n  MessageActions,\n  MessageAvatar,\n  MessageContent,\n  MessageFooter,\n  MessageGroup,\n  MessageHeader,\n};\n\nexport type {\n  MessageActionProps,\n  MessageActionsProps,\n  MessageProps,\n  ResponseStatus,\n};\n",
+          "content": "import { isResponseBusy } from \"@erbium-ui/react-native/streaming-response\";\nimport type { SessionStatus } from \"@erbium-ui/react-native/streaming-response\";\nimport { Toolbar as ToolbarPrimitive } from \"@erbium-ui/react-native/toolbar\";\nimport type { ToolbarRootProps } from \"@erbium-ui/react-native/toolbar\";\nimport * as React from \"react\";\n\nimport { scoped } from \"@/registry/erbium/ui/text-scope\";\nimport { MessageContext } from \"@/registry/erbium/lib/message-context\";\nimport type { BubbleKind } from \"@/registry/erbium/lib/message-context\";\nimport type { Styled } from \"@/registry/erbium/lib/types\";\nimport { cn } from \"@/registry/erbium/lib/erbium-utils\";\n\nimport { Box } from \"@/registry/erbium/ui/box\";\nimport type { BoxProps } from \"@/registry/erbium/ui/box\";\nimport type { ButtonProps } from \"@/registry/erbium/ui/button\";\nimport { ToolbarButton } from \"@/registry/erbium/ui/toolbar\";\nimport { Tooltip, TooltipContent, TooltipTrigger } from \"@/registry/erbium/ui/tooltip\";\n\n/* A header or footer has no surface. It lines up with the text of a filled bubble, and with the\n   message's edge otherwise. */\nconst edgeClassName =\n  \"flex-row items-center text-metadata font-sans-medium text-muted-foreground\";\n\nconst footerClassName = \"min-h-10\";\n\nconst MessageGroup = ({ className, ...props }: BoxProps) => (\n  <Box {...props} className={cn(\"gap-related\", className)} />\n);\n\ninterface MessageProps extends BoxProps {\n  align?: \"end\" | \"start\" | undefined;\n}\n\n/** One turn: who said it, what they said, and what can be done with it. */\nconst Message = ({ align = \"start\", className, ...props }: MessageProps) => {\n  const [bubble, setBubble] = React.useState<BubbleKind | null>(null);\n  const [footers, setFooters] = React.useState(0);\n\n  const holdBubble = React.useCallback((kind: BubbleKind) => {\n    setBubble(kind);\n\n    return () => {\n      setBubble(null);\n    };\n  }, []);\n\n  const holdFooter = React.useCallback(() => {\n    setFooters((count) => count + 1);\n\n    return () => {\n      setFooters((count) => count - 1);\n    };\n  }, []);\n\n  const context = React.useMemo(\n    () => ({ hasFooter: footers > 0, align, bubble, holdBubble, holdFooter }),\n    [align, bubble, footers, holdBubble, holdFooter]\n  );\n\n  return (\n    <MessageContext.Provider value={context}>\n      <Box\n        {...props}\n        className={cn(\n          \"w-full gap-related text-caption\",\n          align === \"end\" ? \"flex-row-reverse\" : \"flex-row\",\n          className\n        )}\n      />\n    </MessageContext.Provider>\n  );\n};\n\n/** Stands beside the bottom of the bubble, above the footer when there is one. */\nconst MessageAvatar = ({ className, ...props }: BoxProps) => (\n  <Box\n    {...props}\n    className={cn(\n      \"min-w-8 shrink-0 items-center justify-center self-end\",\n      React.useContext(MessageContext)?.hasFooter === true && \"mb-12\",\n      className\n    )}\n  />\n);\n\nconst MessageContent = ({ className, ...props }: BoxProps) => (\n  <Box {...props} className={cn(\"flex-1 gap-related\", className)} />\n);\n\nconst useEdgeClassName = () => {\n  const message = React.useContext(MessageContext);\n\n  return cn(\n    edgeClassName,\n    message?.bubble === \"filled\" && \"px-3\",\n    message?.align === \"end\" && \"self-end\"\n  );\n};\n\nconst MessageHeader = ({ className, ...props }: BoxProps) => (\n  <Box {...props} className={cn(useEdgeClassName(), className)} />\n);\n\nconst useHeldFooter = () => {\n  const holdFooter = React.useContext(MessageContext)?.holdFooter;\n\n  React.useLayoutEffect(() => holdFooter?.(), [holdFooter]);\n};\n\nconst MessageFooter = ({ className, ...props }: BoxProps) => {\n  useHeldFooter();\n\n  return (\n    <Box\n      {...props}\n      className={cn(useEdgeClassName(), footerClassName, className)}\n    />\n  );\n};\n\ninterface MessageActionsProps extends Styled<ToolbarRootProps> {\n  /**\n   * OpenCode's session status. While it is `busy` or `retry` the actions keep their room but\n   * cannot be seen or reached.\n   */\n  status?: SessionStatus | undefined;\n}\n\n/** The footer as a toolbar of actions on the message. */\nconst MessageActions = ({\n  children,\n  className,\n  status = { type: \"idle\" },\n  ...props\n}: MessageActionsProps) => {\n  const busy = isResponseBusy(status);\n  const edge = useEdgeClassName();\n  const isFilled = React.useContext(MessageContext)?.bubble === \"filled\";\n  useHeldFooter();\n\n  return (\n    <ToolbarPrimitive.Root\n      aria-hidden={busy}\n      aria-label=\"Message actions\"\n      importantForAccessibility={busy ? \"no-hide-descendants\" : \"auto\"}\n      pointerEvents={busy ? \"none\" : \"auto\"}\n      {...props}\n      {...scoped(\n        cn(\n          edge,\n          footerClassName,\n          // An icon stands inside its button, so the button moves out to line the icon up.\n          isFilled ? \"px-0.5\" : \"-mx-2.5\",\n          \"gap-tight\",\n          busy && \"opacity-0\",\n          className\n        ),\n        children\n      )}\n    />\n  );\n};\n\ninterface MessageActionProps extends Omit<ButtonProps, \"aria-label\" | \"size\"> {\n  /** The name of the action. A long press shows it. */\n  label: string;\n}\n\n/** One action, as an icon named by `label`. */\nconst MessageAction = ({ label, ...props }: MessageActionProps) => (\n  <Tooltip>\n    <TooltipTrigger\n      render={<ToolbarButton aria-label={label} size=\"icon\" {...props} />}\n    />\n    <TooltipContent>{label}</TooltipContent>\n  </Tooltip>\n);\n\nexport {\n  Message,\n  MessageAction,\n  MessageActions,\n  MessageAvatar,\n  MessageContent,\n  MessageFooter,\n  MessageGroup,\n  MessageHeader,\n};\n\nexport type {\n  MessageActionProps,\n  MessageActionsProps,\n  MessageProps,\n  SessionStatus,\n};\n",
           "path": "src/components/message.tsx",
           "target": "@ui/message.tsx",
           "type": "registry:ui"
@@ -1055,7 +1055,7 @@
       "name": "message",
       "title": "Message",
       "type": "registry:ui",
-      "dependencies": ["@erbium-ui/react-native@^0.2.2"],
+      "dependencies": ["@erbium-ui/react-native@^0.3.0"],
       "registryDependencies": [
         "@erbium/box",
         "@erbium/button",
@@ -1095,7 +1095,7 @@
       "title": "Meter",
       "type": "registry:ui",
       "dependencies": [
-        "@erbium-ui/react-native@^0.2.2",
+        "@erbium-ui/react-native@^0.3.0",
         "react-native-svg@>=15.12.0",
         "uniwind@^1.14.1"
       ],
@@ -1136,7 +1136,7 @@
       "name": "number-field",
       "title": "Number Field",
       "type": "registry:ui",
-      "dependencies": ["@erbium-ui/react-native@^0.2.2"],
+      "dependencies": ["@erbium-ui/react-native@^0.3.0"],
       "registryDependencies": [
         "@erbium/hit-slop",
         "@erbium/icon",
@@ -1158,7 +1158,7 @@
       "name": "otp-field",
       "title": "Otp Field",
       "type": "registry:ui",
-      "dependencies": ["@erbium-ui/react-native@^0.2.2"],
+      "dependencies": ["@erbium-ui/react-native@^0.3.0"],
       "registryDependencies": [
         "@erbium/box",
         "@erbium/pulse",
@@ -1180,7 +1180,7 @@
       "name": "pagination",
       "title": "Pagination",
       "type": "registry:ui",
-      "dependencies": ["@erbium-ui/react-native@^0.2.2"],
+      "dependencies": ["@erbium-ui/react-native@^0.3.0"],
       "registryDependencies": [
         "@erbium/box",
         "@erbium/button",
@@ -1202,7 +1202,7 @@
       "name": "password-input",
       "title": "Password Input",
       "type": "registry:ui",
-      "dependencies": ["@erbium-ui/react-native@^0.2.2"],
+      "dependencies": ["@erbium-ui/react-native@^0.3.0"],
       "registryDependencies": [
         "@erbium/icon",
         "@erbium/input-group",
@@ -1223,7 +1223,7 @@
       "name": "picker-drawer",
       "title": "Picker Drawer",
       "type": "registry:ui",
-      "dependencies": ["@erbium-ui/react-native@^0.2.2"],
+      "dependencies": ["@erbium-ui/react-native@^0.3.0"],
       "registryDependencies": [
         "@erbium/drawer",
         "@erbium/icon",
@@ -1247,7 +1247,7 @@
       "title": "Popover",
       "type": "registry:ui",
       "dependencies": [
-        "@erbium-ui/react-native@^0.2.2",
+        "@erbium-ui/react-native@^0.3.0",
         "react-native-reanimated@>=4.1.0",
         "react-native-worklets@>=0.5.0"
       ],
@@ -1272,7 +1272,7 @@
       "name": "progress",
       "title": "Progress",
       "type": "registry:ui",
-      "dependencies": ["@erbium-ui/react-native@^0.2.2"],
+      "dependencies": ["@erbium-ui/react-native@^0.3.0"],
       "registryDependencies": [
         "@erbium/pulse",
         "@erbium/types",
@@ -1311,7 +1311,7 @@
       "title": "Qr Code",
       "type": "registry:ui",
       "dependencies": [
-        "@erbium-ui/react-native@^0.2.2",
+        "@erbium-ui/react-native@^0.3.0",
         "react-native-svg@>=15.12.0",
         "uniwind@^1.14.1"
       ],
@@ -1338,7 +1338,7 @@
       "title": "Questionnaire",
       "type": "registry:ui",
       "dependencies": [
-        "@erbium-ui/react-native@^0.2.2",
+        "@erbium-ui/react-native@^0.3.0",
         "@tanstack/react-form@^1.33.6",
         "react-native-reanimated@>=4.1.0",
         "react-native-worklets@>=0.5.0"
@@ -1371,7 +1371,7 @@
       "title": "Radio Group",
       "type": "registry:ui",
       "dependencies": [
-        "@erbium-ui/react-native@^0.2.2",
+        "@erbium-ui/react-native@^0.3.0",
         "react-native-reanimated@>=4.1.0",
         "react-native-worklets@>=0.5.0"
       ],
@@ -1395,7 +1395,7 @@
       "name": "relative-time",
       "title": "Relative Time",
       "type": "registry:ui",
-      "dependencies": ["@erbium-ui/react-native@^0.2.2"],
+      "dependencies": ["@erbium-ui/react-native@^0.3.0"],
       "registryDependencies": [
         "@erbium/box",
         "@erbium/popover",
@@ -1498,7 +1498,7 @@
       "name": "segmented-control",
       "title": "Segmented Control",
       "type": "registry:ui",
-      "dependencies": ["@erbium-ui/react-native@^0.2.2"],
+      "dependencies": ["@erbium-ui/react-native@^0.3.0"],
       "registryDependencies": [
         "@erbium/hit-slop",
         "@erbium/sliding-pill",
@@ -1522,7 +1522,7 @@
       "title": "Select",
       "type": "registry:ui",
       "dependencies": [
-        "@erbium-ui/react-native@^0.2.2",
+        "@erbium-ui/react-native@^0.3.0",
         "react-native-reanimated@>=4.1.0",
         "react-native-worklets@>=0.5.0"
       ],
@@ -1553,7 +1553,7 @@
       "name": "separator",
       "title": "Separator",
       "type": "registry:ui",
-      "dependencies": ["@erbium-ui/react-native@^0.2.2"],
+      "dependencies": ["@erbium-ui/react-native@^0.3.0"],
       "registryDependencies": ["@erbium/box", "@erbium/types", "@erbium/utils"]
     },
     {
@@ -1584,7 +1584,7 @@
       "name": "slider",
       "title": "Slider",
       "type": "registry:ui",
-      "dependencies": ["@erbium-ui/react-native@^0.2.2"],
+      "dependencies": ["@erbium-ui/react-native@^0.3.0"],
       "registryDependencies": ["@erbium/types", "@erbium/utils"]
     },
     {
@@ -1665,7 +1665,7 @@
       "title": "Stepper",
       "type": "registry:ui",
       "dependencies": [
-        "@erbium-ui/react-native@^0.2.2",
+        "@erbium-ui/react-native@^0.3.0",
         "react-native-reanimated@>=4.1.0",
         "react-native-worklets@>=0.5.0"
       ],
@@ -1707,7 +1707,7 @@
       "description": "Erbium streaming response for React Native.",
       "files": [
         {
-          "content": "import {\n  isResponseBusy,\n  isResponsePending,\n} from \"@erbium-ui/react-native/streaming-response\";\nimport type { ResponseStatus } from \"@erbium-ui/react-native/streaming-response\";\nimport * as React from \"react\";\n\nimport { Markdown } from \"@/registry/erbium/ui/markdown\";\nimport type { MarkdownProps } from \"@/registry/erbium/ui/markdown\";\nimport { Pulse } from \"@/registry/erbium/ui/pulse\";\nimport { cn } from \"@/registry/erbium/lib/erbium-utils\";\n\nimport { Alert, AlertDescription } from \"@/registry/erbium/ui/alert\";\nimport type { AlertProps } from \"@/registry/erbium/ui/alert\";\nimport { Box } from \"@/registry/erbium/ui/box\";\nimport type { BoxProps } from \"@/registry/erbium/ui/box\";\nimport { Marker, MarkerContent } from \"@/registry/erbium/ui/marker\";\nimport type { MarkerProps } from \"@/registry/erbium/ui/marker\";\n\ninterface StreamingResponseState {\n  error: React.ReactNode;\n  status: ResponseStatus;\n  text: string;\n}\n\nconst StreamingResponseContext =\n  React.createContext<StreamingResponseState | null>(null);\n\n/** The text, status and error of the surrounding `StreamingResponse`. */\nconst useStreamingResponse = () => {\n  const context = React.useContext(StreamingResponseContext);\n\n  if (context === null) {\n    throw new Error(\n      \"Streaming response parts must be inside <StreamingResponse>.\"\n    );\n  }\n\n  return context;\n};\n\n/** Shown while a request is in flight and no text has arrived. */\nconst StreamingResponsePending = ({\n  children = \"Thinking…\",\n  ...props\n}: MarkerProps) => {\n  const { status, text } = useStreamingResponse();\n\n  return isResponsePending(status, text) ? (\n    <Pulse>\n      <Marker accessibilityLiveRegion=\"polite\" role=\"status\" {...props}>\n        <MarkerContent>{children}</MarkerContent>\n      </Marker>\n    </Pulse>\n  ) : null;\n};\n\ntype StreamingResponseContentProps = Omit<\n  MarkdownProps,\n  \"children\" | \"streaming\"\n> &\n  Omit<BoxProps, \"children\">;\n\n/** The response's Markdown, drawn with the other components. */\nconst StreamingResponseContent = ({\n  className,\n  onCopyCode,\n  onLinkPress,\n  urlTransform,\n  ...props\n}: StreamingResponseContentProps) => {\n  const { status, text } = useStreamingResponse();\n\n  return text === \"\" ? null : (\n    <Box\n      aria-busy={isResponseBusy(status)}\n      {...props}\n      className={cn(\"w-full gap-4 text-body\", className)}\n    >\n      <Markdown\n        onCopyCode={onCopyCode}\n        onLinkPress={onLinkPress}\n        streaming={status === \"streaming\"}\n        urlTransform={urlTransform}\n      >\n        {text}\n      </Markdown>\n    </Box>\n  );\n};\n\n/** Shown when the request failed. It shows the response's `error` unless it has children. */\nconst StreamingResponseError = ({\n  children,\n  ...props\n}: Omit<AlertProps, \"variant\">) => {\n  const { error, status } = useStreamingResponse();\n\n  return status === \"error\" ? (\n    <Alert {...props} variant=\"error\">\n      <AlertDescription className=\"text-error-soft-foreground\">\n        {children ?? error ?? \"The response failed.\"}\n      </AlertDescription>\n    </Alert>\n  ) : null;\n};\n\ninterface StreamingResponseProps extends BoxProps {\n  /** What went wrong, shown when `status` is `error`. */\n  error?: React.ReactNode;\n  /** The status of TanStack AI's `useChat`. @default \"ready\" */\n  status?: ResponseStatus | undefined;\n  /** The Markdown received so far. Pass all of it on each update. */\n  text?: string | undefined;\n}\n\n/**\n * One response from a model. Without children it shows the waiting state, the Markdown and the\n * error; pass parts to arrange them.\n */\nconst StreamingResponse = ({\n  children,\n  className,\n  error,\n  status = \"ready\",\n  text = \"\",\n  ...props\n}: StreamingResponseProps) => {\n  const context = React.useMemo(\n    () => ({ error, status, text }),\n    [error, status, text]\n  );\n\n  return (\n    <StreamingResponseContext.Provider value={context}>\n      <Box {...props} className={cn(\"w-full gap-related\", className)}>\n        {children ?? (\n          <>\n            <StreamingResponsePending />\n            <StreamingResponseContent />\n            <StreamingResponseError />\n          </>\n        )}\n      </Box>\n    </StreamingResponseContext.Provider>\n  );\n};\n\nexport {\n  StreamingResponse,\n  StreamingResponseContent,\n  StreamingResponseError,\n  StreamingResponsePending,\n  useStreamingResponse,\n};\n\nexport type {\n  StreamingResponseContentProps,\n  StreamingResponseProps,\n  StreamingResponseState,\n};\n\nexport type { ResponseStatus } from \"@erbium-ui/react-native/streaming-response\";\n",
+          "content": "import {\n  isResponseBusy,\n  isResponsePending,\n  isResponseReconnecting,\n  isSessionError,\n  sessionErrorText,\n} from \"@erbium-ui/react-native/streaming-response\";\nimport type {\n  ConnectionStatus,\n  SessionStatus,\n  SessionStructuredError,\n} from \"@erbium-ui/react-native/streaming-response\";\nimport * as React from \"react\";\n\nimport { Markdown } from \"@/registry/erbium/ui/markdown\";\nimport type { MarkdownProps } from \"@/registry/erbium/ui/markdown\";\nimport { Pulse } from \"@/registry/erbium/ui/pulse\";\nimport { cn } from \"@/registry/erbium/lib/erbium-utils\";\n\nimport { Alert, AlertDescription } from \"@/registry/erbium/ui/alert\";\nimport type { AlertProps } from \"@/registry/erbium/ui/alert\";\nimport { Box } from \"@/registry/erbium/ui/box\";\nimport type { BoxProps } from \"@/registry/erbium/ui/box\";\nimport { Marker, MarkerContent } from \"@/registry/erbium/ui/marker\";\nimport type { MarkerProps } from \"@/registry/erbium/ui/marker\";\n\ninterface StreamingResponseState {\n  connection: ConnectionStatus;\n  error: React.ReactNode;\n  status: SessionStatus;\n  text: string;\n}\n\nconst StreamingResponseContext =\n  React.createContext<StreamingResponseState | null>(null);\n\n/** The text, status and error of the surrounding `StreamingResponse`. */\nconst useStreamingResponse = () => {\n  const context = React.useContext(StreamingResponseContext);\n\n  if (context === null) {\n    throw new Error(\n      \"Streaming response parts must be inside <StreamingResponse>.\"\n    );\n  }\n\n  return context;\n};\n\n/** Shown while a request is in flight and no text has arrived. */\nconst StreamingResponsePending = ({ children, ...props }: MarkerProps) => {\n  const { connection, status, text } = useStreamingResponse();\n\n  let label = children;\n\n  if (label === undefined) {\n    if (isResponseReconnecting(connection)) {\n      label = \"Reconnecting…\";\n    } else if (status.type === \"retry\") {\n      label = `Retrying (attempt ${String(status.attempt)})…`;\n    } else {\n      label = \"Thinking…\";\n    }\n  }\n\n  return isResponsePending(status, text) ? (\n    <Pulse>\n      <Marker accessibilityLiveRegion=\"polite\" role=\"status\" {...props}>\n        <MarkerContent>{label}</MarkerContent>\n      </Marker>\n    </Pulse>\n  ) : null;\n};\n\ntype StreamingResponseContentProps = Omit<\n  MarkdownProps,\n  \"children\" | \"streaming\"\n> &\n  Omit<BoxProps, \"children\">;\n\n/** The response's Markdown, drawn with the other components. */\nconst StreamingResponseContent = ({\n  className,\n  onCopyCode,\n  onLinkPress,\n  urlTransform,\n  ...props\n}: StreamingResponseContentProps) => {\n  const { status, text } = useStreamingResponse();\n\n  return text === \"\" ? null : (\n    <Box\n      aria-busy={isResponseBusy(status)}\n      {...props}\n      className={cn(\"w-full gap-4 text-body\", className)}\n    >\n      <Markdown\n        onCopyCode={onCopyCode}\n        onLinkPress={onLinkPress}\n        streaming={status.type === \"busy\"}\n        urlTransform={urlTransform}\n      >\n        {text}\n      </Markdown>\n    </Box>\n  );\n};\n\n/** Shown when the request failed. It shows the response's `error` unless it has children. */\nconst StreamingResponseError = ({\n  children,\n  ...props\n}: Omit<AlertProps, \"variant\">) => {\n  const { error } = useStreamingResponse();\n\n  return error === undefined ? null : (\n    <Alert {...props} variant=\"error\">\n      <AlertDescription className=\"text-error-soft-foreground\">\n        {children ?? error ?? \"The response failed.\"}\n      </AlertDescription>\n    </Alert>\n  );\n};\n\ninterface StreamingResponseProps extends BoxProps {\n  /** OpenCode's session status. @default { type: \"idle\" } */\n  connection?: ConnectionStatus | undefined;\n  /** What went wrong, as OpenCode's assistant `error` or your own node. */\n  error?: React.ReactNode | SessionStructuredError;\n  /** OpenCode's session status. @default { type: \"idle\" } */\n  status?: SessionStatus | undefined;\n  /** The Markdown received so far. Pass all of it on each update. */\n  text?: string | undefined;\n}\n\n/**\n * One response from a model. Without children it shows the waiting state, the Markdown and the\n * error; pass parts to arrange them.\n */\nconst StreamingResponse = ({\n  children,\n  className,\n  connection = \"connected\",\n  error,\n  status = { type: \"idle\" },\n  text = \"\",\n  ...props\n}: StreamingResponseProps) => {\n  const shownError = isSessionError(error)\n    ? sessionErrorText(error)\n    : (error ?? undefined);\n\n  const context = React.useMemo(\n    () => ({ connection, error: shownError, status, text }),\n    [connection, shownError, status, text]\n  );\n\n  return (\n    <StreamingResponseContext.Provider value={context}>\n      <Box {...props} className={cn(\"w-full gap-related\", className)}>\n        {children ?? (\n          <>\n            <StreamingResponsePending />\n            <StreamingResponseContent />\n            <StreamingResponseError />\n          </>\n        )}\n      </Box>\n    </StreamingResponseContext.Provider>\n  );\n};\n\nexport {\n  StreamingResponse,\n  StreamingResponseContent,\n  StreamingResponseError,\n  StreamingResponsePending,\n  useStreamingResponse,\n};\n\nexport type {\n  StreamingResponseContentProps,\n  StreamingResponseProps,\n  StreamingResponseState,\n};\n\nexport type {\n  ConnectionStatus,\n  SessionStatus,\n  SessionStructuredError,\n} from \"@erbium-ui/react-native/streaming-response\";\n",
           "path": "src/components/streaming-response.tsx",
           "target": "@ui/streaming-response.tsx",
           "type": "registry:ui"
@@ -1716,7 +1716,7 @@
       "name": "streaming-response",
       "title": "Streaming Response",
       "type": "registry:ui",
-      "dependencies": ["@erbium-ui/react-native@^0.2.2"],
+      "dependencies": ["@erbium-ui/react-native@^0.3.0"],
       "registryDependencies": [
         "@erbium/alert",
         "@erbium/box",
@@ -1789,7 +1789,7 @@
       "title": "Switch",
       "type": "registry:ui",
       "dependencies": [
-        "@erbium-ui/react-native@^0.2.2",
+        "@erbium-ui/react-native@^0.3.0",
         "react-native-reanimated@>=4.1.0",
         "react-native-worklets@>=0.5.0"
       ],
@@ -1815,7 +1815,7 @@
       "name": "table",
       "title": "Table",
       "type": "registry:ui",
-      "dependencies": ["@erbium-ui/react-native@^0.2.2"],
+      "dependencies": ["@erbium-ui/react-native@^0.3.0"],
       "registryDependencies": [
         "@erbium/children",
         "@erbium/separator",
@@ -1837,7 +1837,7 @@
       "name": "tabs",
       "title": "Tabs",
       "type": "registry:ui",
-      "dependencies": ["@erbium-ui/react-native@^0.2.2"],
+      "dependencies": ["@erbium-ui/react-native@^0.3.0"],
       "registryDependencies": [
         "@erbium/hit-slop",
         "@erbium/sliding-pill",
@@ -1938,7 +1938,7 @@
       "title": "Toast",
       "type": "registry:ui",
       "dependencies": [
-        "@erbium-ui/react-native@^0.2.2",
+        "@erbium-ui/react-native@^0.3.0",
         "react-native-reanimated@>=4.1.0",
         "react-native-worklets@>=0.5.0"
       ],
@@ -1967,7 +1967,7 @@
       "name": "toggle",
       "title": "Toggle",
       "type": "registry:ui",
-      "dependencies": ["@erbium-ui/react-native@^0.2.2"],
+      "dependencies": ["@erbium-ui/react-native@^0.3.0"],
       "registryDependencies": [
         "@erbium/button-variants",
         "@erbium/hit-slop",
@@ -1990,7 +1990,7 @@
       "name": "toggle-group",
       "title": "Toggle Group",
       "type": "registry:ui",
-      "dependencies": ["@erbium-ui/react-native@^0.2.2"],
+      "dependencies": ["@erbium-ui/react-native@^0.3.0"],
       "registryDependencies": [
         "@erbium/joined",
         "@erbium/toggle",
@@ -2025,7 +2025,7 @@
       "name": "toolbar",
       "title": "Toolbar",
       "type": "registry:ui",
-      "dependencies": ["@erbium-ui/react-native@^0.2.2"],
+      "dependencies": ["@erbium-ui/react-native@^0.3.0"],
       "registryDependencies": [
         "@erbium/button",
         "@erbium/button-group-context",
@@ -2052,7 +2052,7 @@
       "title": "Tooltip",
       "type": "registry:ui",
       "dependencies": [
-        "@erbium-ui/react-native@^0.2.2",
+        "@erbium-ui/react-native@^0.3.0",
         "react-native-reanimated@>=4.1.0",
         "react-native-worklets@>=0.5.0"
       ],

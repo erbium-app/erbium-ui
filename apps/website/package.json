@@ -15,10 +15,6 @@
     "@erbium-ui/icons": "workspace:*",
     "@erbium-ui/react": "workspace:*",
     "@erbium/ui": "workspace:*",
-    "@tanstack/ai": "catalog:",
-    "@tanstack/ai-effect": "catalog:",
-    "@tanstack/ai-persistence": "catalog:",
-    "@tanstack/ai-react": "catalog:",
     "@tanstack/react-hotkeys": "catalog:",
     "@tanstack/react-pacer": "catalog:",
     "@tanstack/react-router": "catalog:",
@@ -29,7 +25,6 @@
   },
   "devDependencies": {
     "@erbium/devtools": "workspace:*",
-    "@shadcn/helpers": "catalog:",
     "@tailwindcss/vite": "catalog:",
     "@testing-library/dom": "catalog:",
     "@testing-library/react": "catalog:",

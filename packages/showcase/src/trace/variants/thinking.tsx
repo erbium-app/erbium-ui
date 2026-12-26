@@ -1,3 +1,4 @@
+import { isResponseBusy } from "@erbium-ui/react/streaming-response";
 import { Matrix } from "@erbium/ui/blocks/matrix";
 import {
   Trace,
@@ -17,12 +18,13 @@ const thought =
   "The build log shows install and compile finish in under a minute. Image optimization takes almost four, and it reruns on every deploy because its cache key includes the commit hash.";
 
 export default function TraceThinkingExample() {
-  const { start, status, text } = useSimulatedReply();
+  const { reasoning, start, status } = useSimulatedReply();
   const [open, setOpen] = useState<boolean>();
-  const running = status === "submitted" || status === "streaming";
+  const running = isResponseBusy(status);
+  const done = !running && reasoning !== "";
 
   const think = useCallback(() => {
-    void start(thought, { interval: 40 });
+    void start("", { interval: 40, reasoning: thought });
   }, [start]);
 
   useEffect(() => {
@@ -33,12 +35,12 @@ export default function TraceThinkingExample() {
     <div className="flex w-full max-w-sm flex-col gap-group">
       <Trace>
         <TraceCollapsible
-          disabled={text.length === 0}
+          disabled={reasoning.length === 0}
           open={open ?? running}
           onOpenChange={setOpen}
         >
           <TraceCollapsibleTrigger>
-            <TraceLine status={running ? "streaming" : "complete"}>
+            <TraceLine status={running ? "streaming" : "completed"}>
               {running ? (
                 <TraceIcon>
                   <Matrix motion="spiral" />
@@ -48,11 +50,11 @@ export default function TraceThinkingExample() {
             </TraceLine>
           </TraceCollapsibleTrigger>
           <TraceCollapsibleContent className="whitespace-pre-wrap">
-            {text}
+            {reasoning}
           </TraceCollapsibleContent>
         </TraceCollapsible>
       </Trace>
-      {status === "ready" && text !== "" ? (
+      {done ? (
         <>
           <p className="text-caption">
             Image optimization is the bottleneck. Key its cache on the lockfile

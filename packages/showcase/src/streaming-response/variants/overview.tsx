@@ -1,3 +1,4 @@
+import { isResponseBusy } from "@erbium-ui/react/streaming-response";
 import { StreamingResponse } from "@erbium/ui/blocks/streaming-response";
 import { Button } from "@erbium/ui/components/button";
 import { useCallback, useEffect } from "react";
@@ -31,7 +32,7 @@ Add random *jitter* when many clients can fail at once.
 
 export default function StreamingResponseExample() {
   const { start, status, stop, text } = useSimulatedReply();
-  const busy = status === "submitted" || status === "streaming";
+  const busy = isResponseBusy(status);
 
   const ask = useCallback(() => {
     void start(reply);

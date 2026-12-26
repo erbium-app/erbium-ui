@@ -44,7 +44,7 @@ Import components, hooks, types and helpers from the same feature path. For exam
 | `@erbium-ui/react/selection-popover` | `SelectionPopover`, store and hooks | Selection rectangles and anchors |
 | `@erbium-ui/react/slider` | `Slider` and `useSlider` | Scales, steps and marks |
 | `@erbium-ui/react/stepper` | `Stepper`, hooks and form adapter | Flow state machine |
-| `@erbium-ui/react/streaming-response` | — | Response status and URL checks |
+| `@erbium-ui/react/streaming-response` | — | OpenCode session status, events, reducer and URL checks |
 | `@erbium-ui/react/table-of-contents` | `TableOfContents`, sources and hooks | Active entry and nesting levels |
 | `@erbium-ui/react/tag-creation` | `useTagCreation` | Splitting and validating tags |
 | `@erbium-ui/react/truncate` | `Truncate.Root` | Overflow checks and middle splits |
@@ -56,7 +56,7 @@ In React Server Components, compose interactive parts and hooks in a client comp
 
 ## Composer
 
-Use `Composer.Root`, `Composer.Input` and `Composer.Submit` from `@erbium-ui/react/composer` for one Tiptap draft per `scopeKey`. Configure `plugins` and `attachments` once on the root. Use `useComposerActions()`, `useComposerAvailability()` `useComposerAttachments()` and `useComposerTools()` for custom controls. Use `useComposerQueueActions()` for queue rows and `useComposerShortcut()` for draft shortcuts. In a chat, pass what `useChat` returns to `useComposerSession()` and its result to the root as `session`: the submit button then sends, queues, answers, stops or resumes as the chat needs. Otherwise resolve `onSubmit(message)` to accept a captured message or supply `delivery.submit` for operation receipts and reconciliation. Only acceptance of an unchanged draft resets editor history.
+Use `Composer.Root`, `Composer.Input` and `Composer.Submit` from `@erbium-ui/react/composer` for one Tiptap draft per `scopeKey`. Configure `plugins` and `attachments` once on the root. Use `useComposerActions()`, `useComposerAvailability()` `useComposerAttachments()` and `useComposerTools()` for custom controls. Use `useComposerQueueActions()` for queue rows and `useComposerShortcut()` for draft shortcuts. In a chat, pass OpenCode's session status, pending permissions and forms to `useComposerSession()` and its result to the root as `session`: the submit button then sends, queues, stops or resumes as the chat needs. Otherwise resolve `onSubmit(message)` to accept a captured message or supply `delivery.submit` for operation receipts and reconciliation. Only acceptance of an unchanged draft resets editor history.
 
 ## Reference Preview
 
@@ -423,12 +423,16 @@ import { Stepper } from "@erbium-ui/react/stepper";
 
 ## Streaming Response
 
-The status of a reply that streams in, and the checks a view renders it with: `ResponseStatus`, `isResponseBusy`, `isResponseSettled`, `isResponsePending` and `isRemoteUrl`. Reading the stream is your AI client's job, such as TanStack AI's `useChat`.
+OpenCode's session status and event contracts, and the checks a view renders it with: `SessionStatus`, `ConnectionStatus`, `SessionMessageInfo` and the other OpenCode message and permission types, `isResponseBusy`, `isResponseSettled`, `isResponsePending`, `isResponseReconnecting`, `applySessionEvent`, `reduceSessionEvents` and `isRemoteUrl`. Reading events is your OpenCode client's job.
 
 ```tsx
-import { isResponseBusy } from "@erbium-ui/react/streaming-response";
+import {
+  isResponseBusy,
+  reduceSessionEvents,
+} from "@erbium-ui/react/streaming-response";
 
-const busy = isResponseBusy(status);
+const session = reduceSessionEvents(events);
+const busy = isResponseBusy(session.status);
 ```
 
 ## Tag Creation

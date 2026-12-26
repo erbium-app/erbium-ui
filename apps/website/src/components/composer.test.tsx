@@ -39,7 +39,7 @@ const PromptBox = ({ entrance, ...options }: ChatProps) => {
 
   const session = useComposerSession({
     queue,
-    chat: { status: "ready" },
+    chat: { status: { type: "idle" } },
     send: () => {},
     ...options,
   });
@@ -149,7 +149,7 @@ describe(Composer, () => {
     const onSubmit = vi.fn<() => void>();
     render(
       <PromptBox
-        chat={{ isHydrating: true, status: "ready" }}
+        chat={{ isHydrating: true, status: { type: "idle" } }}
         send={onSubmit}
       />
     );
@@ -176,7 +176,7 @@ describe(Composer, () => {
   });
 
   it("stays quiet while a reply streams", async () => {
-    render(<PromptBox chat={{ status: "streaming" }} entrance={false} />);
+    render(<PromptBox chat={{ status: { type: "busy" } }} entrance={false} />);
     await screen.findByRole("textbox");
 
     expect(findBeam()).toBeNull();
@@ -255,7 +255,7 @@ describe(Composer, () => {
   it("queues a follow-up during a reply, and keeps Stop within reach", async () => {
     const stop = vi.fn<() => void>();
     const send = vi.fn<() => void>();
-    render(<PromptBox chat={{ status: "streaming", stop }} send={send} />);
+    render(<PromptBox chat={{ status: { type: "busy" }, stop }} send={send} />);
     const surface = await screen.findByRole("textbox");
 
     expect(screen.queryByRole("button", { name: "Queue" })).toBeNull();
@@ -274,7 +274,7 @@ describe(Composer, () => {
 
   it("stops a reply with Escape once the menu is closed", async () => {
     const onStop = vi.fn<() => void>();
-    render(<PromptBox chat={{ status: "streaming", stop: onStop }} />);
+    render(<PromptBox chat={{ status: { type: "busy" }, stop: onStop }} />);
     const surface = await screen.findByRole("textbox");
     surface.focus();
     paste(surface, "/");

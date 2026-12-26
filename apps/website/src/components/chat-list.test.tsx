@@ -1,5 +1,4 @@
 // @vitest-environment jsdom
-import { EventType } from "@tanstack/ai";
 import {
   createMemoryHistory,
   createRootRoute,
@@ -9,17 +8,12 @@ import {
 import { act, cleanup, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 
-import {
-  settleChat,
-  startChat,
-  useChatTitle,
-  useSidebarChats,
-} from "./chat-list";
+import { settleChat, startChat, useTitle, useSidebarChats } from "./chat-list";
 import type { ListedChat, SidebarChat } from "./chat-list";
 
 const Row = ({ chat }: { chat: SidebarChat }) => (
   <li data-starting={chat.starting}>
-    {chat.id}:{useChatTitle(chat)}
+    {chat.id}:{useTitle(chat)}
   </li>
 );
 
@@ -95,7 +89,11 @@ describe(useSidebarChats, () => {
 
     const write = (
       offset: number,
-      event: { type: EventType; delta?: string }
+      event: {
+        type: "title.delta" | "title.completed";
+        delta?: string;
+        summary?: string;
+      }
     ) => {
       log.enqueue(
         new TextEncoder().encode(
@@ -117,12 +115,12 @@ describe(useSidebarChats, () => {
 
     expect(fetch.mock.calls[0]?.[0]).toContain("runId=title-a");
 
-    write(1, { type: EventType.TEXT_MESSAGE_CONTENT, delta: "Explain" });
+    write(1, { type: "title.delta", delta: "Explain" });
     await waitFor(() => {
       expect(rows()).toStrictEqual(["a:Explain", "a:Explain"]);
     });
-    write(2, { type: EventType.TEXT_MESSAGE_CONTENT, delta: " loaders" });
-    write(3, { type: EventType.RUN_FINISHED });
+    write(2, { type: "title.delta", delta: " loaders" });
+    write(3, { type: "title.completed", summary: "Explain loaders" });
     log.close();
     await waitFor(() => {
       expect(rows()).toStrictEqual(["a:Explain loaders", "a:Explain loaders"]);

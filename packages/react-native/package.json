@@ -1,6 +1,6 @@
 {
   "name": "@erbium-ui/react-native",
-  "version": "0.2.2",
+  "version": "0.3.0",
   "description": "Unstyled, accessible React Native primitives for Erbium UI.",
   "keywords": [
     "accessible",
@@ -293,6 +293,7 @@
     "typecheck": "tsc --noEmit -p tsconfig.json"
   },
   "dependencies": {
+    "@opencode/client": "catalog:",
     "uqr": "catalog:"
   },
   "devDependencies": {

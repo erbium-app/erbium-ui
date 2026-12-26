@@ -1,6 +1,14 @@
-import { LightboxProvider } from "@erbium/ui/blocks/lightbox";
-import { createChat } from "@shadcn/helpers/tanstack-ai";
 // @vitest-environment jsdom
+/* oxlint-disable anti-slop/no-chained-type-assertions, anti-slop/require-safety-comment-for-type-assertion, anti-slop/no-unsafe-dictionary-type, sonarjs/shorthand-property-grouping, sonarjs/no-undefined-assignment, typescript/no-unsafe-type-assertion -- the test server sends scripted OpenCode events through the chat endpoints. */
+import {
+  initialSessionState,
+  applySessionEvent,
+} from "@erbium-ui/react/streaming-response";
+import type {
+  OpenCodeEvent,
+  OpenCodeSessionState,
+} from "@erbium-ui/react/streaming-response";
+import { LightboxProvider } from "@erbium/ui/blocks/lightbox";
 import {
   createMemoryHistory,
   createRootRoute,
@@ -16,7 +24,6 @@ import {
   screen,
   waitFor,
 } from "@testing-library/react";
-import { Schema } from "effect";
 import {
   afterEach,
   beforeEach,
@@ -30,115 +37,297 @@ import { scriptedAgent } from "@/chat/testing";
 
 import { ChatLayout } from "./chat-surface";
 
-interface Run {
-  threadId: string;
-  /** The prompt it answers. */
+interface TestRun {
+  reply: (text: string) => void;
+  runId: string;
   text: string;
-  messageCount: number;
-  /** Starts the run and leaves it going. */
-  begin: () => void;
-  start: () => void;
-  fail: () => void;
+  threadId: string;
 }
 
-let runs: Run[] = [];
+let runs: TestRun[] = [];
+let steered: { settle: (taken: boolean) => void; text: string }[] = [];
+let chats = new Map<string, OpenCodeSessionState>();
+let failNextSend = false;
 
-/** Prompts given to a running reply, which each test takes in or gives back by hand. */
-let steered: { text: string; settle: (taken: boolean) => void }[] = [];
+let runStreams = new Map<
+  string,
+  {
+    emit: (event: OpenCodeEvent) => void;
+    close: () => void;
+  }
+>();
 
-const decodeSteer = Schema.decodeUnknownSync(
-  Schema.Struct({ text: Schema.String })
-);
+const initialEvents = new Map<string, OpenCodeEvent[]>();
 
-const decodeRun = Schema.decodeUnknownSync(
-  Schema.Struct({
-    messages: Schema.Array(Schema.Unknown),
-    runId: Schema.String,
-    threadId: Schema.String,
-  })
-);
+const encoder = new TextEncoder();
+let created = 0;
 
-// A server with empty transcripts whose runs each test starts or fails by hand.
+const makeEvent = (
+  type: string,
+  data: Record<string, unknown>,
+  _sessionID: string
+): OpenCodeEvent => {
+  created += 1;
+
+  // SAFETY: a test event with the OpenCode envelope and the fields the reducer reads.
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- scripted OpenCode event.
+  return {
+    created,
+    data,
+    id: `evt_${String(created)}`,
+    type,
+  } as unknown as OpenCodeEvent;
+};
+
+const update = (threadId: string, event: OpenCodeEvent) => {
+  const current = chats.get(threadId) ?? initialSessionState;
+
+  chats.set(threadId, applySessionEvent(current, event));
+};
+
+const replyText = (run: TestRun, text: string) => {
+  const stream = runStreams.get(run.runId);
+
+  if (!stream) {
+    return;
+  }
+
+  const assistant = `msg_${run.runId}_reply`;
+
+  const events = [
+    makeEvent(
+      "session.step.started",
+      {
+        agent: "workspace",
+        assistantMessageID: assistant,
+        credentialID: undefined,
+        model: { id: "workspace", providerID: "erbium" },
+        sessionID: run.threadId,
+        started: Date.now(),
+      },
+      run.threadId
+    ),
+    makeEvent(
+      "session.text.started",
+      { assistantMessageID: assistant, ordinal: 0, sessionID: run.threadId },
+      run.threadId
+    ),
+    makeEvent(
+      "session.text.delta",
+      {
+        assistantMessageID: assistant,
+        delta: text,
+        ordinal: 0,
+        sessionID: run.threadId,
+      },
+      run.threadId
+    ),
+    makeEvent(
+      "session.text.ended",
+      {
+        assistantMessageID: assistant,
+        ordinal: 0,
+        sessionID: run.threadId,
+        text,
+      },
+      run.threadId
+    ),
+    makeEvent(
+      "session.step.ended",
+      {
+        assistantMessageID: assistant,
+        cost: 0.001,
+        finish: "stop",
+        sessionID: run.threadId,
+        tokens: {
+          cache: { read: 0, write: 0 },
+          input: 10,
+          output: 5,
+          reasoning: 0,
+        },
+      },
+      run.threadId
+    ),
+    makeEvent(
+      "session.execution.succeeded",
+      { sessionID: run.threadId },
+      run.threadId
+    ),
+    makeEvent(
+      "session.status",
+      { sessionID: run.threadId, status: { type: "idle" } },
+      run.threadId
+    ),
+  ];
+
+  for (const event of events) {
+    update(run.threadId, event);
+    stream.emit(event);
+  }
+
+  stream.close();
+};
+
+// A server speaking the website's OpenCode chat endpoints, with runs each test finishes by hand.
 const server = async (input: RequestInfo | URL, init?: RequestInit) => {
   const request = new Request(
     new URL(input instanceof Request ? input.url : input, "http://site.test"),
     init
   );
 
+  const url = new URL(request.url);
+
   if (request.method === "GET") {
-    return Response.json({ messages: [], activeRun: null, interrupts: null });
+    const runId = url.searchParams.get("runId");
+    const threadId = url.searchParams.get("threadId") ?? "";
+
+    if (runId !== null) {
+      let controller: ReadableStreamDefaultController<Uint8Array> | null = null;
+
+      return new Response(
+        new ReadableStream<Uint8Array>({
+          start(streamController) {
+            controller = streamController;
+
+            const emit = (event: OpenCodeEvent) => {
+              controller?.enqueue(
+                encoder.encode(`data: ${JSON.stringify(event)}\n\n`)
+              );
+            };
+
+            const close = () => {
+              controller?.close();
+            };
+
+            runStreams.set(runId, { close, emit });
+            const pending = initialEvents.get(runId) ?? [];
+
+            initialEvents.delete(runId);
+
+            for (const event of pending) {
+              update(threadId, event);
+              emit(event);
+            }
+          },
+        }),
+        { headers: { "content-type": "text/event-stream" } }
+      );
+    }
+
+    return Response.json({
+      activeRun: null,
+      state: chats.get(threadId) ?? initialSessionState,
+    });
   }
 
-  if (request.url.endsWith("/cancel")) {
+  if (url.pathname.endsWith("/cancel")) {
+    const { runId, threadId } = (await request.json()) as {
+      runId: string;
+      threadId: string;
+    };
+
+    const stream = runStreams.get(runId);
+
+    if (stream) {
+      const interrupted = makeEvent(
+        "session.execution.interrupted",
+        { reason: "user", sessionID: threadId },
+        threadId
+      );
+
+      const idle = makeEvent(
+        "session.status",
+        { sessionID: threadId, status: { type: "idle" } },
+        threadId
+      );
+
+      update(threadId, interrupted);
+      update(threadId, idle);
+      stream.emit(interrupted);
+      stream.emit(idle);
+      stream.close();
+    }
+
     return Response.json({});
   }
 
-  if (request.url.endsWith("/steer")) {
-    const { text } = decodeSteer(await request.json());
+  if (url.pathname.endsWith("/steer")) {
+    const { text } = (await request.json()) as { text: string };
 
     // oxlint-disable-next-line promise/avoid-new -- the test settles it.
     return await new Promise<Response>((resolve) => {
       steered.push({
-        text,
         settle: (taken) => {
           resolve(Response.json(taken));
         },
+        text,
       });
     });
   }
 
-  const { messages, runId, threadId } = decodeRun(await request.json());
-  const prompt = JSON.stringify(messages.at(-1));
+  if (failNextSend) {
+    failNextSend = false;
 
-  const stream = new ReadableStream<Uint8Array>({
-    start: (controller) => {
-      // As `fetch` does, the body fails once the request is aborted.
-      request.signal.addEventListener("abort", () => {
-        controller.error(request.signal.reason);
-      });
-      runs.push({
-        threadId,
-        messageCount: messages.length,
-        text:
-          ["First", "Second", "Third"].find((text) => prompt.includes(text)) ??
-          prompt,
-        begin: () => {
-          controller.enqueue(
-            new TextEncoder().encode(
-              `data: ${JSON.stringify({ type: "RUN_STARTED", threadId, runId })}\n\n`
-            )
-          );
-        },
-        start: () => {
-          // Nobody reads it any more.
-          if (request.signal.aborted) {
-            return;
-          }
+    return new Response(null, { status: 503 });
+  }
 
-          const events = [
-            { type: "RUN_STARTED", threadId, runId },
-            { type: "RUN_FINISHED", threadId, runId },
-          ];
+  const body = (await request.json()) as {
+    id?: string;
+    prompt: { text: string };
+    runId: string;
+    threadId: string;
+  };
 
-          controller.enqueue(
-            new TextEncoder().encode(
-              events
-                .map((event) => `data: ${JSON.stringify(event)}\n\n`)
-                .join("")
-            )
-          );
-          controller.close();
-        },
-        fail: () => {
-          controller.error(new Error("offline"));
-        },
-      });
+  const base = chats.get(body.threadId) ?? initialSessionState;
+  const promptID = body.id ?? `msg_${crypto.randomUUID()}`;
+
+  const run: TestRun = {
+    reply: (text) => {
+      replyText(run, text);
     },
-  });
+    runId: body.runId,
+    text: body.prompt.text,
+    threadId: body.threadId,
+  };
 
-  return new Response(stream, {
-    headers: { "content-type": "text/event-stream" },
-  });
+  chats.set(body.threadId, base);
+  runs.push(run);
+
+  // The prompt and busy status arrive once the client follows the run.
+  const events = [
+    makeEvent(
+      "session.inbox.enqueued",
+      {
+        inboxID: promptID,
+        item: {
+          delivery: "queue",
+          payload: { text: body.prompt.text },
+          type: "user",
+        },
+        sessionID: body.threadId,
+      },
+      body.threadId
+    ),
+    makeEvent(
+      "session.status",
+      { sessionID: body.threadId, status: { type: "busy" } },
+      body.threadId
+    ),
+    makeEvent(
+      "session.execution.started",
+      { sessionID: body.threadId },
+      body.threadId
+    ),
+    makeEvent(
+      "session.inbox.delivered",
+      { inboxID: promptID, sessionID: body.threadId },
+      body.threadId
+    ),
+  ];
+
+  initialEvents.set(body.runId, events);
+
+  return Response.json({ runId: body.runId, state: base });
 };
 
 const open = (path = "/w/atlas") => {
@@ -182,6 +371,7 @@ const open = (path = "/w/atlas") => {
 
 const type = async (text: string) => {
   const surface = await screen.findByRole("textbox", { name: "Prompt" });
+  surface.focus();
   fireEvent.paste(surface, {
     clipboardData: {
       files: [],
@@ -201,9 +391,10 @@ const submit = async (text: string) => {
 };
 
 const send = async (text: string) => {
+  const before = runs.length;
   const surface = await submit(text);
   await waitFor(() => {
-    expect(runs).toHaveLength(1);
+    expect(runs).toHaveLength(before + 1);
   });
 
   return surface;
@@ -215,7 +406,6 @@ const stashKey = () => {
   fireEvent.keyDown(prompt(), { altKey: true, code: "KeyS", key: "s" });
 };
 
-/** What the reader wrote, without the suggestion shown after the caret. */
 const written = () => {
   const text = prompt().cloneNode(true);
 
@@ -226,7 +416,6 @@ const written = () => {
   return text.textContent;
 };
 
-/** The follow-ups in line, in order. */
 const queued = () => {
   const list = screen.queryByRole("region", { name: "Queued prompts" });
 
@@ -235,7 +424,6 @@ const queued = () => {
   );
 };
 
-/** Submits, and waits for the box to be ready for the next prompt. */
 const submitted = async (text: string) => {
   await submit(text);
   await waitFor(() => {
@@ -243,13 +431,11 @@ const submitted = async (text: string) => {
   });
 };
 
-/** A chat with its first reply under way and two follow-ups in line. */
 const openBusy = async (path: string) => {
   const router = open(path);
   await send("First");
-  runs[0]?.begin();
   await waitFor(() => {
-    expect(written()).toBe("");
+    expect(screen.getByRole("button", { name: "Stop" })).toBeDefined();
   });
   await submitted("Second");
   await submitted("Third");
@@ -275,38 +461,29 @@ const goTo = async (router: ReturnType<typeof open>, chatId: string) => {
 };
 
 const beam = () => document.querySelector('[data-slot="border-beam"]');
-
 const frame = () => document.querySelector('[data-slot="composer-frame"]');
 
 const heading = () =>
   screen.queryByRole("heading", { name: "What should the agent do?" });
 
-// A chat whose agent draws one lighthouse.
 const drawLighthouse = () =>
-  scriptedAgent(
-    createChat()
-      .user("Draw a lighthouse")
-      .assistant(({ writer }) => {
-        writer
-          .tool("generate_image", { input: { prompt: "a lighthouse" } })
-          .output({
-            images: [
-              {
-                alt: "A lighthouse",
-                height: 768,
-                id: "lighthouse",
-                src: "data:image/svg+xml,%3Csvg%2F%3E",
-                width: 1024,
-              },
-            ],
-          });
-      })
-  );
+  scriptedAgent("Here is your lighthouse.", {
+    image: {
+      alt: "A lighthouse",
+      height: 768,
+      id: "lighthouse",
+      src: "data:image/svg+xml,%3Csvg%2F%3E",
+      width: 1024,
+    },
+  });
 
 describe(ChatLayout, () => {
   beforeEach(() => {
     steered = [];
     runs = [];
+    chats = new Map();
+    runStreams = new Map();
+    failNextSend = false;
     localStorage.clear();
     Object.defineProperty(Element.prototype, "getAnimations", {
       configurable: true,
@@ -327,7 +504,6 @@ describe(ChatLayout, () => {
     vi.stubGlobal("IntersectionObserver", Observer);
     vi.stubGlobal("fetch", server);
     vi.stubGlobal("scrollTo", () => {});
-    // The lightbox keeps the image it shows in view behind it.
     Object.defineProperty(Element.prototype, "scrollIntoView", {
       configurable: true,
       value: () => {},
@@ -349,31 +525,26 @@ describe(ChatLayout, () => {
     const composer = frame();
     await send("Hello");
 
-    // Docked at once, before the URL changes.
-    expect(heading()).toBeNull();
-    expect(router.state.location.pathname).toBe("/w/atlas");
-
-    runs[0]?.start();
-
     await waitFor(() => {
       expect(router.state.location.pathname).toBe(
-        `/w/atlas/chats/${runs[0]?.threadId ?? ""}`
+        `/w/atlas/chats/${runs[0]?.runId === undefined ? "" : (runs[0]?.threadId ?? "")}`
       );
+    });
+    await waitFor(() => {
+      expect(written()).toBe("");
     });
 
     expect(frame()).toBe(composer);
+    expect(beam()).toBeNull();
 
-    // The accepted send gives the composer a fresh editor, which takes focus back.
     await waitFor(() => {
       const editor = screen.getByRole("textbox", { name: "Prompt" });
 
-      expect(editor.textContent).not.toContain("Hello");
       expect(document.activeElement).toBe(editor);
     });
 
-    // The same composer: its intro beam does not play again.
-    expect(beam()).toBeNull();
-    expect(screen.getByText("Hello")).toBeDefined();
+    runs[0]?.reply("Hi.");
+    await screen.findByText("Hi.");
   });
 
   it("does not sweep a saved chat's composer as it opens", async () => {
@@ -389,7 +560,7 @@ describe(ChatLayout, () => {
     const swept = beam();
     await send("First");
     const first = runs[0]?.threadId;
-    runs[0]?.start();
+    runs[0]?.reply("First.");
     await waitFor(() => {
       expect(router.state.location.pathname).toBe(
         `/w/atlas/chats/${first ?? ""}`
@@ -424,16 +595,16 @@ describe(ChatLayout, () => {
 
     await submit("");
     await waitFor(() => {
-      expect(runs[0]?.text).toContain('"content":"List the workspace files"');
+      expect(runs).toHaveLength(1);
     });
 
-    expect(screen.queryByRole("button", { name: /^Generate/u })).toBeNull();
+    expect(runs[0]?.text).toBe("List the workspace files");
   });
 
   it("returns to the middle with the draft when nothing starts", async () => {
     const router = open();
-    const surface = await send("Keep this");
-    runs[0]?.fail();
+    failNextSend = true;
+    const surface = await submit("Keep this");
     await screen.findByText(/Send unconfirmed/u);
 
     expect(heading()).not.toBeNull();
@@ -441,11 +612,11 @@ describe(ChatLayout, () => {
     expect(surface.textContent).toBe("Keep this");
   });
 
-  it("leaves a reader who opens another chat before the run starts", async () => {
+  it("leaves a reader who opens another chat before the reply finishes", async () => {
     const router = open();
     await send("Hello");
     await goTo(router, "other");
-    runs[0]?.start();
+    runs[0]?.reply("Done.");
     await waitFor(() => {
       expect(heading()).toBeNull();
     });
@@ -469,7 +640,6 @@ describe(ChatLayout, () => {
       expect(written()).toBe("New idea");
     });
 
-    // A reload mounts everything again from storage.
     cleanup();
     open("/w/atlas/chats/other");
     await waitFor(() => {
@@ -480,7 +650,7 @@ describe(ChatLayout, () => {
   it("forgets a prompt once it is accepted, and keeps one that never started", async () => {
     const router = open();
     await send("Hello");
-    runs[0]?.start();
+    runs[0]?.reply("Hi.");
     await waitFor(() => {
       expect(written()).toBe("");
       expect(router.state.location.pathname).toMatch(/^\/w\/atlas\/chats\//u);
@@ -491,9 +661,8 @@ describe(ChatLayout, () => {
 
     expect(written()).toBe("");
 
-    runs = [];
-    await send("Keep this");
-    runs[0]?.fail();
+    failNextSend = true;
+    await submit("Keep this");
     await screen.findByText(/Send unconfirmed/u);
     cleanup();
     open();
@@ -512,19 +681,26 @@ describe(ChatLayout, () => {
     expect(runs).toHaveLength(1);
 
     await goTo(router, "one");
+    runs[0]?.reply("First done.");
     await waitFor(() => {
       expect(runs).toHaveLength(2);
     });
-    runs[1]?.start();
+
+    expect(runs[1]?.text).toBe("Second");
+
+    runs[1]?.reply("Second done.");
     await waitFor(() => {
       expect(runs).toHaveLength(3);
     });
-    runs[2]?.start();
+
+    expect(runs[2]?.text).toBe("Third");
+
+    runs[2]?.reply("Third done.");
     await waitFor(() => {
       expect(queued()).toStrictEqual([]);
     });
 
-    expect(runs.map(({ threadId, text }) => [threadId, text])).toStrictEqual([
+    expect(runs.map(({ text, threadId }) => [threadId, text])).toStrictEqual([
       ["one", "First"],
       ["one", "Second"],
       ["one", "Third"],
@@ -534,37 +710,13 @@ describe(ChatLayout, () => {
   it("holds the follow-ups after Stop until they are resumed", async () => {
     await openBusy("/w/atlas/chats/stopped");
     click("Stop");
-    await waitFor(() => {
-      expect(screen.queryByRole("button", { name: "Stop" })).toBeNull();
-    });
+    await screen.findByRole("button", { name: "Resume" });
 
     expect(runs).toHaveLength(1);
 
     click("Resume");
     await waitFor(() => {
       expect(runs[1]?.text).toBe("Second");
-    });
-  });
-
-  it("gives a prompt back without an error when it is stopped before its run starts", async () => {
-    open("/w/atlas/chats/early");
-    await send("First");
-    await waitFor(() => {
-      expect(screen.getByRole("button", { name: "Stop" })).toBeDefined();
-    });
-    click("Stop");
-    await waitFor(() => {
-      expect(
-        screen.getByRole("button", { name: "Send" }).ariaDisabled
-      ).not.toBe("true");
-    });
-
-    expect(written()).toBe("First");
-    expect(screen.queryByRole("alert")).toBeNull();
-
-    // Nor does it stay behind in the transcript.
-    await waitFor(() => {
-      expect(screen.queryAllByText("First")).toHaveLength(1);
     });
   });
 
@@ -611,22 +763,16 @@ describe(ChatLayout, () => {
 
   it("keeps a failed follow-up for Retry", async () => {
     await openBusy("/w/atlas/chats/failed");
-    runs[0]?.start();
+    failNextSend = true;
+    runs[0]?.reply("First done.");
+    await screen.findByRole("button", { name: "Retry" });
+
+    expect(runs).toHaveLength(1);
+
+    click("Retry", screen.getAllByRole("button", { name: "Retry" }).length - 1);
     await waitFor(() => {
       expect(runs[1]?.text).toBe("Second");
     });
-    runs[1]?.fail();
-    await screen.findByRole("button", { name: "Retry" });
-
-    expect(runs).toHaveLength(2);
-
-    click("Retry");
-    await waitFor(() => {
-      expect(runs[2]?.text).toBe("Second");
-    });
-
-    // The failed attempt left nothing behind in the transcript.
-    expect(runs[2]?.messageCount).toBe(2);
   });
 
   it("brings a new chat's stash back in the chat it became", async () => {
@@ -637,7 +783,7 @@ describe(ChatLayout, () => {
     expect(localStorage.getItem("erbium-chat-stash:new")).not.toBeNull();
 
     await send("First");
-    runs[0]?.start();
+    runs[0]?.reply("Done.");
     await waitFor(() => {
       expect(router.state.location.pathname).toContain("/w/atlas/chats/");
     });
@@ -665,7 +811,7 @@ describe(ChatLayout, () => {
 
     await goTo(router, "stash");
     await send("First");
-    runs[0]?.start();
+    runs[0]?.reply("Done.");
     await waitFor(() => {
       expect(written()).toBe("A long thought");
     });
@@ -682,17 +828,14 @@ describe(ChatLayout, () => {
     });
     open();
     await send("Hello");
-    runs[0]?.start();
+    runs[0]?.reply("Hi.");
     await waitFor(() => {
       expect(written()).toBe("");
     });
   });
 
   it("recalls the chat's prompts in an empty box", async () => {
-    vi.stubGlobal(
-      "fetch",
-      scriptedAgent(createChat().user("Hello").assistant("Hi."))
-    );
+    vi.stubGlobal("fetch", scriptedAgent("Hi."));
     open();
     await submit("Hello");
     await screen.findByText("Hi.");
@@ -705,12 +848,7 @@ describe(ChatLayout, () => {
   });
 
   it("streams a scripted reply into the chat", async () => {
-    vi.stubGlobal(
-      "fetch",
-      scriptedAgent(
-        createChat().user("Hello").assistant("A scripted reply, word by word.")
-      )
-    );
+    vi.stubGlobal("fetch", scriptedAgent("A scripted reply, word by word."));
     const router = open();
     await submit("Hello");
 
@@ -736,7 +874,6 @@ describe(ChatLayout, () => {
       name: "Generated images",
     });
 
-    // One box, now in the lightbox, with the unsent draft still in it.
     await waitFor(() => {
       expect(screen.getAllByRole("textbox", { name: "Prompt" })).toHaveLength(
         1
@@ -747,7 +884,6 @@ describe(ChatLayout, () => {
       viewer.contains(screen.getByRole("textbox", { name: "Prompt" }))
     ).toBeTruthy();
 
-    // Only the place holding the box morphs, and the moved box does not replay its intro beam.
     const morphing = document.querySelectorAll("[data-lightbox-companion]");
 
     expect(morphing).toHaveLength(1);

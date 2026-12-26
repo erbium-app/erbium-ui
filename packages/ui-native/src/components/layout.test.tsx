@@ -361,7 +361,7 @@ describe("LogoLoader", () => {
 
 describe("Message", () => {
   it("raises the avatar over the footer, and follows the reply's status", async () => {
-    const message = (status: "ready" | "streaming") => (
+    const message = (status: { type: "idle" } | { type: "busy" }) => (
       <Message align="end">
         <MessageAvatar testID="avatar">AN</MessageAvatar>
         <MessageContent>
@@ -377,7 +377,7 @@ describe("Message", () => {
       </Message>
     );
 
-    await renderApp(message("streaming"));
+    await renderApp(message({ type: "busy" }));
 
     expect(styleOf(screen.getByTestId("avatar")).marginBottom).toBe(48);
     expect(styleOf(screen.getByTestId("bubble")).alignSelf).toBe("flex-end");
@@ -385,7 +385,7 @@ describe("Message", () => {
     expect(styleOf(screen.getByTestId("actions", hidden)).opacity).toBe(0);
 
     await screen.unmount();
-    await renderApp(message("ready"));
+    await renderApp(message({ type: "idle" }));
 
     expect(screen.getByRole("button", { name: "Copy" })).toBeTruthy();
   });

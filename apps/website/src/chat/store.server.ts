@@ -4,7 +4,7 @@ type ChatRecord = typeof Chat.Type;
 
 /*
  * An in-memory list of chats for development: their titles and when each was last active.
- * Transcripts are saved by TanStack AI's persistence (`persistence.server.ts`). The list lives on
+ * Transcripts live with their OpenCode runs (`runs.server.ts`). The list lives on
  * `globalThis`, so it survives hot reloads and is lost when the server restarts. Replace these
  * functions with a database; the HTTP API (`src/http`) calls nothing else.
  */

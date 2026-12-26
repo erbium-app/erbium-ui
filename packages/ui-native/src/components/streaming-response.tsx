@@ -1,8 +1,15 @@
 import {
   isResponseBusy,
   isResponsePending,
+  isResponseReconnecting,
+  isSessionError,
+  sessionErrorText,
 } from "@erbium-ui/react-native/streaming-response";
-import type { ResponseStatus } from "@erbium-ui/react-native/streaming-response";
+import type {
+  ConnectionStatus,
+  SessionStatus,
+  SessionStructuredError,
+} from "@erbium-ui/react-native/streaming-response";
 import * as React from "react";
 
 import { Markdown } from "#components/markdown";
@@ -18,8 +25,9 @@ import { Marker, MarkerContent } from "./marker";
 import type { MarkerProps } from "./marker";
 
 interface StreamingResponseState {
+  connection: ConnectionStatus;
   error: React.ReactNode;
-  status: ResponseStatus;
+  status: SessionStatus;
   text: string;
 }
 
@@ -40,16 +48,25 @@ const useStreamingResponse = () => {
 };
 
 /** Shown while a request is in flight and no text has arrived. */
-const StreamingResponsePending = ({
-  children = "Thinking…",
-  ...props
-}: MarkerProps) => {
-  const { status, text } = useStreamingResponse();
+const StreamingResponsePending = ({ children, ...props }: MarkerProps) => {
+  const { connection, status, text } = useStreamingResponse();
+
+  let label = children;
+
+  if (label === undefined) {
+    if (isResponseReconnecting(connection)) {
+      label = "Reconnecting…";
+    } else if (status.type === "retry") {
+      label = `Retrying (attempt ${String(status.attempt)})…`;
+    } else {
+      label = "Thinking…";
+    }
+  }
 
   return isResponsePending(status, text) ? (
     <Pulse>
       <Marker accessibilityLiveRegion="polite" role="status" {...props}>
-        <MarkerContent>{children}</MarkerContent>
+        <MarkerContent>{label}</MarkerContent>
       </Marker>
     </Pulse>
   ) : null;
@@ -80,7 +97,7 @@ const StreamingResponseContent = ({
       <Markdown
         onCopyCode={onCopyCode}
         onLinkPress={onLinkPress}
-        streaming={status === "streaming"}
+        streaming={status.type === "busy"}
         urlTransform={urlTransform}
       >
         {text}
@@ -94,22 +111,24 @@ const StreamingResponseError = ({
   children,
   ...props
 }: Omit<AlertProps, "variant">) => {
-  const { error, status } = useStreamingResponse();
+  const { error } = useStreamingResponse();
 
-  return status === "error" ? (
+  return error === undefined ? null : (
     <Alert {...props} variant="error">
       <AlertDescription className="text-error-soft-foreground">
         {children ?? error ?? "The response failed."}
       </AlertDescription>
     </Alert>
-  ) : null;
+  );
 };
 
 interface StreamingResponseProps extends BoxProps {
-  /** What went wrong, shown when `status` is `error`. */
-  error?: React.ReactNode;
-  /** The status of TanStack AI's `useChat`. @default "ready" */
-  status?: ResponseStatus | undefined;
+  /** OpenCode's session status. @default { type: "idle" } */
+  connection?: ConnectionStatus | undefined;
+  /** What went wrong, as OpenCode's assistant `error` or your own node. */
+  error?: React.ReactNode | SessionStructuredError;
+  /** OpenCode's session status. @default { type: "idle" } */
+  status?: SessionStatus | undefined;
   /** The Markdown received so far. Pass all of it on each update. */
   text?: string | undefined;
 }
@@ -121,14 +140,19 @@ interface StreamingResponseProps extends BoxProps {
 const StreamingResponse = ({
   children,
   className,
+  connection = "connected",
   error,
-  status = "ready",
+  status = { type: "idle" },
   text = "",
   ...props
 }: StreamingResponseProps) => {
+  const shownError = isSessionError(error)
+    ? sessionErrorText(error)
+    : (error ?? undefined);
+
   const context = React.useMemo(
-    () => ({ error, status, text }),
-    [error, status, text]
+    () => ({ connection, error: shownError, status, text }),
+    [connection, shownError, status, text]
   );
 
   return (
@@ -160,4 +184,8 @@ export type {
   StreamingResponseState,
 };
 
-export type { ResponseStatus } from "@erbium-ui/react-native/streaming-response";
+export type {
+  ConnectionStatus,
+  SessionStatus,
+  SessionStructuredError,
+} from "@erbium-ui/react-native/streaming-response";

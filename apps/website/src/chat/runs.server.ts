@@ -1,145 +1,399 @@
+/* oxlint-disable eslint/no-await-in-loop, promise/avoid-new, anti-slop/no-unsafe-dictionary-type, anti-slop/no-chained-type-assertions, anti-slop/require-safety-comment-for-type-assertion, anti-slop/no-conditional-empty-object-spread, sonarjs/shorthand-property-grouping, sonarjs/no-undefined-assignment -- the run log stores OpenCode events and wakes readers as the scripted turn advances. */
 import {
-  EventType,
-  RUN_CANCEL_REASON,
-  memoryStream,
-  resumeServerSentEventsResponse,
-  toServerSentEventsResponse,
-} from "@tanstack/ai";
-import type { chatParamsFromRequestBody } from "@tanstack/ai";
-import * as AI from "@tanstack/ai-effect";
-import { withPersistence } from "@tanstack/ai-persistence";
-import { Effect, Latch, Stream } from "effect";
+  applySessionEvent,
+  initialSessionState,
+} from "@erbium-ui/react/streaming-response";
+import type {
+  OpenCodeEvent,
+  OpenCodeSessionState,
+  PromptFileAttachment,
+} from "@erbium-ui/react/streaming-response";
 
-import { agentModel, generateImage, listFiles, readFile } from "./agent.server";
-import { persistence } from "./persistence.server";
-import { openSteering, showSteering, steering } from "./steering.server";
-import { WorkspaceLive } from "./workspace.server";
+import { scriptedRun } from "./agent.server";
+import type { ScriptedPrompt } from "./agent.server";
+import type { PromptInput } from "./schema";
 
 /*
- * The agent's runs, as in TanStack AI's persistent-chat example. A run starts on the server and
- * belongs to no request: it writes its events to a log, and every reader reads the log. The
- * page that sent the prompt, a reload and a second tab are all readers, so a reload never ends
- * a run. Only Stop does.
- *
- * Runs, their logs (`memoryStream`) and the chats they belong to live in this process's memory.
+ * The agent's runs. A run starts on the server, emits OpenCode v2 events into its log, and every
+ * reader follows that log: the page that sent the prompt, a reload and a second tab are all
+ * readers, so a reload never ends a run. Only Stop interrupts it. The session view is folded with
+ * the same reducer the client uses, so live and replayed events give the same transcript.
  */
 
-type ChatParams = Awaited<ReturnType<typeof chatParamsFromRequestBody>>;
+interface StoredChat {
+  state: OpenCodeSessionState;
+  active?: { base: OpenCodeSessionState; runId: string };
+}
 
-/** What a run needs: its chat, its id, the conversation and any answers to its approvals. */
-export type RunInput = Pick<
-  ChatParams,
-  "messages" | "resume" | "runId" | "threadId"
->;
+interface PendingSteer {
+  prompt: ScriptedPrompt;
+  resolve: (taken: boolean) => void;
+}
+
+interface RunRecord {
+  abort: AbortController;
+  acceptingSteer: boolean;
+  done: boolean;
+  events: OpenCodeEvent[];
+  id: string;
+  listeners: Set<() => void>;
+  pendingSteer: Map<string, PendingSteer>;
+  threadId: string;
+}
 
 declare global {
   // oxlint-disable-next-line no-var -- a global declaration is how `globalThis` gains a property.
-  var erbiumRuns:
-    | { live: Map<string, AbortController>; early: Set<string> }
+  var erbiumOpenCode:
+    | {
+        active: Map<string, RunRecord>;
+        chats: Map<string, StoredChat>;
+        runs: Map<string, RunRecord>;
+      }
     | undefined;
 }
 
-// On `globalThis`, so the runs survive hot reloads.
-globalThis.erbiumRuns ??= { early: new Set(), live: new Map() };
-
-const runs = globalThis.erbiumRuns;
-
-// A Stop can arrive before the request that starts its run. It is kept this long.
-const earlyCancelMs = 60_000;
-
-/**
- * Starts a run and resolves once it is under way: its prompt and run record are saved, so a
- * chat that loads now shows the prompt and follows the run. Starting a run twice starts it once,
- * and a run stopped before it started never starts.
- */
-export const startRun = Effect.fn("startRun")(function* start(input: RunInput) {
-  const { runId } = input;
-
-  if (runs.live.has(runId) || runs.early.delete(runId)) {
-    return;
-  }
-
-  const controller = new AbortController();
-
-  runs.live.set(runId, controller);
-
-  const started = yield* Latch.make();
-  const closeSteering = openSteering(input.threadId);
-
-  const events = yield* Stream.toAsyncIterableEffect(
-    AI.chat({
-      adapter: agentModel(),
-      messages: input.messages,
-      // No streaming snapshots: a reader who rejoins replays the log, which would repeat them.
-      middleware: [withPersistence(persistence), steering],
-      resume: input.resume,
-      runId: input.runId,
-      threadId: input.threadId,
-      tools: [listFiles, readFile, generateImage],
-    }).pipe(
-      // `withPersistence` saves the prompt and the run record before the run starts.
-      Stream.tap((event) =>
-        event.type === EventType.RUN_STARTED ? started.open : Effect.void
-      ),
-      Stream.flatMap((event) => Stream.fromIterable(showSteering(event))),
-      // The run's tools read a workspace that opens with the run and closes when it ends.
-      Stream.provide(WorkspaceLive),
-      Stream.ensuring(
-        Effect.andThen(
-          started.open,
-          Effect.andThen(
-            closeSteering,
-            Effect.sync(() => runs.live.delete(runId))
-          )
-        )
-      )
-    )
-  );
-
-  // TanStack AI's response writes the run to its log. Nobody reads this one: draining it drives
-  // the run, and readers follow the log instead.
-  const log = toServerSentEventsResponse(events, {
-    abortController: controller,
-    durability: { adapter: memoryStream({ runId }) },
-  });
-
-  void log.body?.pipeTo(new WritableStream());
-
-  yield* started.await;
-});
-
-/** A run's events from its first, then live until it ends. */
-export const readRun = (runId: string) =>
-  resumeServerSentEventsResponse({
-    adapter: memoryStream({ offset: "-1", runId }),
-  });
-
-/**
- * A reader coming back to a run: a dropped connection that names the last offset it read, or a
- * reload that joins a run still going. Reads on from there; `undefined` when the request names no
- * offset.
- */
-export const rejoinRun = (request: Request) => {
-  const log = memoryStream(request);
-
-  return log.resumeFrom() === null
-    ? undefined
-    : resumeServerSentEventsResponse({ adapter: log });
+globalThis.erbiumOpenCode ??= {
+  active: new Map(),
+  chats: new Map(),
+  runs: new Map(),
 };
 
-/** Stop: ends the run, or a run whose request hasn't arrived yet. */
-export const cancelRun = (runId: string) =>
-  Effect.sync(() => {
-    const run = runs.live.get(runId);
+const store = globalThis.erbiumOpenCode;
 
-    if (run !== undefined) {
-      run.abort(RUN_CANCEL_REASON);
+const encoder = new TextEncoder();
 
-      return;
+const notify = (run: RunRecord) => {
+  for (const listener of run.listeners) {
+    listener();
+  }
+};
+
+const push = (run: RunRecord, event: OpenCodeEvent) => {
+  run.events.push(event);
+  const chat = store.chats.get(run.threadId);
+
+  if (chat !== undefined) {
+    chat.state = applySessionEvent(chat.state, event);
+  }
+
+  notify(run);
+};
+
+const synthetic = (
+  run: RunRecord,
+  type: string,
+  data: Record<string, unknown>
+): OpenCodeEvent =>
+  // SAFETY: a synthetic lifecycle event for the scripted run, with the OpenCode envelope.
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- built with the envelope fields below.
+  ({
+    created: Date.now(),
+    data,
+    id: `evt_${run.id}_${String(run.events.length + 1)}`,
+    type,
+  }) as unknown as OpenCodeEvent;
+
+const toFileAttachment = (file: {
+  description?: string | undefined;
+  name?: string | undefined;
+  uri: string;
+}): PromptFileAttachment => {
+  if (file.uri.startsWith("data:")) {
+    const comma = file.uri.indexOf(",");
+    const header = file.uri.slice(5, comma);
+    const mime = header.split(";")[0] ?? "application/octet-stream";
+    const data = file.uri.slice(comma + 1);
+
+    return {
+      data,
+      ...(file.description === undefined
+        ? {}
+        : { description: file.description }),
+      mime,
+      ...(file.name === undefined ? {} : { name: file.name }),
+      source: { type: "inline" },
+    };
+  }
+
+  return {
+    data: "",
+    ...(file.description === undefined
+      ? {}
+      : { description: file.description }),
+    mime: "application/octet-stream",
+    ...(file.name === undefined ? {} : { name: file.name }),
+    source: { type: "uri", uri: file.uri },
+  };
+};
+
+type ChatPrompt = typeof PromptInput.Type;
+
+const promptPayload = (prompt: ChatPrompt) => ({
+  metadata: prompt.metadata,
+  text: prompt.text,
+  ...(prompt.files === undefined || prompt.files.length === 0
+    ? {}
+    : { files: prompt.files.map(toFileAttachment) }),
+});
+
+const rewind = (
+  state: OpenCodeSessionState,
+  promptID: string
+): OpenCodeSessionState => {
+  const at = state.messages.findIndex(
+    (message) => message.type === "user" && message.id === promptID
+  );
+
+  return at === -1
+    ? state
+    : {
+        ...state,
+        messages: state.messages.slice(0, at),
+        status: { type: "idle" },
+      };
+};
+
+/** Takes the prompts steered before the next model call, and closes steering for the rest of the turn. */
+const takeSteering = (run: RunRecord) => {
+  run.acceptingSteer = false;
+  const taken = [...run.pendingSteer.values()];
+
+  run.pendingSteer.clear();
+
+  for (const item of taken) {
+    item.resolve(true);
+  }
+
+  return taken.map((item) => item.prompt);
+};
+
+const drive = async (run: RunRecord, prompt: ScriptedPrompt) => {
+  const script = scriptedRun({
+    control: {
+      signal: run.abort.signal,
+      takeSteering: () => takeSteering(run),
+    },
+    prompt,
+    runId: run.id,
+    sessionID: run.threadId,
+  });
+
+  try {
+    for await (const event of script) {
+      if (run.abort.signal.aborted) {
+        break;
+      }
+
+      push(run, event);
+    }
+  } catch (error) {
+    if (run.abort.signal.aborted) {
+      push(
+        run,
+        synthetic(run, "session.execution.interrupted", {
+          reason: "user",
+          sessionID: run.threadId,
+        })
+      );
+    } else {
+      push(
+        run,
+        synthetic(run, "session.execution.failed", {
+          error: {
+            message: error instanceof Error ? error.message : "The run failed.",
+            type: "RunError",
+          },
+          sessionID: run.threadId,
+        })
+      );
+    }
+  } finally {
+    const chat = store.chats.get(run.threadId);
+
+    if (chat?.state.status.type !== "idle") {
+      push(
+        run,
+        synthetic(run, "session.status", {
+          sessionID: run.threadId,
+          status: { type: "idle" },
+        })
+      );
     }
 
-    runs.early.add(runId);
-    setTimeout(() => {
-      runs.early.delete(runId);
-    }, earlyCancelMs);
+    for (const pending of run.pendingSteer.values()) {
+      pending.resolve(false);
+    }
+
+    run.pendingSteer.clear();
+    run.done = true;
+    store.active.delete(run.threadId);
+
+    if (chat?.active?.runId === run.id) {
+      chat.active = undefined;
+    }
+
+    notify(run);
+  }
+};
+
+interface StartRunInput {
+  id?: string | undefined;
+  prompt: ChatPrompt;
+  runId: string;
+  threadId: string;
+}
+
+/**
+ * Starts a run for a prompt and resolves once it is under way. It returns the session state the
+ * run starts from, which is the client's base as it follows the run's events.
+ */
+export const startRun = (input: StartRunInput) => {
+  if (store.active.has(input.threadId)) {
+    return null;
+  }
+
+  const existing = store.chats.get(input.threadId);
+  const promptID = input.id ?? `msg_${crypto.randomUUID()}`;
+  const base = rewind(existing?.state ?? initialSessionState, promptID);
+  const chat: StoredChat = {
+    active: { base, runId: input.runId },
+    state: base,
+  };
+
+  store.chats.set(input.threadId, chat);
+
+  const abort = new AbortController();
+  const run: RunRecord = {
+    abort,
+    acceptingSteer: true,
+    done: false,
+    events: [],
+    id: input.runId,
+    listeners: new Set(),
+    pendingSteer: new Map(),
+    threadId: input.threadId,
+  };
+
+  store.active.set(input.threadId, run);
+  store.runs.set(input.runId, run);
+  const prompt: ScriptedPrompt = {
+    delivery: "queue",
+    id: promptID,
+    payload: promptPayload(input.prompt),
+  };
+
+  void drive(run, prompt);
+
+  return { runId: input.runId, state: base };
+};
+
+/** The saved transcript and any run still going, for a page that opens or reloads a chat. */
+export const hydrateChat = (threadId: string) => {
+  const chat = store.chats.get(threadId);
+
+  if (chat === undefined) {
+    return { activeRun: null, state: initialSessionState };
+  }
+
+  return chat.active === undefined
+    ? { activeRun: null, state: chat.state }
+    : { activeRun: chat.active.runId, state: chat.active.base };
+};
+
+/** A run's events from an offset, then live until it ends, as Server-Sent Events. */
+export const followRun = (runId: string, after: number) => {
+  const run = store.runs.get(runId);
+
+  if (run === undefined) {
+    return null;
+  }
+
+  return new ReadableStream<Uint8Array>({
+    start(controller) {
+      let sent = after;
+      let closed = false;
+
+      const cleanup = () => {
+        run.listeners.delete(flush);
+      };
+
+      const flush = () => {
+        while (sent < run.events.length) {
+          const event = run.events[sent];
+
+          if (event === undefined) {
+            break;
+          }
+
+          sent += 1;
+          controller.enqueue(
+            encoder.encode(
+              `id: ${String(sent)}\ndata: ${JSON.stringify(event)}\n\n`
+            )
+          );
+        }
+
+        if (run.done && sent >= run.events.length && !closed) {
+          closed = true;
+          cleanup();
+          controller.close();
+        }
+      };
+
+      run.listeners.add(flush);
+      flush();
+
+      return cleanup;
+    },
   });
+};
+
+/** Stop: interrupts the turn, if it is still going. */
+export const cancelRun = (threadId: string, runId: string) => {
+  const run = store.runs.get(runId);
+
+  if (run !== undefined && run.threadId === threadId && !run.done) {
+    run.abort.abort();
+  }
+};
+
+/** Gives a prompt to the running turn before its next model call, or `false` when none accepts it. */
+export const steerRun = async (prompt: {
+  id: string;
+  metadata?: Record<string, unknown> | undefined;
+  text: string;
+  threadId: string;
+}): Promise<boolean> => {
+  const run = store.active.get(prompt.threadId);
+
+  if (run === undefined || run.done || !run.acceptingSteer) {
+    return false;
+  }
+
+  const asked = run.pendingSteer.get(prompt.id);
+
+  if (asked) {
+    return await new Promise<boolean>((resolve) => {
+      const original = asked.resolve;
+
+      // One place in line, one answer; every caller waits on the same promise.
+      asked.resolve = (taken) => {
+        original(taken);
+        resolve(taken);
+      };
+    });
+  }
+
+  const payload = {
+    metadata: prompt.metadata,
+    text: prompt.text,
+  };
+
+  // oxlint-disable-next-line promise/avoid-new -- resolved when the turn reaches its next model call.
+  return await new Promise<boolean>((resolve) => {
+    run.pendingSteer.set(prompt.id, {
+      prompt: { delivery: "steer", id: prompt.id, payload },
+      resolve,
+    });
+  });
+};

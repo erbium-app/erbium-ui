@@ -1,16 +1,16 @@
 ---
 title: "Streaming Response"
-description: "A model's reply as it arrives: Markdown, a waiting state and errors."
+description: "A model's reply as it arrives: Markdown, a waiting state, retries and errors."
 ---
 
-Pass all of the text received so far as `text`, with a `status`. The statuses are TanStack AI's, so `useChat`'s `status` passes straight through. `ready` is the default, so a saved message needs only `text`.
+Pass all of the text received so far as `text`, with OpenCode's session `status` (`idle`, `busy` or `retry`), optional `connection` and `error`. `status` defaults to `{ type: "idle" }`, so a saved message needs only `text`. While the session is `busy` or `retry`, a pending marker shows `Thinking…`, `Retrying (attempt n)…` or `Reconnecting…`.
 
 The Markdown is drawn with this library's components: tables, task lists, code blocks and callouts such as `> [!NOTE]`. While text arrives, syntax that is still open is closed, so `**bold` never shows its asterisks.
 
 Pass parts to change one of them:
 
 ```tsx
-<StreamingResponse error={error?.message} status={status} text={text}>
+<StreamingResponse error={reply.error} status={status} text={text}>
   <StreamingResponsePending>Searching…</StreamingResponsePending>
   <StreamingResponseContent onCopyCode={copy} onLinkPress={open} />
   <StreamingResponseError />

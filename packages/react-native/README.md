@@ -73,7 +73,7 @@ import { Checkbox } from "@erbium-ui/react-native/checkbox";
 | [`separator`](https://ui.erbium.app/docs/native/primitives/separator) | A line between things. |
 | [`slider`](https://ui.erbium.app/docs/native/primitives/slider) | A number, or a range, picked by dragging. |
 | [`stepper`](https://ui.erbium.app/docs/native/primitives/stepper) | Steps, checks and navigation for a flow. |
-| [`streaming-response`](https://ui.erbium.app/docs/native/primitives/streaming-response) | The status of a reply that arrives as a stream. |
+| [`streaming-response`](https://ui.erbium.app/docs/native/primitives/streaming-response) | OpenCode session contracts, status checks and the event reducer. |
 | [`switch`](https://ui.erbium.app/docs/native/primitives/switch) | A setting that is on or off. |
 | [`table`](https://ui.erbium.app/docs/native/primitives/table) | Roles for rows and columns of data. |
 | [`tabs`](https://ui.erbium.app/docs/native/primitives/tabs) | Panels that share one place, one at a time. |

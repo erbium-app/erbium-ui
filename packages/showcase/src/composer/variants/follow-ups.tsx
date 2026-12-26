@@ -23,8 +23,8 @@ export default function ComposerFollowUpsExample() {
   return (
     <div className="grid w-full max-w-lg gap-related">
       <output className="text-caption text-muted-foreground">
-        {chat.status === "ready"
-          ? "Ready"
+        {chat.status.type === "idle"
+          ? "Idle"
           : `Replying to “${prompts.join("”, then “")}”`}
       </output>
       <Composer.Root

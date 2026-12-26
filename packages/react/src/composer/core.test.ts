@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import type { ComposerContentSource } from "./core";
+import type { ComposerFileSource } from "./core";
 import {
-  composerContentParts,
+  composerPrompt,
   createComposerDraft,
-  fileContentSource,
+  fileDataUri,
   readComposerDraft,
 } from "./core";
 
@@ -42,8 +42,8 @@ describe(readComposerDraft, () => {
 const attachment = (
   id: string,
   kind: string,
-  result: ComposerContentSource | null
-): Parameters<typeof composerContentParts>[0]["attachments"][number] => ({
+  result: ComposerFileSource | null
+): Parameters<typeof composerPrompt>[0]["attachments"][number] => ({
   label: id,
   scope: "prompt",
   id,
@@ -51,9 +51,9 @@ const attachment = (
   result,
 });
 
-describe(composerContentParts, () => {
-  it("sends uploads that carry a content source as TanStack AI parts after the text", () => {
-    const photo = { type: "url", value: "https://cdn.test/a.png" } as const;
+describe(composerPrompt, () => {
+  it("sends uploads as OpenCode prompt files after the text", () => {
+    const photo = "https://cdn.test/a.png";
 
     const song = {
       type: "data",
@@ -62,13 +62,12 @@ describe(composerContentParts, () => {
     } as const;
 
     const notes = {
-      type: "file",
-      value: "file_1",
-      provider: "openai",
+      name: "Notes",
+      uri: "file:///workspace/notes.md",
     } as const;
 
     expect(
-      composerContentParts({
+      composerPrompt({
         markdown: "Compare @a.png",
         attachments: [
           attachment("a.png", "image", photo),
@@ -78,17 +77,22 @@ describe(composerContentParts, () => {
           { ...attachment("image-1", "image", null), scope: "chat" },
         ],
       })
-    ).toStrictEqual([
-      { type: "text", content: "Compare @a.png" },
-      { type: "image", id: "a.png", source: photo },
-      { type: "audio", id: "song.mp3", source: song },
-      { type: "document", id: "notes.md", source: notes },
-    ]);
+    ).toStrictEqual({
+      files: [
+        { name: "a.png", uri: "https://cdn.test/a.png" },
+        {
+          name: "song.mp3",
+          uri: "data:audio/mpeg;base64,aWQz",
+        },
+        { name: "Notes", uri: "file:///workspace/notes.md" },
+      ],
+      text: "Compare @a.png",
+    });
   });
 
   it("maps host references and other results through source", () => {
     expect(
-      composerContentParts(
+      composerPrompt(
         {
           markdown: "   ",
           attachments: [
@@ -97,24 +101,23 @@ describe(composerContentParts, () => {
         },
         ({ id }) => ({ type: "url", value: `https://cdn.test/${id}.svg` })
       )
-    ).toStrictEqual([
-      {
-        type: "image",
-        id: "image-1",
-        source: { type: "url", value: "https://cdn.test/image-1.svg" },
-      },
-    ]);
+    ).toStrictEqual({
+      files: [{ name: "image-1", uri: "https://cdn.test/image-1.svg" }],
+      text: "   ",
+    });
+  });
+
+  it("leaves out a prompt with no files", () => {
+    expect(
+      composerPrompt({ markdown: "Hello", attachments: [] })
+    ).toStrictEqual({ text: "Hello" });
   });
 });
 
-describe(fileContentSource, () => {
-  it("inlines a file as base64 with its type", async () => {
+describe(fileDataUri, () => {
+  it("inlines a file as a base64 data URI with its type", async () => {
     await expect(
-      fileContentSource(new File(["hi"], "a.txt", { type: "text/plain" }))
-    ).resolves.toStrictEqual({
-      type: "data",
-      value: "aGk=",
-      mimeType: "text/plain",
-    });
+      fileDataUri(new File(["hi"], "a.txt", { type: "text/plain" }))
+    ).resolves.toBe("data:text/plain;base64,aGk=");
   });
 });

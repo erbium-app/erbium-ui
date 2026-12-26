@@ -33,18 +33,19 @@ export type { ComposerIntent, ComposerRootProps } from "./parts";
 
 export {
   canSubmit,
-  composerContentParts,
+  composerPrompt,
   createComposerDelivery,
   createComposerDraft,
-  fileContentSource,
+  fileDataUri,
   readComposerDraft,
 } from "./core";
 
 export type {
-  ComposerContentPart,
-  ComposerContentSource,
   ComposerDraft,
+  ComposerFile,
+  ComposerFileSource,
   ComposerMessage,
+  ComposerPrompt,
   ComposerRequest,
   ComposerSubmission,
   ComposerReceipt,

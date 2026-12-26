@@ -119,8 +119,11 @@ describe(MessageActions, () => {
     expect(screen.getByText("Retry")).toBeDefined();
   });
 
-  it.each(["submitted", "streaming"] as const)(
-    "holds its place but stays out of reach while the reply is %s",
+  it.each([
+    { type: "busy" } as const,
+    { attempt: 1, message: "Overloaded", next: 1000, type: "retry" } as const,
+  ])(
+    "holds its place but stays out of reach while the session is %o",
     (status) => {
       render(
         <Message>
@@ -141,8 +144,8 @@ describe(MessageActions, () => {
     }
   );
 
-  it.each(["ready", "error"] as const)(
-    "is there once the reply is %s",
+  it.each([{ type: "idle" } as const])(
+    "is there once the session is %o",
     (status) => {
       render(
         <Message>
