@@ -10,7 +10,18 @@
     "resolveJsonModule": true,
     "customConditions": ["react-native"],
     "types": ["react-native", "uniwind/types"],
-    "lib": ["ES2023"]
+    "lib": ["ES2023"],
+    "noImplicitOverride": true,
+    "noImplicitReturns": true,
+    "noFallthroughCasesInSwitch": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "noUncheckedSideEffectImports": true,
+    "verbatimModuleSyntax": true,
+    "isolatedModules": true,
+    "erasableSyntaxOnly": true,
+    "forceConsistentCasingInFileNames": true,
+    "target": "ES2023"
   },
   "include": ["src", "test"]
 }

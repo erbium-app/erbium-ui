@@ -4,6 +4,8 @@ Reviewed 2026-12-25.
 
 Native support for Erbium UI: a headless package, styled components with their own registry, an app that shows them, and docs under `/docs/native`. See [Current state](#current-state) and [What is left](#what-is-left).
 
+The native registry type-checks its items with the same strict compiler options as the web registry, including explicit overrides and return paths.
+
 ## Packages
 
 | Package | Name | What it is |

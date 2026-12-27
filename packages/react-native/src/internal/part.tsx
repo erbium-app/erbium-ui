@@ -85,13 +85,15 @@ const attachRef = <T,>(ref: React.Ref<T> | undefined, node: T | null) => {
         };
   }
 
-  if (ref !== null && ref !== undefined) {
-    ref.current = node;
-
-    return () => {
-      ref.current = null;
-    };
+  if (ref === null || ref === undefined) {
+    return;
   }
+
+  ref.current = node;
+
+  return () => {
+    ref.current = null;
+  };
 };
 
 /** One callback ref for several. It changes only when one of them does. */
