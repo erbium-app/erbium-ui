@@ -3067,6 +3067,26 @@
     ]
   },
   {
+    "name": "file-link",
+    "title": "Blocks/File Link",
+    "variants": [
+      {
+        "exportName": "Overview",
+        "slug": "overview",
+        "source": "src/file-link/variants/overview.tsx",
+        "usage": ["src/file-link/variants/overview.tsx"],
+        "title": "Overview"
+      },
+      {
+        "exportName": "Unavailable",
+        "slug": "unavailable",
+        "source": "src/file-link/variants/unavailable.tsx",
+        "usage": ["src/file-link/variants/unavailable.tsx"],
+        "title": "Unavailable"
+      }
+    ]
+  },
+  {
     "name": "file-tree",
     "title": "Blocks/File Tree",
     "variants": [

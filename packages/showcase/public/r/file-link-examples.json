@@ -1,0 +1,11 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "description": "All file-link examples.",
+  "name": "file-link-examples",
+  "registryDependencies": [
+    "@erbium-examples/file-link-overview",
+    "@erbium-examples/file-link-unavailable"
+  ],
+  "title": "File Link examples",
+  "type": "registry:item"
+}

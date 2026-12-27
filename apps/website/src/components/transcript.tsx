@@ -14,6 +14,7 @@ import type {
 } from "@erbium-ui/react/session";
 import { isResponseBusy } from "@erbium-ui/react/streaming-response";
 import { CopyButton, CopyMenuItem } from "@erbium/ui/blocks/copy-button";
+import { FileLink } from "@erbium/ui/blocks/file-link";
 import {
   LightboxTrigger,
   useLightboxTriggerContext,
@@ -59,13 +60,7 @@ import {
 import type { TableOfContentsEntry } from "@erbium/ui/components/table-of-contents";
 import { toast } from "@erbium/ui/components/toast";
 import { ToolbarButton } from "@erbium/ui/components/toolbar";
-import {
-  Fragment,
-  useRef,
-  useState,
-  useEffect,
-  useSyncExternalStore,
-} from "react";
+import { Fragment, useRef, useSyncExternalStore } from "react";
 import type { ReactElement, RefObject } from "react";
 
 import {
@@ -305,79 +300,6 @@ const GeneratedImages = ({
       })}
     </div>
   );
-
-const FileLink = ({
-  file,
-  resolveFile,
-}: {
-  file: FileRef;
-  resolveFile: TranscriptProps["resolveFile"];
-}) => {
-  const [url, setUrl] = useState<string>();
-  const [failed, setFailed] = useState(false);
-  const mounted = useRef(false);
-  useEffect(() => {
-    mounted.current = true;
-
-    return () => {
-      mounted.current = false;
-
-      if (url?.startsWith("blob:") === true) {
-        URL.revokeObjectURL(url);
-      }
-    };
-  }, [url]);
-
-  if (failed) {
-    return <span>File unavailable</span>;
-  }
-
-  if (url !== undefined) {
-    return (
-      <Button
-        render={
-          <a aria-label="Download file" download={file.fileId} href={url} />
-        }
-      >
-        Download {file.mediaType}
-      </Button>
-    );
-  }
-
-  return (
-    <Button
-      onClick={() => {
-        resolveFile(file)
-          .then((src) => {
-            if (!mounted.current) {
-              if (src.startsWith("blob:")) {
-                URL.revokeObjectURL(src);
-              }
-
-              return src;
-            }
-
-            if (
-              src.startsWith("blob:") ||
-              src.startsWith("https://") ||
-              src.startsWith(`data:${file.mediaType},`)
-            ) {
-              setUrl(src);
-            } else {
-              setFailed(true);
-            }
-
-            return src;
-          })
-          .catch(() => {
-            setFailed(true);
-          });
-      }}
-    >
-      Load {file.mediaType}
-    </Button>
-  );
-};
 
 const PromptRow = ({
   entry,

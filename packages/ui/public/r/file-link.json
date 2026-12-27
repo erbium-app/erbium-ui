@@ -1,0 +1,21 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "file-link",
+  "type": "registry:block",
+  "title": "File Link",
+  "description": "Erbium file link block.",
+  "dependencies": ["@erbium-ui/react@^0.19.0"],
+  "registryDependencies": [
+    "@erbium/button",
+    "@erbium/button-classes",
+    "@erbium/utils"
+  ],
+  "files": [
+    {
+      "path": "src/blocks/file-link.tsx",
+      "target": "@blocks/file-link.tsx",
+      "type": "registry:block",
+      "content": "import type { FileRef } from \"@erbium-ui/react/session\";\nimport { useEffect, useRef, useState } from \"react\";\nimport type { ReactNode } from \"react\";\n\nimport { buttonVariants } from \"@/registry/erbium/lib/classes/button.js\";\nimport { Button } from \"@/registry/erbium/ui/button.jsx\";\nimport { cn } from \"@/registry/erbium/lib/erbium-utils\";\n\ninterface FileLinkProps {\n  file: FileRef;\n  resolveFile: (file: FileRef) => Promise<string>;\n  fallback?: ReactNode;\n  className?: string;\n}\n\nconst mediaTypePattern =\n  /^[a-z\\d][a-z\\d!#$&^_.+-]{0,126}\\/[a-z\\d][a-z\\d!#$&^_.+-]{0,126}$/iu;\n\nconst validDownload = (source: string) => {\n  if (/[\\s\\\\]/u.test(source)) {\n    return false;\n  }\n\n  const url = new URL(source);\n\n  if (source.startsWith(\"blob:\")) {\n    return url.pathname.length > 0;\n  }\n\n  return source.startsWith(\"https://\") && !url.username && !url.password;\n};\n\nconst release = (source: string | undefined) => {\n  if (source?.startsWith(\"blob:\") === true) {\n    URL.revokeObjectURL(source);\n  }\n};\n\nconst Download = ({\n  file,\n  resolveFile,\n  fallback = \"File unavailable\",\n  className,\n}: FileLinkProps) => {\n  const valid = mediaTypePattern.test(file.mediaType);\n\n  const [state, setState] = useState<\n    { phase: \"idle\" | \"loading\" } | \"failed\" | { href: string }\n  >(valid ? { phase: \"idle\" } : \"failed\");\n\n  const trigger = useRef<HTMLButtonElement>(null);\n  const transferFocus = useRef(false);\n\n  const resource = useRef<{ active: boolean; source?: string }>({\n    active: true,\n  });\n\n  useEffect(() => {\n    const { current } = resource;\n    current.active = true;\n\n    return () => {\n      current.active = false;\n      release(current.source);\n    };\n  }, []);\n\n  const load = async () => {\n    const { current } = resource;\n    setState({ phase: \"loading\" });\n\n    try {\n      const source = await resolveFile(file);\n\n      if (!current.active) {\n        release(source);\n\n        return;\n      }\n\n      if (validDownload(source)) {\n        current.source = source;\n        transferFocus.current = document.activeElement === trigger.current;\n        setState({ href: source });\n\n        return;\n      }\n\n      release(source);\n    } catch {\n      // The resolver can reject for missing files or denied access.\n    }\n\n    if (current.active) {\n      setState(\"failed\");\n    }\n  };\n\n  if (state === \"failed\") {\n    return (\n      <output data-slot=\"file-link\" className={className}>\n        {fallback}\n      </output>\n    );\n  }\n\n  if (\"phase\" in state) {\n    return (\n      <Button\n        data-slot=\"file-link\"\n        className={className}\n        ref={trigger}\n        state={state.phase}\n        loadingLabel=\"Loading file\"\n        onClick={() => {\n          void load();\n        }}\n      >\n        Load <bdi>{file.mediaType}</bdi>\n      </Button>\n    );\n  }\n\n  return (\n    <a\n      data-slot=\"file-link\"\n      className={cn(buttonVariants(), className)}\n      download={file.fileId}\n      href={state.href}\n      ref={(link) => {\n        if (link && transferFocus.current) {\n          transferFocus.current = false;\n          link.focus();\n        }\n      }}\n    >\n      Download <bdi>{file.mediaType}</bdi>\n    </a>\n  );\n};\n\n/** Resolve on activation. Each file owns its temporary URL until replacement or unmount. */\nconst FileLink = (props: FileLinkProps) => (\n  <Download\n    key={JSON.stringify([\n      props.file.fileId,\n      props.file.mediaType,\n      props.file.bytes,\n    ])}\n    {...props}\n  />\n);\n\nexport { FileLink };\n\nexport type { FileLinkProps };\n"
+    }
+  ]
+}

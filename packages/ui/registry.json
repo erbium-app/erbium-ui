@@ -1830,6 +1830,25 @@
       ]
     },
     {
+      "name": "file-link",
+      "type": "registry:block",
+      "title": "File Link",
+      "description": "Erbium file link block.",
+      "dependencies": ["@erbium-ui/react@^0.19.0"],
+      "registryDependencies": [
+        "@erbium/button",
+        "@erbium/button-classes",
+        "@erbium/utils"
+      ],
+      "files": [
+        {
+          "path": "src/blocks/file-link.tsx",
+          "target": "@blocks/file-link.tsx",
+          "type": "registry:block"
+        }
+      ]
+    },
+    {
       "name": "file-tree",
       "type": "registry:block",
       "title": "File Tree",

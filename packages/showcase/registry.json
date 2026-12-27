@@ -14097,6 +14097,82 @@
       ]
     },
     {
+      "description": "All file-link examples.",
+      "name": "file-link-examples",
+      "registryDependencies": [
+        "@erbium-examples/file-link-overview",
+        "@erbium-examples/file-link-unavailable"
+      ],
+      "title": "File Link examples",
+      "type": "registry:item"
+    },
+    {
+      "name": "file-link-overview",
+      "type": "registry:component",
+      "title": "File Link: Overview",
+      "description": "Select Load to create a temporary URL, then Download to save the text file.",
+      "registryDependencies": ["@erbium/file-link", "@erbium/styles"],
+      "files": [
+        {
+          "path": "src/file-link/variants/overview.tsx",
+          "target": "@components/showcase/file-link/variants/overview.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "file-link-stories",
+      "type": "registry:item",
+      "title": "File Link stories",
+      "description": "All file-link variants as portable React CSF stories.",
+      "devDependencies": ["@storybook/react@^10.6.1"],
+      "registryDependencies": [
+        "@erbium/csp-provider",
+        "@erbium/file-link",
+        "@erbium/skeleton",
+        "@erbium/styles",
+        "@erbium/toast",
+        "@erbium/tooltip",
+        "@erbium/utils"
+      ],
+      "files": [
+        {
+          "path": "src/file-link/file-link.stories.tsx",
+          "target": "@components/showcase/file-link/file-link.stories.tsx",
+          "type": "registry:file"
+        },
+        {
+          "path": "src/file-link/variants/overview.tsx",
+          "target": "@components/showcase/file-link/variants/overview.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/file-link/variants/unavailable.tsx",
+          "target": "@components/showcase/file-link/variants/unavailable.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/preview.tsx",
+          "target": "@components/showcase/preview.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "file-link-unavailable",
+      "type": "registry:component",
+      "title": "File Link: Unavailable",
+      "description": "Select Load to see the fallback. The storage error stays private.",
+      "registryDependencies": ["@erbium/file-link", "@erbium/styles"],
+      "files": [
+        {
+          "path": "src/file-link/variants/unavailable.tsx",
+          "target": "@components/showcase/file-link/variants/unavailable.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
       "name": "file-tree-changes",
       "type": "registry:block",
       "title": "File Tree: Changes",

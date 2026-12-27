@@ -1,0 +1,16 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "file-link-overview",
+  "type": "registry:component",
+  "title": "File Link: Overview",
+  "description": "Select Load to create a temporary URL, then Download to save the text file.",
+  "registryDependencies": ["@erbium/file-link", "@erbium/styles"],
+  "files": [
+    {
+      "content": "import { FileLink } from \"@/registry/erbium/components/blocks/file-link\";\n\nconst notes = { fileId: \"notes.txt\", mediaType: \"text/plain\", bytes: 12 };\n\nexport default function FileLinkExample() {\n  return (\n    <FileLink\n      file={notes}\n      resolveFile={async (file) => {\n        // oxlint-disable-next-line promise/avoid-new -- simulate the storage lookup in this example.\n        await new Promise<void>((resolve) => {\n          setTimeout(resolve, 600);\n        });\n\n        const blob = new Blob([\"Hello world!\"], { type: file.mediaType });\n\n        // oxlint-disable-next-line react-doctor/no-create-object-url-without-revoke -- FileLink releases the URL.\n        return URL.createObjectURL(blob);\n      }}\n    />\n  );\n}\n",
+      "path": "src/file-link/variants/overview.tsx",
+      "target": "@components/showcase/file-link/variants/overview.tsx",
+      "type": "registry:component"
+    }
+  ]
+}

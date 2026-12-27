@@ -1,0 +1,43 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "file-link-stories",
+  "type": "registry:item",
+  "title": "File Link stories",
+  "description": "All file-link variants as portable React CSF stories.",
+  "devDependencies": ["@storybook/react@^10.6.1"],
+  "registryDependencies": [
+    "@erbium/csp-provider",
+    "@erbium/file-link",
+    "@erbium/skeleton",
+    "@erbium/styles",
+    "@erbium/toast",
+    "@erbium/tooltip",
+    "@erbium/utils"
+  ],
+  "files": [
+    {
+      "content": "// Generated from the Erbium showcase catalog and shared Markdown.\nimport { ShowcaseProviders, ShowcaseSurface } from \"../preview\";\nimport type { Meta, StoryObj } from \"@storybook/react\";\n\nimport OverviewExample from \"./variants/overview\";\nimport UnavailableExample from \"./variants/unavailable\";\n\n\nconst meta = {\n  parameters: {\n    docs: { description: { component: \"## Usage\\n\\nImport `FileLink` from `@/registry/erbium/components/blocks/file-link`. Pass a `FileRef` from `@erbium-ui/react/session` and your storage resolver.\\n\\n```tsx\\n<FileLink file={file} resolveFile={resolveFile} fallback=\\\"File unavailable\\\" />\\n```\\n\\nThe first activation loads the file. The button shows progress and blocks repeated requests. When the file is ready, activate the download link to save it. Keyboard focus follows the button to the link if you stayed on the button.\\n\\n## Storage\\n\\nKeep the file ID, byte count and media type in history. In `resolveFile`, authorize the request and verify the stored type and size against the reference. Return a fresh object URL or an HTTPS URL without embedded credentials. File Link checks the media type syntax and URL before displaying the link. It cannot verify the contents of a remote response. For cross-origin downloads, configure your server to send `Content-Disposition: attachment`.\\n\\nFile Link revokes object URLs when the file changes or the component unmounts, even if the request finishes later. Give each request its own object URL.\\n\\n## Props\\n\\n| Prop | Type | Description |\\n| --- | --- | --- |\\n| `file` | `FileRef` | The file to resolve. Its ID supplies the suggested filename. |\\n| `resolveFile` | `(file: FileRef) => Promise<string>` | Called when someone activates Load. Reject if access fails. |\\n| `fallback` | `ReactNode` | Announced for an invalid reference, unsafe URL or failed request. Defaults to “File unavailable”. |\\n| `className` | `string` | Applied to the button, download link or fallback. |\" } },\n    layout: \"centered\",\n  },\n} satisfies Meta;\n\nexport default { ...meta, title: \"Blocks/File Link\",  decorators: [(Story, context) => <ShowcaseProviders toast={false && context.viewMode !== \"docs\"}><ShowcaseSurface><Story /></ShowcaseSurface></ShowcaseProviders>] } satisfies Meta;\n\ntype Story = StoryObj<typeof meta>;\n\nexport const Overview: Story = {\n  parameters: {\n    docs: {\n      description: { story: \"Select Load to create a temporary URL, then Download to save the text file.\" },\n      source: { code: \"import { FileLink } from \\\"@/registry/erbium/components/blocks/file-link\\\";\\n\\nconst notes = { fileId: \\\"notes.txt\\\", mediaType: \\\"text/plain\\\", bytes: 12 };\\n\\nexport default function FileLinkExample() {\\n  return (\\n    <FileLink\\n      file={notes}\\n      resolveFile={async (file) => {\\n        // oxlint-disable-next-line promise/avoid-new -- simulate the storage lookup in this example.\\n        await new Promise<void>((resolve) => {\\n          setTimeout(resolve, 600);\\n        });\\n\\n        const blob = new Blob([\\\"Hello world!\\\"], { type: file.mediaType });\\n\\n        // oxlint-disable-next-line react-doctor/no-create-object-url-without-revoke -- FileLink releases the URL.\\n        return URL.createObjectURL(blob);\\n      }}\\n    />\\n  );\\n}\\n\" },\n    },\n  },\n  render: OverviewExample,\n};\n\nexport const Unavailable: Story = {\n  parameters: {\n    docs: {\n      description: {\n        story: \"Select Load to see the fallback. The storage error stays private.\",\n      },\n      source: { code: \"import { FileLink } from \\\"@/registry/erbium/components/blocks/file-link\\\";\\n\\nexport default function UnavailableExample() {\\n  return (\\n    <FileLink\\n      file={{ fileId: \\\"draft.pdf\\\", mediaType: \\\"application/pdf\\\", bytes: 2400 }}\\n      resolveFile={async () => {\\n        // oxlint-disable-next-line promise/avoid-new -- simulate the storage lookup in this example.\\n        await new Promise<void>((resolve) => {\\n          setTimeout(resolve, 600);\\n        });\\n\\n        throw new Error(\\\"Access denied\\\");\\n      }}\\n      fallback=\\\"Ask the owner for access to this draft.\\\"\\n    />\\n  );\\n}\\n\" },\n    },\n  },\n  render: UnavailableExample,\n};\n",
+      "path": "src/file-link/file-link.stories.tsx",
+      "target": "@components/showcase/file-link/file-link.stories.tsx",
+      "type": "registry:file"
+    },
+    {
+      "content": "import { FileLink } from \"@/registry/erbium/components/blocks/file-link\";\n\nconst notes = { fileId: \"notes.txt\", mediaType: \"text/plain\", bytes: 12 };\n\nexport default function FileLinkExample() {\n  return (\n    <FileLink\n      file={notes}\n      resolveFile={async (file) => {\n        // oxlint-disable-next-line promise/avoid-new -- simulate the storage lookup in this example.\n        await new Promise<void>((resolve) => {\n          setTimeout(resolve, 600);\n        });\n\n        const blob = new Blob([\"Hello world!\"], { type: file.mediaType });\n\n        // oxlint-disable-next-line react-doctor/no-create-object-url-without-revoke -- FileLink releases the URL.\n        return URL.createObjectURL(blob);\n      }}\n    />\n  );\n}\n",
+      "path": "src/file-link/variants/overview.tsx",
+      "target": "@components/showcase/file-link/variants/overview.tsx",
+      "type": "registry:component"
+    },
+    {
+      "content": "import { FileLink } from \"@/registry/erbium/components/blocks/file-link\";\n\nexport default function UnavailableExample() {\n  return (\n    <FileLink\n      file={{ fileId: \"draft.pdf\", mediaType: \"application/pdf\", bytes: 2400 }}\n      resolveFile={async () => {\n        // oxlint-disable-next-line promise/avoid-new -- simulate the storage lookup in this example.\n        await new Promise<void>((resolve) => {\n          setTimeout(resolve, 600);\n        });\n\n        throw new Error(\"Access denied\");\n      }}\n      fallback=\"Ask the owner for access to this draft.\"\n    />\n  );\n}\n",
+      "path": "src/file-link/variants/unavailable.tsx",
+      "target": "@components/showcase/file-link/variants/unavailable.tsx",
+      "type": "registry:component"
+    },
+    {
+      "content": "import { CSPProvider } from \"@/registry/erbium/ui/csp-provider\";\nimport { SkeletonProvider } from \"@/registry/erbium/ui/skeleton\";\nimport { Toaster } from \"@/registry/erbium/ui/toast\";\nimport { TooltipProvider } from \"@/registry/erbium/ui/tooltip\";\nimport { cn } from \"@/registry/erbium/lib/erbium-utils\";\nimport type { ReactNode } from \"react\";\n\nexport const ShowcaseProviders = ({\n  children,\n  toast = false,\n}: {\n  children?: ReactNode;\n  toast?: boolean;\n}) => (\n  <CSPProvider disableStyleElements>\n    <SkeletonProvider>\n      <TooltipProvider>\n        {children}\n        {toast && <Toaster />}\n      </TooltipProvider>\n    </SkeletonProvider>\n  </CSPProvider>\n);\n\n/**\n * The box an example renders in. Inline it is capped to the reading width; with `fill` (a\n * full-screen slide) it takes the whole panel, so an example sized from its container (`w-full`,\n * `h-full` with a minimum) grows with it, while one with a natural size stays centred.\n */\nexport const ShowcaseSurface = ({\n  children,\n  fill = false,\n}: {\n  children?: ReactNode;\n  fill?: boolean;\n}) => (\n  <div\n    data-slot=\"component-preview\"\n    className={cn(\n      \"relative isolate mx-auto flex w-full min-w-0 items-center justify-center gap-section p-5 font-sans text-foreground contain-layout sm:p-8 [&>.min-w-72.max-w-2xl]:flex [&>.min-w-72.max-w-2xl]:flex-col [&>.min-w-72.max-w-2xl]:items-center [&>.min-w-72.max-w-2xl]:justify-center\",\n      fill ? \"flex-1\" : \"min-h-64 max-w-3xl\"\n    )}\n  >\n    {children}\n  </div>\n);\n",
+      "path": "src/preview.tsx",
+      "target": "@components/showcase/preview.tsx",
+      "type": "registry:component"
+    }
+  ]
+}

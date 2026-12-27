@@ -80,23 +80,28 @@ export const drawImage = (seed: number, index: number) => {
   };
 };
 
+const svgType = "image/svg+xml";
+
+const imageBlob = (src: string) =>
+  new Blob([decodeURIComponent(src.slice(src.indexOf(",") + 1))], {
+    type: svgType,
+  });
+
 export const generatedFile = (prompt: string, index: number): FileRef => {
   const seed = hashOf(`${prompt}#${String(index)}`);
   const image = drawImage(seed, index);
 
   return {
     fileId: `${image.id}-${String(index)}`,
-    mediaType: "image/svg+xml",
-    bytes: new TextEncoder().encode(
-      decodeURIComponent(image.src.slice(image.src.indexOf(",") + 1))
-    ).length,
+    mediaType: svgType,
+    bytes: imageBlob(image.src).size,
   };
 };
 
 export const generatedImage = (file: FileRef) => {
   const match = /^image-(?<seed>[a-z0-9]+)-(?<index>[01])$/u.exec(file.fileId);
 
-  if (!match?.groups || file.mediaType !== "image/svg+xml") {
+  if (!match?.groups || file.mediaType !== svgType) {
     return null;
   }
 
@@ -120,7 +125,12 @@ export const resolveFile = async (file: FileRef) => {
   const image = generatedImage(file);
 
   if (image) {
-    return image.src;
+    const blob = imageBlob(image.src);
+
+    if (blob.size === file.bytes) {
+      // oxlint-disable-next-line react-doctor/no-create-object-url-without-revoke -- FileLink owns the URL after resolution.
+      return URL.createObjectURL(blob);
+    }
   }
 
   throw new Error("File unavailable");

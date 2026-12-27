@@ -1,0 +1,16 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "file-link-unavailable",
+  "type": "registry:component",
+  "title": "File Link: Unavailable",
+  "description": "Select Load to see the fallback. The storage error stays private.",
+  "registryDependencies": ["@erbium/file-link", "@erbium/styles"],
+  "files": [
+    {
+      "content": "import { FileLink } from \"@/registry/erbium/components/blocks/file-link\";\n\nexport default function UnavailableExample() {\n  return (\n    <FileLink\n      file={{ fileId: \"draft.pdf\", mediaType: \"application/pdf\", bytes: 2400 }}\n      resolveFile={async () => {\n        // oxlint-disable-next-line promise/avoid-new -- simulate the storage lookup in this example.\n        await new Promise<void>((resolve) => {\n          setTimeout(resolve, 600);\n        });\n\n        throw new Error(\"Access denied\");\n      }}\n      fallback=\"Ask the owner for access to this draft.\"\n    />\n  );\n}\n",
+      "path": "src/file-link/variants/unavailable.tsx",
+      "target": "@components/showcase/file-link/variants/unavailable.tsx",
+      "type": "registry:component"
+    }
+  ]
+}
