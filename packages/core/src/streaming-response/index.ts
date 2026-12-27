@@ -1,9 +1,8 @@
 /*
- * Pure logic for a response that arrives as a stream: OpenCode's session status checks, the
- * session event reducer and the URL check for model output. Reading events is the app's job,
- * through its OpenCode client. Nothing here imports React, so servers can call it too.
+ * Session response checks and the URL check for model output. Nothing here imports React, so
+ * servers can call it too.
  */
-export * from "#opencode";
+import type { SessionItem, SessionView } from "#session/index";
 
 // A host that cannot exist, so a URL that keeps it is relative to the page.
 const relativeHost = "relative.invalid";
@@ -27,4 +26,35 @@ const isRemoteUrl = (url: string) =>
     }
   });
 
-export { isRemoteUrl };
+/** Whether the session is working on a turn. */
+const isResponseBusy = (view: Pick<SessionView, "state">) =>
+  view.state === "working";
+
+/** The visible text of a response row: settled Text first, then its preview. */
+const responseText = (row: SessionItem) =>
+  row.item?._tag === "Text" ? row.item.text : (row.preview?.text ?? "");
+
+/**
+ * Whether a response is still waiting for its first text: a working turn with no row yet, or
+ * the running or streaming row of its current attempt without text.
+ */
+const isResponsePending = (view: SessionView, row?: SessionItem) => {
+  if (!isResponseBusy(view)) {
+    return false;
+  }
+
+  if (row === undefined) {
+    return true;
+  }
+
+  if (view.turn?.attemptId !== row.attemptId) {
+    return false;
+  }
+
+  return (
+    (row.status === "running" || row.status === "streaming") &&
+    responseText(row).trim() === ""
+  );
+};
+
+export { isRemoteUrl, isResponseBusy, isResponsePending };

@@ -1,3 +1,4 @@
+import type { SessionItem, SessionView, Turn } from "@erbium-ui/react/session";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vite-plus/test";
@@ -28,6 +29,68 @@ const actions = (onRetry = vi.fn<() => void>()) => (
       </MessageContent>
     </Message>
   </TooltipProvider>
+);
+
+const target = { agentId: "build", hostId: "host", revision: 1 } as const;
+
+const turn: Turn = {
+  sessionId: "session",
+  id: "turn",
+  attemptId: "attempt",
+  commandId: "command",
+  target,
+};
+
+const otherTurn: Turn = {
+  ...turn,
+  id: "older-turn",
+  attemptId: "older-attempt",
+  commandId: "older-command",
+};
+
+const view = (overrides: Partial<SessionView> = {}): SessionView => ({
+  sessionId: "session",
+  seq: 1,
+  state: "working",
+  turn,
+  turns: [turn],
+  items: [],
+  questions: [],
+  messages: [],
+  usage: [],
+  children: [],
+  nativeChildren: [],
+  handoffs: [],
+  ...overrides,
+});
+
+const settledRow = (overrides: Partial<SessionItem> = {}): SessionItem => ({
+  attemptId: turn.attemptId,
+  itemId: "text",
+  kind: "Text",
+  status: "completed",
+  item: { _tag: "Text", id: "text", text: "Hello" },
+  ...overrides,
+});
+
+const liveRow: SessionItem = {
+  attemptId: turn.attemptId,
+  itemId: "text",
+  kind: "Text",
+  status: "streaming",
+};
+
+const actionsFor = (sessionView: SessionView, row?: SessionItem) => (
+  <Message>
+    <MessageContent>
+      <MessageActions row={row} view={sessionView}>
+        <MessageAction label="Copy" render={<CopyButton value="Hello" />} />
+        <MessageAction label="Retry">
+          <Icon name="refresh-ccw" />
+        </MessageAction>
+      </MessageActions>
+    </MessageContent>
+  </Message>
 );
 
 describe(MessageActions, () => {
@@ -119,50 +182,74 @@ describe(MessageActions, () => {
     expect(screen.getByText("Retry")).toBeDefined();
   });
 
+  it("hides mutating actions while the response can still change, keeping Copy on settled text", () => {
+    const { container } = render(actionsFor(view(), settledRow()));
+
+    const toolbar = container.querySelector<HTMLElement>(
+      '[data-slot="message-actions"]'
+    );
+
+    expect(toolbar?.dataset.busy).toBeUndefined();
+    expect(toolbar?.hasAttribute("inert")).toBeFalsy();
+    expect(screen.getByRole("button", { name: "Copy" })).toBeDefined();
+    expect(screen.queryByRole("button", { name: "Retry" })).toBeNull();
+  });
+
   it.each([
-    { type: "busy" } as const,
-    { attempt: 1, message: "Overloaded", next: 1000, type: "retry" } as const,
-  ])(
-    "holds its place but stays out of reach while the session is %o",
-    (status) => {
-      render(
-        <Message>
-          <MessageContent>
-            <MessageActions status={status}>
-              <MessageAction label="Retry">
-                <Icon name="refresh-ccw" />
-              </MessageAction>
-            </MessageActions>
-          </MessageContent>
-        </Message>
-      );
+    { state: "waitingForPerson" as const },
+    { state: "waitingForChildren" as const },
+    {
+      end: {
+        _tag: "Ended" as const,
+        outcome: "failed" as const,
+        summary: "",
+        uncertain: true,
+      },
+      state: "failed" as const,
+    },
+  ])("hides mutating actions for %o", (overrides) => {
+    const { container } = render(actionsFor(view(overrides), settledRow()));
 
-      const row = screen.getByRole("toolbar", { hidden: true });
+    const toolbar = container.querySelector<HTMLElement>(
+      '[data-slot="message-actions"]'
+    );
 
-      expect(Object.hasOwn(row.dataset, "busy")).toBeTruthy();
-      expect(row.hasAttribute("inert")).toBeTruthy();
-    }
-  );
+    expect(toolbar?.hasAttribute("inert")).toBeFalsy();
+    expect(screen.getByRole("button", { name: "Copy" })).toBeDefined();
+    expect(screen.queryByRole("button", { name: "Retry" })).toBeNull();
+  });
 
-  it.each([{ type: "idle" } as const])(
-    "is there once the session is %o",
-    (status) => {
-      render(
-        <Message>
-          <MessageContent>
-            <MessageActions status={status}>
-              <MessageAction label="Retry">
-                <Icon name="refresh-ccw" />
-              </MessageAction>
-            </MessageActions>
-          </MessageContent>
-        </Message>
-      );
+  it("hides every action while a live row has no settled text yet", () => {
+    const { container } = render(actionsFor(view(), liveRow));
+    const toolbar = screen.getByRole("toolbar", { hidden: true });
 
-      const row = screen.getByRole("toolbar");
+    expect(toolbar?.dataset.busy).toBeDefined();
+    expect(toolbar?.hasAttribute("inert")).toBeTruthy();
+    expect(container.querySelector('[data-slot="message-actions"]')).toBe(
+      toolbar
+    );
+  });
 
-      expect(Object.hasOwn(row.dataset, "busy")).toBeFalsy();
-      expect(row.hasAttribute("inert")).toBeFalsy();
-    }
-  );
+  it("keeps actions on a finished message and on a historical turn", () => {
+    const { rerender } = render(
+      actionsFor(view({ state: "finished" }), settledRow())
+    );
+
+    expect(screen.getByRole("button", { name: "Copy" })).toBeDefined();
+    expect(screen.getByRole("button", { name: "Retry" })).toBeDefined();
+
+    rerender(
+      actionsFor(view(), settledRow({ attemptId: otherTurn.attemptId }))
+    );
+
+    expect(screen.getByRole("button", { name: "Copy" })).toBeDefined();
+    expect(screen.getByRole("button", { name: "Retry" })).toBeDefined();
+  });
+
+  it("leaves visibility to the caller without a view", () => {
+    render(actions());
+
+    expect(screen.getByRole("button", { name: "Copy" })).toBeDefined();
+    expect(screen.getByRole("button", { name: "Retry" })).toBeDefined();
+  });
 });

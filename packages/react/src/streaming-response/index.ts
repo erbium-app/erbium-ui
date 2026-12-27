@@ -1,5 +1,4 @@
 /*
- * OpenCode's session status and event contracts, and the checks a view renders with. Read events
- * with an OpenCode client and pass the session status, permissions, forms and messages on.
+ * Session response checks and the URL check for model output.
  */
 export * from "@erbium/core/streaming-response";

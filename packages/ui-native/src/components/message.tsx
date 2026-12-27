@@ -1,5 +1,4 @@
-import { isResponseBusy } from "@erbium-ui/react-native/streaming-response";
-import type { SessionStatus } from "@erbium-ui/react-native/streaming-response";
+import type { SessionItem, SessionView } from "@erbium-ui/react-native/session";
 import { Toolbar as ToolbarPrimitive } from "@erbium-ui/react-native/toolbar";
 import type { ToolbarRootProps } from "@erbium-ui/react-native/toolbar";
 import * as React from "react";
@@ -119,21 +118,66 @@ const MessageFooter = ({ className, ...props }: BoxProps) => {
 };
 
 interface MessageActionsProps extends Styled<ToolbarRootProps> {
-  /**
-   * OpenCode's session status. While it is `busy` or `retry` the actions keep their room but
-   * cannot be seen or reached.
-   */
-  status?: SessionStatus | undefined;
+  /** The session state the message belongs to. Without it the caller decides visibility. */
+  view?: SessionView | undefined;
+  /** The row the actions belong to. */
+  row?: SessionItem | undefined;
 }
+
+const isCopyAction = (child: React.ReactNode) => {
+  if (!React.isValidElement<{ label?: unknown }>(child)) {
+    return false;
+  }
+
+  const { label } = child.props;
+
+  // oxlint-disable-next-line anti-slop/no-runtime-typeof -- MessageAction labels are strings, so only a string action can be a copy control.
+  return typeof label === "string" && /^copy\b/iu.test(label.trim());
+};
+
+const isWaitingState = (state: SessionView["state"]) =>
+  state === "waitingForPerson" || state === "waitingForChildren";
+
+const latestAttemptBusy = (view: SessionView) =>
+  view.state === "working" ||
+  isWaitingState(view.state) ||
+  view.end?.uncertain === true;
+
+const actionsState = (
+  view: SessionView | undefined,
+  row: SessionItem | undefined
+) => {
+  if (view === undefined) {
+    return { hideMutating: false, settled: false };
+  }
+
+  const relevant = row === undefined || view.turn?.attemptId === row.attemptId;
+
+  const rowLive =
+    relevant &&
+    row !== undefined &&
+    (row.status === "running" || row.status === "streaming");
+
+  return {
+    hideMutating: rowLive || (relevant && latestAttemptBusy(view)),
+    settled: row?.item?._tag === "Text",
+  };
+};
 
 /** The footer as a toolbar of actions on the message. */
 const MessageActions = ({
   children,
   className,
-  status = { type: "idle" },
+  view,
+  row,
   ...props
 }: MessageActionsProps) => {
-  const busy = isResponseBusy(status);
+  const { hideMutating, settled } = actionsState(view, row);
+  // oxlint-disable-next-line react/no-react-children -- a toolbar needs its actions flattened so Copy can stay while mutating actions step back.
+  const items = React.Children.toArray(children);
+  const copyOnly = hideMutating && settled ? items.filter(isCopyAction) : [];
+  const busy = hideMutating && copyOnly.length === 0;
+  const shown = hideMutating && settled ? copyOnly : items;
   const edge = useEdgeClassName();
   const isFilled = React.useContext(MessageContext)?.bubble === "filled";
   useHeldFooter();
@@ -155,7 +199,7 @@ const MessageActions = ({
           busy && "opacity-0",
           className
         ),
-        children
+        shown
       )}
     />
   );
@@ -187,9 +231,4 @@ export {
   MessageHeader,
 };
 
-export type {
-  MessageActionProps,
-  MessageActionsProps,
-  MessageProps,
-  SessionStatus,
-};
+export type { MessageActionProps, MessageActionsProps, MessageProps };

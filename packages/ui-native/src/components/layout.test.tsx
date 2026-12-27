@@ -360,24 +360,65 @@ describe("LogoLoader", () => {
 });
 
 describe("Message", () => {
-  it("raises the avatar over the footer, and follows the reply's status", async () => {
-    const message = (status: { type: "idle" } | { type: "busy" }) => (
-      <Message align="end">
-        <MessageAvatar testID="avatar">AN</MessageAvatar>
-        <MessageContent>
-          <Bubble testID="bubble">
-            <BubbleContent>Hello</BubbleContent>
-          </Bubble>
-          <MessageActions status={status} testID="actions">
-            <MessageAction label="Copy">
-              <Icon name="x" />
-            </MessageAction>
-          </MessageActions>
-        </MessageContent>
-      </Message>
-    );
+  const target = { agentId: "build", hostId: "host", revision: 1 } as const;
 
-    await renderApp(message({ type: "busy" }));
+  const turn = {
+    sessionId: "session",
+    id: "turn",
+    attemptId: "attempt",
+    commandId: "command",
+    target,
+  };
+
+  const view = (state: "working" | "finished") => ({
+    sessionId: "session",
+    seq: 1,
+    state,
+    turn,
+    turns: [turn],
+    items: [],
+    questions: [],
+    messages: [],
+    usage: [],
+    children: [],
+    nativeChildren: [],
+    handoffs: [],
+  });
+
+  const message = (
+    state: "working" | "finished",
+    row?: {
+      attemptId: string;
+      itemId: string;
+      kind: "Text";
+      status: "streaming" | "completed";
+      item?: { _tag: "Text"; id: string; text: string };
+    }
+  ) => (
+    <Message align="end">
+      <MessageAvatar testID="avatar">AN</MessageAvatar>
+      <MessageContent>
+        <Bubble testID="bubble">
+          <BubbleContent>Hello</BubbleContent>
+        </Bubble>
+        <MessageActions row={row} view={view(state)} testID="actions">
+          <MessageAction label="Copy">
+            <Icon name="x" />
+          </MessageAction>
+        </MessageActions>
+      </MessageContent>
+    </Message>
+  );
+
+  it("raises the avatar over the footer, and keeps its place while the reply is open", async () => {
+    await renderApp(
+      message("working", {
+        attemptId: "attempt",
+        itemId: "text",
+        kind: "Text",
+        status: "streaming",
+      })
+    );
 
     expect(styleOf(screen.getByTestId("avatar")).marginBottom).toBe(48);
     expect(styleOf(screen.getByTestId("bubble")).alignSelf).toBe("flex-end");
@@ -385,7 +426,29 @@ describe("Message", () => {
     expect(styleOf(screen.getByTestId("actions", hidden)).opacity).toBe(0);
 
     await screen.unmount();
-    await renderApp(message({ type: "idle" }));
+    await renderApp(
+      message("finished", {
+        attemptId: "attempt",
+        itemId: "text",
+        kind: "Text",
+        status: "completed",
+        item: { _tag: "Text", id: "text", text: "Hello" },
+      })
+    );
+
+    expect(screen.getByRole("button", { name: "Copy" })).toBeTruthy();
+  });
+
+  it("keeps Copy on settled text while the turn can still change", async () => {
+    await renderApp(
+      message("working", {
+        attemptId: "attempt",
+        itemId: "text",
+        kind: "Text",
+        status: "completed",
+        item: { _tag: "Text", id: "text", text: "Hello" },
+      })
+    );
 
     expect(screen.getByRole("button", { name: "Copy" })).toBeTruthy();
   });

@@ -1,6 +1,5 @@
 import { Toolbar as ToolbarPrimitive } from "@base-ui/react/toolbar";
-import { isResponseBusy } from "@erbium-ui/react/streaming-response";
-import type { SessionStatus } from "@erbium-ui/react/streaming-response";
+import type { SessionItem, SessionView } from "@erbium-ui/react/session";
 import * as React from "react";
 
 import { settledClassName } from "#classes/settled";
@@ -14,8 +13,6 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "./tooltip";
  * `bg-footer` with a carved top edge is for a footer attached to a card. It lines up with the
  * bubble's text: inset by the bubble's padding, flush where there is no bubble or a ghost one.
  */
-const idleStatus: SessionStatus = { type: "idle" };
-
 const messageEdgeClassName =
   "flex max-w-full min-w-0 items-center px-3 text-metadata font-medium text-muted-foreground group-has-data-[variant=ghost]/message:px-0 group-not-has-data-[slot=bubble]/message:px-0";
 
@@ -100,27 +97,81 @@ const MessageFooter = ({
   />
 );
 
+const isCopyAction = (child: React.ReactNode) => {
+  if (!React.isValidElement<{ label?: unknown }>(child)) {
+    return false;
+  }
+
+  const { label } = child.props;
+
+  // oxlint-disable-next-line anti-slop/no-runtime-typeof -- MessageAction labels are strings, so only a string action can be a copy control.
+  return typeof label === "string" && /^copy\b/iu.test(label.trim());
+};
+
+const isWaitingState = (state: SessionView["state"]) =>
+  state === "waitingForPerson" || state === "waitingForChildren";
+
+const latestAttemptBusy = (view: SessionView) =>
+  view.state === "working" ||
+  isWaitingState(view.state) ||
+  view.end?.uncertain === true;
+
+const actionsState = (
+  view: SessionView | undefined,
+  row: SessionItem | undefined
+) => {
+  if (view === undefined) {
+    return { hideMutating: false, settled: false };
+  }
+
+  const relevant = row === undefined || view.turn?.attemptId === row.attemptId;
+
+  const rowLive =
+    relevant &&
+    row !== undefined &&
+    (row.status === "running" || row.status === "streaming");
+
+  return {
+    hideMutating: rowLive || (relevant && latestAttemptBusy(view)),
+    settled: row?.item?._tag === "Text",
+  };
+};
+
 /**
  * The footer as a toolbar of actions on the message. The actions share one tab stop, and the
  * arrow keys move between them, so a long transcript doesn't add a stop per button.
  *
- * Pass OpenCode's session `status`: while it is `busy` or `retry` the row holds its place,
- * invisible and out of reach, and it fades in when the session is idle, whether the reply
- * finished, stopped or failed. Without a status the row is always shown.
+ * Pass the session `view` and the `row` the actions belong to: while the row is live or the
+ * latest attempt waits or is uncertain, actions that change the conversation step back. Copy
+ * stays available on settled text, including historical turns. Without a view the caller decides
+ * when the actions show.
  */
 const MessageActions = ({
+  children,
   className,
-  status = idleStatus,
+  view,
+  row,
   "aria-label": ariaLabel = "Message actions",
   ...props
-}: ToolbarPrimitive.Root.Props & { status?: SessionStatus }) => {
-  const busy = isResponseBusy(status);
+}: ToolbarPrimitive.Root.Props & {
+  children: React.ReactNode;
+  view?: SessionView | undefined;
+  row?: SessionItem | undefined;
+}) => {
+  const { hideMutating, settled } = actionsState(view, row);
+  // oxlint-disable-next-line react/no-react-children -- a toolbar needs its actions flattened so Copy can stay while mutating actions step back.
+  const items = React.Children.toArray(children);
+  const copyOnly = hideMutating && settled ? items.filter(isCopyAction) : [];
+  const busy = hideMutating && copyOnly.length === 0;
+  const shown = hideMutating && settled ? copyOnly : items;
 
   return (
     <ToolbarPrimitive.Root
       data-slot="message-actions"
       data-busy={busy || undefined}
+      data-mutating-hidden={hideMutating && !busy ? "" : undefined}
       inert={busy}
+      aria-hidden={busy ? true : undefined}
       aria-label={ariaLabel}
       // Each button's icon sits inside its box, so the box takes less padding than the text does, or
       // bleeds past the edge where there is none, and the icons line up with the text.
@@ -131,7 +182,9 @@ const MessageActions = ({
         className
       )}
       {...props}
-    />
+    >
+      {shown}
+    </ToolbarPrimitive.Root>
   );
 };
 
