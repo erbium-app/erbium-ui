@@ -41,11 +41,11 @@ const dayButtonClassName = cn(
 const dayButtonVariant = (
   modifiers: React.ComponentProps<typeof DayButton>["modifiers"]
 ) => {
-  if (modifiers.range_middle) {
+  if (modifiers.range_middle === true) {
     return "secondary";
   }
 
-  return modifiers.selected ? "default" : "ghost";
+  return modifiers.selected === true ? "default" : "ghost";
 };
 
 /** The calendar's day button. Wrap it in a custom `DayButton` to add content to a day. */
