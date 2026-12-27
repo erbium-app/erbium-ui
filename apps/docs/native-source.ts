@@ -1,5 +1,6 @@
 /* Reads a TypeScript module into the declarations, imports and comments the API tables need. */
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
+import path from "node:path";
 
 import { parseSync } from "vite-plus";
 
@@ -100,6 +101,48 @@ const readExport = (module: Module, statement: Node) => {
     // `export { a } from "b"` reads like an import followed by an export.
     if (from !== undefined) {
       module.imports.set(exported, { name: local, specifier: nameOf(from) });
+    } else if (exported !== local) {
+      // `import { a } from "b"; export { a as c }` keeps the import, under the new name.
+      const imported = module.imports.get(local);
+
+      if (imported !== undefined && !module.declarations.has(exported)) {
+        module.imports.set(exported, imported);
+      }
+    }
+  }
+};
+
+const readExportAll = (module: Module, statement: Node) => {
+  const specifier = nameOf(nodeAt(statement, "source"));
+
+  if (!specifier.startsWith(".")) {
+    return;
+  }
+
+  const target = [".tsx", ".ts"]
+    .map((extension) =>
+      path.resolve(path.dirname(module.file), `${specifier}${extension}`)
+    )
+    .find((candidate) => existsSync(candidate));
+
+  if (target === undefined || target === module.file) {
+    return;
+  }
+
+  const source = readModule(target);
+  const names = new Set(module.exported);
+
+  for (const entry of source.exported) {
+    if (!names.has(entry)) {
+      module.exported.push(entry);
+      module.imports.set(entry, { name: entry, specifier });
+    }
+  }
+
+  for (const [exported, local] of source.exportedTypes) {
+    if (!module.exportedTypes.has(exported)) {
+      module.exportedTypes.set(exported, exported);
+      module.imports.set(exported, { name: local, specifier });
     }
   }
 };
@@ -109,6 +152,7 @@ const readType = (module: Module, statement: Node) => {
 };
 
 const readers = new Map([
+  ["ExportAllDeclaration", readExportAll],
   ["ExportNamedDeclaration", readExport],
   ["ImportDeclaration", readImport],
   ["TSInterfaceDeclaration", readType],

@@ -353,7 +353,17 @@ const partReader = {
     variable: string,
     namespace = variable
   ): Map<string, Part> => {
-    const value = nodeAt(module.declarations.get(variable), "init");
+    const declaration = module.declarations.get(variable);
+
+    if (declaration === undefined) {
+      const source = follow(module, variable);
+
+      return source === undefined
+        ? new Map<string, Part>()
+        : partReader.namespace(source.module, source.name, namespace);
+    }
+
+    const value = nodeAt(declaration, "init");
 
     // `const Menu = menuParts`, whose types are named after `Menu`.
     if (value?.type === "Identifier") {
