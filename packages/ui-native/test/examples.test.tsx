@@ -75,10 +75,12 @@ describe("Showcases", () => {
     await fireEvent.press(screen.getByRole("button", { name: "Send" }));
 
     expect(screen.getByText("Thanks")).toBeTruthy();
-    expect(screen.getByLabelText("Waiting for a reply")).toBeTruthy();
+    expect(screen.getByText("Working")).toBeTruthy();
 
-    await wait(1500);
+    await wait(600);
+    expect(screen.getByText("Let")).toBeTruthy();
+    await screen.findByText("Let me look that up for you.");
     expect(screen.getByText("Let me look that up for you.")).toBeTruthy();
-    expect(screen.queryByLabelText("Waiting for a reply")).toBeNull();
+    expect(screen.queryByText("Working")).toBeNull();
   });
 });

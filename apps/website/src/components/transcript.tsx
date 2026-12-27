@@ -106,18 +106,33 @@ const promptOf = ({ command: { action } }: Accepted): Prompt | undefined => {
   return undefined;
 };
 
-export const sentDrafts = (view: SessionView) =>
-  view.messages.flatMap((message) => {
+const deliveries = new Set([
+  "queued",
+  "steering",
+  "started",
+  "applied",
+  "unconfirmed",
+]);
+
+export const sentDrafts = (view: SessionView) => {
+  const seen = new Set<string>();
+
+  return view.messages.flatMap((message) => {
     const prompt = promptOf(message);
 
+    if (!prompt || prompt.text === "" || message.actor._tag !== "Person") {
+      return [];
+    }
+
     if (
-      !prompt ||
-      prompt.text === "" ||
-      message.actor._tag !== "Person" ||
+      !deliveries.has(message.delivery) ||
+      seen.has(message.command.id) ||
       message.delivery === "unconfirmed"
     ) {
       return [];
     }
+
+    seen.add(message.command.id);
 
     return [
       createComposerDraft({
@@ -128,6 +143,7 @@ export const sentDrafts = (view: SessionView) =>
       }),
     ];
   });
+};
 
 const imageScope = "generated-image";
 
@@ -395,7 +411,9 @@ const PromptRow = ({
                 }`
               : name}
           </span>
-          {delivery !== "started" && <span>{delivery}</span>}
+          {deliveries.has(delivery) && delivery !== "started" && (
+            <span>{delivery}</span>
+          )}
           <Bubble variant="muted">
             <BubbleContent className="whitespace-pre-wrap">
               {prompt.text}
@@ -625,10 +643,12 @@ const TurnStatus = ({
 };
 
 const TurnReply = ({
+  turnId,
   props,
   attemptId,
 }: {
   props: TranscriptProps;
+  turnId: string;
   attemptId: string;
 }) => {
   const { view } = props;
@@ -655,7 +675,7 @@ const TurnReply = ({
       : undefined;
 
   return (
-    <MessageScrollerItem messageId={attemptId}>
+    <MessageScrollerItem id={turnId} messageId={attemptId}>
       <Message>
         <MessageContent>
           {rows.map((row) => (
@@ -667,7 +687,7 @@ const TurnReply = ({
           {view.nativeChildren.map((child) =>
             child.attemptId === attemptId ? (
               <p key={JSON.stringify([attemptId, child.id])}>
-                Native child {child.id} · {child.state} · {child.summary}
+                Native child {child.id} · {child.summary}
               </p>
             ) : null
           )}
@@ -730,7 +750,11 @@ export const TranscriptTurns = (props: TranscriptProps) => {
               ? prompt(entry)
               : null;
           })}
-          <TurnReply props={props} attemptId={turn.attemptId} />
+          <TurnReply
+            turnId={turn.id}
+            props={props}
+            attemptId={turn.attemptId}
+          />
           {view.children.map((child) =>
             child.parentTurnId === turn.id ? (
               <Child

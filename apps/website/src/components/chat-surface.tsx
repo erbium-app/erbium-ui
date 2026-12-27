@@ -81,6 +81,20 @@ interface ChatSurfaceProps {
   onSend: () => void;
 }
 
+const ChatHost = (props: ChatSurfaceProps) => {
+  const router = useRouter();
+
+  const chat = useSessionChat({
+    onFinish: () => {
+      void router.invalidate();
+    },
+    threadId: props.threadId,
+    workspaceSlug: props.workspaceSlug,
+  });
+
+  return <ChatSurface {...props} {...chat} />;
+};
+
 const ChatSurface = ({
   threadId,
   workspaceSlug,
@@ -88,7 +102,8 @@ const ChatSurface = ({
   autoFocus = true,
   draftKey = threadId,
   onSend,
-}: ChatSurfaceProps) => {
+  ...chat
+}: ChatSurfaceProps & ReturnType<typeof useSessionChat>) => {
   const router = useRouter();
   const queue = useMemo(() => queueOf(threadId), [threadId]);
   const stash = useStash(threadId, draftKey);
@@ -100,14 +115,6 @@ const ChatSurface = ({
       mounted.current = false;
     };
   }, []);
-
-  const chat = useSessionChat({
-    onFinish: () => {
-      void router.invalidate();
-    },
-    threadId,
-    workspaceSlug,
-  });
 
   const {
     view,
@@ -237,6 +244,9 @@ const ChatSurface = ({
               void router.navigate({
                 to: "/w/$workspaceSlug/chats/$chatId",
                 params: { workspaceSlug, chatId },
+                hash:
+                  view.children.find((child) => child.childId === chatId)
+                    ?.notice?.turnId ?? "",
               });
             }}
           />
@@ -317,7 +327,7 @@ const ChatLayout = () => {
 
   return (
     <>
-      <ChatSurface
+      <ChatHost
         key={threadId}
         threadId={threadId}
         workspaceSlug={workspaceSlug}
