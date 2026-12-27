@@ -312,7 +312,7 @@ class QuestionRoom extends React.Component<QuestionRoomProps> {
     );
   }
 
-  getSnapshotBeforeUpdate({ step }: QuestionRoomProps): Size | null {
+  override getSnapshotBeforeUpdate({ step }: QuestionRoomProps): Size | null {
     const question = step === this.props.step ? null : this.shown();
 
     if (!question) {
@@ -326,7 +326,7 @@ class QuestionRoom extends React.Component<QuestionRoomProps> {
     return { height: height + held.height, width };
   }
 
-  componentDidUpdate(
+  override componentDidUpdate(
     _props: QuestionRoomProps,
     _state: Readonly<object>,
     from: Size | null
@@ -341,7 +341,7 @@ class QuestionRoom extends React.Component<QuestionRoomProps> {
   }
 
   // oxlint-disable-next-line eslint/class-methods-use-this -- React calls it on the instance; there is nothing to draw.
-  render() {
+  override render() {
     return null;
   }
 }

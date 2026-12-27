@@ -343,6 +343,10 @@ describe("reference preview", () => {
 
     const [, mention] = screen.getAllByRole("button", { name: /^Image 1/u });
 
+    if (!mention) {
+      throw new Error("Missing second image mention");
+    }
+
     fireEvent.mouseDown(mention);
     fireEvent.click(mention);
 
@@ -515,6 +519,11 @@ describe("reference preview", () => {
       </ReferencePreview>
     );
     const [, second] = screen.getAllByRole("button", { name: /^Image/u });
+
+    if (!second) {
+      throw new Error("Missing second image mention");
+    }
+
     fireEvent.click(second);
     const viewer = await screen.findByRole("dialog");
 

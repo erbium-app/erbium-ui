@@ -9,7 +9,21 @@
     "moduleResolution": "bundler",
     "jsx": "react-jsx",
     "types": ["node"],
-    "lib": ["ES2023", "DOM", "DOM.Iterable", "ESNext.Disposable"]
+    "lib": ["ES2023", "DOM", "DOM.Iterable", "ESNext.Disposable"],
+    "strict": true,
+    "noImplicitOverride": true,
+    "noUncheckedIndexedAccess": true,
+    "noImplicitReturns": true,
+    "noFallthroughCasesInSwitch": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "noUncheckedSideEffectImports": true,
+    "verbatimModuleSyntax": true,
+    "isolatedModules": true,
+    "erasableSyntaxOnly": true,
+    "forceConsistentCasingInFileNames": true,
+    "skipLibCheck": true,
+    "target": "ES2023"
   },
   "include": ["src", "test", "vite.config.ts"],
   "exclude": ["public"]

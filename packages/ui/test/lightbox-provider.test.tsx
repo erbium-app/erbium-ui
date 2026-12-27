@@ -14,7 +14,7 @@ import {
 const images = [
   { id: "first", label: "First", width: 1600, height: 1200, src: "a.jpg" },
   { id: "second", label: "Second", width: 1600, height: 1200, src: "b.jpg" },
-];
+] as const;
 
 // jsdom has no Web Animations, which the lightbox waits on when it opens without a transition.
 Object.assign(Element.prototype, { getAnimations: () => [] });
