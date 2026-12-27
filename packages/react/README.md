@@ -45,7 +45,7 @@ Import components, hooks, types and helpers from the same feature path. For exam
 | `@erbium-ui/react/slider` | `Slider` and `useSlider` | Scales, steps and marks |
 | `@erbium-ui/react/stepper` | `Stepper`, hooks and form adapter | Flow state machine |
 | `@erbium-ui/react/session` | — | Session types and command helpers |
-| `@erbium-ui/react/streaming-response` | — | OpenCode session status, events, reducer and URL checks |
+| `@erbium-ui/react/streaming-response` | — | Session activity and URL checks |
 | `@erbium-ui/react/table-of-contents` | `TableOfContents`, sources and hooks | Active entry and nesting levels |
 | `@erbium-ui/react/tag-creation` | `useTagCreation` | Splitting and validating tags |
 | `@erbium-ui/react/truncate` | `Truncate.Root` | Overflow checks and middle splits |
@@ -428,16 +428,17 @@ Import `SessionView`, `SessionItem`, `Capabilities` and `ComposerAction` as type
 
 ## Streaming Response
 
-OpenCode's session status and event contracts, and the checks a view renders it with: `SessionStatus`, `ConnectionStatus`, `SessionMessageInfo` and the other OpenCode message and permission types, `isResponseBusy`, `isResponseSettled`, `isResponsePending`, `isResponseReconnecting`, `applySessionEvent`, `reduceSessionEvents` and `isRemoteUrl`. Reading events is your OpenCode client's job.
+Import `SessionView` and `SessionItem` from `@erbium-ui/react/session`. The host supplies snapshots to the styled [Streaming Response](/docs/blocks/streaming-response).
 
 ```tsx
 import {
   isResponseBusy,
-  reduceSessionEvents,
+  isResponsePending,
+  isRemoteUrl,
 } from "@erbium-ui/react/streaming-response";
 
-const session = reduceSessionEvents(events);
-const busy = isResponseBusy(session.status);
+const busy = isResponseBusy(view);
+const pending = isResponsePending(view, row);
 ```
 
 ## Tag Creation

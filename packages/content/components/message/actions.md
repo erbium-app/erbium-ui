@@ -9,16 +9,16 @@ A disabled action, one that doesn't apply to this message, stays in the row and 
 
 ## While a reply streams
 
-Actions belong to a finished reply. Pass the reply's `status`, as the chat client gives it, and `MessageActions` shows them only when it is done:
+Pass `view` and `row` to `MessageActions` to guard changes during live, waiting or uncertain delivery. Keep copy available for settled text. Without a view, the caller controls visibility.
 
 ```tsx
-<MessageActions status={status}>
+<MessageActions view={view} row={row}>
   <MessageAction label="Retry" onClick={retry}>
     <Icon name="refresh-ccw" />
   </MessageAction>
 </MessageActions>
 ```
 
-While the status is `submitted` or `streaming` the row keeps its place, invisible, out of the tab order and out of the accessibility tree. When the reply is `ready`, stopped or failed with `error`, it fades in. Nothing moves, because the row was there all along, and no action can run against a reply that is still arriving. Without a `status` the row is always shown, as for a prompt. For a copy action, render a [`CopyButton`](/docs/blocks/copy-button) with `render`.
+For a copy action, render a [`CopyButton`](/docs/blocks/copy-button) with `render`.
 
 The row is as tall as a one-line `MessageFooter`, so one can stand in for the other, or appear when a reply finishes, without moving the transcript, and an avatar beside the message stays level with the bubble at any density. It lines up with the text above it: inset by the bubble's padding, or with its first icon flush with the text where there is no bubble or a ghost one. None of this takes a class from the app.

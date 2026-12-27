@@ -1,24 +1,29 @@
 ---
 title: "Streaming Response"
-description: "OpenCode session contracts and the checks a reply view renders with."
+description: "Check session activity and remote URLs."
 ---
 
-Plain functions and OpenCode types for a view of a model's reply. They work on a server too.
+Import `SessionView` and `SessionItem` from `@erbium-ui/react-native/session`. The host supplies snapshots to the styled [Streaming Response](/docs/native/components/streaming-response).
 
-Use the styled [Streaming Response](/docs/native/components/streaming-response) for Erbium’s design.
+## Anatomy
 
 ```tsx
 import {
-  isRemoteUrl,
   isResponseBusy,
   isResponsePending,
-  reduceSessionEvents,
+  isRemoteUrl,
 } from "@erbium-ui/react-native/streaming-response";
+
+const busy = isResponseBusy(view);
+const pending = isResponsePending(view, row);
 ```
 
-- `SessionStatus` and `ConnectionStatus`: OpenCode's session and connection statuses.
-- `isResponseBusy(status)`: more text can still arrive (`busy` or `retry`).
-- `isResponsePending(status, text)`: a turn is in flight and there is nothing to read yet.
-- `isResponseReconnecting(connection)`: the event stream is reconnecting.
-- `isRemoteUrl(url)`: the URL leaves the app over the web. Check it before drawing an image from a model.
-- `applySessionEvent`, `reduceSessionEvents`: fold OpenCode events into a session view.
+## Status
+
+- `isResponseBusy(view)` tests for `working`.
+- `isResponsePending(view, row?)` requires a working turn and either no row or a running or streaming row from the current attempt with no text.
+- `isRemoteUrl(url)` detects remote URLs before loading content.
+
+## Messages and views
+
+A working turn shows Working until text arrives. Person and child waits show Needs an answer and Waiting for children. A stopped or failed turn keeps its preview and marks unfinished rows Incomplete. If the outcome is uncertain, refresh history before sending again. A failed tool alone does not end a turn.

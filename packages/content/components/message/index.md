@@ -93,7 +93,7 @@ MessageGroup
 
 `Message` is a presentational layout wrapper. Accessibility comes from the content you place inside it.
 
-`MessageActions` is a toolbar named "Message actions", and each `MessageAction` takes its `label` as its accessible name and tooltip. Pass `aria-label` to `MessageActions` when a page has several and they need to be told apart. Pass the reply's `status` and the row stays out of reach until the reply is done.
+`MessageActions` is a toolbar named "Message actions", and each `MessageAction` takes its `label` as its accessible name and tooltip. Pass `aria-label` to `MessageActions` when a page has several and they need to be told apart. Pass `view` and `row` to `MessageActions` to guard changes during live, waiting or uncertain delivery. Keep copy available for settled text. Without a view, the caller controls visibility.
 
 ```tsx
 <MessageActions>

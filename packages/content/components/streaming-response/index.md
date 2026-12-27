@@ -5,32 +5,20 @@ description: "A model's reply as it streams in: Markdown, highlighted code, wait
 
 ## Usage
 
-Import from `@erbium/ui/blocks/streaming-response`. Your OpenCode client reads the session's events with the shared reducer, and `StreamingResponse` shows the reply's text, status and error:
+Pass a session item as `row` with its `view`. Before the first item, render `StreamingResponsePending` with the view alone. For saved Markdown, pass only `text`. The host owns replay, connection state and retries.
 
 ```tsx
 import {
-  assistantText,
-  isResponseBusy,
-  reduceSessionEvents,
-} from "@erbium-ui/react/streaming-response";
+  StreamingResponse,
+  StreamingResponsePending,
+} from "@erbium/ui/blocks/streaming-response";
 
-const session = reduceSessionEvents(events);
-const reply = session.messages.findLast(
-  (message) => message.type === "assistant"
-);
-const text = reply?.type === "assistant" ? assistantText(reply) : "";
-
-return (
-  <StreamingResponse
-    text={text}
-    status={session.status}
-    connection={session.connection}
-    error={reply?.type === "assistant" ? reply.error : undefined}
-  />
+return row ? (
+  <StreamingResponse row={row} view={view} />
+) : (
+  <StreamingResponsePending view={view} />
 );
 ```
-
-The Markdown is rendered by [Pierre's Words](https://diffs.com) (`@pierre/words`), which parses only the unfinished end of the response on each update, closes syntax that is still open, and highlights code while it arrives. Words is in beta; its API may still change. Code uses the same Vitesse light and dark colors as [Code Block](/docs/blocks/code-block).
 
 ## Design system
 
@@ -53,22 +41,14 @@ Text wraps plainly, both while a reply streams and after it ends, so no line mov
 
 ## Status
 
-`StreamingResponse` does not read streams. Any source of text works: pass all of the text received so far as `text`, with OpenCode's session `status`, optional `connection`, and `error` from the assistant message's `SessionError.Error`. `status` defaults to `{ type: "idle" }` and `connection` to `"connected"`, so a saved message needs only `text`.
-
-| `status` | Meaning | Shows |
-| --- | --- | --- |
-| `{ type: "idle" }` | Nothing is running. The text is final, or was stopped. | Markdown and actions |
-| `{ type: "busy" }` | The reply is arriving. | Markdown with a caret, or the waiting state until there is text |
-| `{ type: "retry", attempt, message, next }` | The session waits to retry a failed step. | The waiting state with the attempt, or Markdown when text already arrived |
-
-`connection: "reconnecting"` shows `Reconnecting…` while waiting. `error` is independent of status: pass OpenCode's structured error (or your own node) and `StreamingResponseError` shows it, keeping any text that arrived. The checks and types come from the [unstyled streaming response](/docs/react/streaming-response).
+A working turn shows Working until text arrives. Person and child waits show Needs an answer and Waiting for children. A stopped or failed turn keeps its preview and marks unfinished rows Incomplete. If the outcome is uncertain, refresh history before sending again. A failed tool alone does not end a turn.
 
 ## Composition
 
 Without children, `StreamingResponse` renders the waiting state, the content and the error. Pass parts to change one or to add actions.
 
 ```tsx
-<StreamingResponse text={text} status={status} error={reply.error}>
+<StreamingResponse row={row} view={view}>
   <StreamingResponsePending>Searching the files…</StreamingResponsePending>
   <StreamingResponseContent />
   <StreamingResponseError />
@@ -80,13 +60,13 @@ Without children, `StreamingResponse` renders the waiting state, the content and
 
 | Part | Renders |
 | --- | --- |
-| `StreamingResponse` | The response, with `data-status` and `data-connection`. |
-| `StreamingResponsePending` | A marker while there is nothing to read yet. It says `Retrying (attempt n)…` for a retry, `Reconnecting…` while reconnecting, and `Thinking…` otherwise. `indicator` replaces its [Matrix](/docs/blocks/matrix). |
+| `StreamingResponse` | The response, with `data-status` and `data-state`. |
+| `StreamingResponsePending` | A marker while there is nothing to read yet. `indicator` replaces its [Matrix](/docs/blocks/matrix). |
 | `StreamingResponseContent` | The Markdown. Takes the props of Words' `Markdown` component. |
-| `StreamingResponseError` | An alert with `error` or your children, whenever an error is given. |
+| `StreamingResponseError` | An alert with the terminal summary or your children. |
 | `StreamingResponseActions` | Your controls. They hold their place and appear once the session is idle or settled. |
 
-`useStreamingResponse()` returns `text`, `status`, `connection` and `error` for your own parts.
+`useStreamingResponse()` shares the current row, view and text with custom parts.
 
 ## Your own UI in a response
 
@@ -124,20 +104,7 @@ The renderer loads with the first response, and the text shows as plain source u
 
 ## Testing and demos
 
-The examples script OpenCode v2 events and fold them with the same reducer a live client uses, so `status`, `text` and reasoning behave as they do against an OpenCode server. A scripted reply is a list of events such as `session.text.started`, `session.text.delta`, `session.text.ended`, `session.step.ended` and `session.status`:
-
-```tsx
-const state = reduceSessionEvents(events);
-
-<StreamingResponse
-  text={assistantText(state.messages.findLast(isAssistant))}
-  status={state.status}
-  connection={state.connection}
-  error={reply?.error}
-/>;
-```
-
-The showcase's `src/opencode-script.ts` builds these scripts and plays them through `applySessionEvent` one at a time, so live playback and replaying the whole list match.
+Play typed snapshots in order. A newer preview can replace a view at the same sequence number. Ignore older snapshots.
 
 ## Safety
 
