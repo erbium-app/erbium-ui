@@ -2,7 +2,25 @@
 
 // Generated from session language v1.
 
+type SessionJson =
+  | null
+  | boolean
+  | number
+  | string
+  | readonly SessionJson[]
+  | { readonly [key: string]: SessionJson };
+
+type Unrecognized = string & { readonly futureTag: true };
+
+// oxlint-disable-next-line typescript/no-unnecessary-template-expression -- Keep the discriminant disjoint from literal tags.
+export type FutureTag = `${Unrecognized}`;
+
 export type LanguageVersion = 1;
+
+export interface Protocol {
+  readonly version: number;
+  readonly features: readonly string[];
+}
 
 export interface FileRef {
   readonly fileId: string;
@@ -12,6 +30,7 @@ export interface FileRef {
 
 export interface Prompt {
   readonly text: string;
+  readonly files?: readonly FileRef[];
   readonly images?: readonly FileRef[];
 }
 
@@ -51,6 +70,7 @@ export interface Capabilities {
   readonly images: boolean;
   readonly streaming: boolean;
   readonly tools: boolean;
+  readonly localTools?: boolean;
   readonly history: readonly ("rebuild" | "written")[];
   readonly models: readonly {
     readonly id: string;
@@ -89,6 +109,7 @@ export interface Turn {
   readonly id: string;
   readonly attemptId: string;
   readonly commandId: string;
+  readonly routeReason?: string;
   readonly target: Target;
 }
 
@@ -134,6 +155,11 @@ export type Item =
         readonly bytes: number;
         readonly mediaType: string;
       };
+    }
+  | {
+      readonly _tag: FutureTag;
+      readonly id: string;
+      readonly [key: string]: SessionJson;
     };
 
 export type Question =
@@ -149,6 +175,11 @@ export type Question =
       readonly id: string;
       readonly prompt: string;
       readonly tool: string;
+    }
+  | {
+      readonly _tag: FutureTag;
+      readonly id: string;
+      readonly [key: string]: SessionJson;
     };
 
 export type Control =
@@ -243,12 +274,7 @@ export type Observation =
   | {
       readonly _tag: "ItemStarted";
       readonly itemId: string;
-      readonly kind:
-        | "Text"
-        | "ReasoningSummary"
-        | "Tool"
-        | "Artifact"
-        | "Opaque";
+      readonly kind: string;
     }
   | { readonly _tag: "ItemSettled"; readonly item: Item }
   | { readonly _tag: "Asked"; readonly question: Question }
@@ -266,13 +292,13 @@ export type Observation =
   | {
       readonly _tag: "NativeChild";
       readonly id: string;
-      readonly state: State;
+      readonly state: string;
       readonly summary: string;
     }
   | {
       readonly _tag: "Handoff";
       readonly source: Boundary;
-      readonly method: Method;
+      readonly method: string;
       readonly omissions: readonly string[];
     }
   | {
@@ -280,7 +306,8 @@ export type Observation =
       readonly outcome: "finished" | "failed" | "stopped";
       readonly uncertain?: boolean;
       readonly summary: string;
-    };
+    }
+  | { readonly _tag: FutureTag; readonly [key: string]: SessionJson };
 
 export interface Preview {
   readonly _tag: "Preview";
@@ -343,14 +370,33 @@ export interface Event {
         readonly parentTurnId: string;
         readonly target: Target;
       }
-    | Waiting
-    | ChildQuestion
-    | ChildResult
+    | {
+        readonly _tag: "Waiting";
+        readonly waitId: string;
+        readonly wait: Wait;
+        readonly wakeOnQuestion: boolean;
+      }
+    | {
+        readonly _tag: "ChildQuestion";
+        readonly childId: string;
+        readonly delegationId: string;
+        readonly question: Question;
+        readonly turnId: string;
+      }
+    | {
+        readonly _tag: "ChildResult";
+        readonly childId: string;
+        readonly delegationId: string;
+        readonly turnId: string;
+        readonly outcome: "finished" | "failed" | "stopped";
+        readonly summary: string;
+      }
     | {
         readonly _tag: "Woken";
         readonly waitId: string;
         readonly triggerSeq: number;
-      };
+      }
+    | { readonly _tag: FutureTag; readonly [key: string]: SessionJson };
 }
 
 export type Fact = Event["fact"];
@@ -366,11 +412,12 @@ export interface LivePreview {
 export interface SessionItem {
   readonly attemptId: string;
   readonly itemId: string;
-  readonly kind: Item["_tag"];
+  readonly kind: string;
   readonly status:
     | "running"
     | "streaming"
     | "incomplete"
+    | "unknown"
     | Extract<Item, { _tag: "Tool" }>["status"];
   readonly preview?: Preview;
   readonly item?: Item;

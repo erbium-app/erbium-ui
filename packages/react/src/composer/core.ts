@@ -259,12 +259,29 @@ interface UriSource {
   description?: string;
 }
 
-const composerPrompt = <Result>(
+type EditorMessage<Result> = Pick<
+  ComposerMessage<unknown, Result>,
+  "markdown" | "attachments"
+>;
+
+interface LocalPrompt {
+  text: string;
+  files?: readonly UriSource[];
+}
+
+function composerPrompt<Result>(message: EditorMessage<Result>): ComposerPrompt;
+function composerPrompt<Result>(
+  message: EditorMessage<Result>,
+  localSource: (
+    attachment: EditorMessage<Result>["attachments"][number]
+  ) => UriSource | null
+): LocalPrompt;
+function composerPrompt<Result>(
   message: Pick<ComposerMessage<unknown, Result>, "markdown" | "attachments">,
   localSource?: (
     attachment: ComposerMessage<unknown, Result>["attachments"][number]
   ) => UriSource | null
-): ComposerPrompt & { files?: readonly UriSource[] } => {
+): ComposerPrompt | LocalPrompt {
   const text = message.markdown;
 
   // Custom URI uploads belong to the legacy local editor only.
@@ -297,7 +314,7 @@ const composerPrompt = <Result>(
   }
 
   return images.length ? { text, images } : { text };
-};
+}
 
 /**
  * Reads a file as a local `data:` URI, for an upload handler without storage of its own. It

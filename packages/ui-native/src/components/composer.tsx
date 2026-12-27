@@ -28,6 +28,13 @@ interface ComposerRootProps extends Styled<RootProps>, SessionComposerOptions {
 const busyState = (state: SessionComposerOptions["view"]["state"]) =>
   ["working", "waitingForChildren", "waitingForPerson"].includes(state);
 
+const questionLabel = (
+  question: SessionComposerOptions["view"]["questions"][number] | undefined
+) =>
+  question?._tag === "Input" || question?._tag === "Approval" ? (
+    <Text>{question.prompt}</Text>
+  ) : null;
+
 const Root = ({
   view,
   capabilities,
@@ -65,7 +72,7 @@ const Root = ({
 
   return (
     <Primitive.Root {...props} className={cn("gap-related", className)}>
-      {question ? <Text>{question.prompt}</Text> : null}
+      {questionLabel(question)}
       {question?._tag === "Approval"
         ? [true, false].map((approved) => {
             const action = sessionControl(options, {

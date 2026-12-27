@@ -15,7 +15,11 @@ export interface SessionControls {
 }
 
 export const traceText = ({ item, preview, kind }: SessionItem) => {
-  if (item?._tag === "Opaque" || kind === "Opaque") {
+  if (
+    !["Text", "ReasoningSummary", "Tool", "Artifact"].includes(
+      item?._tag ?? kind
+    )
+  ) {
     return "Unknown item";
   }
 
@@ -23,7 +27,7 @@ export const traceText = ({ item, preview, kind }: SessionItem) => {
     return item.name;
   }
 
-  if (item && "text" in item) {
+  if (item?._tag === "Text" || item?._tag === "ReasoningSummary") {
     return item.text;
   }
 
