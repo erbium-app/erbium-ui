@@ -1,5 +1,5 @@
 /* oxlint-disable anti-slop/no-runtime-typeof -- this module parses upload results and stored drafts, the boundary where host values enter. */
-import type { SessionPromptInput } from "@opencode/client";
+import type { FileRef, Prompt } from "@erbium/core/session";
 import type { JSONContent } from "@tiptap/core";
 
 import type { EditorReference } from "#editor/reference/core";
@@ -219,128 +219,88 @@ const readComposerDraft = (value: unknown): ComposerDraft | null => {
   return createComposerDraft(document);
 };
 
-/** One file of an OpenCode prompt, as `sessions.prompt` takes it in `files`. */
-type ComposerFile = NonNullable<SessionPromptInput["files"]>[number];
+type ComposerFile = FileRef;
 
-/**
- * What an upload handler may return for a file: an OpenCode file URI (`data:`, `file:` or a
- * media ref), a prepared `file` entry, or inline bytes as `fileDataUri` and older uploads return.
- */
-type ComposerFileSource =
-  | string
-  | ComposerFile
-  | { type: "data"; value: string; mimeType: string }
-  | { type: "url"; value: string; mimeType?: string };
+type ComposerFileSource = FileRef;
 
-/** An OpenCode `sessions.prompt` input without its session id, ready to pass as it is. */
-type ComposerPrompt = Pick<
-  SessionPromptInput,
-  "agents" | "files" | "metadata" | "skills" | "text"
->;
+type ComposerPrompt = Prompt;
 
-type ComposerAttachment<Result> = ComposerMessage<
-  unknown,
-  Result
->["attachments"][number];
-
-// The string a field's descriptor holds, read without running getters.
-const textOf = (field: PropertyDescriptor | undefined) => {
-  const found: unknown = field?.value;
-
-  // oxlint-disable-next-line anti-slop/no-runtime-typeof -- this parses an upload's result, the boundary where the host's value enters.
-  return typeof found === "string" ? found : null;
-};
-
-const uriFrom = (value: ComposerFileSource): ComposerFile | null => {
-  if (typeof value === "string") {
-    return { uri: value };
-  }
-
-  if ("uri" in value) {
-    return value;
-  }
-
-  if (value.type === "data") {
-    const mimeType = value.mimeType || "application/octet-stream";
-
-    return { uri: `data:${mimeType};base64,${value.value}` };
-  }
-
-  if (value.type === "url") {
-    return { uri: value.value };
-  }
-
-  return null;
-};
-
-/**
- * The message as OpenCode's prompt input, ready for `sessions.prompt({ sessionID, ...prompt })`:
- * its Markdown as `text`, then one `files` entry per attachment that has a source, named by the
- * attachment's label. By default an upload whose result is a URI string, a `{ uri }` entry, or the
- * inline bytes `fileDataUri` returns becomes a file; pass `source` to map other results and host
- * references, returning `null` to leave one out.
- */
-const composerPrompt = <Result>(
-  message: Pick<ComposerMessage<unknown, Result>, "markdown" | "attachments">,
-  source: (
-    attachment: ComposerAttachment<Result>
-  ) => ComposerFileSource | null = ({ result }) =>
-    isFileSource(result) ? result : null
-): ComposerPrompt => {
-  const files: ComposerFile[] = [];
-
-  for (const attachment of message.attachments) {
-    const found = source(attachment);
-
-    if (found === null) {
-      continue;
-    }
-
-    const file = uriFrom(found);
-
-    if (file !== null) {
-      files.push({
-        name: attachment.label,
-        ...file,
-      });
-    }
-  }
-
-  return files.length > 0
-    ? { text: message.markdown, files }
-    : { text: message.markdown };
-};
-
-/** Whether an upload's result is a source `composerPrompt` can turn into a file. */
-// oxlint-disable-next-line anti-slop/no-unknown-parameters -- an upload's result is whatever the host's handler returned.
-// oxlint-disable-next-line anti-slop/no-object-parameters -- inspects an upload result's own fields at the boundary.
-const hasStringField = (value: object, field: string) =>
-  textOf(Object.getOwnPropertyDescriptor(value, field)) !== null;
-
-const isFileSource = (value: unknown): value is ComposerFileSource => {
-  if (typeof value === "string") {
-    return true;
-  }
-
+const isImage = (value: unknown): value is FileRef => {
   if (typeof value !== "object" || value === null) {
     return false;
   }
 
-  if (hasStringField(value, "uri")) {
-    return true;
+  if (!("fileId" in value) || typeof value.fileId !== "string") {
+    return false;
   }
 
-  const type = textOf(Object.getOwnPropertyDescriptor(value, "type"));
-
-  if (type === "data") {
-    return hasStringField(value, "value") && hasStringField(value, "mimeType");
+  if (!("bytes" in value) || typeof value.bytes !== "number") {
+    return false;
   }
 
-  return type === "url" && hasStringField(value, "value");
+  if (
+    !Number.isSafeInteger(value.bytes) ||
+    value.bytes < 0 ||
+    !/^[a-zA-Z0-9][a-zA-Z0-9_.:/-]{0,159}$/u.test(value.fileId)
+  ) {
+    return false;
+  }
+
+  return (
+    "mediaType" in value &&
+    typeof value.mediaType === "string" &&
+    value.mediaType.length <= 512 &&
+    value.mediaType.startsWith("image/")
+  );
+};
+
+interface UriSource {
+  uri: string;
+  description?: string;
+}
+
+const composerPrompt = <Result>(
+  message: Pick<ComposerMessage<unknown, Result>, "markdown" | "attachments">,
+  localSource?: (
+    attachment: ComposerMessage<unknown, Result>["attachments"][number]
+  ) => UriSource | null
+): ComposerPrompt & { files?: readonly UriSource[] } => {
+  const text = message.markdown;
+
+  // Custom URI uploads belong to the legacy local editor only.
+  if (localSource) {
+    const files = message.attachments.flatMap((attachment) => {
+      const source = localSource(attachment);
+
+      return source ? [{ name: attachment.label, ...source }] : [];
+    });
+
+    return files.length ? { text, files } : { text };
+  }
+
+  const images: FileRef[] = [];
+
+  for (const { result } of message.attachments) {
+    if (!isImage(result)) {
+      throw new Error("Upload an image before sending.");
+    }
+
+    images.push({
+      fileId: result.fileId,
+      bytes: result.bytes,
+      mediaType: result.mediaType,
+    });
+  }
+
+  if (images.length > 16 || text.length > 32_768) {
+    throw new Error("Prompt exceeds session limits.");
+  }
+
+  return images.length ? { text, images } : { text };
 };
 
 /**
- * Reads a file as an OpenCode `data:` URI, for an upload handler without storage of its own. It
+ * Reads a file as a local `data:` URI, for an upload handler without storage of its own. It
  * travels with each request, so keep files small, or upload to storage and return a `file:` URL.
  */
 const fileDataUri = async (file: File): Promise<string> => {

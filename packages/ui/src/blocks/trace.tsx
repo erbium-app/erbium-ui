@@ -1,5 +1,6 @@
 import { useMergedRefs } from "@base-ui/utils/useMergedRefs";
-import type { SessionMessageToolStateStatus } from "@erbium-ui/react/streaming-response";
+import { traceText } from "@erbium-ui/react/session";
+import type { SessionItem } from "@erbium-ui/react/session";
 import type { ComponentProps } from "react";
 
 import {
@@ -12,13 +13,7 @@ import { animateItems } from "#lib/animate-items";
 import { skeletonIgnore } from "#lib/skeleton-hints";
 import { cn } from "#lib/utils";
 
-/**
- * The state of the work a row reports, in OpenCode's words, so a tool entry's `state.status` passes
- * straight through: `streaming` while its input arrives, `running` while it works, `completed`
- * when it finishes, `error` when it fails. Reasoning and other work without a tool state use
- * `streaming` and `completed`. A row at work shimmers, and one that failed is red.
- */
-type TraceStatus = SessionMessageToolStateStatus;
+type TraceStatus = SessionItem["status"] | "error";
 
 const working = new Set<TraceStatus | undefined>(["streaming", "running"]);
 
@@ -52,10 +47,10 @@ const TraceLine = ({
 }) => (
   <span
     data-slot="trace-line"
-    data-status={status}
-    data-working={working.has(status) ? "" : undefined}
+    data-status={status === "error" ? "failed" : status}
+    data-working={status !== "error" && working.has(status) ? "" : undefined}
     className={cn(
-      "flex w-fit max-w-full min-w-0 items-center gap-related text-caption text-muted-foreground transition-colors duration-ui-fast in-[a:hover,button:hover]:text-foreground data-working:*:data-[slot=trace-title]:shimmer data-[status=error]:text-error data-[status=error]:in-[a:hover,button:hover]:text-error motion-reduce:transition-none",
+      "flex w-fit max-w-full min-w-0 items-center gap-related text-caption text-muted-foreground transition-colors duration-ui-fast in-[a:hover,button:hover]:text-foreground data-working:*:data-[slot=trace-title]:shimmer data-[status=failed]:text-error data-[status=failed]:in-[a:hover,button:hover]:text-error motion-reduce:transition-none",
       className
     )}
     {...props}
@@ -125,7 +120,7 @@ const TraceCollapsibleTrigger = ({
   <CollapsibleTrigger
     data-slot="trace-collapsible-trigger"
     className={cn(
-      "flex w-fit max-w-full min-w-0 items-center gap-tight rounded-sm text-start text-muted-foreground transition-colors duration-ui-fast hover:text-foreground has-data-[status=error]:text-error motion-reduce:transition-none data-disabled:pointer-events-none data-disabled:opacity-50 data-disabled:has-data-working:opacity-100 data-disabled:*:data-[slot=trace-icon]:invisible",
+      "flex w-fit max-w-full min-w-0 items-center gap-tight rounded-sm text-start text-muted-foreground transition-colors duration-ui-fast hover:text-foreground has-data-[status=failed]:text-error motion-reduce:transition-none data-disabled:pointer-events-none data-disabled:opacity-50 data-disabled:has-data-working:opacity-100 data-disabled:*:data-[slot=trace-icon]:invisible",
       className
     )}
     {...props}
@@ -171,3 +166,13 @@ export {
 };
 
 export type { TraceCollapsibleProps, TraceStatus };
+
+/** One folded item. Private file references are resolved by the host. */
+const TraceItem = ({ row }: { row: SessionItem }) => (
+  <TraceLine status={row.status}>
+    <TraceTitle>{traceText(row)}</TraceTitle>
+    <TraceDescription>{row.status}</TraceDescription>
+  </TraceLine>
+);
+
+export { TraceItem };

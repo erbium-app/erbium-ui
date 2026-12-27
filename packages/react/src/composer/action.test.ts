@@ -28,43 +28,22 @@ const decide = (
 };
 
 const phases: readonly (readonly [ComposerPhase, ComposerChat])[] = [
-  ["loading", { isHydrating: true, status: { type: "busy" } }],
+  ["loading", { isHydrating: true, state: "working" }],
+  ["asking", { state: "waitingForPerson" }],
   [
     "asking",
     {
-      permissions: [
-        { action: "bash", id: "per_1", resources: [], sessionID: "ses_1" },
+      state: "working",
+      questions: [
+        { _tag: "Approval", tool: "read", id: "q", prompt: "Allow?" },
       ],
-      status: { type: "idle" },
     },
   ],
-  [
-    "asking",
-    {
-      forms: [
-        {
-          fields: [{ key: "q", type: "string" }],
-          id: "frm_1",
-          sessionID: "ses_1",
-          title: "Questions",
-        },
-      ],
-      status: { type: "busy" },
-    },
-  ],
-  ["busy", { status: { type: "busy" } }],
-  [
-    "busy",
-    {
-      status: {
-        attempt: 2,
-        message: "Overloaded",
-        next: 1000,
-        type: "retry",
-      },
-    },
-  ],
-  ["idle", { status: { type: "idle" } }],
+  ["busy", { state: "working" }],
+  ["busy", { state: "waitingForChildren" }],
+  ["idle", { state: "finished" }],
+  ["idle", { state: "stopped" }],
+  ["idle", { state: "failed" }],
 ];
 
 describe(composerPhase, () => {

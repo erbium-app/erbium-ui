@@ -23,7 +23,7 @@ export default function ComposerFollowUpsExample() {
   return (
     <div className="grid w-full max-w-lg gap-related">
       <output className="text-caption text-muted-foreground">
-        {chat.status.type === "idle"
+        {chat.state === "finished"
           ? "Idle"
           : `Replying to “${prompts.join("”, then “")}”`}
       </output>

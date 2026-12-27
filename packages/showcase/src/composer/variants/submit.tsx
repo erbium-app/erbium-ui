@@ -5,7 +5,6 @@ import {
   useComposerSession,
 } from "@erbium-ui/react/composer";
 import type { ComposerChat, ComposerMessage } from "@erbium-ui/react/composer";
-import type { PermissionRequest } from "@erbium-ui/react/streaming-response";
 import { Composer } from "@erbium/ui/blocks/composer";
 import {
   SegmentedControl,
@@ -16,29 +15,12 @@ import { useMemo, useState } from "react";
 
 import { simulateUpload } from "#uploading";
 
-const permission: PermissionRequest = {
-  action: "execute",
-  id: "per_router",
-  message: "It runs a command in acme/website.",
-  resources: ["pnpm add @tanstack/react-router"],
-  sessionID: "ses_showcase",
-};
-
-// What an OpenCode session reports in each state of a chat.
 const chats = {
-  Loading: { isHydrating: true, status: { type: "idle" } },
-  Idle: { status: { type: "idle" } },
-  Busy: { status: { type: "busy" } },
-  Retry: {
-    status: {
-      attempt: 2,
-      message: "Provider overloaded",
-      next: 1_760_000_001_000,
-      type: "retry",
-    },
-  },
-  Asking: { permissions: [permission], status: { type: "busy" } },
-  Reconnecting: { connection: "reconnecting", status: { type: "busy" } },
+  Loading: { state: "finished", isHydrating: true },
+  Idle: { state: "finished" },
+  Busy: { state: "working" },
+  Children: { state: "waitingForChildren" },
+  Asking: { state: "waitingForPerson" },
 } satisfies Record<string, ComposerChat>;
 
 type State = keyof typeof chats;

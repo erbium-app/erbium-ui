@@ -17,7 +17,7 @@ export default function TraceTurnExample() {
     <Trace className="max-w-sm">
       <TraceCollapsible defaultOpen>
         <TraceCollapsibleTrigger>
-          <TraceLine status="error">
+          <TraceLine status="failed">
             <TraceTitle>Worked for 2m 4s, 1 command failed</TraceTitle>
           </TraceLine>
         </TraceCollapsibleTrigger>
@@ -39,7 +39,7 @@ export default function TraceTurnExample() {
             </TraceCollapsible>
             <TraceCollapsible defaultOpen>
               <TraceCollapsibleTrigger>
-                <TraceLine status="error">
+                <TraceLine status="failed">
                   <TraceTitle>Ran 2 commands, 1 failed</TraceTitle>
                 </TraceLine>
               </TraceCollapsibleTrigger>
@@ -50,7 +50,7 @@ export default function TraceTurnExample() {
                   </TraceLine>
                   <TraceCollapsible>
                     <TraceCollapsibleTrigger>
-                      <TraceLine status="error">
+                      <TraceLine status="failed">
                         <TraceTitle>Failed to run pnpm --version</TraceTitle>
                       </TraceLine>
                     </TraceCollapsibleTrigger>

@@ -19,7 +19,7 @@ import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 import ComposerExample from "#composer/variants/overview";
 
 /*
- * The session on an OpenCode session, wired as the docs say: the session status goes in as it is,
+ * The session on an shared session, wired as the docs say: the session status goes in as it is,
  * and `send` starts the prompt.
  */
 
@@ -45,22 +45,22 @@ Reflect.set(Element.prototype, "getAnimations", () => []);
 
 const queue = createComposerQueue<ComposerMessage<unknown>>();
 
-// A host wired to the session as OpenCode reports it: `session.status` drives the button.
+// A host wired to the session as shared reports it: `session.status` drives the button.
 const Chat = () => {
   const [asked, setAsked] = useState(0);
-  const [status, setStatus] = useState<"idle" | "busy">("idle");
+  const [status, setStatus] = useState<"finished" | "working">("finished");
 
   const session = useComposerSession({
     chat: {
-      status: { type: status },
+      state: status,
       stop: () => {
-        setStatus("idle");
+        setStatus("finished");
       },
     },
     send: async () => {
       await Promise.resolve();
       setAsked((count) => count + 1);
-      setStatus("busy");
+      setStatus("working");
     },
     queue,
   });
@@ -98,7 +98,7 @@ const click = async (name: string) => {
 
 const asked = () => screen.getByLabelText("Asked").textContent;
 
-describe("a composer session on an OpenCode session", () => {
+describe("a composer session on an shared session", () => {
   afterEach(cleanup);
 
   it("clears the box as the reply begins, and holds the queue after Stop", async () => {

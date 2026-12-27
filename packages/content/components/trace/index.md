@@ -58,7 +58,8 @@ Trace
 | Part | Renders |
 | --- | --- |
 | `Trace` | A list of rows. |
-| `TraceLine` | One row, a `span`. `status` is an OpenCode tool state status; see Status. |
+| `TraceItem` | Pass a folded `SessionItem` as `row`. |
+| `TraceLine` | Compose a custom row with `status`. |
 | `TraceIcon` | A decorative slot. Before the title it holds the matrix while the row works; after it, an indicator such as a chevron. |
 | `TraceTitle` | One sentence on one line. It truncates, and shimmers while the row is at work. |
 | `TraceDescription` | Secondary text after the title, such as a count or a duration. It does not truncate. |
@@ -68,16 +69,9 @@ Trace
 
 ## Status
 
-`status` takes OpenCode's tool state status, so a tool entry's `state.status` passes straight through: `<TraceLine status={tool.state.status}>`. Work without a tool state of its own, such as reasoning, uses `streaming` while it streams and `completed` when it ends.
+Render `<TraceItem row={row} />` for each entry in `view.items`. Key by attempt and item ID. The row reads a tool name, settled text or the live preview, and labels opaque entries “Unknown item”.
 
-| Status | Use for | Shows |
-| --- | --- | --- |
-| `completed`, or none | Work that is done: "Ran pnpm install". | Muted text |
-| `streaming` | A tool's input is still arriving, or reasoning is streaming: "Preparing read". Show the partial input in the description or content. | A shimmer on the title |
-| `running` | A tool is working: "Running pnpm build". Show progress metadata in the description. | A shimmer on the title |
-| `error` | Work that failed. Say so in the title: "Failed to run pnpm lint". | Error color, also on the trigger and chevron |
-
-When the reader interrupts a run, its calls keep the state they had. Pass `completed` for those, so nothing shimmers after the run ends.
+For a custom line pass `row.status`. Running and streaming titles shimmer. Completed rows settle, failed rows use the error color, and stopped or incomplete rows retain their label. Keep the status visible for readers who cannot see the color.
 
 ## Open state
 
@@ -119,4 +113,4 @@ Trace is ported from [shadcn/ui's Trace](https://ui.shadcn.com/docs/components/b
 - The content rail is a carved rule, like Separator, drawn on the inline-start side.
 - `TraceDescription` takes the muted color of its row in a smaller size, instead of a lighter shade.
 - Code Block has no error variant, so failed output in the examples is a plain code block under a failed row.
-- The examples map OpenCode assistant content entries to rows: reasoning, tool states with partial input and progress, and errors.
+- The tool example keeps the same row while its status changes.

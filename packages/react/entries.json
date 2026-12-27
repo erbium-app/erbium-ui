@@ -12,7 +12,8 @@
     "editor/schema/index",
     "editor/presets/composer",
     "editor/reference/index",
-    "streaming-response/index"
+    "streaming-response/index",
+    "session/index"
   ],
   "facades": {
     "attachment-manager/index": "attachment-manager/client",

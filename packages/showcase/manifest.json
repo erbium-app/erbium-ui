@@ -1946,7 +1946,6 @@
         "usage": [
           "src/composer/variants/overview.tsx",
           "src/composer/examples/requests.tsx",
-          "src/opencode-script.ts",
           "src/simulated-chat.ts",
           "src/uploading.ts"
         ],
@@ -1965,7 +1964,6 @@
         "source": "src/composer/variants/follow-ups.tsx",
         "usage": [
           "src/composer/variants/follow-ups.tsx",
-          "src/opencode-script.ts",
           "src/simulated-chat.ts",
           "src/uploading.ts"
         ],
@@ -1977,7 +1975,6 @@
         "source": "src/composer/variants/agent.tsx",
         "usage": [
           "src/composer/variants/agent.tsx",
-          "src/opencode-script.ts",
           "src/simulated-chat.ts",
           "src/uploading.ts"
         ],
@@ -1989,7 +1986,6 @@
         "source": "src/composer/variants/model.tsx",
         "usage": [
           "src/composer/variants/model.tsx",
-          "src/opencode-script.ts",
           "src/select/examples/select-models.tsx",
           "src/simulated-chat.ts",
           "src/uploading.ts"
@@ -2003,7 +1999,6 @@
         "usage": [
           "src/composer/variants/session.tsx",
           "src/composer/examples/requests.tsx",
-          "src/opencode-script.ts",
           "src/simulated-chat.ts",
           "src/uploading.ts"
         ],
@@ -6861,11 +6856,7 @@
         "exportName": "Overview",
         "slug": "overview",
         "source": "src/trace/variants/overview.tsx",
-        "usage": [
-          "src/trace/variants/overview.tsx",
-          "src/opencode-script.ts",
-          "src/streaming.ts"
-        ],
+        "usage": ["src/trace/variants/overview.tsx"],
         "title": "Overview"
       },
       {
@@ -6963,22 +6954,14 @@
         "exportName": "Thinking",
         "slug": "thinking",
         "source": "src/trace/variants/thinking.tsx",
-        "usage": [
-          "src/trace/variants/thinking.tsx",
-          "src/opencode-script.ts",
-          "src/streaming.ts"
-        ],
+        "usage": ["src/trace/variants/thinking.tsx", "src/trace/run.ts"],
         "title": "Reasoning"
       },
       {
         "exportName": "ToolCalls",
         "slug": "tool-calls",
         "source": "src/trace/variants/tool-calls.tsx",
-        "usage": [
-          "src/trace/variants/tool-calls.tsx",
-          "src/opencode-script.ts",
-          "src/streaming.ts"
-        ],
+        "usage": ["src/trace/variants/tool-calls.tsx", "src/trace/run.ts"],
         "title": "Tool Calls"
       }
     ]

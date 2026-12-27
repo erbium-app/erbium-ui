@@ -1,60 +1,46 @@
-import { isResponseBusy } from "@erbium/core/opencode";
-import type {
-  ConnectionStatus,
-  FormInfo,
-  PermissionRequest,
-  SessionStatus,
-} from "@erbium/core/opencode";
+import type { Question, State } from "@erbium/core/session";
 
-/**
- * What the chat is doing, as far as the composer is concerned, in OpenCode's words.
- *
- * - `loading`: the transcript is on its way, so nothing can be sent yet.
- * - `idle`: nothing runs. A reply that finished, was interrupted or failed ends here.
- * - `busy`: the session is working, or waiting to retry a failed step.
- * - `asking`: the session waits for a permission reply or a form answer.
- */
 type ComposerPhase = "loading" | "idle" | "busy" | "asking";
 
-/**
- * The part of an OpenCode session the composer reads: its live status, the permissions and forms
- * it waits on, and the call that interrupts it. Pass these straight from an OpenCode client.
- */
 interface ComposerChat {
-  /** OpenCode's `session.status` event status. */
-  status: SessionStatus;
-  /** Pending permission requests (`permission.asked`, cleared by `permission.replied`). */
-  permissions?: readonly PermissionRequest[];
-  /** Pending forms (`form.created`, cleared by `form.replied` or `form.cancelled`). */
-  forms?: readonly FormInfo[];
-  /** The client connection status, such as `reconnecting`. */
-  connection?: ConnectionStatus;
-  /** The transcript is still being rebuilt. */
+  state: State;
+  questions?: readonly Question[];
   isHydrating?: boolean;
-  /** Interrupts the turn, such as `sessions.interrupt`. Without it, Stop is not offered. */
   stop?: () => void;
 }
 
-/**
- * Reads the phase from the session. A pending request comes first: while a permission or form is
- * open the prompt queues a draft instead of sending it into the waiting turn.
- */
-const composerPhase = ({
-  status,
-  permissions = [],
-  forms = [],
-  isHydrating = false,
-}: ComposerChat): ComposerPhase => {
-  if (isHydrating) {
+// Transitional input for existing local chat surfaces.
+interface LocalChat {
+  status: { type: string };
+  permissions?: readonly { id: string }[];
+  forms?: readonly { id: string }[];
+  isHydrating?: boolean;
+  stop?: () => void;
+}
+
+const composerPhase = (chat: ComposerChat | LocalChat): ComposerPhase => {
+  if (chat.isHydrating === true) {
     return "loading";
   }
 
-  if (permissions.length > 0 || forms.length > 0) {
+  if ("status" in chat) {
+    if ((chat.permissions?.length ?? 0) > 0 || (chat.forms?.length ?? 0) > 0) {
+      return "asking";
+    }
+
+    return chat.status.type === "idle" ? "idle" : "busy";
+  }
+
+  if (chat.state === "waitingForPerson" || (chat.questions?.length ?? 0) > 0) {
     return "asking";
   }
 
-  return isResponseBusy(status) ? "busy" : "idle";
+  return chat.state === "working" || chat.state === "waitingForChildren"
+    ? "busy"
+    : "idle";
 };
+
+export type { LocalChat };
 
 /** Whether a turn runs, so a prompt cannot start one of its own. */
 const isComposerPhaseBusy = (phase: ComposerPhase) => phase === "busy";
@@ -76,7 +62,7 @@ type ComposerAvailability = "ready" | ComposerBlocker;
  * What the submit button does.
  *
  * - `send`: starts a turn with the draft.
- * - `queue`: keeps the draft for after the reply, as an OpenCode `queue` delivery.
+ * - `queue`: keeps the draft for after the reply, in the local queue.
  * - `stop`: interrupts the turn, and holds the queue.
  * - `resume`: lets the held queue go on.
  */

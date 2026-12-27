@@ -1,165 +1,65 @@
-/* oxlint-disable anti-slop/require-readable-spacing -- small switches over OpenCode tool state statuses. */
-import { isResponseBusy } from "@erbium-ui/react/streaming-response";
-import type {
-  SessionMessageAssistantTool,
-  SessionMessageToolStateStatus,
-} from "@erbium-ui/react/streaming-response";
-import { CodeBlock } from "@erbium/ui/blocks/code-block";
-import { Matrix } from "@erbium/ui/blocks/matrix";
+import type { SessionItem } from "@erbium-ui/react/session";
 import {
   Trace,
   TraceCollapsible,
-  TraceCollapsibleContent,
   TraceCollapsibleTrigger,
-  TraceIcon,
-  TraceLine,
-  TraceTitle,
+  TraceCollapsibleContent,
+  TraceItem,
 } from "@erbium/ui/blocks/trace";
 import { Button } from "@erbium/ui/components/button";
-import { useCallback, useEffect } from "react";
 
-import { useSimulatedReply } from "#streaming";
+import { useScriptedRun } from "#trace/run";
 
-// Three calls in one OpenCode assistant message: completed, completed, and failed.
+const delays = [1200, 1200, 1200];
+
 const calls = [
-  { input: { command: "node --version" }, name: "shell", output: "v24.18.0" },
-  { input: { command: "npm --version" }, name: "shell", output: "11.6.2" },
+  { id: "node", name: "node --version", status: "completed", text: "v24.0.0" },
+  { id: "npm", name: "npm --version", status: "completed", text: "11.0.0" },
   {
-    error: "command not found: pnpm",
-    input: { command: "pnpm --version" },
-    name: "shell",
+    id: "pnpm",
+    name: "pnpm --version",
+    status: "failed",
+    text: "Command not found",
   },
 ] as const;
 
-const titleOf = (tool: SessionMessageAssistantTool) => {
-  switch (tool.state.status) {
-    case "streaming": {
-      return `Preparing ${tool.name}`;
-    }
-    case "running": {
-      return `Running ${tool.name}`;
-    }
-    case "completed": {
-      return `Ran ${tool.name}`;
-    }
-    case "error": {
-      return `Failed to run ${tool.name}`;
-    }
-    default: {
-      return `Failed to run ${tool.name}`;
-    }
-  }
-};
-
-const detailOf = (tool: SessionMessageAssistantTool) => {
-  switch (tool.state.status) {
-    case "streaming": {
-      return tool.state.input;
-    }
-    case "running": {
-      return JSON.stringify(tool.state.metadata);
-    }
-    case "completed": {
-      return tool.state.content
-        .flatMap((item) => (item.type === "text" ? [item.text] : []))
-        .join("\n");
-    }
-    case "error": {
-      return tool.state.error.message;
-    }
-    default: {
-      return "";
-    }
-  }
-};
-
-const ToolIndicator = ({
-  status,
-}: {
-  status: SessionMessageToolStateStatus;
-}) => {
-  if (status === "streaming") {
-    return (
-      <TraceIcon>
-        <Matrix motion="scan" />
-      </TraceIcon>
-    );
-  }
-
-  if (status === "running") {
-    return (
-      <TraceIcon>
-        <Matrix motion="columns" />
-      </TraceIcon>
-    );
-  }
-
-  return null;
-};
-
-const ToolRow = ({ tool }: { tool: SessionMessageAssistantTool }) => {
-  const { status } = tool.state;
-
-  return (
-    <TraceCollapsible disabled={status === "streaming" || status === "running"}>
-      <TraceCollapsibleTrigger>
-        <TraceLine status={status}>
-          <ToolIndicator status={status} />
-          <TraceTitle>{titleOf(tool)}</TraceTitle>
-        </TraceLine>
-      </TraceCollapsibleTrigger>
-      <TraceCollapsibleContent>
-        <CodeBlock code={detailOf(tool)} language="text" wrap />
-      </TraceCollapsibleContent>
-    </TraceCollapsible>
-  );
-};
-
 export default function TraceToolCallsExample() {
-  const { start, state, status } = useSimulatedReply();
-  const running = isResponseBusy(status);
-
-  const assistant = state.messages.findLast(
-    (message) => message.type === "assistant"
-  );
-
-  const toolParts =
-    assistant?.type === "assistant"
-      ? assistant.content.filter(
-          (part): part is SessionMessageAssistantTool => part.type === "tool"
-        )
-      : [];
-
-  const run = useCallback(() => {
-    void start("", { delay: 400, interval: 120, tools: calls });
-  }, [start]);
-
-  useEffect(() => {
-    run();
-  }, [run]);
+  const { step, done, replay, run } = useScriptedRun(delays);
 
   return (
     <div className="flex w-full max-w-sm flex-col gap-group">
-      <Trace>
-        {toolParts.map((tool) => (
-          <ToolRow key={tool.id} tool={tool} />
-        ))}
+      <Trace key={run}>
+        {calls.slice(0, step + 1).map((call, index) => {
+          const base = {
+            attemptId: "a",
+            itemId: call.id,
+            kind: "Tool" as const,
+          };
+
+          const row: SessionItem =
+            index === step
+              ? { ...base, status: "running" }
+              : {
+                  ...base,
+                  status: call.status,
+                  item: { _tag: "Tool", ...call },
+                };
+
+          return (
+            <TraceCollapsible key={call.id} disabled={!row.item}>
+              <TraceCollapsibleTrigger>
+                <TraceItem row={row} />
+              </TraceCollapsibleTrigger>
+              <TraceCollapsibleContent>{call.text}</TraceCollapsibleContent>
+            </TraceCollapsible>
+          );
+        })}
       </Trace>
-      {running ? null : (
-        <>
-          <p className="text-caption">
-            Node 24 and npm 11 are installed. pnpm is not.
-          </p>
-          <Button
-            className="self-start"
-            variant="outline"
-            size="sm"
-            onClick={run}
-          >
-            Replay
-          </Button>
-        </>
-      )}
+      {done ? (
+        <Button size="sm" variant="outline" onClick={replay}>
+          Replay
+        </Button>
+      ) : null}
     </div>
   );
 }

@@ -19,6 +19,7 @@ export {
   useComposerQueue,
   useComposerRequest,
   useComposerSession,
+  useSessionComposer,
   useComposerStash,
 } from "./client";
 
@@ -105,3 +106,5 @@ export type {
 export type { ComposerFiles } from "./attachments";
 
 export type { LargePaste as ComposerLargePaste } from "./large-paste";
+
+export type { SessionComposerOptions } from "./use-session";

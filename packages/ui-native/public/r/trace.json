@@ -1,0 +1,17 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "description": "Erbium trace for React Native.",
+  "files": [
+    {
+      "content": "import { Trace as Primitive } from \"@erbium-ui/react-native/trace\";\nimport type {\n  TraceItemProps as ItemProps,\n  TraceRootProps,\n} from \"@erbium-ui/react-native/trace\";\n\nimport type { Styled } from \"@/registry/erbium/lib/types\";\nimport { cn } from \"@/registry/erbium/lib/erbium-utils\";\n\ntype TraceProps = Styled<TraceRootProps>;\n\ntype TraceItemProps = Styled<ItemProps>;\n\nconst Trace = ({ className, ...props }: TraceProps) => (\n  <Primitive.Root {...props} className={cn(\"gap-related\", className)} />\n);\n\nconst TraceItem = ({ className, row, ...props }: TraceItemProps) => (\n  <Primitive.Item\n    {...props}\n    row={row}\n    className={cn(\n      \"text-caption text-muted-foreground\",\n      row.status === \"failed\" && \"text-error\",\n      className\n    )}\n  />\n);\n\nexport { Trace, TraceItem };\n\nexport type { TraceProps, TraceItemProps };\n",
+      "path": "src/components/trace.tsx",
+      "target": "@ui/trace.tsx",
+      "type": "registry:ui"
+    }
+  ],
+  "name": "trace",
+  "title": "Trace",
+  "type": "registry:ui",
+  "dependencies": ["@erbium-ui/react-native@^0.3.0"],
+  "registryDependencies": ["@erbium/types", "@erbium/utils"]
+}

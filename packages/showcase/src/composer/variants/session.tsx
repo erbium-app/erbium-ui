@@ -1,6 +1,6 @@
 import {
   createComposerQueue,
-  useComposerSession,
+  useSessionComposer,
 } from "@erbium-ui/react/composer";
 import type { ComposerMessage } from "@erbium-ui/react/composer";
 import { Composer } from "@erbium/ui/blocks/composer";
@@ -24,6 +24,28 @@ import { useMemo } from "react";
 import { useExampleRequests } from "#composer/examples/requests";
 import { useSimulatedChat } from "#simulated-chat";
 import { simulateUpload } from "#uploading";
+
+const capabilities = {
+  steer: true,
+  interrupt: true,
+  questions: true,
+  approvals: true,
+  images: true,
+  tools: true,
+  streaming: true,
+  resume: true,
+  nativeFork: true,
+  history: [],
+  models: [],
+};
+
+const turn = {
+  id: "t",
+  sessionId: "s",
+  commandId: "c",
+  attemptId: "a",
+  target: { agentId: "agent", hostId: "host", revision: 1 },
+};
 
 const tasks = [
   { name: "Read the router", done: true },
@@ -69,22 +91,27 @@ const Changes = () => (
 );
 
 export default function ComposerSessionExample() {
-  const { forms, permissions, requests, ask, renderRequest } =
-    useExampleRequests();
+  const { requests, ask, renderRequest } = useExampleRequests();
 
-  const { chat, send, steer } = useSimulatedChat();
+  const { chat, onAction } = useSimulatedChat();
 
   const queue = useMemo(
     () => createComposerQueue<ComposerMessage<unknown>>(),
     []
   );
 
-  const session = useComposerSession({
+  const session = useSessionComposer({
     queue,
-    send,
-    steer,
-    // OpenCode reports permissions and forms as separate records. What is written meanwhile is queued.
-    chat: { ...chat, forms, permissions },
+    capabilities,
+    onAction,
+    onError(error) {
+      throw error;
+    },
+    view: {
+      state: requests.length > 0 ? "waitingForPerson" : chat.state,
+      questions: requests,
+      turn,
+    },
   });
 
   return (
@@ -103,7 +130,17 @@ export default function ComposerSessionExample() {
       <Composer.Root
         scopeKey="session"
         label="Follow-up"
-        attachments={{ upload: simulateUpload }}
+        attachments={{
+          upload: async (file, ctx) => {
+            await simulateUpload(file, ctx);
+
+            return {
+              fileId: crypto.randomUUID(),
+              bytes: file.size,
+              mediaType: file.type,
+            };
+          },
+        }}
         session={session}
       >
         <div className="grid gap-related">

@@ -17,23 +17,20 @@ Object.assign(Range.prototype, {
 type Message = ComposerMessage<unknown>;
 
 const permission = {
-  action: "bash",
+  _tag: "Approval",
   id: "per_1",
-  resources: ["*"],
-  sessionID: "ses_1",
-};
+  tool: "bash",
+  prompt: "Allow?",
+} as const;
 
-const setup = async (
-  chat: Omit<ComposerChat, "status"> & Partial<ComposerChat>,
-  draft?: string
-) => {
+const setup = async (chat: Partial<ComposerChat>, draft?: string) => {
   const stop = vi.fn<() => void>();
   const queue = createComposerQueue<Message>();
 
   const Chat = () => {
     const session = useComposerSession<Message>({
       queue,
-      chat: { status: { type: "idle" }, stop, ...chat },
+      chat: { state: "finished", stop, ...chat },
       send: () => {},
     });
 
@@ -74,13 +71,9 @@ describe("composer submit", () => {
   it.each([
     [{}, undefined, ["Send"]],
     [{}, "Hello", ["Send"]],
-    [{ status: { type: "busy" } }, undefined, ["Stop"]],
-    [{ status: { type: "busy" } }, "Hello", ["Stop", "Queue"]],
-    [
-      { permissions: [permission], status: { type: "idle" } },
-      "Hello",
-      ["Queue"],
-    ],
+    [{ state: "working" }, undefined, ["Stop"]],
+    [{ state: "working" }, "Hello", ["Stop", "Queue"]],
+    [{ questions: [permission], state: "finished" }, "Hello", ["Queue"]],
   ] as const)(
     "in a chat with %o and %s written, offers %o",
     async (chat, draft, names) => {
@@ -91,7 +84,7 @@ describe("composer submit", () => {
   );
 
   it("changes one icon in place, and holds still between Send and Queue", async () => {
-    await setup({ status: { type: "busy" } });
+    await setup({ state: "working" });
     const slot = document.querySelector('[data-slot="stateful-icon"]');
 
     const shown = () =>
@@ -115,7 +108,7 @@ describe("composer submit", () => {
   });
 
   it("stops from the button beside it, and leaves the draft", async () => {
-    const { stop } = await setup({ status: { type: "busy" } }, "Hello");
+    const { stop } = await setup({ state: "working" }, "Hello");
     await press("Stop");
 
     expect(stop).toHaveBeenCalledOnce();
@@ -137,7 +130,7 @@ describe("composer submit", () => {
   });
 
   it("says that the reply waits for the reader", async () => {
-    await setup({ permissions: [permission], status: { type: "idle" } });
+    await setup({ questions: [permission], state: "finished" });
 
     expect(screen.getByText("Waiting for your answer")).toBeDefined();
   });

@@ -98,7 +98,8 @@
     "./upload": "./src/upload/index.ts",
     "./video-player": "./src/video-player/index.ts",
     "./video-player/hls": "./src/video-player/hls.ts",
-    "./package.json": "./package.json"
+    "./package.json": "./package.json",
+    "./session": "./src/session/index.ts"
   },
   "publishConfig": {
     "exports": {
@@ -234,7 +235,11 @@
         "types": "./dist/video-player/hls.d.ts",
         "default": "./dist/video-player/hls.js"
       },
-      "./package.json": "./package.json"
+      "./package.json": "./package.json",
+      "./session": {
+        "types": "./dist/session/index.d.ts",
+        "default": "./dist/session/index.js"
+      }
     },
     "access": "public"
   },

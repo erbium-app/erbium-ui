@@ -21,7 +21,7 @@ export { useComposerQueue } from "./use-queue";
 
 export { useComposerRequest } from "./use-request";
 
-export { useComposerSession } from "./use-session";
+export { useSessionComposer, useComposerSession } from "./use-session";
 
 export { useComposerStash } from "./use-stash";
 

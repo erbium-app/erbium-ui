@@ -73,6 +73,9 @@ import { Checkbox } from "@erbium-ui/react-native/checkbox";
 | [`separator`](https://ui.erbium.app/docs/native/primitives/separator) | A line between things. |
 | [`slider`](https://ui.erbium.app/docs/native/primitives/slider) | A number, or a range, picked by dragging. |
 | [`stepper`](https://ui.erbium.app/docs/native/primitives/stepper) | Steps, checks and navigation for a flow. |
+| [`session`](https://ui.erbium.app/docs/native/primitives/session) | Import `SessionView`, `SessionItem`, `Capabilities` and `ComposerAction` as types |
+| [`trace`](https://ui.erbium.app/docs/native/primitives/trace) | Show the status of each session item. |
+| [`composer`](https://ui.erbium.app/docs/native/primitives/composer) | Pass `view`, `capabilities` and `onAction` to `useSessionComposer` |
 | [`streaming-response`](https://ui.erbium.app/docs/native/primitives/streaming-response) | OpenCode session contracts, status checks and the event reducer. |
 | [`switch`](https://ui.erbium.app/docs/native/primitives/switch) | A setting that is on or off. |
 | [`table`](https://ui.erbium.app/docs/native/primitives/table) | Roles for rows and columns of data. |

@@ -13,7 +13,7 @@ export default function TraceStatusExample() {
       <TraceLine status="completed">
         <TraceTitle>Ran pnpm install</TraceTitle>
       </TraceLine>
-      <TraceLine status="error">
+      <TraceLine status="failed">
         <TraceTitle>Failed to run pnpm lint</TraceTitle>
       </TraceLine>
       <TraceLine status="running">

@@ -1,4 +1,3 @@
-import { isResponseBusy } from "@erbium-ui/react/streaming-response";
 import { Matrix } from "@erbium/ui/blocks/matrix";
 import {
   Trace,
@@ -10,26 +9,25 @@ import {
   TraceTitle,
 } from "@erbium/ui/blocks/trace";
 import { Button } from "@erbium/ui/components/button";
-import { useCallback, useEffect, useState } from "react";
+import { useState } from "react";
 
-import { useSimulatedReply } from "#streaming";
+import { useScriptedRun } from "#trace/run";
+
+const delays = Array.from({ length: 40 }, () => 100);
 
 const thought =
   "The build log shows install and compile finish in under a minute. Image optimization takes almost four, and it reruns on every deploy because its cache key includes the commit hash.";
 
 export default function TraceThinkingExample() {
-  const { reasoning, start, status } = useSimulatedReply();
+  const { step, done, replay: think } = useScriptedRun(delays);
+
+  const reasoning = thought.slice(
+    0,
+    Math.ceil((thought.length * step) / delays.length)
+  );
+
   const [open, setOpen] = useState<boolean>();
-  const running = isResponseBusy(status);
-  const done = !running && reasoning !== "";
-
-  const think = useCallback(() => {
-    void start("", { interval: 40, reasoning: thought });
-  }, [start]);
-
-  useEffect(() => {
-    think();
-  }, [think]);
+  const running = !done;
 
   return (
     <div className="flex w-full max-w-sm flex-col gap-group">

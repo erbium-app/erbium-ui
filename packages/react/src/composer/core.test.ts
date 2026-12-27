@@ -52,59 +52,21 @@ const attachment = (
 });
 
 describe(composerPrompt, () => {
-  it("sends uploads as OpenCode prompt files after the text", () => {
-    const photo = "https://cdn.test/a.png";
-
-    const song = {
-      type: "data",
-      value: "aWQz",
-      mimeType: "audio/mpeg",
-    } as const;
-
-    const notes = {
-      name: "Notes",
-      uri: "file:///workspace/notes.md",
-    } as const;
+  it("sends only authorized file references", () => {
+    const image = { fileId: "f", bytes: 3, mediaType: "image/png" };
 
     expect(
       composerPrompt({
-        markdown: "Compare @a.png",
-        attachments: [
-          attachment("a.png", "image", photo),
-          attachment("song.mp3", "file", song),
-          attachment("notes.md", "file", notes),
-          // A host reference has no result: the host maps it, or it is left out.
-          { ...attachment("image-1", "image", null), scope: "chat" },
-        ],
+        markdown: "Look",
+        attachments: [attachment("photo", "image", image)],
       })
-    ).toStrictEqual({
-      files: [
-        { name: "a.png", uri: "https://cdn.test/a.png" },
-        {
-          name: "song.mp3",
-          uri: "data:audio/mpeg;base64,aWQz",
-        },
-        { name: "Notes", uri: "file:///workspace/notes.md" },
-      ],
-      text: "Compare @a.png",
-    });
-  });
-
-  it("maps host references and other results through source", () => {
-    expect(
-      composerPrompt(
-        {
-          markdown: "   ",
-          attachments: [
-            { ...attachment("image-1", "image", null), scope: "chat" },
-          ],
-        },
-        ({ id }) => ({ type: "url", value: `https://cdn.test/${id}.svg` })
-      )
-    ).toStrictEqual({
-      files: [{ name: "image-1", uri: "https://cdn.test/image-1.svg" }],
-      text: "   ",
-    });
+    ).toStrictEqual({ text: "Look", images: [image] });
+    expect(() =>
+      composerPrompt({
+        markdown: "Look",
+        attachments: [attachment("photo", "image", null)],
+      })
+    ).toThrow("Upload an image");
   });
 
   it("leaves out a prompt with no files", () => {

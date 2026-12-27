@@ -97,7 +97,10 @@
     "./toggle-group": "./src/toggle-group/index.tsx",
     "./toolbar": "./src/toolbar/index.tsx",
     "./tooltip": "./src/tooltip/index.tsx",
-    "./package.json": "./package.json"
+    "./package.json": "./package.json",
+    "./session": "./src/session/index.tsx",
+    "./trace": "./src/trace/index.tsx",
+    "./composer": "./src/composer/index.tsx"
   },
   "publishConfig": {
     "exports": {
@@ -281,7 +284,19 @@
         "types": "./dist/tooltip/index.d.ts",
         "default": "./dist/tooltip/index.js"
       },
-      "./package.json": "./package.json"
+      "./package.json": "./package.json",
+      "./session": {
+        "types": "./dist/session/index.d.ts",
+        "default": "./dist/session/index.js"
+      },
+      "./trace": {
+        "types": "./dist/trace/index.d.ts",
+        "default": "./dist/trace/index.js"
+      },
+      "./composer": {
+        "types": "./dist/composer/index.d.ts",
+        "default": "./dist/composer/index.js"
+      }
     },
     "access": "public"
   },

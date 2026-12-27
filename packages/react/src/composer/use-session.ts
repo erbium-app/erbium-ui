@@ -1,3 +1,5 @@
+import { sessionMessage, sessionControl } from "@erbium/core/session";
+import type { SessionControls, ComposerAction } from "@erbium/core/session";
 import { useEffect, useMemo } from "react";
 
 import { createRandomId } from "#internal/random-id";
@@ -6,9 +8,11 @@ import { useStableCallback } from "#internal/use-stable-callback";
 import { composerPhase, isComposerPhaseBusy } from "./action";
 import type {
   ComposerChat,
+  LocalChat,
   ComposerSessionState,
   ComposerShortcutAction,
 } from "./action";
+import { composerPrompt } from "./core";
 import type { ComposerMessage, ComposerReceipt } from "./core";
 import { createComposerQueue } from "./queue";
 import type { ComposerQueue, ComposerQueueView } from "./queue";
@@ -20,15 +24,16 @@ interface ComposerSendDetails {
   id: string;
   /** Aborted by Stop. Reject then, unless the host has taken the prompt already. */
   signal: AbortSignal;
-  /** OpenCode inbox delivery: `queue` waits for the turn to finish; `steer` joins it. */
+  /** Delivery: `queue` waits for the turn to finish; `steer` joins it. */
   delivery: "queue" | "steer";
 }
 
 interface ComposerSessionOptions<Message> {
-  /** The OpenCode session the composer writes to. */
-  chat: ComposerChat;
+  interruptForFollowUp?: boolean;
+  /** The session the composer writes to. */
+  chat: ComposerChat | LocalChat;
   /**
-   * Starts a turn, usually with `sessions.prompt({ sessionID, text, files, delivery })`. Resolve
+   * Starts a turn, with a message command. Resolve
    * once the host has taken the prompt; a reply that begins to stream says so too. Reject when
    * it is safe to send again: the prompt then stays in the draft or the queue.
    */
@@ -44,7 +49,7 @@ interface ComposerSessionOptions<Message> {
    */
   holdQueue?: boolean;
   /**
-   * Gives a prompt to the running turn with OpenCode's `steer` delivery. Resolve `true` once the
+   * Gives a prompt to the running turn with a steering control. Resolve `true` once the
    * reply has taken it in, or `false` when it ended first, so the prompt waits for its own turn.
    * It needs a queue. Without it, a prompt sent now interrupts the reply and goes out next.
    */
@@ -84,15 +89,16 @@ interface ComposerRootSession extends Omit<
 }
 
 /**
- * Connects a composer to an OpenCode session, and decides what happens to a prompt by what the
+ * Connects a composer to a session, and decides what happens to a prompt by what the
  * session is doing: it starts a turn, waits in the queue, steers the running turn or waits while a
- * permission or form is open. It also sends what is queued, one at a time, whenever the session
+ * question is open. It also sends what is queued, one at a time, whenever the session
  * is idle. Call it beside the client and pass the result to the root.
  */
 const useComposerSession = <Message>({
   chat,
   send,
   queue,
+  interruptForFollowUp = true,
   holdQueue = false,
   steer,
 }: ComposerSessionOptions<Message>): ComposerSession<Message> => {
@@ -127,7 +133,9 @@ const useComposerSession = <Message>({
   const canQueue = queue !== undefined;
   let now: ComposerShortcutAction | null = null;
 
-  if (busy && canQueue && (canSteer || canStop)) {
+  const canInterrupt = canStop && interruptForFollowUp;
+
+  if (busy && canQueue && (canSteer || canInterrupt)) {
     now = canSteer ? "steer" : "interrupt";
   }
 
@@ -246,4 +254,76 @@ export type {
   ComposerSendDetails,
   ComposerSession,
   ComposerSessionOptions,
+};
+
+export interface SessionComposerOptions extends SessionControls {
+  queue?: ComposerQueue<ComposerMessage<unknown>>;
+  onAction: (
+    action: ComposerAction,
+    id: string,
+    signal?: AbortSignal
+  ) => void | Promise<void>;
+  onError: (error: Error) => void;
+}
+
+export const useSessionComposer = (options: SessionComposerOptions) => {
+  const { view, onAction, queue, onError } = options;
+  const interrupt = sessionControl(options, { _tag: "Interrupt" });
+
+  const canSteer =
+    sessionControl(options, { _tag: "Steer", prompt: { text: "" } }) !== null;
+
+  const blocked =
+    view.state === "failed" ||
+    view.state === "stopped" ||
+    view.end?.uncertain === true;
+
+  const chat: ComposerChat = { ...view, isHydrating: blocked };
+
+  if (interrupt) {
+    const stop = async () => {
+      await onAction(interrupt, createRandomId());
+    };
+
+    chat.stop = () => {
+      stop().catch(onError);
+    };
+  }
+
+  const settings: ComposerSessionOptions<ComposerMessage<unknown>> = {
+    chat,
+    interruptForFollowUp: false,
+    send: async (message, { id, signal }) => {
+      const action = sessionMessage(options, composerPrompt(message));
+
+      if (!action) {
+        throw new Error("This session cannot accept that prompt.");
+      }
+
+      await onAction(action, id, signal);
+    },
+  };
+
+  if (queue) {
+    settings.queue = queue;
+  }
+
+  if (canSteer) {
+    settings.steer = async (message, { id }) => {
+      const action = sessionControl(options, {
+        _tag: "Steer",
+        prompt: composerPrompt(message),
+      });
+
+      if (!action) {
+        return false;
+      }
+
+      await onAction(action, id);
+
+      return true;
+    };
+  }
+
+  return useComposerSession(settings);
 };

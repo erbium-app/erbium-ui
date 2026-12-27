@@ -63,7 +63,7 @@ const Chat = ({
 }) => {
   const session = useComposerSession<Message>({
     send,
-    chat: { status: { type: "busy" } },
+    chat: { state: "working" },
     ...options,
   });
 

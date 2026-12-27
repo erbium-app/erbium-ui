@@ -54,8 +54,7 @@ const pluginsFor = (ask: () => boolean): ComposerPlugin[] => [
 export default function ComposerExample() {
   const { chat, prompts, send, steer } = useSimulatedChat();
 
-  const { forms, permissions, requests, ask, renderRequest } =
-    useExampleRequests();
+  const { requests, ask, renderRequest } = useExampleRequests();
 
   const queue = useMemo(
     () => createComposerQueue<ComposerMessage<unknown>>(),
@@ -66,7 +65,7 @@ export default function ComposerExample() {
   const plugins = useMemo(() => pluginsFor(ask), [ask]);
 
   const session = useComposerSession({
-    chat: { ...chat, forms, permissions },
+    chat: { ...chat, questions: requests },
     queue,
     send,
     steer,

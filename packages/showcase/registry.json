@@ -9003,11 +9003,6 @@
           "type": "registry:component"
         },
         {
-          "path": "src/opencode-script.ts",
-          "target": "@components/showcase/opencode-script.ts",
-          "type": "registry:component"
-        },
-        {
           "path": "src/simulated-chat.ts",
           "target": "@components/showcase/simulated-chat.ts",
           "type": "registry:component"
@@ -9044,11 +9039,6 @@
         {
           "path": "src/composer/variants/follow-ups.tsx",
           "target": "@components/showcase/composer/variants/follow-ups.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/opencode-script.ts",
-          "target": "@components/showcase/opencode-script.ts",
           "type": "registry:component"
         },
         {
@@ -9091,11 +9081,6 @@
           "type": "registry:component"
         },
         {
-          "path": "src/opencode-script.ts",
-          "target": "@components/showcase/opencode-script.ts",
-          "type": "registry:component"
-        },
-        {
           "path": "src/select/examples/select-models.tsx",
           "target": "@components/showcase/select/examples/select-models.tsx",
           "type": "registry:component"
@@ -9123,8 +9108,6 @@
         "@erbium/button",
         "@erbium/composer",
         "@erbium/context-meter",
-        "@erbium/icon",
-        "@erbium/questionnaire",
         "@erbium/styles"
       ],
       "files": [
@@ -9136,11 +9119,6 @@
         {
           "path": "src/composer/variants/overview.tsx",
           "target": "@components/showcase/composer/variants/overview.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/opencode-script.ts",
-          "target": "@components/showcase/opencode-script.ts",
           "type": "registry:component"
         },
         {
@@ -9159,7 +9137,7 @@
       "name": "composer-session",
       "type": "registry:block",
       "title": "Composer: Session",
-      "description": "Write something, then choose **Ask for something**. An OpenCode permission request, with once, always and reject, and a form take the place of the prompt in the same frame, one after the other, and your draft is there again afterwards. What you send meanwhile is queued until both are answered. The plan and the changed files stay above it.",
+      "description": "Choose **Ask for something**. Allow or reject the command, then answer the question. Your draft returns after both answers.",
       "dependencies": ["@erbium-ui/react@^0.19.0"],
       "registryDependencies": [
         "@erbium/approval",
@@ -9168,7 +9146,6 @@
         "@erbium/composer",
         "@erbium/icon",
         "@erbium/item",
-        "@erbium/questionnaire",
         "@erbium/spinner",
         "@erbium/stateful-icon",
         "@erbium/styles"
@@ -9182,11 +9159,6 @@
         {
           "path": "src/composer/variants/session.tsx",
           "target": "@components/showcase/composer/variants/session.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/opencode-script.ts",
-          "target": "@components/showcase/opencode-script.ts",
           "type": "registry:component"
         },
         {
@@ -9222,7 +9194,6 @@
         "@erbium/csp-provider",
         "@erbium/icon",
         "@erbium/item",
-        "@erbium/questionnaire",
         "@erbium/segmented-control",
         "@erbium/select",
         "@erbium/skeleton",
@@ -9276,11 +9247,6 @@
           "type": "registry:component"
         },
         {
-          "path": "src/opencode-script.ts",
-          "target": "@components/showcase/opencode-script.ts",
-          "type": "registry:component"
-        },
-        {
           "path": "src/preview.tsx",
           "target": "@components/showcase/preview.tsx",
           "type": "registry:component"
@@ -9306,7 +9272,7 @@
       "name": "composer-submit",
       "type": "registry:block",
       "title": "Composer: Submit button",
-      "description": "Pick what the OpenCode session is doing, then write something or empty the box. The one button follows both: it sends, queues, stops or resumes. While a written draft makes it Queue, Stop shows beside it. Stop with something queued, and the empty box offers to resume the queue. Hover the button to read what it does, or what it waits for.",
+      "description": "Pick what the session is doing, then write something or empty the box. The one button follows both: it sends, queues, stops or resumes. While a written draft makes it Queue, Stop shows beside it. Stop with something queued, and the empty box offers to resume the queue. Hover the button to read what it does, or what it waits for.",
       "dependencies": ["@base-ui/react@^1.10.0", "@erbium-ui/react@^0.19.0"],
       "registryDependencies": [
         "@erbium/composer",
@@ -23577,8 +23543,6 @@
       "registryDependencies": [
         "@erbium/approval",
         "@erbium/button",
-        "@erbium/icon",
-        "@erbium/questionnaire",
         "@erbium/styles"
       ],
       "files": [
@@ -31506,31 +31470,16 @@
     },
     {
       "name": "trace-overview",
-      "type": "registry:block",
+      "type": "registry:component",
       "title": "Trace: Overview",
       "description": "Each step is a row while it runs and a row that opens once it ends. The thinking row opens while it streams and closes when it is done, unless the reader toggled it.",
       "dependencies": ["@erbium-ui/react@^0.19.0"],
       "registryDependencies": [
-        "@erbium/bubble",
-        "@erbium/button",
-        "@erbium/code-block",
-        "@erbium/matrix",
         "@erbium/message",
-        "@erbium/streaming-response",
         "@erbium/styles",
         "@erbium/trace"
       ],
       "files": [
-        {
-          "path": "src/opencode-script.ts",
-          "target": "@components/showcase/opencode-script.ts",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/streaming.ts",
-          "target": "@components/showcase/streaming.ts",
-          "type": "registry:component"
-        },
         {
           "path": "src/trace/variants/overview.tsx",
           "target": "@components/showcase/trace/variants/overview.tsx",
@@ -31580,7 +31529,7 @@
       "name": "trace-status",
       "type": "registry:component",
       "title": "Trace: Status",
-      "description": "Set `status` on `TraceLine`, straight from an OpenCode tool entry's `state.status`: `streaming`, `running`, `completed` or `error`. A title at work shimmers, a failed row takes the error color, and a completed row is muted. Say the status in the title as well.",
+      "description": "Pass the folded status to TraceLine. Running and streaming steps shimmer. A failure uses the error color and a visible label.",
       "registryDependencies": [
         "@erbium/matrix",
         "@erbium/styles",
@@ -31624,7 +31573,6 @@
       "devDependencies": ["@storybook/react@^10.6.1"],
       "registryDependencies": [
         "@erbium/badge",
-        "@erbium/bubble",
         "@erbium/button",
         "@erbium/code-block",
         "@erbium/csp-provider",
@@ -31636,7 +31584,6 @@
         "@erbium/sheet",
         "@erbium/skeleton",
         "@erbium/stateful-icon",
-        "@erbium/streaming-response",
         "@erbium/styles",
         "@erbium/toast",
         "@erbium/tooltip",
@@ -31645,18 +31592,13 @@
       ],
       "files": [
         {
-          "path": "src/opencode-script.ts",
-          "target": "@components/showcase/opencode-script.ts",
-          "type": "registry:component"
-        },
-        {
           "path": "src/preview.tsx",
           "target": "@components/showcase/preview.tsx",
           "type": "registry:component"
         },
         {
-          "path": "src/streaming.ts",
-          "target": "@components/showcase/streaming.ts",
+          "path": "src/trace/run.ts",
+          "target": "@components/showcase/trace/run.ts",
           "type": "registry:component"
         },
         {
@@ -31750,8 +31692,7 @@
       "name": "trace-thinking",
       "type": "registry:block",
       "title": "Trace: Reasoning",
-      "description": "The row is a `TraceLine` with `status=\"streaming\"` while the OpenCode reasoning part arrives, then a collapsible that settles to `completed` when its `time.completed` is set. Pass `open ?? running` so the reader's click wins.",
-      "dependencies": ["@erbium-ui/react@^0.19.0"],
+      "description": "Show the public reasoning summary while it streams. Use the settled summary when available.",
       "registryDependencies": [
         "@erbium/button",
         "@erbium/matrix",
@@ -31760,13 +31701,8 @@
       ],
       "files": [
         {
-          "path": "src/opencode-script.ts",
-          "target": "@components/showcase/opencode-script.ts",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/streaming.ts",
-          "target": "@components/showcase/streaming.ts",
+          "path": "src/trace/run.ts",
+          "target": "@components/showcase/trace/run.ts",
           "type": "registry:component"
         },
         {
@@ -31780,24 +31716,17 @@
       "name": "trace-tool-calls",
       "type": "registry:block",
       "title": "Trace: Tool Calls",
-      "description": "An OpenCode tool entry is one part whose `state.status` moves through `streaming` (partial JSON input), `running` (parsed input and progress `metadata`), then `completed` or `error`. A running call is a plain row; a finished or failed one opens to its output or its error message.",
+      "description": "Each command starts as a running row. Expand a settled tool to read its output.",
       "dependencies": ["@erbium-ui/react@^0.19.0"],
       "registryDependencies": [
         "@erbium/button",
-        "@erbium/code-block",
-        "@erbium/matrix",
         "@erbium/styles",
         "@erbium/trace"
       ],
       "files": [
         {
-          "path": "src/opencode-script.ts",
-          "target": "@components/showcase/opencode-script.ts",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/streaming.ts",
-          "target": "@components/showcase/streaming.ts",
+          "path": "src/trace/run.ts",
+          "target": "@components/showcase/trace/run.ts",
           "type": "registry:component"
         },
         {

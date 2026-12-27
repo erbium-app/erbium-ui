@@ -26,7 +26,7 @@ export default function TraceCollapsibleExample() {
       </TraceCollapsible>
       <TraceCollapsible defaultOpen>
         <TraceCollapsibleTrigger>
-          <TraceLine status="error">
+          <TraceLine status="failed">
             <TraceTitle>Failed to run pnpm dev</TraceTitle>
           </TraceLine>
         </TraceCollapsibleTrigger>

@@ -101,7 +101,7 @@ const setup = async (
     const session = useComposerSession<Message>({
       queue,
       send,
-      chat: { status: { type: "idle" }, stop, ...chat },
+      chat: { state: "finished", stop, ...chat },
       ...options,
     });
 
@@ -163,12 +163,12 @@ describe(useComposerSession, () => {
     expect([action(), text()]).toStrictEqual(["send", "written"]);
 
     await settle(() => sent[0]?.take());
-    await chat({ status: { type: "busy" } });
+    await chat({ state: "working" });
 
     expect([action(), text()]).toStrictEqual(["stop", ""]);
 
     await click("stop");
-    await chat({ status: { type: "idle" } });
+    await chat({ state: "finished" });
 
     expect(stop).toHaveBeenCalledOnce();
     expect(action()).toBe("send");
@@ -178,7 +178,7 @@ describe(useComposerSession, () => {
     const { chat, click, text } = await setup();
     await click("Write");
     await click("send");
-    await chat({ status: { type: "busy" } });
+    await chat({ state: "working" });
 
     expect(text()).toBe("");
     expect(submission()).toBe("idle");
@@ -195,7 +195,7 @@ describe(useComposerSession, () => {
 
   it("queues during a reply, keeps Stop beside it, and sends in turn", async () => {
     const { chat, click, press, sent, waiting } = await setup({
-      status: { type: "busy" },
+      state: "working",
     });
 
     expect(screen.queryByRole("button", { name: "also stop" })).toBeNull();
@@ -209,7 +209,7 @@ describe(useComposerSession, () => {
 
     expect([waiting(), sent.length]).toStrictEqual([["written:waiting"], 0]);
 
-    await chat({ status: { type: "idle" } });
+    await chat({ state: "finished" });
 
     expect(sent.map(({ text }) => text)).toStrictEqual(["written"]);
   });
@@ -217,13 +217,13 @@ describe(useComposerSession, () => {
   it("keeps Stop in the page to move in and out, out of reach while hidden", async () => {
     const stop = vi.fn<() => void>();
 
-    const Host = ({ status }: Pick<ComposerChat, "status">) => (
+    const Host = ({ state }: Pick<ComposerChat, "state">) => (
       <Composer.Root
         scopeKey="A"
         label="Prompt"
         defaultValue="written"
         session={useComposerSession<Message>({
-          chat: { status, stop },
+          chat: { state, stop },
           queue: useMemo(() => createComposerQueue<Message>(), []),
           send: () => {},
         })}
@@ -233,7 +233,7 @@ describe(useComposerSession, () => {
       </Composer.Root>
     );
 
-    const { rerender } = render(<Host status={{ type: "idle" }} />);
+    const { rerender } = render(<Host state="finished" />);
     await screen.findByRole("textbox");
     const button = screen.getByText("Stop");
 
@@ -242,7 +242,7 @@ describe(useComposerSession, () => {
       [true, ""]
     );
 
-    rerender(<Host status={{ type: "busy" }} />);
+    rerender(<Host state="working" />);
 
     expect(screen.getByRole("button", { name: "Stop" })).toBe(button);
     expect(button.dataset.hidden).toBeUndefined();
@@ -250,13 +250,13 @@ describe(useComposerSession, () => {
 
   it("holds the queue after Stop, until it is resumed", async () => {
     const { chat, click, sent, waiting } = await setup({
-      status: { type: "busy" },
+      state: "working",
     });
 
     await click("Write");
     await click("queue");
     await click("stop");
-    await chat({ status: { type: "idle" } });
+    await chat({ state: "finished" });
 
     expect(sent).toStrictEqual([]);
     expect(action()).toBe("resume");
@@ -268,12 +268,12 @@ describe(useComposerSession, () => {
 
   it("retries a refused queued prompt from the resume button", async () => {
     const { chat, click, sent, waiting } = await setup({
-      status: { type: "busy" },
+      state: "working",
     });
 
     await click("Write");
     await click("queue");
-    await chat({ status: { type: "idle" } });
+    await chat({ state: "finished" });
 
     expect(sent).toHaveLength(1);
 
@@ -288,7 +288,7 @@ describe(useComposerSession, () => {
   });
 
   it("stops with Escape, and never with Enter or a double click", async () => {
-    const { click, press, stop } = await setup({ status: { type: "busy" } });
+    const { click, press, stop } = await setup({ state: "working" });
     await press("Enter");
     await click("stop", { detail: 2 });
 
@@ -305,10 +305,7 @@ describe(useComposerSession, () => {
       .mockResolvedValueOnce(true)
       .mockResolvedValueOnce(false);
 
-    const { click, waiting } = await setup(
-      { status: { type: "busy" } },
-      { steer }
-    );
+    const { click, waiting } = await setup({ state: "working" }, { steer });
 
     expect(sentNow()).toBe("steer");
 
@@ -325,7 +322,7 @@ describe(useComposerSession, () => {
 
   it("interrupts a reply that cannot be steered, and sends next", async () => {
     const { chat, click, sent, stop } = await setup({
-      status: { type: "busy" },
+      state: "working",
     });
 
     expect(sentNow()).toBe("interrupt");
@@ -335,15 +332,15 @@ describe(useComposerSession, () => {
 
     expect(stop).toHaveBeenCalledOnce();
 
-    await chat({ status: { type: "idle" } });
+    await chat({ state: "finished" });
 
     expect(sent.map(({ text }) => text)).toStrictEqual(["written"]);
   });
 
   it("keeps what is written during a permission request for after it is answered", async () => {
     const { chat, click, sent, waiting } = await setup({
-      permissions: [
-        { action: "bash", id: "per_1", resources: [], sessionID: "ses_1" },
+      questions: [
+        { _tag: "Approval", id: "per_1", tool: "bash", prompt: "Allow?" },
       ],
     });
 
@@ -354,13 +351,13 @@ describe(useComposerSession, () => {
     expect(sent).toStrictEqual([]);
 
     await chat({
-      permissions: [
-        { action: "bash", id: "per_1", resources: [], sessionID: "ses_1" },
+      questions: [
+        { _tag: "Approval", id: "per_1", tool: "bash", prompt: "Allow?" },
       ],
-      status: { type: "busy" },
+      state: "working",
     });
-    await chat({ permissions: [], status: { type: "busy" } });
-    await chat({ status: { type: "idle" } });
+    await chat({ questions: [], state: "working" });
+    await chat({ state: "finished" });
 
     expect(sent).toHaveLength(1);
   });
@@ -377,13 +374,13 @@ describe(useComposerSession, () => {
 
   it("holds queued prompts while the host asks, and never sends around them", async () => {
     const { chat, click, sent, waiting } = await setup(
-      { status: { type: "busy" } },
+      { state: "working" },
       { holdQueue: true }
     );
 
     await click("Write");
     await click("queue");
-    await chat({ status: { type: "idle" } });
+    await chat({ state: "finished" });
     await click("Write");
     await click("queue");
 

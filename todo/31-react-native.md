@@ -117,7 +117,7 @@ In the order to do it. Tick a line in the commit that finishes it.
 ### 3. Chat
 
 - [ ] Message scroller.
-- [ ] Composer.
+- [x] Composer and Trace. Session actions, controlled native text and folded rows. Rich editing and local queue management remain host concerns.
 - [ ] Carousel.
 - [ ] The undecided AI chat components below, once agreed.
 
@@ -145,7 +145,7 @@ In the order to do it. Tick a line in the commit that finishes it.
 
 | Group | Components | Suggestion |
 | --- | --- | --- |
-| AI chat | trace, approval, context meter, matrix, composer queue, requests, stash and tools | Port after the composer |
+| AI chat | approval, context meter, matrix, composer queue, requests, stash and tools | Port after the composer |
 | Media | lightbox, video player | Port |
 | Small | copy button, border beam, step indicator, theme toggle | Port the ones chat needs |
 | Data and code | filters, data table, file tree, diff view, file view, code panel | Wait until an app needs them |

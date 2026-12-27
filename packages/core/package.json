@@ -31,7 +31,8 @@
     "./stepper/view": "./src/stepper/view.ts",
     "./streaming-response": "./src/streaming-response/index.ts",
     "./tag-creation": "./src/tag-creation/index.ts",
-    "./tag-creation/changes": "./src/tag-creation/changes.ts"
+    "./tag-creation/changes": "./src/tag-creation/changes.ts",
+    "./session": "./src/session/index.ts"
   },
   "scripts": {
     "test": "vp test",
