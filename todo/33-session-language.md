@@ -259,6 +259,10 @@ Final search over `apps` and `packages` at `d91497c6` (excluding generated outpu
 
 The language owner's independent contract check lives outside this checkout. A local TypeScript check verified assignability in both directions for all 31 declarations in the checked-in language file against the web and native session exports. This cannot detect a change upstream since generation.
 
-## Suggested primitives
+## Workbench integration
 
-**FileLink (web).** The website transcript needs on-demand downloads for prompt attachments and artifacts. A button can render a link, but each caller still has to check the resolved URL and media type, show an unavailable state and release temporary URLs even when resolution finishes after unmount. A possible API is `<FileLink file={file} resolveFile={resolveFile} fallback="File unavailable" />`. The host would retain control of storage and authorization.
+The web registry now includes `@erbium/file-link` and the strict TypeScript fixes for `@erbium/questionnaire`. After the registry deploys, run `vp exec erbium update` and `vp exec erbium add @erbium/questionnaire @erbium/file-link` in the consuming workspace. Check the consumer with its own TypeScript settings.
+
+- Pass each prompt attachment or agent artifact straight to `FileLink` as `file`. Resolve its ID in the current workspace on demand. A relative API path needs an absolute HTTPS URL, or the resolver can fetch with authentication and return a fresh object URL. The block owns object URL cleanup. Test a revoked attachment and navigation away during resolution.
+- Use the question ID as the questionnaire key so a replacement question clears the previous answer. Submit a `Reply` with that ID and the selected or entered text. Keep approval decisions separate. Send both controls against the active turn and let the next session event dismiss the question. Test a rejected submission and an answer from another tab.
+- Pass the reduced view and each matching row into `StreamingResponse`. Render `StreamingResponsePending` once per view, including when a new tab joins a live session. Resume from the last committed offset. A preview never advances the cursor.
