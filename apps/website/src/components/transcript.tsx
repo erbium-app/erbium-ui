@@ -490,8 +490,10 @@ const TraceDetails = ({
 }) => {
   const { item } = row;
 
+  const settled = ["completed", "failed", "stopped"].includes(row.status);
+
   const detail =
-    item?._tag === "Tool" || item?._tag === "ReasoningSummary"
+    settled && (item?._tag === "Tool" || item?._tag === "ReasoningSummary")
       ? item.text.slice(0, 4096)
       : "";
 
@@ -526,7 +528,13 @@ const Child = ({
   child: SessionView["children"][number];
   openSession: TranscriptProps["openSession"];
 }) => {
-  const { notice, childId } = child;
+  const { childId } = child;
+
+  const notice =
+    child.notice?._tag === "ChildResult" ||
+    child.notice?._tag === "ChildQuestion"
+      ? child.notice
+      : undefined;
 
   return (
     <div>
@@ -539,7 +547,10 @@ const Child = ({
       </Button>
       {notice?._tag === "ChildResult" && (
         <p>
-          {notice.outcome} · {notice.summary}
+          {["finished", "stopped", "failed"].includes(notice.outcome)
+            ? notice.outcome
+            : "Unknown outcome"}{" "}
+          · {notice.summary}
         </p>
       )}
       {notice?._tag === "ChildQuestion" && (
@@ -557,9 +568,13 @@ const audience = (question: SessionView["questions"][number]) => {
   }
 
   if (question._tag === "Input") {
-    return question.audience === "parent"
-      ? "Parent agent input"
-      : "Person input";
+    if (question.audience === "parent") {
+      return "Parent agent input";
+    }
+
+    if (question.audience === "person") {
+      return "Person input";
+    }
   }
 
   return "Unknown question";
@@ -675,7 +690,10 @@ const TurnReply = ({
       : undefined;
 
   return (
-    <MessageScrollerItem id={turnId} messageId={attemptId}>
+    <MessageScrollerItem
+      id={props.targets === false ? undefined : turnId}
+      messageId={attemptId}
+    >
       <Message>
         <MessageContent>
           {rows.map((row) => (

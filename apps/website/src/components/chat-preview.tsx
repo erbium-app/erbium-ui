@@ -78,6 +78,9 @@ const Turns = ({ thread }: { thread: Promise<Thread> }) => {
           void router.navigate({
             to: "/w/$workspaceSlug/chats/$chatId",
             params: { workspaceSlug, chatId: id },
+            hash:
+              view.children.find((child) => child.childId === id)?.notice
+                ?.turnId ?? "",
           });
         }
       }}
