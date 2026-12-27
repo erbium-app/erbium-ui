@@ -16,34 +16,88 @@ export const Chat = Schema.Struct({
   updatedAt: Schema.Number,
 });
 
-/** One file of a prompt, as OpenCode's prompt input names it. */
-export const PromptFile = Schema.Struct({
-  description: Schema.optional(Schema.String),
-  name: Schema.optional(Schema.String),
-  uri: Schema.String,
+const Id = Schema.String.check(
+  Schema.makeFilter((value) =>
+    /^[a-zA-Z0-9_.:-]{1,160}$/u.test(value) ? undefined : "Invalid identifier"
+  )
+);
+
+const Image = Schema.Struct({
+  fileId: Id,
+  bytes: Schema.Number.check(
+    Schema.makeFilter((n) =>
+      Number.isSafeInteger(n) && n >= 0 && n <= 4_000_000
+        ? undefined
+        : "Invalid size"
+    )
+  ),
+  mediaType: Schema.String.check(
+    Schema.makeFilter((type) =>
+      /^image\/(?:png|jpeg|webp|gif|svg\+xml)$/u.test(type)
+        ? undefined
+        : "Unsupported image"
+    )
+  ),
 });
 
-export const PromptInput = Schema.Struct({
-  files: Schema.optional(Schema.Array(PromptFile)),
-  metadata: Schema.optional(Schema.Record(Schema.String, Schema.Unknown)),
-  text: Prompt,
+const Input = Schema.Struct({
+  text: Schema.String,
+  images: Schema.optional(Schema.Array(Image)),
+}).check(
+  Schema.makeFilter(({ text, images }) => {
+    const count = images?.length ?? 0;
+
+    if (count > 16 || text.length > 32_768) {
+      return "Prompt too large";
+    }
+
+    return text.trim() === "" && count === 0 ? "Invalid prompt" : undefined;
+  })
+);
+
+const Target = Schema.Struct({
+  agentId: Id,
+  hostId: Id,
+  revision: Schema.Number,
+  model: Schema.optional(Id),
+  effort: Schema.optional(Id),
 });
 
-/** Starts a run with one OpenCode prompt. */
+const Control = Schema.Union([
+  Schema.Struct({ _tag: Schema.Literal("Interrupt") }),
+  Schema.Struct({ _tag: Schema.Literal("Steer"), prompt: Input }),
+  Schema.Struct({
+    _tag: Schema.Literal("Decision"),
+    questionId: Id,
+    approved: Schema.Boolean,
+  }),
+  Schema.Struct({
+    _tag: Schema.Literal("Reply"),
+    questionId: Id,
+    text: Prompt,
+  }),
+]);
+
 export const RunRequest = Schema.Struct({
-  id: Schema.optional(Schema.String),
-  prompt: PromptInput,
-  runId: Schema.String,
-  threadId: Schema.String,
-  workspaceSlug: Schema.String,
-});
-
-/** A prompt for the chat's running reply. Its `id` becomes the message's. */
-export const Steer = Schema.Struct({
-  id: Schema.String,
-  metadata: Schema.optional(Schema.Record(Schema.String, Schema.Unknown)),
-  text: Prompt,
-  threadId: Schema.String,
+  workspaceSlug: Id,
+  command: Schema.Struct({
+    version: Schema.Literal(1),
+    id: Id,
+    sessionId: Id,
+    action: Schema.Union([
+      Schema.Struct({
+        _tag: Schema.Literal("Start"),
+        target: Target,
+        prompt: Input,
+      }),
+      Schema.Struct({ _tag: Schema.Literal("Message"), prompt: Input }),
+      Schema.Struct({
+        _tag: Schema.Literal("Control"),
+        turnId: Id,
+        control: Control,
+      }),
+    ]),
+  }),
 });
 
 /*

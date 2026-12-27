@@ -1,38 +1,12 @@
-/* oxlint-disable unicorn/catch-error-name, eslint/no-await-in-loop, react/todo, react-doctor/no-ref-current-in-render, react-doctor/no-set-state-after-await-in-effect, react/set-state-in-effect, eslint/no-loop-func, anti-slop/no-unknown-parameters, anti-slop/no-unsafe-dictionary-type, anti-slop/no-conditional-empty-object-spread, anti-slop/require-safety-comment-for-type-assertion, sonarjs/shorthand-property-grouping, sonarjs/no-duplicate-string, typescript/no-unsafe-type-assertion -- an SSE reader retries from the last event id and applies OpenCode wire events through the shared reducer. */
-import {
-  applySessionEvent,
-  initialSessionState,
-} from "@erbium-ui/react/streaming-response";
-import type {
-  OpenCodeSessionEvent,
-  OpenCodeSessionState,
-} from "@erbium-ui/react/streaming-response";
-import { useCallback, useEffect, useRef, useState } from "react";
+import type { SessionComposerOptions } from "@erbium-ui/react/composer";
+import type { Command } from "@erbium-ui/react/session";
+import { initialView } from "@erbium/showcase/scripted-session";
+/* oxlint-disable eslint/no-await-in-loop -- stream reads and reconnect attempts must run in order. */
+import { Schema } from "effect";
+import { useEffectEvent, useEffect, useRef, useState } from "react";
 
-import type { PromptInput } from "./schema";
-
-/*
- * The browser's OpenCode session reader. It loads a chat, follows its run's OpenCode events over
- * Server-Sent Events and folds them with the shared reducer, so a reload replays the same events
- * into the same view. A dropped stream reconnects from the last event id it read.
- */
-
-interface StartResponse {
-  runId: string;
-  state: OpenCodeSessionState;
-}
-
-interface HydrateResponse {
-  activeRun: string | null;
-  state?: OpenCodeSessionState;
-}
-
-interface SendOptions {
-  id?: string | undefined;
-  prompt: typeof PromptInput.Type;
-}
-
-const decoder = new TextDecoder();
+import { capabilities, isSaved, target } from "./tools";
+import type { Saved } from "./tools";
 
 const sleep = async (ms: number, signal: AbortSignal) => {
   // oxlint-disable-next-line promise/avoid-new -- a timer settles the reconnect delay.
@@ -54,15 +28,18 @@ const sleep = async (ms: number, signal: AbortSignal) => {
 const messageOf = (cause: unknown) =>
   cause instanceof Error ? cause.message : "The chat disconnected.";
 
-/** Reads an SSE response, calling `onEvent` with each parsed OpenCode event and its id. */
+const isFailure = Schema.is(Schema.Struct({ error: Schema.String }));
+
+/** The demo host writes one JSON snapshot per SSE frame. */
 const readEvents = async (
   response: Response,
-  onEvent: (event: OpenCodeSessionEvent, id: number | undefined) => void
+  onEvent: (event: Saved) => void
 ) => {
   if (!response.body) {
     throw new Error("The chat returned no stream.");
   }
 
+  const decoder = new TextDecoder();
   const reader = response.body.getReader();
   let buffer = "";
 
@@ -80,325 +57,238 @@ const readEvents = async (
       const frame = buffer.slice(0, boundary);
       buffer = buffer.slice(boundary + 2);
       boundary = buffer.indexOf("\n\n");
-      let id: number | undefined;
-      let data = "";
 
-      for (const line of frame.split("\n")) {
-        if (line.startsWith("id: ")) {
-          id = Number(line.slice(4));
-        } else if (line.startsWith("data: ")) {
-          data += line.slice(6);
-        }
-      }
+      const data = frame
+        .split("\n")
+        .flatMap((line) => (line.startsWith("data: ") ? [line.slice(6)] : []))
+        .join("\n");
 
       if (data !== "") {
-        // SAFETY: the server writes OpenCode v2 events as JSON on each data line.
-        // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- parsed SSE event payload.
-        onEvent(JSON.parse(data) as OpenCodeSessionEvent, id);
+        const saved: unknown = JSON.parse(data);
+
+        if (!isSaved(saved)) {
+          throw new Error("Refresh with compatible history.");
+        }
+
+        onEvent(saved);
       }
     }
   }
 };
 
-interface UseOpenCodeChatOptions {
-  onFinish?: () => void;
-  threadId: string;
-  workspaceSlug: string;
-}
+const readSaved = async (response: Response) => {
+  if (!response.ok) {
+    throw new Error("Send unconfirmed. Check the conversation.");
+  }
 
-/** Reads one chat's OpenCode session, its runs and its steering endpoint. */
-export const useOpenCodeChat = ({
-  onFinish,
-  threadId,
-  workspaceSlug,
-}: UseOpenCodeChatOptions) => {
-  const [state, setState] = useState<OpenCodeSessionState>(initialSessionState);
-  const [isHydrating, setIsHydrating] = useState(true);
-  const [activeRun, setActiveRun] = useState<string | null>(null);
-  const [error, setError] = useState<string | undefined>(undefined);
-  const stateRef = useRef(state);
-  const followAbort = useRef<AbortController | null>(null);
-  const finishRef = useRef(onFinish);
+  const value: unknown = await response.json();
 
-  useEffect(() => {
-    finishRef.current = onFinish;
-  }, [onFinish]);
-
-  const publish = useCallback((next: OpenCodeSessionState) => {
-    stateRef.current = next;
-    setState(next);
-  }, []);
-
-  const follow = useCallback(
-    async (runId: string, after: number, start: OpenCodeSessionState) => {
-      followAbort.current?.abort();
-      const controller = new AbortController();
-      followAbort.current = controller;
-      let cursor = after;
-      let current = start;
-      let attempt = 0;
-
-      while (!controller.signal.aborted) {
-        try {
-          const response = await fetch(
-            `/api/chat?runId=${encodeURIComponent(runId)}&offset=${String(cursor)}`,
-            {
-              headers: cursor > 0 ? { "last-event-id": String(cursor) } : {},
-              signal: controller.signal,
-            }
-          );
-
-          if (!response.ok) {
-            throw new Error(
-              `The run could not be followed (${String(response.status)}).`
-            );
-          }
-
-          if (current.connection !== "connected") {
-            current = applySessionEvent(current, {
-              data: { status: "connected" },
-              type: "client.connection",
-            });
-            publish(current);
-          }
-
-          await readEvents(response, (event, id) => {
-            if (id !== undefined) {
-              cursor = id;
-            }
-
-            current = applySessionEvent(current, event);
-
-            if (event.type === "session.execution.failed") {
-              setError(event.data.error.message);
-            }
-
-            publish(current);
-          });
-
-          // The server closes the stream once the run is done.
-          setActiveRun(null);
-          finishRef.current?.();
-
-          return;
-        } catch (cause) {
-          if (controller.signal.aborted) {
-            return;
-          }
-
-          attempt += 1;
-
-          if (attempt > 4) {
-            setActiveRun(null);
-            setError(messageOf(cause));
-            publish(
-              applySessionEvent(current, {
-                data: { status: "connected" },
-                type: "client.connection",
-              })
-            );
-
-            return;
-          }
-
-          current = applySessionEvent(current, {
-            data: { status: "reconnecting" },
-            type: "client.connection",
-          });
-          publish(current);
-
-          try {
-            await sleep(150 * 2 ** attempt, controller.signal);
-          } catch {
-            return;
-          }
-        }
-      }
-    },
-    [publish]
-  );
-
-  useEffect(() => {
-    const controller = new AbortController();
-
-    followAbort.current?.abort();
-    setIsHydrating(true);
-    setError(undefined);
-    setActiveRun(null);
-    publish(initialSessionState);
-
-    const load = async () => {
-      try {
-        const response = await fetch(
-          `/api/chat?threadId=${encodeURIComponent(threadId)}`,
-          { signal: controller.signal }
-        );
-
-        if (!response.ok) {
-          throw new Error(
-            `The chat could not be loaded (${String(response.status)}).`
-          );
-        }
-
-        const loaded = (await response.json()) as HydrateResponse;
-
-        if (controller.signal.aborted) {
-          return;
-        }
-
-        const loadedState = loaded.state ?? initialSessionState;
-        publish(loadedState);
-        setIsHydrating(false);
-
-        if (loaded.activeRun !== null) {
-          setActiveRun(loaded.activeRun);
-          void follow(loaded.activeRun, 0, loadedState);
-        }
-      } catch (cause) {
-        if (!controller.signal.aborted) {
-          setIsHydrating(false);
-          setError(messageOf(cause));
-        }
-      }
-    };
-
-    void load();
-
-    return () => {
-      controller.abort();
-      followAbort.current?.abort();
-    };
-  }, [follow, publish, threadId]);
-
-  const sendMessage = useCallback(
-    async ({ id, prompt }: SendOptions) => {
-      setError(undefined);
-      const runId = crypto.randomUUID();
-      let response: Response;
-
-      try {
-        response = await fetch("/api/chat", {
-          body: JSON.stringify({
-            id,
-            prompt,
-            runId,
-            threadId,
-            workspaceSlug,
-          }),
-          headers: { "content-type": "application/json" },
-          method: "POST",
-        });
-      } catch (cause) {
-        throw new Error(
-          "Send unconfirmed. Check the conversation before retrying.",
-          { cause }
-        );
-      }
-
-      if (!response.ok) {
-        throw new Error(
-          response.status === 409
-            ? "A reply is already running."
-            : "Send unconfirmed. Check the conversation before retrying."
-        );
-      }
-
-      const started = (await response.json()) as StartResponse;
-      publish(started.state);
-      setActiveRun(started.runId);
-      // Following runs in the background; the host has taken the prompt once the POST answers.
-      void follow(started.runId, 0, started.state);
-    },
-    [follow, publish, threadId, workspaceSlug]
-  );
-
-  const stop = useCallback(() => {
-    if (activeRun === null) {
-      return;
+  if (!isSaved(value)) {
+    if (isFailure(value)) {
+      throw new Error(value.error);
     }
 
-    void fetch("/api/chat/cancel", {
-      body: JSON.stringify({ runId: activeRun, threadId }),
-      headers: { "content-type": "application/json" },
-      method: "POST",
-    });
-  }, [activeRun, threadId]);
+    throw new Error("Refresh with compatible history.");
+  }
 
-  const steer = useCallback(
-    async (prompt: {
-      id: string;
-      metadata?: Record<string, unknown> | undefined;
-      text: string;
-    }) => {
-      const response = await fetch("/api/chat/steer", {
-        body: JSON.stringify({ ...prompt, threadId }),
-        headers: { "content-type": "application/json" },
-        method: "POST",
-      });
-
-      if (!response.ok) {
-        return false;
-      }
-
-      return (await response.json()) as boolean;
-    },
-    [threadId]
-  );
-
-  const reload = useCallback(async () => {
-    const last = stateRef.current.messages.findLast(
-      (message) => message.type === "user"
-    );
-
-    if (last?.type !== "user") {
-      return;
-    }
-
-    const files = (last.files ?? []).flatMap((file) => {
-      if (file.source.type === "uri") {
-        return [{ name: file.name, uri: file.source.uri }];
-      }
-
-      return file.data === ""
-        ? []
-        : [
-            {
-              name: file.name,
-              uri: `data:${file.mime};base64,${file.data}`,
-            },
-          ];
-    });
-
-    await sendMessage({
-      id: last.id,
-      prompt: {
-        ...(files.length > 0 ? { files } : {}),
-        ...(last.metadata === undefined ? {} : { metadata: last.metadata }),
-        text: last.text,
-      },
-    });
-  }, [sendMessage]);
-
-  return {
-    activeRun,
-    chat: {
-      connection: state.connection,
-      forms: state.forms,
-      isHydrating,
-      permissions: state.permissions,
-      status: state.status,
-      stop,
-    },
-    error,
-    isHydrating,
-    messages: state.messages,
-    reload,
-    sendMessage,
-    state,
-    status: state.status,
-    steer,
-    stop,
-  };
+  return value;
 };
 
-export type { SendOptions };
+const load = async (id: string, signal: AbortSignal) =>
+  await readSaved(
+    await fetch(`/api/chat?threadId=${encodeURIComponent(id)}`, { signal })
+  );
+
+const follow = async (
+  initial: Saved,
+  signal: AbortSignal,
+  accept: (saved: Saved) => void
+) => {
+  let saved = initial;
+
+  const receive = (next: Saved) => {
+    if (
+      next.view.sessionId === initial.view.sessionId &&
+      next.view.seq >= saved.view.seq
+    ) {
+      saved = next;
+      accept(next);
+    }
+  };
+
+  while (saved.activeRun !== null && !signal.aborted) {
+    try {
+      const response = await fetch(
+        `/api/chat?runId=${encodeURIComponent(saved.activeRun)}`,
+        { signal }
+      );
+
+      if (!response.ok) {
+        throw new Error("Disconnected");
+      }
+
+      await readEvents(response, receive);
+    } catch (error) {
+      if (signal.aborted) {
+        return;
+      }
+
+      if (messageOf(error).includes("compatible history")) {
+        throw error;
+      }
+    }
+
+    if (saved.activeRun !== null) {
+      await sleep(250, signal);
+      const next = await load(initial.view.sessionId, signal);
+
+      if (next.view.seq >= saved.view.seq) {
+        saved = next;
+        accept(next);
+      }
+    }
+  }
+};
+
+interface ChatOptions {
+  threadId: string;
+  workspaceSlug: string;
+  onFinish: () => void;
+}
+
+export const useSessionChat = ({
+  threadId,
+  workspaceSlug,
+  onFinish,
+}: ChatOptions) => {
+  const [saved, setSaved] = useState<Saved>({
+    version: 1,
+    view: { ...initialView, sessionId: threadId },
+    activeRun: null,
+  });
+
+  const [connectionError, setConnectionError] = useState<string>();
+  const [isHydrating, setIsHydrating] = useState(true);
+  const [revision, setRevision] = useState(0);
+  const controller = useRef<AbortController | null>(null);
+  const finish = useRef(onFinish);
+  useEffect(() => {
+    finish.current = onFinish;
+  }, [onFinish]);
+
+  const accept = (next: Saved) => {
+    if (next.view.sessionId === threadId) {
+      setSaved((current) =>
+        current.view.sessionId === threadId && current.view.seq > next.view.seq
+          ? current
+          : next
+      );
+    }
+  };
+
+  const connect = async (start: Promise<Saved>) => {
+    controller.current?.abort();
+    const connection = new AbortController();
+    controller.current = connection;
+    const first = await start;
+
+    if (connection.signal.aborted) {
+      return;
+    }
+
+    accept(first);
+    setIsHydrating(false);
+    setConnectionError(undefined);
+
+    if (first.activeRun !== null) {
+      const monitor = async () => {
+        try {
+          await follow(first, connection.signal, accept);
+
+          if (!connection.signal.aborted) {
+            finish.current();
+          }
+        } catch (error) {
+          if (!connection.signal.aborted) {
+            setConnectionError(messageOf(error));
+          }
+        }
+      };
+
+      void monitor();
+    }
+  };
+
+  const hydrate = useEffectEvent(async (request: AbortController) => {
+    try {
+      await connect(load(threadId, request.signal));
+    } catch (error) {
+      if (!request.signal.aborted) {
+        setConnectionError(messageOf(error));
+        setIsHydrating(false);
+      }
+    }
+  });
+
+  useEffect(() => {
+    const request = new AbortController();
+    // oxlint-disable-next-line react/set-state-in-effect -- the snapshot arrives asynchronously from the host.
+    void hydrate(request);
+
+    return () => {
+      request.abort();
+      controller.current?.abort();
+    };
+    // oxlint-disable-next-line react/exhaustive-effect-dependencies -- reconnect on explicit refresh or a different session.
+  }, [threadId, revision]);
+
+  const view =
+    saved.view.sessionId === threadId
+      ? saved.view
+      : { ...initialView, sessionId: threadId };
+
+  const onAction: SessionComposerOptions["onAction"] = async (
+    action,
+    id,
+    signal
+  ) => {
+    const command: Command = {
+      id,
+      version: 1,
+      sessionId: threadId,
+      action:
+        action._tag === "Message" && !view.turn
+          ? { target, _tag: "Start", prompt: action.prompt }
+          : action,
+    };
+
+    const response = await fetch("/api/chat", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ command, workspaceSlug }),
+      signal: signal ?? null,
+    });
+
+    const next = await readSaved(response);
+
+    if (action._tag === "Control") {
+      accept(next);
+    } else {
+      await connect(Promise.resolve(next));
+    }
+  };
+
+  return {
+    capabilities,
+    view,
+    isHydrating,
+    onAction,
+    error: connectionError,
+    onError: (cause: Error) => {
+      setConnectionError(cause.message);
+    },
+    reload: () => {
+      setRevision((n) => n + 1);
+    },
+  };
+};

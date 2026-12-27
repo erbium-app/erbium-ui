@@ -7,14 +7,8 @@ import * as HttpServerResponse from "effect/http/HttpServerResponse";
 import * as Layer from "effect/Layer";
 import * as Schema from "effect/Schema";
 
-import {
-  cancelRun,
-  followRun,
-  hydrateChat,
-  startRun,
-  steerRun,
-} from "@/chat/runs.server";
-import { RunRequest, Steer } from "@/chat/schema";
+import { followRun, hydrateChat, startRun } from "@/chat/runs.server";
+import { RunRequest } from "@/chat/schema";
 import {
   createChat,
   findChat,
@@ -142,7 +136,6 @@ const workspaces = HttpApiBuilder.group(WebsiteApi, "workspaces", (handlers) =>
 );
 
 const decodeRun = Schema.decodeUnknownEffect(RunRequest);
-const decodeSteer = Schema.decodeUnknownEffect(Steer);
 
 const sse = (stream: ReadableStream<Uint8Array>) =>
   HttpServerResponse.fromWeb(
@@ -162,7 +155,7 @@ const offsetOf = (value: string | null) => {
 };
 
 /*
- * Starts an OpenCode prompt in the chat's scripted session. A chat begins with its first prompt,
+ * Starts a command in the chat's scripted session. A chat begins with its first prompt,
  * in the workspace whose slug the page sends, and its first reply starts a title of its own.
  */
 // oxlint-disable-next-line anti-slop/no-unknown-parameters -- the HTTP payload is decoded by RunRequest below.
@@ -172,37 +165,30 @@ const run = Effect.fn("run")(function* run(payload: unknown) {
   );
 
   const workspace = yield* workspaceBySlug(input.workspaceSlug);
-  const chat = findChat(input.threadId);
 
-  if (chat === undefined) {
-    createChat(input.threadId, workspace.id);
-    yield* startTitle(input.threadId, input.prompt.text);
-  } else {
-    if (chat.workspaceId !== workspace.id) {
-      return yield* Effect.fail(new HttpApiError.BadRequest());
-    }
+  const { command } = input;
+  const chat = findChat(command.sessionId);
 
-    touchChat(chat);
-  }
-
-  const started = startRun({
-    id: input.id,
-    prompt: input.prompt,
-    runId: input.runId,
-    threadId: input.threadId,
-  });
-
-  if (started === null) {
+  if (chat && chat.workspaceId !== workspace.id) {
     return yield* Effect.fail(new HttpApiError.BadRequest());
   }
 
-  return started;
+  const result = startRun(command);
+
+  if ("error" in result) {
+    return result;
+  }
+
+  if (!chat && command.action._tag === "Start") {
+    createChat(command.sessionId, workspace.id);
+    yield* startTitle(command.sessionId, command.action.prompt.text);
+  } else if (chat) {
+    touchChat(chat);
+  }
+
+  return result;
 });
 
-/*
- * Where a page loads a chat's transcript and any run still going, or follows a run (or its chat's
- * title) from an offset. Events are OpenCode v2 events; replaying them gives the same view.
- */
 const load = Effect.fn("load")(function* load(
   request: HttpServerRequest.HttpServerRequest
 ) {
@@ -215,7 +201,7 @@ const load = Effect.fn("load")(function* load(
   if (runId !== null) {
     const stream = runId.startsWith("title-")
       ? followTitle(runId, after)
-      : followRun(runId, after);
+      : followRun(runId);
 
     return stream === null
       ? HttpServerResponse.empty({ status: 404 })
@@ -237,20 +223,6 @@ const agent = HttpApiBuilder.group(WebsiteApi, "agent", (handlers) =>
   handlers
     .handle("run", ({ payload }) => run(payload))
     .handleRaw("load", ({ request }) => load(request))
-    .handle("cancel", ({ payload }) =>
-      Effect.sync(() => {
-        cancelRun(payload.threadId, payload.runId);
-      })
-    )
-    .handle("steer", ({ payload }) =>
-      Effect.gen(function* steer() {
-        const prompt = yield* decodeSteer(payload).pipe(
-          Effect.mapError(() => new HttpApiError.BadRequest())
-        );
-
-        return yield* Effect.promise(async () => await steerRun(prompt));
-      })
-    )
 );
 
 export const websiteApi = HttpApiBuilder.layer(WebsiteApi).pipe(

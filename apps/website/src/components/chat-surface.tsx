@@ -1,7 +1,6 @@
-import { useComposerSession } from "@erbium-ui/react/composer";
-import type { ComposerMessage } from "@erbium-ui/react/composer";
+import { useSessionComposer } from "@erbium-ui/react/composer";
+import type { SessionComposerOptions } from "@erbium-ui/react/composer";
 import { prefersReducedMotion } from "@erbium-ui/react/reduced-motion";
-import type { SessionStatus } from "@erbium-ui/react/streaming-response";
 import {
   createLightboxHandle,
   Lightbox,
@@ -10,6 +9,7 @@ import {
   LightboxGallery,
   useActiveLightbox,
 } from "@erbium/ui/blocks/lightbox";
+import { Button } from "@erbium/ui/components/button";
 import { readMotion } from "@erbium/ui/lib/motion";
 import {
   Outlet,
@@ -20,27 +20,22 @@ import {
 import { Schema } from "effect";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 
-import { useOpenCodeChat } from "@/chat/client";
+import { useSessionChat } from "@/chat/client";
+import { generatedImage, resolveFile } from "@/chat/tools";
 import { newChatDraft, useDraft } from "@/components/chat-drafts";
 import { settleChat, startChat } from "@/components/chat-list";
 import { queueOf } from "@/components/chat-queue";
 import { useStash } from "@/components/chat-stash";
-import {
-  Composer,
-  ComposerPanel,
-  steerPrompt,
-  toPrompt,
-} from "@/components/composer";
+import { Composer, ComposerPanel } from "@/components/composer";
 import { ComposerStarters } from "@/components/composer-starters";
 import {
-  generatedImagesOf,
-  imageReference,
+  artifactReference,
   resolveImages,
   sentDrafts,
   Transcript,
 } from "@/components/transcript";
 
-const idleStatus: SessionStatus = { type: "idle" };
+const identities = new Map([["demo", "You"]]);
 
 const useGlide = (docked: boolean) => {
   const ref = useRef<HTMLDivElement>(null);
@@ -98,8 +93,6 @@ const ChatSurface = ({
   const queue = useMemo(() => queueOf(threadId), [threadId]);
   const stash = useStash(threadId, draftKey);
   const mounted = useRef(true);
-  const [unsent, setUnsent] = useState(false);
-
   useEffect(() => {
     mounted.current = true;
 
@@ -108,7 +101,7 @@ const ChatSurface = ({
     };
   }, []);
 
-  const chat = useOpenCodeChat({
+  const chat = useSessionChat({
     onFinish: () => {
       void router.invalidate();
     },
@@ -117,60 +110,35 @@ const ChatSurface = ({
   });
 
   const {
-    activeRun,
-    chat: composerChat,
-    error: runError,
+    view,
+    capabilities,
+    onError,
+    error: hostError,
     isHydrating,
-    messages,
     reload,
-    sendMessage,
-    status,
   } = chat;
 
-  const empty = draft && messages.length === 0;
+  const empty = draft && view.messages.length === 0;
   const { ref, capture } = useGlide(!empty);
 
-  const catchingUp =
-    (isHydrating || activeRun !== null) && status.type === "idle";
-
-  const settledStatus = unsent ? idleStatus : status;
-
-  const shownStatus: SessionStatus = catchingUp
-    ? { type: "busy" }
-    : settledStatus;
-
-  const send = async (prompt: ComposerMessage<unknown>, id: string) => {
-    await sendMessage({ id, prompt: toPrompt(prompt) });
-  };
-
-  const sendNext = async (
-    prompt: ComposerMessage<unknown>,
-    { id }: { id: string }
+  const onAction: SessionComposerOptions["onAction"] = async (
+    action,
+    id,
+    signal
   ) => {
-    setUnsent(false);
+    if (!draft || action._tag !== "Message") {
+      await chat.onAction(action, id, signal);
 
-    try {
-      await send(prompt, id);
-    } catch (error) {
-      if (mounted.current) {
-        setUnsent(true);
-      }
-
-      throw error;
+      return;
     }
-  };
 
-  const sendFirst = async (
-    prompt: ComposerMessage<unknown>,
-    { id }: { id: string }
-  ) => {
     const { __TSR_key: place } = router.history.location.state;
     onSend();
     startChat(workspaceSlug, threadId);
     capture();
 
     try {
-      await send(prompt, id);
+      await chat.onAction(action, id, signal);
     } catch (error) {
       if (mounted.current) {
         capture();
@@ -196,35 +164,42 @@ const ChatSurface = ({
     });
   };
 
-  const session = useComposerSession({
+  const options = { view, capabilities, onAction, onError };
+
+  const session = useSessionComposer({
+    ...options,
     queue,
-    chat: { ...composerChat, isHydrating: !draft && isHydrating },
-    holdQueue: draft,
-    send: draft ? sendFirst : sendNext,
-    steer: async (prompt: ComposerMessage<unknown>, { id }) =>
-      await steerPrompt(threadId, prompt, id),
+    isHydrating: !draft && (isHydrating || hostError !== undefined),
+    // Only resume a held queue after the host confirms the stop.
+    view:
+      view.state === "stopped" && view.end?.uncertain !== true
+        ? { ...view, state: "finished" }
+        : view,
   });
 
   const images = useMemo(
     () =>
-      messages.flatMap((message) =>
-        message.type === "assistant" ? generatedImagesOf(message.content) : []
-      ),
-    [messages]
+      view.items.flatMap(({ item }) => {
+        const image =
+          item?._tag === "Artifact" ? generatedImage(item.file) : undefined;
+
+        return image ? [image] : [];
+      }),
+    [view.items]
   );
 
   const gallery = useMemo(() => createLightboxHandle(), []);
   const viewing = useActiveLightbox(gallery);
   const viewed = viewing ? images.at(viewing.index) : undefined;
-  const context = useMemo(() => images.map(imageReference), [images]);
+  const context = useMemo(() => images.map(artifactReference), [images]);
 
   const attached = useMemo(
-    () => (viewed ? [imageReference(viewed)] : []),
+    () => (viewed ? [artifactReference(viewed)] : []),
     [viewed]
   );
 
   const resolve = useMemo(() => resolveImages(images), [images]);
-  const history = useMemo(() => sentDrafts(messages), [messages]);
+  const history = useMemo(() => sentDrafts(view), [view]);
   const { restoreDraft, onDraftChange } = useDraft(draftKey);
 
   return (
@@ -243,6 +218,8 @@ const ChatSurface = ({
         }
         autoFocus={draft && autoFocus}
         entrance={draft}
+        images={images}
+        capabilities={capabilities}
         session={session}
         stash={stash}
       >
@@ -252,12 +229,15 @@ const ChatSurface = ({
           </h1>
         ) : (
           <Transcript
-            threadId={threadId}
-            messages={messages}
-            status={shownStatus}
-            error={unsent ? undefined : runError}
-            onRetry={() => {
-              void reload();
+            identities={identities}
+            view={view}
+            images={images}
+            resolveFile={resolveFile}
+            openSession={(chatId) => {
+              void router.navigate({
+                to: "/w/$workspaceSlug/chats/$chatId",
+                params: { workspaceSlug, chatId },
+              });
             }}
           />
         )}
@@ -265,7 +245,13 @@ const ChatSurface = ({
           ref={ref}
           className="mx-auto w-full max-w-3xl px-6 pb-6"
         >
-          <ComposerPanel />
+          {(hostError !== undefined || view.end?.uncertain === true) && (
+            <div>
+              {hostError}
+              <Button onClick={reload}>Refresh</Button>
+            </div>
+          )}
+          <ComposerPanel {...options} />
         </LightboxCompanion>
         <ComposerStarters shown={empty} />
         <LightboxGallery

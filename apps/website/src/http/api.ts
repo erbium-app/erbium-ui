@@ -2,10 +2,9 @@ import * as HttpApi from "effect/http-api/HttpApi";
 import * as HttpApiEndpoint from "effect/http-api/HttpApiEndpoint";
 import * as HttpApiError from "effect/http-api/HttpApiError";
 import * as HttpApiGroup from "effect/http-api/HttpApiGroup";
-import * as HttpApiSchema from "effect/http-api/HttpApiSchema";
 import * as Schema from "effect/Schema";
 
-import { Chat, RunRequest, Steer } from "@/chat/schema";
+import { Chat, RunRequest } from "@/chat/schema";
 import {
   AccountSchema,
   CreateWorkspace,
@@ -85,17 +84,13 @@ const chats = HttpApiGroup.make("chats").add(
   })
 );
 
-/*
- * The endpoints the chat client talks to: an OpenCode prompt in (`RunRequest`), the session state
- * it starts from out, the run's OpenCode events as Server-Sent Events, and the saved thread as JSON.
- */
 const agent = HttpApiGroup.make("agent").add(
   HttpApiEndpoint.post("run", "/api/chat", {
     error: [HttpApiError.BadRequest, HttpApiError.NotFound],
     payload: RunRequest,
     success: Schema.Unknown,
   }),
-  // A chat's saved transcript by `threadId`, or a run's events from `offset` by `runId`.
+  // A chat's saved transcript by `threadId`, or current snapshots by `runId`.
   HttpApiEndpoint.get("load", "/api/chat", {
     query: {
       offset: Schema.optional(Schema.String),
@@ -103,17 +98,6 @@ const agent = HttpApiGroup.make("agent").add(
       threadId: Schema.optional(Schema.String),
     },
     success: Schema.Unknown,
-  }),
-  // What Stop sends: interrupts the turn. A dropped connection does not.
-  HttpApiEndpoint.post("cancel", "/api/chat/cancel", {
-    payload: Schema.Struct({ runId: Schema.String, threadId: Schema.String }),
-    success: HttpApiSchema.NoContent,
-  }),
-  // Answers once the running turn has taken the prompt in, or `false` when it ended first.
-  HttpApiEndpoint.post("steer", "/api/chat/steer", {
-    error: HttpApiError.BadRequest,
-    payload: Steer,
-    success: Schema.Boolean,
   })
 );
 

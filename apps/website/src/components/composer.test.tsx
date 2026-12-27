@@ -7,6 +7,7 @@ import type {
   ComposerMessage,
   ComposerSessionOptions,
 } from "@erbium-ui/react/composer";
+import { initialView } from "@erbium/showcase/scripted-session";
 import { Composer as SharedComposer } from "@erbium/ui/blocks/composer";
 import {
   cleanup,
@@ -25,6 +26,8 @@ import {
   vi,
 } from "vite-plus/test";
 
+import { capabilities } from "@/chat/tools";
+
 import { Composer, ComposerPanel } from "./composer";
 
 type ChatProps = Partial<ComposerSessionOptions<ComposerMessage<unknown>>> &
@@ -39,14 +42,21 @@ const PromptBox = ({ entrance, ...options }: ChatProps) => {
 
   const session = useComposerSession({
     queue,
-    chat: { status: { type: "idle" } },
+    chat: { state: "finished" },
     send: () => {},
     ...options,
   });
 
   return (
     <Composer entrance={entrance} session={session}>
-      <ComposerPanel />
+      <ComposerPanel
+        view={initialView}
+        capabilities={capabilities}
+        onAction={() => {}}
+        onError={(error) => {
+          throw error;
+        }}
+      />
     </Composer>
   );
 };
@@ -149,7 +159,7 @@ describe(Composer, () => {
     const onSubmit = vi.fn<() => void>();
     render(
       <PromptBox
-        chat={{ isHydrating: true, status: { type: "idle" } }}
+        chat={{ isHydrating: true, state: "finished" }}
         send={onSubmit}
       />
     );
@@ -176,7 +186,7 @@ describe(Composer, () => {
   });
 
   it("stays quiet while a reply streams", async () => {
-    render(<PromptBox chat={{ status: { type: "busy" } }} entrance={false} />);
+    render(<PromptBox chat={{ state: "working" }} entrance={false} />);
     await screen.findByRole("textbox");
 
     expect(findBeam()).toBeNull();
@@ -255,7 +265,7 @@ describe(Composer, () => {
   it("queues a follow-up during a reply, and keeps Stop within reach", async () => {
     const stop = vi.fn<() => void>();
     const send = vi.fn<() => void>();
-    render(<PromptBox chat={{ status: { type: "busy" }, stop }} send={send} />);
+    render(<PromptBox chat={{ state: "working", stop }} send={send} />);
     const surface = await screen.findByRole("textbox");
 
     expect(screen.queryByRole("button", { name: "Queue" })).toBeNull();
@@ -274,7 +284,7 @@ describe(Composer, () => {
 
   it("stops a reply with Escape once the menu is closed", async () => {
     const onStop = vi.fn<() => void>();
-    render(<PromptBox chat={{ status: { type: "busy" }, stop: onStop }} />);
+    render(<PromptBox chat={{ state: "working", stop: onStop }} />);
     const surface = await screen.findByRole("textbox");
     surface.focus();
     paste(surface, "/");

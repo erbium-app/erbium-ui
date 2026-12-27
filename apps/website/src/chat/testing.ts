@@ -1,198 +1,36 @@
-/* oxlint-disable anti-slop/no-unsafe-dictionary-type, anti-slop/no-chained-type-assertions, anti-slop/require-safety-comment-for-type-assertion, anti-slop/no-conditional-empty-object-spread, sonarjs/shorthand-property-grouping, sonarjs/no-undefined-assignment, typescript/no-unsafe-type-assertion -- test doubles build scripted OpenCode wire events for the shared reducer. */
-import {
-  initialSessionState,
-  reduceSessionEvents,
-} from "@erbium-ui/react/streaming-response";
-import type {
-  OpenCodeEvent,
-  OpenCodeSessionState,
-} from "@erbium-ui/react/streaming-response";
+import { initialView, stopView } from "@erbium/showcase/scripted-session";
+import { Schema } from "effect";
 
-/*
- * Test doubles for the chat endpoints, for tests that render the chat. `scriptedAgent` serves a
- * scripted OpenCode run: the POST answers with the run id and base session state, and following
- * the run streams its OpenCode v2 events. The server's own scripted run is tested with the
- * handlers in `agent.server.ts`, not here.
- */
+import { scriptedRun } from "./agent";
+import { RunRequest } from "./schema";
+import type { Saved } from "./tools";
 
-const encoder = new TextEncoder();
-
-const sessionID = "ses_script";
-const model = { id: "workspace", providerID: "erbium" } as const;
-
-const tokens = {
-  cache: { read: 0, write: 0 },
-  input: 100,
-  output: 10,
-  reasoning: 0,
-};
-
-interface ScriptOptions {
-  /** A generated image the reply's `generate_image` tool returns. */
-  image?:
-    | {
-        alt: string;
-        height: number;
-        id: string;
-        src: string;
-        width: number;
-      }
-    | undefined;
-  reply?: string | undefined;
+export interface TestRun {
+  reply: (text: string) => void;
+  runId: string;
+  text: string;
+  threadId: string;
 }
 
-const buildEvents = (
-  runId: string,
-  promptID: string,
-  text: string,
-  metadata: Record<string, unknown> | undefined,
-  options: ScriptOptions
-) => {
-  let created = 1_760_000_000_000;
-  let seq = 0;
-  let durable = 0;
-  const events: OpenCodeEvent[] = [];
+export interface Steering {
+  settle: (taken: boolean) => void;
+  text: string;
+}
 
-  const push = (
-    type: string,
-    data: Record<string, unknown>,
-    isDurable = true
-  ) => {
-    created += 1;
-    seq += 1;
+const empty = (sessionId: string): Saved => ({
+  version: 1,
+  view: { ...initialView, sessionId },
+  activeRun: null,
+});
 
-    if (isDurable) {
-      durable += 1;
-    }
-
-    // SAFETY: a test event with the OpenCode envelope and the fields the reducer reads.
-    // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- scripted OpenCode event.
-    events.push({
-      ...(isDurable
-        ? { durable: { aggregateID: sessionID, seq: durable, version: 1 } }
-        : {}),
-      created,
-      data,
-      id: `evt_${runId}_${String(seq)}`,
-      type,
-    } as unknown as OpenCodeEvent);
-  };
-
-  const step1 = `msg_${runId}_step1`;
-  const step2 = `msg_${runId}_step2`;
-
-  push("session.inbox.enqueued", {
-    inboxID: promptID,
-    item: {
-      delivery: "queue",
-      payload: { text, ...(metadata === undefined ? {} : { metadata }) },
-      type: "user",
-    },
-    sessionID,
-  });
-  push("session.status", { sessionID, status: { type: "busy" } }, false);
-  push("session.execution.started", { sessionID });
-  push("session.inbox.delivered", { inboxID: promptID, sessionID });
-
-  if (options.image !== undefined) {
-    push("session.step.started", {
-      agent: "workspace",
-      assistantMessageID: step1,
-      credentialID: undefined,
-      model,
-      sessionID,
-      started: created,
-    });
-    push("session.tool.input.started", {
-      assistantMessageID: step1,
-      id: "call_image",
-      name: "generate_image",
-      sessionID,
-    });
-    push("session.tool.input.ended", {
-      assistantMessageID: step1,
-      id: "call_image",
-      sessionID,
-      text: JSON.stringify({ prompt: "a lighthouse" }),
-    });
-    push("session.tool.called", {
-      assistantMessageID: step1,
-      executed: true,
-      id: "call_image",
-      input: { prompt: "a lighthouse" },
-      sessionID,
-    });
-    push("session.tool.success", {
-      assistantMessageID: step1,
-      content: [{ text: "Generated 1 image.", type: "text" }],
-      executed: true,
-      id: "call_image",
-      metadata: { images: [options.image] },
-      sessionID,
-    });
-    push("session.step.ended", {
-      assistantMessageID: step1,
-      cost: 0.001,
-      finish: "tool-calls",
-      sessionID,
-      tokens,
-    });
-  }
-
-  const reply = options.reply ?? "A scripted reply.";
-
-  push("session.step.started", {
-    agent: "workspace",
-    assistantMessageID: step2,
-    credentialID: undefined,
-    model,
-    sessionID,
-    started: created,
-  });
-  push("session.text.started", {
-    assistantMessageID: step2,
-    ordinal: 0,
-    sessionID,
-  });
-  push(
-    "session.text.delta",
-    {
-      assistantMessageID: step2,
-      delta: reply,
-      ordinal: 0,
-      sessionID,
-    },
-    false
-  );
-  push("session.text.ended", {
-    assistantMessageID: step2,
-    ordinal: 0,
-    sessionID,
-    text: reply,
-  });
-  push("session.step.ended", {
-    assistantMessageID: step2,
-    cost: 0.001,
-    finish: "stop",
-    sessionID,
-    tokens,
-  });
-  push("session.execution.succeeded", { sessionID });
-  push("session.status", { sessionID, status: { type: "idle" } }, false);
-
-  return events;
-};
-
-/**
- * A `fetch` that serves the chat endpoints from scripted OpenCode runs. Each prompt gets the same
- * scripted reply (and optional image tool), folded by the same reducer the client uses.
- */
 export const scriptedAgent = (
-  reply = "A scripted reply.",
-  options: ScriptOptions = {}
+  answer?: string,
+  runs: TestRun[] = [],
+  steered: Steering[] = [],
+  fail = () => false
 ) => {
-  const chats = new Map<string, OpenCodeSessionState>();
-  const runs = new Map<string, OpenCodeEvent[]>();
+  const chats = new Map<string, Saved>();
+  const streams = new Map<string, ReadableStream<Uint8Array>>();
 
   return async (input: RequestInfo | URL, init?: RequestInit) => {
     const request = new Request(
@@ -200,80 +38,98 @@ export const scriptedAgent = (
       init
     );
 
-    const url = new URL(request.url);
+    const { searchParams } = new URL(request.url);
 
     if (request.method === "GET") {
-      const runId = url.searchParams.get("runId");
+      const runId = searchParams.get("runId");
 
       if (runId !== null) {
-        const events = runs.get(runId);
-
-        if (events === undefined) {
-          return Response.json("not found", { status: 404 });
-        }
-
-        const after = Number(url.searchParams.get("offset") ?? "0");
-
-        const body = events
-          .slice(after)
-          .map(
-            (event, index) =>
-              `id: ${String(after + index + 1)}\ndata: ${JSON.stringify(event)}\n\n`
-          )
-          .join("");
-
-        return new Response(
-          new ReadableStream<Uint8Array>({
-            start(controller) {
-              controller.enqueue(encoder.encode(body));
-              controller.close();
-            },
-          }),
-          { headers: { "content-type": "text/event-stream" } }
-        );
+        return new Response(streams.get(runId));
       }
 
-      const threadId = url.searchParams.get("threadId") ?? "";
+      const id = searchParams.get("threadId") ?? "";
 
-      return Response.json({
-        activeRun: null,
-        state: chats.get(threadId) ?? initialSessionState,
-      });
+      return Response.json(chats.get(id) ?? empty(id));
     }
 
-    if (url.pathname.endsWith("/cancel")) {
-      return Response.json({});
-    }
-
-    if (url.pathname.endsWith("/steer")) {
-      return Response.json(false);
-    }
-
-    const body = (await request.json()) as {
-      id?: string;
-      prompt: {
-        metadata?: Record<string, unknown>;
-        text: string;
-      };
-      runId: string;
-      threadId: string;
-    };
-
-    const base = chats.get(body.threadId) ?? initialSessionState;
-
-    const events = buildEvents(
-      body.runId,
-      body.id ?? `msg_${crypto.randomUUID()}`,
-      body.prompt.text,
-      body.prompt.metadata,
-      { image: options.image, reply: options.reply ?? reply }
+    const { command } = Schema.decodeUnknownSync(RunRequest)(
+      await request.json()
     );
 
-    const final = reduceSessionEvents(events, base);
+    const { sessionId: threadId, action } = command;
+    const base = chats.get(threadId) ?? empty(threadId);
 
-    runs.set(body.runId, events);
-    chats.set(body.threadId, final);
+    if (action._tag === "Control") {
+      if (action.control._tag === "Steer") {
+        const { text } = action.control.prompt;
 
-    return Response.json({ runId: body.runId, state: base });
+        // oxlint-disable-next-line promise/avoid-new -- the test settles each steering request.
+        return await new Promise<Response>((resolve) => {
+          steered.push({
+            text,
+            settle: (taken) => {
+              resolve(
+                Response.json(taken ? base : { error: "Too late to steer" })
+              );
+            },
+          });
+        });
+      }
+
+      const stopped: Saved = {
+        ...base,
+        activeRun: null,
+        view: stopView(base.view),
+      };
+
+      chats.set(threadId, stopped);
+
+      return Response.json(stopped);
+    }
+
+    if (fail()) {
+      return new Response(null, { status: 503 });
+    }
+
+    const runId = crypto.randomUUID();
+    const [first] = scriptedRun(base.view, command);
+
+    if (first === undefined) {
+      throw new Error("Missing first frame");
+    }
+
+    const started: Saved = { version: 1, view: first.view, activeRun: runId };
+    chats.set(threadId, started);
+    streams.set(
+      runId,
+      new ReadableStream<Uint8Array>({
+        start(controller) {
+          const reply = (text: string) => {
+            for (const { view } of scriptedRun(base.view, command, text)) {
+              const frame: Saved = {
+                view,
+                version: 1,
+                activeRun: view.state === "working" ? runId : null,
+              };
+
+              chats.set(threadId, frame);
+              controller.enqueue(
+                new TextEncoder().encode(`data: ${JSON.stringify(frame)}\n\n`)
+              );
+            }
+
+            controller.close();
+          };
+
+          runs.push({ threadId, runId, reply, text: action.prompt.text });
+
+          if (answer !== undefined) {
+            reply(answer);
+          }
+        },
+      })
+    );
+
+    return Response.json(started);
   };
 };

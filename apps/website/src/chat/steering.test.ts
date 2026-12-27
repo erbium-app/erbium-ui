@@ -1,9 +1,10 @@
-/* oxlint-disable sonarjs/shorthand-property-grouping -- the request body mirrors OpenCode prompt fields in order. */
-import { Schema } from "effect";
+import type { Schema } from "effect";
 import { HttpRouter } from "effect/http";
 import { describe, expect, it } from "vite-plus/test";
 
 import { websiteApi } from "@/http/website";
+
+import { isSaved, target } from "./tools";
 
 const { handler } = HttpRouter.toWebHandler(websiteApi, {
   disableLogger: true,
@@ -18,20 +19,31 @@ const post = async (path: string, body: typeof Schema.Json.Type) =>
     })
   );
 
-const start = async (threadId: string, content: string) => {
-  const runId = crypto.randomUUID();
-
-  const response = await post("/api/chat", {
-    id: "prompt",
-    prompt: { text: content },
-    runId,
-    threadId,
+const send = async (
+  sessionId: string,
+  id: string,
+  action: typeof Schema.Json.Type,
+  version = 1
+) =>
+  await post("/api/chat", {
     workspaceSlug: "atlas",
+    command: { sessionId, id, action, version },
   });
 
-  expect(response.ok).toBeTruthy();
+const start = async (sessionId: string, text: string) => {
+  const response = await send(sessionId, "prompt", {
+    target,
+    _tag: "Start",
+    prompt: { text },
+  });
 
-  return runId;
+  const saved: unknown = await response.json();
+
+  if (!isSaved(saved) || saved.activeRun === null) {
+    throw new Error("Start failed");
+  }
+
+  return saved.activeRun;
 };
 
 const log = async (runId: string) => {
@@ -44,30 +56,28 @@ const log = async (runId: string) => {
   return await response.text();
 };
 
-const steer = async (threadId: string, id: string, text: string) => {
-  const response = await post("/api/chat/steer", { id, text, threadId });
+const steer = async (sessionId: string, id: string, text: string) => {
+  const response = await send(sessionId, id, {
+    _tag: "Control",
+    turnId: "turn-prompt",
+    control: { _tag: "Steer", prompt: { text } },
+  });
 
-  return Schema.decodeUnknownSync(Schema.Boolean)(await response.json());
+  return isSaved(await response.json());
 };
 
-const Saved = Schema.Struct({
-  state: Schema.Struct({
-    messages: Schema.Array(
-      Schema.Struct({ id: Schema.String, type: Schema.String })
-    ),
-  }),
-});
-
-const saved = async (threadId: string) => {
+const saved = async (id: string) => {
   const response = await handler(
-    new Request(`http://site.test/api/chat?threadId=${threadId}`)
+    new Request(`http://site.test/api/chat?threadId=${id}`)
   );
 
-  const { state } = Schema.decodeUnknownSync(Saved)(await response.json());
+  const value: unknown = await response.json();
 
-  return state.messages
-    .filter(({ type }) => type !== "idle")
-    .map(({ id, type }) => (type === "user" ? id : "assistant"));
+  if (!isSaved(value)) {
+    throw new Error("Invalid history");
+  }
+
+  return value.view.messages.map((message) => message.command.id);
 };
 
 describe("steering a run", () => {
@@ -84,20 +94,26 @@ describe("steering a run", () => {
 
     const events = await log(runId);
 
-    expect(events).toContain('"inboxID":"steered"');
-    // Between the tool step and the step that writes the reply.
-    expect(events.indexOf('"inboxID":"steered"')).toBeGreaterThan(
-      events.indexOf('"type":"session.tool.success"')
+    const applied = events.indexOf('"delivery":"applied"');
+
+    expect(events).toMatch(
+      /"status":"completed"[\s\S]*"delivery":"applied"[\s\S]*"kind":"Text"/u
     );
-    expect(events.indexOf('"inboxID":"steered"')).toBeLessThan(
-      events.indexOf(`"assistantMessageID":"msg_${runId}_step2"`)
-    );
-    await expect(saved(threadId)).resolves.toStrictEqual([
+
+    expect(applied).toBeGreaterThan(events.indexOf('"status":"completed"'));
+    expect(applied).toBeLessThan(events.indexOf('"kind":"Text"'));
+    await expect(saved(threadId)).resolves.toStrictEqual(["prompt", "steered"]);
+  });
+
+  it("rejects unknown versions", async () => {
+    const response = await send(
+      crypto.randomUUID(),
       "prompt",
-      "assistant",
-      "steered",
-      "assistant",
-    ]);
+      { target, _tag: "Start", prompt: { text: "Hello" } },
+      2
+    );
+
+    expect(response.ok).toBeFalsy();
   });
 
   it("gives a prompt back when no step is left, or nothing runs", async () => {
@@ -117,7 +133,7 @@ describe("steering a run", () => {
     const decoder = new TextDecoder();
 
     for await (const chunk of response.body ?? []) {
-      if (decoder.decode(chunk, { stream: true }).includes("session.text")) {
+      if (decoder.decode(chunk, { stream: true }).includes('"kind":"Text"')) {
         late ??= steer(threadId, "late", "Too late");
       }
     }

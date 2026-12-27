@@ -1,14 +1,5 @@
-/* oxlint-disable anti-slop/no-runtime-typeof, eslint/prefer-named-capture-group -- upload results and data URIs are parsed at this attachment boundary. */
-import {
-  composerPrompt,
-  createComposerDraft,
-  fileDataUri,
-  useComposerActions,
-  useComposerAttachments,
-  useComposerAvailability,
-  useComposerTypingFocus,
-} from "@erbium-ui/react/composer";
 import type {
+  SessionComposerOptions,
   ComposerDraft,
   ComposerMessage,
   ComposerPlugin,
@@ -16,7 +7,15 @@ import type {
   ComposerStash,
   ComposerUpload,
 } from "@erbium-ui/react/composer";
+import {
+  useComposerActions,
+  useComposerAttachments,
+  useComposerAvailability,
+  useComposerTypingFocus,
+} from "@erbium-ui/react/composer";
 import type { EditorReference } from "@erbium-ui/react/editor/reference";
+import { sessionControl } from "@erbium-ui/react/session";
+import type { Question, Control, Capabilities } from "@erbium-ui/react/session";
 import { Composer as PromptComposer } from "@erbium/ui/blocks/composer";
 import type { ReferencePreviewResolver } from "@erbium/ui/blocks/reference-preview";
 import { Button } from "@erbium/ui/components/button";
@@ -34,8 +33,14 @@ import {
 } from "react";
 
 import { Prompt } from "@/chat/schema";
+import {
+  uploadImage,
+  uploadedFile,
+  capabilities as defaults,
+} from "@/chat/tools";
 import { ModelSelector } from "@/components/model-selector";
-import { callApi } from "@/http/client";
+
+import type { GeneratedImage } from "./transcript";
 
 const plugins: ComposerPlugin[] = [
   {
@@ -73,20 +78,12 @@ const ComposerValues = Schema.toStandardSchemaV1(
 export const promptScope = "prompt";
 
 const attachments = {
-  accept: "image/*,.txt,.md,.markdown",
+  accept: "image/png,image/jpeg,image/gif,image/webp",
   maxSize: 4_000_000,
-  upload: fileDataUri,
+  upload: uploadImage,
   target: "page" as const,
   largePaste: { minLength: 4000 },
 };
-
-export interface PromptMessage {
-  files?:
-    | readonly { description?: string; name?: string; uri: string }[]
-    | undefined;
-  metadata: { draft: ComposerDraft };
-  text: string;
-}
 
 type Snapshot = ComposerMessage<unknown>;
 
@@ -100,63 +97,11 @@ const promptText = ({ markdown, attachments: sent }: Snapshot) =>
     .filter(Boolean)
     .join("\n\n");
 
-export const toPrompt = (message: Snapshot): PromptMessage => ({
-  ...composerPrompt(
-    { ...message, markdown: promptText(message) },
-    (attachment) =>
-      typeof attachment.result === "string"
-        ? { description: attachment.id, uri: attachment.result }
-        : null
-  ),
-  metadata: { draft: createComposerDraft(message.document) },
-});
-
-export const steerPrompt = async (
-  threadId: string,
-  message: Snapshot,
-  id: string
-) =>
-  message.attachments.some(({ result }) => result !== null)
-    ? false
-    : await callApi((client) =>
-        client.agent.steer({
-          payload: {
-            id,
-            threadId,
-            metadata: toPrompt(message).metadata,
-            text: promptText(message),
-          },
-        })
-      );
-
-const dataUri = /^data:(?<mime>[^;]+);base64,(?<value>.*)$/u;
-
 const readUploads = ({ attachments: sent }: Snapshot): ComposerUpload[] =>
-  sent.flatMap(({ id, label, result }) => {
-    if (typeof result !== "string") {
-      return [];
-    }
+  sent.flatMap(({ id, result }) => {
+    const file = uploadedFile(result);
 
-    const match = dataUri.exec(result);
-
-    if (match === null) {
-      return [];
-    }
-
-    const mimeType = match.groups?.mime ?? "application/octet-stream";
-    const value = match.groups?.value ?? "";
-
-    return [
-      {
-        file: new File(
-          [Uint8Array.from(atob(value), (byte) => byte.codePointAt(0) ?? 0)],
-          label,
-          { type: mimeType }
-        ),
-        id,
-        result,
-      },
-    ];
+    return file ? [{ file, id, result }] : [];
   });
 
 const describePrompt = (message: Snapshot) =>
@@ -168,6 +113,8 @@ const describePrompt = (message: Snapshot) =>
   ].join("\n\n");
 
 interface ComposerProps {
+  images?: readonly GeneratedImage[];
+  capabilities?: Capabilities;
   session: ComposerSession<Snapshot>;
   stash?: ComposerStash;
   placeholder?: string;
@@ -272,7 +219,108 @@ const usePanel = () => {
   return value;
 };
 
-export const ComposerPanel = () => {
+const Request = ({
+  q,
+  options,
+}: {
+  q: Question;
+  options: SessionComposerOptions;
+}) => {
+  const [answer, setAnswer] = useState("");
+
+  const send = async (control: Control) => {
+    const action = sessionControl(options, control);
+
+    if (action) {
+      await options.onAction(action, crypto.randomUUID());
+    }
+  };
+
+  const reply = (text: string) => {
+    send({ _tag: "Reply", questionId: q.id, text }).catch(options.onError);
+  };
+
+  if (q._tag === "Approval") {
+    return (
+      <div>
+        {q.prompt} <code>{q.tool}</code>
+        {[false, true].map((approved) => (
+          <Button
+            type="button"
+            key={String(approved)}
+            onClick={() => {
+              send({ _tag: "Decision", questionId: q.id, approved }).catch(
+                options.onError
+              );
+            }}
+          >
+            {approved ? "Allow once" : "Reject"}
+          </Button>
+        ))}
+      </div>
+    );
+  }
+
+  if (q._tag !== "Input" || q.audience !== "person") {
+    return null;
+  }
+
+  return (
+    <div>
+      {q.prompt}
+      {q.choices.map((text) => (
+        <Button
+          type="button"
+          key={text}
+          onClick={() => {
+            reply(text);
+          }}
+        >
+          {text}
+        </Button>
+      ))}
+      <Textarea
+        aria-label="Answer"
+        value={answer}
+        onChange={(event) => {
+          setAnswer(event.target.value);
+        }}
+      />
+      <Button
+        type="button"
+        disabled={!answer.trim()}
+        onClick={() => {
+          reply(answer);
+        }}
+      >
+        Reply
+      </Button>
+    </div>
+  );
+};
+
+export const ComposerPanel = (options: SessionComposerOptions) => {
+  const { capabilities, view } = options;
+
+  const requests = view.questions.filter((q) => {
+    if (q._tag === "Approval") {
+      return (
+        sessionControl(options, {
+          _tag: "Decision",
+          approved: false,
+          questionId: q.id,
+        }) !== null
+      );
+    }
+
+    return (
+      q._tag === "Input" &&
+      q.audience === "person" &&
+      sessionControl(options, { _tag: "Reply", text: "", questionId: q.id }) !==
+        null
+    );
+  });
+
   const { form, entrance, placeholder, stash } = usePanel();
 
   return (
@@ -290,22 +338,27 @@ export const ComposerPanel = () => {
               <PromptComposer.Beam entrance={entrance} />
               <PromptComposer.Status />
               <PromptComposer.DropOverlay className="rounded-lg">
-                Drop images, text or Markdown files
+                Drop images
               </PromptComposer.DropOverlay>
-              <PromptComposer.Input
-                placeholder={placeholder}
-                suggestionsLabel="Commands and attachments"
-                aria-invalid={!field.state.meta.isValid}
-                onBlur={field.handleBlur}
-              />
-              <PromptComposer.Toolbar>
-                <PromptComposer.Tools
-                  labels={{ files: "Images, text and Markdown" }}
+              <PromptComposer.Requests
+                requests={requests}
+                renderRequest={(q) => (
+                  <Request key={q.id} q={q} options={options} />
+                )}
+              >
+                <PromptComposer.Input
+                  placeholder={placeholder}
+                  suggestionsLabel="Commands and attachments"
+                  aria-invalid={!field.state.meta.isValid}
+                  onBlur={field.handleBlur}
                 />
-                <ModelSelector className="-ms-2" />
-                <PromptComposer.Stop />
-                <PromptComposer.Submit />
-              </PromptComposer.Toolbar>
+                <PromptComposer.Toolbar>
+                  <PromptComposer.Tools labels={{ files: "Images" }} />
+                  <ModelSelector models={capabilities.models} />
+                  <PromptComposer.Stop />
+                  <PromptComposer.Submit />
+                </PromptComposer.Toolbar>
+              </PromptComposer.Requests>
             </PromptComposer.Frame>
             <PromptComposer.FileErrors />
             <PromptComposer.PastedText />
@@ -319,6 +372,8 @@ export const ComposerPanel = () => {
 };
 
 export const Composer = ({
+  images,
+  capabilities = defaults,
   className,
   session,
   stash,
@@ -354,7 +409,7 @@ export const Composer = ({
       scopeKey={promptScope}
       label="Prompt"
       className={className}
-      attachments={attachments}
+      attachments={capabilities.images ? attachments : undefined}
       allowAttachmentsOnly
       plugins={plugins}
       context={context}
@@ -375,8 +430,23 @@ export const Composer = ({
       }}
       delivery={{
         submit: async ({ intent, operationId, snapshot }) =>
-          (await validate(promptText(snapshot)))
-            ? await session.submit(snapshot, { intent, operationId })
+          (await validate(describePrompt(snapshot)))
+            ? await session.submit(
+                {
+                  ...snapshot,
+                  attachments: snapshot.attachments.map((a) =>
+                    a.result === null
+                      ? {
+                          ...a,
+                          result:
+                            images?.find((image) => image.id === a.id)?.file ??
+                            null,
+                        }
+                      : a
+                  ),
+                },
+                { intent, operationId }
+              )
             : { operationId, kind: "rejected", reason: "" },
       }}
     >

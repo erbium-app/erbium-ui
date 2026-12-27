@@ -1,3 +1,4 @@
+import type { SessionView } from "@erbium-ui/react/session";
 import { CardTitle } from "@erbium/ui/components/card";
 import {
   MessageScroller,
@@ -5,9 +6,10 @@ import {
   MessageScrollerViewport,
 } from "@erbium/ui/components/message-scroller";
 import { Spinner } from "@erbium/ui/components/spinner";
+import { useParams, useRouter } from "@tanstack/react-router";
 import { Suspense, use } from "react";
 
-import type { AgentMessage } from "@/chat/tools";
+import { isSaved, resolveFile } from "@/chat/tools";
 import { TranscriptTurns } from "@/components/transcript";
 import { callApi } from "@/http/client";
 
@@ -19,16 +21,8 @@ interface PreviewedChat {
 }
 
 type Thread =
-  | { messages: readonly AgentMessage[]; error?: never }
-  | { messages?: never; error: string };
-
-const isSavedThread = (
-  value: unknown
-): value is { messages: readonly AgentMessage[] } =>
-  typeof value === "object" &&
-  value !== null &&
-  "messages" in value &&
-  Array.isArray(value.messages);
+  | { view: SessionView; error?: never }
+  | { view?: never; error: string };
 
 /*
  * Each version of a chat's saved transcript, fetched once, so hovering a chat again shows it at
@@ -50,8 +44,8 @@ const loadThread = (chat: PreviewedChat): Promise<Thread> => {
     api.agent.load({ query: { threadId: chat.id } })
   )
     .then((saved): Thread =>
-      isSavedThread(saved)
-        ? { messages: saved.messages }
+      isSaved(saved)
+        ? { view: saved.view }
         : { error: "This chat couldn't be read." }
     )
     .catch((): Thread => {
@@ -67,16 +61,26 @@ const loadThread = (chat: PreviewedChat): Promise<Thread> => {
 };
 
 const Turns = ({ thread }: { thread: Promise<Thread> }) => {
-  const { messages, error } = use(thread);
+  const router = useRouter();
+  const { workspaceSlug } = useParams({ strict: false });
+  const { view, error } = use(thread);
 
-  if (messages === undefined) {
+  if (view === undefined) {
     return <p className="text-metadata text-muted-foreground">{error}</p>;
   }
 
   return (
     <TranscriptTurns
-      messages={messages}
-      status={{ type: "idle" }}
+      view={view}
+      resolveFile={resolveFile}
+      openSession={(id) => {
+        if (workspaceSlug !== undefined) {
+          void router.navigate({
+            to: "/w/$workspaceSlug/chats/$chatId",
+            params: { workspaceSlug, chatId: id },
+          });
+        }
+      }}
       targets={false}
       actions={false}
     />

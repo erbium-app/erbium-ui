@@ -1,10 +1,8 @@
 // @vitest-environment jsdom
 import { useComposerSession } from "@erbium-ui/react/composer";
 import type { ComposerMessage } from "@erbium-ui/react/composer";
-import type {
-  SessionMessageInfo,
-  SessionStatus,
-} from "@erbium-ui/react/streaming-response";
+import type { SessionView } from "@erbium-ui/react/session";
+import { initialView } from "@erbium/showcase/scripted-session";
 import {
   MessageScroller,
   MessageScrollerContent,
@@ -14,59 +12,42 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import type { ComponentProps } from "react";
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 
+import { scriptedRun } from "@/chat/agent";
+import { target, resolveFile } from "@/chat/tools";
+
 import { Composer } from "./composer";
 import { Transcript, TranscriptTurns } from "./transcript";
 
-type Messages = ComponentProps<typeof TranscriptTurns>["messages"];
+type SessionStatus = "working" | "finished";
 
-const busy: SessionStatus = { type: "busy" };
-const idle: SessionStatus = { type: "idle" };
+const busy = "working";
+const idle = "finished";
+const host = { resolveFile, openSession: vi.fn<(id: string) => void>() };
 
-const user = (id: string, text: string): SessionMessageInfo => ({
-  id,
-  text,
-  time: { created: 1 },
-  type: "user",
-});
-
-const assistant = (
-  id: string,
-  content: Extract<SessionMessageInfo, { type: "assistant" }>["content"]
-): SessionMessageInfo => ({
-  agent: "workspace",
-  model: { id: "workspace", providerID: "erbium" },
-  time: { created: 2 },
-  type: "assistant",
-  content,
-  id,
-});
-
-// A scripted OpenCode assistant message with one list_files tool call, running or completed.
-const reply = (state: "running" | "completed"): Messages => [
-  user("prompt", "List"),
-  assistant("msg_1", [
+const script = (base: SessionView, id: string, text: string, answer: string) =>
+  scriptedRun(
+    base,
     {
-      id: "call_1",
-      name: "list_files",
-      state:
-        state === "completed"
-          ? {
-              content: [{ text: '{"paths":[]}', type: "text" }],
-              input: {},
-              status: "completed",
-            }
-          : { input: {}, metadata: {}, status: "running" },
-      time: { created: 2, ran: 2 },
-      type: "tool",
+      id,
+      version: 1,
+      sessionId: "thread",
+      action: base.turn
+        ? { _tag: "Message", prompt: { text } }
+        : { target, _tag: "Start", prompt: { text } },
     },
-  ]),
-];
+    answer
+  );
+
+const reply = (state: "running" | "completed") =>
+  script(initialView, "prompt", "List", "Done").find(({ view }) =>
+    view.items.some((row) => row.kind === "Tool" && row.status === state)
+  )?.view ?? initialView;
 
 const turns = (state: "running" | "completed") => (
   <MessageScroller>
     <MessageScrollerViewport>
       <MessageScrollerContent>
-        <TranscriptTurns messages={reply(state)} status={busy} />
+        <TranscriptTurns {...host} view={reply(state)} />
       </MessageScrollerContent>
     </MessageScrollerViewport>
   </MessageScroller>
@@ -74,17 +55,13 @@ const turns = (state: "running" | "completed") => (
 
 const Chat = ({ status }: { status: SessionStatus }) => {
   const session = useComposerSession<ComposerMessage<unknown>>({
-    chat: { status },
+    chat: { state: status },
     send: () => {},
   });
 
   return (
     <Composer session={session}>
-      <Transcript
-        threadId="thread"
-        messages={reply("completed")}
-        status={status}
-      />
+      <Transcript {...host} view={{ ...reply("completed"), state: status }} />
     </Composer>
   );
 };
@@ -138,21 +115,51 @@ describe(TranscriptTurns, () => {
       );
 
     expect(motions()).toStrictEqual(["radar"]);
-    expect(screen.queryByText("Thinking…")).toBeNull();
+    expect(screen.queryByText("Working")).toBeNull();
 
     rerender(turns("completed"));
 
     expect(motions()).toStrictEqual(["wave"]);
-    expect(screen.getByText("Thinking…")).toBeDefined();
+    expect(screen.getByText("Working")).toBeDefined();
   });
 });
 
-const conversation = (): Messages => [
-  user("first", "First question"),
-  assistant("first-reply", [{ text: "First answer.", type: "text" }]),
-  user("second", "Second question"),
-  assistant("second-reply", [{ text: "Second answer.", type: "text" }]),
-];
+const conversation = (state: SessionStatus): SessionView => {
+  const first =
+    script(initialView, "first", "First question", "First answer.").at(-1)
+      ?.view ?? initialView;
+
+  const second =
+    script(first, "second", "Second question", "Second answer.").at(-1)?.view ??
+    initialView;
+
+  if (state === "finished") {
+    return second;
+  }
+
+  const { end: _end, ...live } = second;
+
+  return {
+    ...live,
+    state,
+    items: second.items.map((row) =>
+      row.attemptId === second.turn?.attemptId && row.kind === "Text"
+        ? {
+            attemptId: row.attemptId,
+            itemId: row.itemId,
+            status: "streaming",
+            kind: "Text",
+            preview: {
+              _tag: "Preview",
+              itemId: row.itemId,
+              revision: 1,
+              text: "Second answer.",
+            },
+          }
+        : row
+    ),
+  };
+};
 
 const actionsFor = (
   status: SessionStatus,
@@ -161,14 +168,17 @@ const actionsFor = (
   <MessageScroller>
     <MessageScrollerViewport>
       <MessageScrollerContent>
-        <TranscriptTurns messages={conversation()} status={status} {...props} />
+        <TranscriptTurns {...host} view={conversation(status)} {...props} />
       </MessageScrollerContent>
     </MessageScrollerViewport>
   </MessageScroller>
 );
 
-const rows = () =>
-  screen.getAllByRole("toolbar", { hidden: true, name: "Reply actions" });
+const rows = () => [
+  ...document.querySelectorAll<HTMLElement>(
+    '[role="toolbar"][aria-label="Reply actions"]'
+  ),
+];
 
 describe("message actions in the transcript", () => {
   afterEach(() => {
@@ -214,12 +224,12 @@ describe("message actions in the transcript", () => {
     const { rerender } = render(actionsFor(busy));
 
     expect(screen.getByText("Second answer.")).toBeDefined();
-    expect(screen.queryByText("Thinking…")).toBeNull();
+    expect(screen.queryByText("Working")).toBeNull();
     expect(rows().at(-1)?.dataset.busy).toBe("true");
 
     rerender(actionsFor(idle));
 
-    expect(screen.queryByText("Thinking…")).toBeNull();
+    expect(screen.queryByText("Working")).toBeNull();
     expect(rows().at(-1)?.dataset.busy).toBeUndefined();
   });
 
@@ -229,5 +239,143 @@ describe("message actions in the transcript", () => {
     render(actionsFor(idle, { actions: false }));
 
     expect(screen.queryByRole("button", { name: "Copy" })).toBeNull();
+  });
+});
+
+describe("session history", () => {
+  afterEach(() => {
+    cleanup();
+    vi.unstubAllGlobals();
+  });
+
+  it("deduplicates accepted commands and separates an agent from its author", () => {
+    stubResizeObserver();
+    const view = conversation(idle);
+    const [first] = view.messages;
+
+    if (first === undefined) {
+      throw new Error("Missing prompt");
+    }
+
+    const agent: typeof first = {
+      ...first,
+      actor: {
+        _tag: "Agent",
+        userId: "author",
+        sessionId: "origin",
+        turnId: "original",
+        chain: [],
+      },
+    };
+
+    render(
+      actionsFor(idle, {
+        view: { ...view, messages: [agent, agent] },
+        identities: new Map([["author", "Ada"]]),
+      })
+    );
+
+    expect(screen.getAllByText("First question")).toHaveLength(1);
+    expect(
+      screen.getByText(/Agent from origin .*original.*Author: Ada/u)
+    ).toBeDefined();
+  });
+
+  it("routes a child question to its session and lists the losses in a handoff", () => {
+    stubResizeObserver();
+    const view = conversation(idle);
+    const openSession = vi.fn<(id: string) => void>();
+    const child = { childId: "child", delegationId: "task" };
+    render(
+      actionsFor(idle, {
+        openSession,
+        view: {
+          ...view,
+          children: [
+            {
+              ...child,
+              target,
+              _tag: "Delegated",
+              parentTurnId: "turn-first",
+              notice: {
+                ...child,
+                _tag: "ChildQuestion",
+                turnId: "child-turn",
+                question: {
+                  _tag: "Input",
+                  audience: "parent",
+                  choices: [],
+                  id: "q",
+                  prompt: "Which?",
+                },
+              },
+            },
+          ],
+          handoffs: [
+            {
+              _tag: "Handoff",
+              source: { sessionId: "source", turnId: "old" },
+              method: "rebuild",
+              omissions: ["images", "tools"],
+            },
+          ],
+        },
+      })
+    );
+
+    expect(screen.getByText(/Parent agent input/u)).toBeDefined();
+
+    fireEvent.click(screen.getByRole("button", { name: "child child-turn" }));
+
+    expect(openSession).toHaveBeenCalledWith("child");
+    expect(screen.getByText(/Rebuilt history.*images, tools/u)).toBeDefined();
+  });
+
+  it("leaves unknown payloads private and resolves a missing file only on demand", async () => {
+    stubResizeObserver();
+    const view = conversation(idle);
+    const resolve = vi.fn<typeof resolveFile>(resolveFile);
+    const attemptId = "attempt-first";
+    render(
+      actionsFor(idle, {
+        resolveFile: resolve,
+        view: {
+          ...view,
+          items: [
+            {
+              attemptId,
+              itemId: "x",
+              kind: "Diagram",
+              status: "unknown",
+              preview: {
+                _tag: "Preview",
+                text: "private",
+                itemId: "x",
+                revision: 1,
+              },
+            },
+            {
+              attemptId,
+              itemId: "file",
+              kind: "Artifact",
+              status: "completed",
+              item: {
+                _tag: "Artifact",
+                id: "file",
+                file: { fileId: "missing", bytes: 1, mediaType: "image/png" },
+              },
+            },
+          ],
+        },
+      })
+    );
+
+    expect(screen.queryByText("private")).toBeNull();
+    expect(screen.getByText("Unknown item")).toBeDefined();
+    expect(resolve).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByRole("button", { name: "Load image/png" }));
+
+    await expect(screen.findByText("File unavailable")).resolves.toBeDefined();
   });
 });

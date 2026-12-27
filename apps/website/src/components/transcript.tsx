@@ -1,77 +1,45 @@
-/* oxlint-disable eslint/no-nested-ternary, anti-slop/no-unknown-parameters, anti-slop/no-runtime-typeof, anti-slop/no-unsafe-dictionary-type, sonarjs/expression-complexity -- a transcript maps OpenCode message variants and parsed tool payloads to rows. */
 import {
+  createComposerDraft,
   useComposerActions,
   useComposerAttachments,
-  readComposerDraft,
 } from "@erbium-ui/react/composer";
-import {
-  editorReferenceKey,
-  projectEditorReferences,
-  readEditorAttachments,
-  restoreEditorReferences,
-} from "@erbium-ui/react/editor/reference";
 import type { EditorReference } from "@erbium-ui/react/editor/reference";
-import {
-  readTextPreview,
-  TEXT_PREVIEW_BYTES,
-} from "@erbium-ui/react/reference-preview";
 import { useDomSelectionSource } from "@erbium-ui/react/selection-popover";
-import {
-  isResponseBusy,
-  sessionErrorText,
-} from "@erbium-ui/react/streaming-response";
 import type {
-  PromptFileAttachment,
-  SessionMessageAssistant,
-  SessionMessageAssistantReasoning,
-  SessionMessageAssistantTool,
-  SessionMessageToolStateStatus,
-  SessionStatus,
-} from "@erbium-ui/react/streaming-response";
-import { CodeBlock } from "@erbium/ui/blocks/code-block";
+  FileRef,
+  SessionView,
+  SessionItem,
+  Accepted,
+  Prompt,
+} from "@erbium-ui/react/session";
+import { isResponseBusy } from "@erbium-ui/react/streaming-response";
 import { CopyButton, CopyMenuItem } from "@erbium/ui/blocks/copy-button";
 import {
   LightboxTrigger,
   useLightboxTriggerContext,
 } from "@erbium/ui/blocks/lightbox";
 import { Matrix } from "@erbium/ui/blocks/matrix";
-import type { MatrixMotionName } from "@erbium/ui/blocks/matrix";
-import {
-  ReferenceAttachment,
-  ReferenceMention,
-  ReferencePreview,
-} from "@erbium/ui/blocks/reference-preview";
 import type { ReferencePreviewResolver } from "@erbium/ui/blocks/reference-preview";
 import {
   StreamingResponse,
-  StreamingResponseError,
+  StreamingResponseContent,
+  StreamingResponsePending,
 } from "@erbium/ui/blocks/streaming-response";
-import {
-  Trace,
-  TraceCollapsible,
-  TraceCollapsibleContent,
-  TraceCollapsibleTrigger,
-  TraceDescription,
-  TraceIcon,
-  TraceLine,
-  TraceTitle,
-} from "@erbium/ui/blocks/trace";
-import { AttachmentGroup } from "@erbium/ui/components/attachment";
+import { TraceItem } from "@erbium/ui/blocks/trace";
 import { Bubble, BubbleContent } from "@erbium/ui/components/bubble";
+import { Button } from "@erbium/ui/components/button";
 import {
   ContextMenu,
   ContextMenuContent,
   ContextMenuTrigger,
 } from "@erbium/ui/components/context-menu";
 import { Icon } from "@erbium/ui/components/icon";
-import { Marker, MarkerContent } from "@erbium/ui/components/marker";
 import { MenuItem, MenuList } from "@erbium/ui/components/menu";
 import {
   Message,
   MessageAction,
   MessageActions,
   MessageContent,
-  MessageGroup,
 } from "@erbium/ui/components/message";
 import {
   MessageScroller,
@@ -91,494 +59,81 @@ import {
 import type { TableOfContentsEntry } from "@erbium/ui/components/table-of-contents";
 import { toast } from "@erbium/ui/components/toast";
 import { ToolbarButton } from "@erbium/ui/components/toolbar";
-import { Option, Schema } from "effect";
-import { Fragment, useRef, useState, useSyncExternalStore } from "react";
-import type { ReactElement, ReactNode, RefObject } from "react";
-
 import {
-  GeneratedImage as GeneratedImageSchema,
-  ReadFileInput,
-} from "@/chat/tools";
-import type { AgentMessage } from "@/chat/tools";
-import { promptScope } from "@/components/composer";
+  Fragment,
+  useRef,
+  useState,
+  useEffect,
+  useSyncExternalStore,
+} from "react";
+import type { ReactElement, RefObject } from "react";
+
 import {
   PromptOutline,
-  promptTarget,
   promptTitle,
+  promptTarget,
 } from "@/components/prompt-outline";
 
-type AssistantPart = SessionMessageAssistant["content"][number];
-
-type ThinkingPart = SessionMessageAssistantReasoning;
-
-type ToolPart = SessionMessageAssistantTool;
-
-type MediaFile = PromptFileAttachment;
-
-/** An image the agent generated, as its tool returns it. */
-export type GeneratedImage = typeof GeneratedImageSchema.Type;
-
-const idleStatus: SessionStatus = { type: "idle" };
-
-// Where an image or file can be shown from: inline bytes as a data URL, or its URL.
-const sourceUrl = (file: MediaFile) =>
-  file.source.type === "uri"
-    ? file.source.uri
-    : file.data === ""
-      ? undefined
-      : `data:${file.mime};base64,${file.data}`;
-
-// Base64 for one byte more than a preview holds, which tells it is cut, in groups of four.
-const previewLength = Math.ceil((TEXT_PREVIEW_BYTES + 1) / 3) * 4;
-
-const decodeText = (file: MediaFile) => {
-  if (file.source.type !== "inline") {
-    return null;
-  }
-
-  try {
-    const bytes = Uint8Array.from(
-      atob(file.data.slice(0, previewLength)),
-      (character) => character.codePointAt(0) ?? 0
-    );
-
-    return readTextPreview(file.mime, bytes);
-  } catch {
-    // Bytes that are not Base64 have no quick look.
-    return null;
-  }
-};
-
-const fileKeys = (file: MediaFile) => [
-  ...(file.description === undefined ? [] : [file.description]),
-  ...(file.name === undefined ? [] : [file.name]),
-];
-
-const promptMedia = (message: AgentMessage) =>
-  message.type === "user"
-    ? new Map(
-        (message.files ?? []).flatMap((file) =>
-          fileKeys(file).map((key) => [key, file] as const)
-        )
-      )
-    : new Map<string, MediaFile>();
-
-const promptResolver = (
-  message: AgentMessage,
-  chat: ReferencePreviewResolver
-): ReferencePreviewResolver => {
-  const media = promptMedia(message);
-
-  return (reference) => {
-    const file =
-      reference.scope === promptScope
-        ? (media.get(reference.id) ?? media.get(reference.label))
-        : undefined;
-
-    if (!file) {
-      return reference.scope === promptScope
-        ? { status: "unavailable" }
-        : chat(reference);
-    }
-
-    const url = sourceUrl(file);
-    const src = file.mime.startsWith("image/") ? url : undefined;
-
-    return src === undefined
-      ? {
-          file: url === undefined ? undefined : { src: url, type: file.mime },
-          source: file.mime,
-          status: "ready",
-          text: decodeText(file) ?? undefined,
-        }
-      : {
-          image: { alt: reference.label, src },
-          source: "Sent with this prompt",
-          status: "ready",
-          thumbnail: src,
-        };
-  };
-};
-
-/** The drafts of a chat's prompts, oldest first, for the composer to recall. */
-export const sentDrafts = (messages: readonly AgentMessage[]) =>
-  messages.flatMap((message) => {
-    const stored: unknown = message.metadata?.draft;
-
-    return message.type === "user" ? (readComposerDraft(stored) ?? []) : [];
-  });
-
-const draftOf = (stored: unknown) => {
-  const draft = readComposerDraft(stored);
-
-  if (!draft) {
-    return null;
-  }
-
-  try {
-    const document = restoreEditorReferences(draft.document, () => true);
-    const { parts, references } = projectEditorReferences(document);
-    const entries = new Map(references.map((entry) => [entry.key, entry]));
-
-    return {
-      attachments: readEditorAttachments(document),
-      // Parts never reorder, so a place in the text is a stable key.
-      pieces: parts.map((part, position) => ({
-        key: `${part.type}-${String(position)}`,
-        reference:
-          part.type === "reference" ? entries.get(part.key) : undefined,
-        text: part.type === "text" ? part.text : "",
-      })),
-    };
-  } catch {
-    // A draft that cannot be projected shows as its text.
-    return null;
-  }
-};
-
-const textOf = (message: AgentMessage) => {
-  if (
-    message.type === "user" ||
-    message.type === "system" ||
-    message.type === "synthetic"
-  ) {
-    return message.text;
-  }
-
-  if (message.type === "assistant") {
-    return message.content
-      .flatMap((part) => (part.type === "text" ? [part.text] : []))
-      .join("");
-  }
-
-  return "";
-};
-
-const PromptTurn = ({
-  message,
-  resolve,
-  actions,
-}: {
-  message: AgentMessage;
-  resolve: ReferencePreviewResolver;
-  actions: boolean;
-}) => {
-  const text = textOf(message);
-
-  const sent =
-    message.type === "user" ? draftOf(message.metadata?.draft) : null;
-
-  const turn = (
-    <Message align="end">
-      <MessageContent>
-        {sent && sent.attachments.length > 0 ? (
-          <AttachmentGroup aria-label="Prompt attachments">
-            {sent.attachments.map((reference) => (
-              <ReferenceAttachment
-                key={editorReferenceKey(reference)}
-                reference={reference}
-                size="sm"
-              />
-            ))}
-          </AttachmentGroup>
-        ) : null}
-        <Bubble variant="muted">
-          <BubbleContent className="whitespace-pre-wrap">
-            {sent
-              ? sent.pieces.map(({ key, reference, text: piece }) =>
-                  reference ? (
-                    <ReferenceMention key={key} reference={reference} />
-                  ) : (
-                    <Fragment key={key}>{piece}</Fragment>
-                  )
-                )
-              : text}
-          </BubbleContent>
-        </Bubble>
-        {actions ? (
-          <MessageActions aria-label="Prompt actions">
-            <MessageAction label="Copy" render={<CopyButton value={text} />} />
-          </MessageActions>
-        ) : null}
-      </MessageContent>
-    </Message>
-  );
-
-  return sent ? (
-    <ReferencePreview resolve={promptResolver(message, resolve)}>
-      {turn}
-    </ReferencePreview>
-  ) : (
-    turn
-  );
-};
-
-/** What a reply says, without its steps: the text parts, one paragraph apart. */
-const replyTextOf = (parts: readonly AssistantPart[]) =>
-  parts
-    .flatMap((part) =>
-      part.type === "text" && part.text.trim() !== "" ? [part.text] : []
-    )
-    .join("\n\n");
-
-const ReplyActions = ({
-  text,
-  status,
-  onRetry,
-}: {
-  text: string;
-  status: SessionStatus;
-  onRetry?: (() => void) | undefined;
-}) => (
-  <MessageActions aria-label="Reply actions" status={status}>
-    <MessageAction
-      label="Copy"
-      disabled={text === ""}
-      render={<CopyButton value={text} />}
-    />
-    {onRetry === undefined ? null : (
-      <MessageAction label="Retry" onClick={onRetry}>
-        <Icon name="refresh-ccw" />
-      </MessageAction>
-    )}
-  </MessageActions>
-);
-
-const ThinkingStep = ({
-  part,
-  running,
-}: {
-  part: ThinkingPart;
-  running: boolean;
-}) => {
-  const [open, setOpen] = useState<boolean>();
-
-  return (
-    <TraceCollapsible open={open ?? running} onOpenChange={setOpen}>
-      <TraceCollapsibleTrigger>
-        <TraceLine status={running ? "streaming" : "completed"}>
-          {running ? (
-            <TraceIcon>
-              <Matrix motion="spiral" />
-            </TraceIcon>
-          ) : null}
-          <TraceTitle>{running ? "Thinking" : "Thought"}</TraceTitle>
-        </TraceLine>
-      </TraceCollapsibleTrigger>
-      <TraceCollapsibleContent className="whitespace-pre-wrap">
-        {part.text}
-      </TraceCollapsibleContent>
-    </TraceCollapsible>
-  );
-};
-
-interface ToolView {
-  motion: MatrixMotionName;
-  title: string;
-  description?: string;
-  output?: ReactNode;
+export interface GeneratedImage {
+  file: FileRef;
+  id: string;
+  alt: string;
+  src: string;
+  width: number;
+  height: number;
 }
 
-const isReadFileInput = Schema.is(ReadFileInput);
+interface TranscriptProps {
+  view: SessionView;
+  resolveFile: (file: FileRef) => Promise<string>;
+  openSession: (id: string) => void;
+  images?: readonly GeneratedImage[];
+  actions?: boolean;
+  targets?: boolean;
+  onRetry?: () => void;
+  identities?: ReadonlyMap<string, string>;
+}
 
-const ListFilesOutput = Schema.Struct({ paths: Schema.Array(Schema.String) });
-const ReadFileOutput = Schema.Struct({ content: Schema.String });
-
-const decodeJson = (text: string) => {
-  try {
-    // SAFETY: parsed JSON is validated by the schema call that follows.
-    // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- parsed JSON boundary.
-    return JSON.parse(text) as unknown;
-  } catch {
-    return null;
+const promptOf = ({ command: { action } }: Accepted): Prompt | undefined => {
+  if (action._tag === "Message" || action._tag === "Start") {
+    return action.prompt;
   }
+
+  if (action._tag === "Control" && action.control._tag === "Steer") {
+    return action.control.prompt;
+  }
+
+  return undefined;
 };
 
-const completedText = (tool: ToolPart) =>
-  tool.state.status === "completed"
-    ? tool.state.content
-        .flatMap((item) => (item.type === "text" ? [item.text] : []))
-        .join("")
-    : "";
+export const sentDrafts = (view: SessionView) =>
+  view.messages.flatMap((message) => {
+    const prompt = promptOf(message);
 
-const generatedImages = (tool: ToolPart) => {
-  if (tool.name !== "generate_image" || tool.state.status !== "completed") {
-    return [];
-  }
+    if (
+      !prompt ||
+      prompt.text === "" ||
+      message.actor._tag !== "Person" ||
+      message.delivery === "unconfirmed"
+    ) {
+      return [];
+    }
 
-  return (
-    Option.getOrNull(
-      Schema.decodeUnknownOption(Schema.Array(GeneratedImageSchema))(
-        tool.state.metadata?.images
-      )
-    ) ?? []
-  );
-};
+    return [
+      createComposerDraft({
+        type: "doc",
+        content: [
+          { type: "paragraph", content: [{ type: "text", text: prompt.text }] },
+        ],
+      }),
+    ];
+  });
 
-const describeGeneration = (
-  tool: ToolPart,
-  running: boolean,
-  failed: boolean
-): ToolView => {
-  const images = generatedImages(tool);
-  let title = "Generated images";
-
-  if (running) {
-    title = "Generating images";
-  } else if (failed) {
-    title = "Couldn't generate images";
-  }
-
-  return {
-    description:
-      images.length === 0 ? undefined : `${String(images.length)} images`,
-    motion: "bloom",
-    title,
-  };
-};
-
-const describeTool = (
-  tool: ToolPart,
-  running: boolean,
-  failed: boolean
-): ToolView => {
-  const done = tool.state.status === "completed";
-
-  if (tool.name === "list_files") {
-    const output = done
-      ? Option.getOrNull(
-          Schema.decodeUnknownOption(ListFilesOutput)(
-            decodeJson(completedText(tool))
-          )
-        )
-      : null;
-
-    const paths = output?.paths;
-
-    return {
-      description:
-        paths === undefined ? undefined : `${String(paths.length)} files`,
-      motion: "radar",
-      output:
-        paths === undefined ? undefined : (
-          <CodeBlock code={paths.join("\n")} language="text" />
-        ),
-      title: running ? "Listing files" : "Listed files",
-    };
-  }
-
-  if (tool.name === "generate_image") {
-    return describeGeneration(tool, running, failed);
-  }
-
-  const input = typeof tool.state.input === "string" ? {} : tool.state.input;
-  const path = isReadFileInput(input) ? input.path : "a file";
-
-  const output = done
-    ? Option.getOrNull(
-        Schema.decodeUnknownOption(ReadFileOutput)(
-          decodeJson(completedText(tool))
-        )
-      )
-    : null;
-
-  const content = output?.content;
-  let title = `Read ${path}`;
-
-  if (running) {
-    title = `Reading ${path}`;
-  } else if (failed) {
-    title = `Couldn't read ${path}`;
-  }
-
-  return {
-    motion: "scan",
-    output:
-      content === undefined ? undefined : (
-        <CodeBlock code={content} language="ts" />
-      ),
-    title,
-  };
-};
-
-const toolDetail = (
-  tool: ToolPart,
-  view: ToolView,
-  failed: boolean
-): ReactNode => {
-  if (failed && tool.state.status === "error") {
-    return tool.state.error.message;
-  }
-
-  if (tool.state.status === "streaming") {
-    return <CodeBlock code={tool.state.input} language="text" wrap />;
-  }
-
-  if (tool.state.status === "running") {
-    return (
-      <CodeBlock
-        code={JSON.stringify(tool.state.metadata)}
-        language="json"
-        wrap
-      />
-    );
-  }
-
-  return view.output;
-};
-
-const ToolStep = ({ tool, live }: { tool: ToolPart; live: boolean }) => {
-  const failed = tool.state.status === "error";
-
-  const running =
-    live &&
-    !failed &&
-    (tool.state.status === "streaming" || tool.state.status === "running");
-
-  const view = describeTool(tool, running, failed);
-
-  // A stopped run leaves its unfinished calls in their last state, so they settle with it.
-  const status: SessionMessageToolStateStatus =
-    live || failed ? tool.state.status : "completed";
-
-  const detail = toolDetail(tool, view, failed);
-
-  const line = (
-    <TraceLine status={status}>
-      {running ? (
-        <TraceIcon>
-          <Matrix motion={view.motion} />
-        </TraceIcon>
-      ) : null}
-      <TraceTitle>{view.title}</TraceTitle>
-      {view.description === undefined ? null : (
-        <TraceDescription>{view.description}</TraceDescription>
-      )}
-    </TraceLine>
-  );
-
-  return (
-    <TraceCollapsible disabled={detail === undefined}>
-      <TraceCollapsibleTrigger>{line}</TraceCollapsibleTrigger>
-      <TraceCollapsibleContent>{detail}</TraceCollapsibleContent>
-    </TraceCollapsible>
-  );
-};
-
-/** The images of a finished generation, or none for any other part. */
-const imagesOf = (part: AssistantPart): readonly GeneratedImage[] =>
-  part.type === "tool" ? generatedImages(part) : [];
-
-/** Every image the agent generated in these parts, in the order it made them. */
-export const generatedImagesOf = (parts: readonly AssistantPart[]) =>
-  parts.flatMap(imagesOf);
-
-/** The scope of the agent's images, as the composer references them. */
 const imageScope = "generated-image";
 
 /** A generated image as a reference the composer can mention or attach. */
-export const imageReference = (image: GeneratedImage): EditorReference => ({
-  id: image.id,
+export const artifactReference = (image: GeneratedImage): EditorReference => ({
+  id: image.file.fileId,
   kind: "image",
   label: image.alt,
   scope: imageScope,
@@ -664,7 +219,7 @@ const ImageActions = ({ image }: { image: GeneratedImage }) => {
       <MenuList>
         <MenuItem
           onClick={() => {
-            attach(imageReference(image));
+            attach(artifactReference(image));
           }}
         >
           <Icon name="image-01" />
@@ -735,271 +290,464 @@ const GeneratedImages = ({
     </div>
   );
 
-interface Step {
-  key: string;
-  part: ThinkingPart | ToolPart;
-}
-
-type Segment =
-  | { key: string; kind: "steps"; steps: Step[] }
-  | { key: string; kind: "text"; content: string };
-
-/** Consecutive reasoning and tool calls share one trace; text between them breaks it. */
-const segmentsOf = (parts: readonly AssistantPart[]) => {
-  const segments: Segment[] = [];
-
-  for (const [position, part] of parts.entries()) {
-    const last = segments.at(-1);
-
-    if (part.type === "text") {
-      if (part.text.trim() !== "") {
-        segments.push({
-          content: part.text,
-          key: `text-${String(position)}`,
-          kind: "text",
-        });
-      }
-    } else if (part.type === "reasoning" || part.type === "tool") {
-      const step = {
-        key: part.type === "tool" ? part.id : `thinking-${String(position)}`,
-        part,
-      };
-
-      if (last?.kind === "steps") {
-        last.steps.push(step);
-      } else {
-        segments.push({
-          key: `steps-${String(position)}`,
-          kind: "steps",
-          steps: [step],
-        });
-      }
-    }
-  }
-
-  return segments;
-};
-
-const isStepOver = ({ part }: Step) =>
-  part.type === "reasoning"
-    ? part.time?.completed !== undefined
-    : part.state.status === "completed" || part.state.status === "error";
-
-const noticeText = (notice: Exclude<AgentMessage, { type: "assistant" }>) => {
-  if (notice.type === "compaction") {
-    if (notice.status === "failed") {
-      return "Compaction failed";
-    }
-
-    return notice.status === "running"
-      ? "Compacting the conversation"
-      : "Conversation compacted";
-  }
-
-  if (notice.type === "agent-switched") {
-    return `Switched to agent ${notice.agent}`;
-  }
-
-  if (notice.type === "model-switched") {
-    return `Switched model to ${notice.model.id}`;
-  }
-
-  if (notice.type === "system" || notice.type === "synthetic") {
-    return notice.text;
-  }
-
-  return notice.type === "shell" ? notice.command : "";
-};
-
-const ReplyTurn = ({
-  replies,
-  status = idleStatus,
-  error,
-  actions = true,
-  onRetry,
+const FileLink = ({
+  file,
+  resolveFile,
 }: {
-  replies: readonly AgentMessage[];
-  status?: SessionStatus;
-  error?: ReactNode;
-  actions?: boolean;
-  onRetry?: (() => void) | undefined;
+  file: FileRef;
+  resolveFile: TranscriptProps["resolveFile"];
 }) => {
-  const live = isResponseBusy(status);
+  const [url, setUrl] = useState<string>();
+  const [failed, setFailed] = useState(false);
+  const mounted = useRef(false);
+  useEffect(() => {
+    mounted.current = true;
 
-  const assistants = replies.filter(
-    (reply): reply is SessionMessageAssistant => reply.type === "assistant"
-  );
+    return () => {
+      mounted.current = false;
 
-  const parts = assistants.flatMap((assistant) => assistant.content);
-  const lastAssistant = assistants.at(-1);
+      if (url?.startsWith("blob:") === true) {
+        URL.revokeObjectURL(url);
+      }
+    };
+  }, [url]);
 
-  const errorText =
-    error ??
-    (lastAssistant?.error === undefined
-      ? undefined
-      : sessionErrorText(lastAssistant.error));
+  if (failed) {
+    return <span>File unavailable</span>;
+  }
 
-  const segments = segmentsOf(parts);
-  const last = segments.at(-1);
-  const lastPart = parts.at(-1);
-
-  const notices = replies.filter(
-    (reply) => reply.type !== "assistant" && reply.type !== "idle"
-  );
-
-  const waiting =
-    live &&
-    (segments.length === 0 ||
-      (last?.kind === "steps" && last.steps.every(isStepOver)));
-
-  if (
-    parts.length === 0 &&
-    notices.length === 0 &&
-    !live &&
-    errorText === undefined
-  ) {
-    return null;
+  if (url !== undefined) {
+    return (
+      <Button
+        render={
+          <a aria-label="Download file" download={file.fileId} href={url} />
+        }
+      >
+        Download {file.mediaType}
+      </Button>
+    );
   }
 
   return (
-    <Message>
-      <MessageContent>
-        <MessageGroup className="gap-group">
-          {notices.map((notice) => (
-            <Marker key={notice.id} variant="separator">
-              <MarkerContent>{noticeText(notice)}</MarkerContent>
-            </Marker>
-          ))}
-          {segments.map((segment) => {
-            if (segment.kind === "text") {
-              return (
-                <StreamingResponse
-                  error={segment === last ? errorText : undefined}
-                  key={segment.key}
-                  status={segment === last ? status : idleStatus}
-                  text={segment.content}
-                />
-              );
+    <Button
+      onClick={() => {
+        resolveFile(file)
+          .then((src) => {
+            if (!mounted.current) {
+              if (src.startsWith("blob:")) {
+                URL.revokeObjectURL(src);
+              }
+
+              return src;
             }
 
-            return (
-              <Fragment key={segment.key}>
-                <Trace>
-                  {segment.steps.map(({ key, part }) =>
-                    part.type === "reasoning" ? (
-                      <ThinkingStep
-                        key={key}
-                        part={part}
-                        running={live && part === lastPart}
-                      />
-                    ) : (
-                      <ToolStep key={key} live={live} tool={part} />
-                    )
-                  )}
-                </Trace>
-                <GeneratedImages
-                  images={generatedImagesOf(
-                    segment.steps.map(({ part }) => part)
-                  )}
-                  openable={actions}
-                />
-              </Fragment>
-            );
-          })}
-          {waiting ? <StreamingResponse status={status} /> : null}
-          {errorText !== undefined && last?.kind !== "text" ? (
-            <StreamingResponseError>{errorText}</StreamingResponseError>
-          ) : null}
-        </MessageGroup>
-        {actions ? (
-          <ReplyActions
-            onRetry={onRetry}
-            status={status}
-            text={replyTextOf(parts)}
-          />
-        ) : null}
-      </MessageContent>
-    </Message>
+            if (
+              src.startsWith("blob:") ||
+              src.startsWith("https://") ||
+              src.startsWith(`data:${file.mediaType},`)
+            ) {
+              setUrl(src);
+            } else {
+              setFailed(true);
+            }
+
+            return src;
+          })
+          .catch(() => {
+            setFailed(true);
+          });
+      }}
+    >
+      Load {file.mediaType}
+    </Button>
   );
 };
 
-interface Turn {
-  prompt: AgentMessage;
-  replies: AgentMessage[];
-}
+const PromptRow = ({
+  entry,
+  props,
+}: {
+  entry: SessionView["messages"][number];
+  props: TranscriptProps;
+}) => {
+  const { command, actor, delivery } = entry;
+  const prompt = promptOf(entry);
 
-const turnsOf = (messages: readonly AgentMessage[]) => {
-  const turns: Turn[] = [];
+  if (!prompt) {
+    return null;
+  }
 
-  for (const message of messages) {
-    if (message.type === "user") {
-      turns.push({ prompt: message, replies: [] });
-    } else if (message.type !== "idle") {
-      turns.at(-1)?.replies.push(message);
+  const name = props.identities?.get(actor.userId) ?? "Unknown author";
+
+  return (
+    <MessageScrollerItem
+      id={props.targets === false ? undefined : promptTarget(command.id)}
+      messageId={command.id}
+      scrollAnchor
+      className="scroll-mt-6"
+    >
+      <Message align="end">
+        <MessageContent>
+          <span>
+            {actor._tag === "Agent"
+              ? `Agent from ${actor.sessionId} / ${actor.turnId} · Author: ${
+                  name
+                }`
+              : name}
+          </span>
+          {delivery !== "started" && <span>{delivery}</span>}
+          <Bubble variant="muted">
+            <BubbleContent className="whitespace-pre-wrap">
+              {prompt.text}
+            </BubbleContent>
+          </Bubble>
+          {[...(prompt.images ?? []), ...(prompt.files ?? [])].map((file) => (
+            <FileLink
+              key={file.fileId}
+              file={file}
+              resolveFile={props.resolveFile}
+            />
+          ))}
+          {props.actions !== false && (
+            <MessageActions aria-label="Prompt actions">
+              <MessageAction
+                label="Copy"
+                render={<CopyButton value={prompt.text} />}
+              />
+            </MessageActions>
+          )}
+        </MessageContent>
+      </Message>
+    </MessageScrollerItem>
+  );
+};
+
+const Item = ({ row, props }: { row: SessionItem; props: TranscriptProps }) => {
+  const { item, kind } = row;
+
+  if (item && item._tag !== kind) {
+    return <>Unknown item</>;
+  }
+
+  const link = (file: FileRef) => (
+    <FileLink file={file} resolveFile={props.resolveFile} />
+  );
+
+  if (kind === "Text") {
+    return (
+      <>
+        <StreamingResponse row={row} view={props.view}>
+          <StreamingResponseContent />
+        </StreamingResponse>
+        {item?._tag === "Text" && item.file && link(item.file)}
+      </>
+    );
+  }
+
+  if (item?._tag === "Artifact") {
+    const image = props.images?.find(
+      (entry) => entry.file.fileId === item.file.fileId
+    );
+
+    return image ? (
+      <GeneratedImages images={[image]} openable={props.actions !== false} />
+    ) : (
+      link(item.file)
+    );
+  }
+
+  if (kind !== "Tool" && kind !== "ReasoningSummary" && kind !== "Opaque") {
+    return <>Unknown item</>;
+  }
+
+  return <TraceDetails row={row} link={link} />;
+};
+
+const TraceDetails = ({
+  row,
+  link,
+}: {
+  row: SessionItem;
+  link: (file: FileRef) => ReactElement;
+}) => {
+  const { item } = row;
+
+  const detail =
+    item?._tag === "Tool" || item?._tag === "ReasoningSummary"
+      ? item.text.slice(0, 4096)
+      : "";
+
+  const file =
+    item?._tag === "Tool" ||
+    item?._tag === "ReasoningSummary" ||
+    item?._tag === "Opaque"
+      ? item.file
+      : undefined;
+
+  return (
+    <>
+      {detail ? (
+        <details>
+          <summary>
+            <TraceItem row={row} />
+          </summary>
+          {detail}
+        </details>
+      ) : (
+        <TraceItem row={row} />
+      )}
+      {file && link(file)}
+    </>
+  );
+};
+
+const Child = ({
+  child,
+  openSession,
+}: {
+  child: SessionView["children"][number];
+  openSession: TranscriptProps["openSession"];
+}) => {
+  const { notice, childId } = child;
+
+  return (
+    <div>
+      <Button
+        onClick={() => {
+          openSession(childId);
+        }}
+      >
+        {childId} {notice?.turnId}
+      </Button>
+      {notice?._tag === "ChildResult" && (
+        <p>
+          {notice.outcome} · {notice.summary}
+        </p>
+      )}
+      {notice?._tag === "ChildQuestion" && (
+        <p>
+          {audience(notice.question)} · Open child at {notice.turnId}
+        </p>
+      )}
+    </div>
+  );
+};
+
+const audience = (question: SessionView["questions"][number]) => {
+  if (question._tag === "Approval") {
+    return "Person approval";
+  }
+
+  if (question._tag === "Input") {
+    return question.audience === "parent"
+      ? "Parent agent input"
+      : "Person input";
+  }
+
+  return "Unknown question";
+};
+
+const Waiting = ({ view }: { view: SessionView }) => {
+  const { waiting } = view;
+
+  if (!waiting) {
+    return null;
+  }
+
+  const { wait, wakeOnQuestion } = waiting;
+
+  if (!["One", "Any", "All"].includes(wait._tag)) {
+    return <p>Waiting for children</p>;
+  }
+
+  const ids = wait._tag === "One" ? [wait.delegationId] : wait.delegationIds;
+
+  return (
+    <p>
+      {wait._tag} · {ids.join(", ")} · Wake on question:{" "}
+      {String(wakeOnQuestion)}
+    </p>
+  );
+};
+
+const methodLabel = (method: string) => {
+  switch (method) {
+    case "native": {
+      return "Native transfer";
+    }
+
+    case "rebuild": {
+      return "Rebuilt history";
+    }
+
+    case "written": {
+      return "Written summary";
+    }
+
+    default: {
+      return "Unknown transfer";
+    }
+  }
+};
+
+const TurnStatus = ({
+  view,
+  live,
+  text,
+}: {
+  view: SessionView;
+  live: boolean;
+  text: string;
+}) => {
+  if (view.end?.uncertain === true) {
+    return <output>Outcome unknown · {view.end.summary}</output>;
+  }
+
+  if (view.state === "failed" || view.state === "stopped") {
+    return <output>{view.end?.summary ?? view.state}</output>;
+  }
+
+  if (view.state === "working") {
+    if (live) {
+      return (
+        <output aria-label="Working">
+          <Matrix motion="radar" />
+        </output>
+      );
+    }
+
+    if (text !== "") {
+      return null;
     }
   }
 
-  return turns;
+  return <StreamingResponsePending view={view} />;
 };
 
-interface TranscriptTurnsProps {
-  messages: readonly AgentMessage[];
-  status: SessionStatus;
-  error?: ReactNode;
-  targets?: boolean;
-  actions?: boolean;
-  onRetry?: () => void;
-}
+const TurnReply = ({
+  props,
+  attemptId,
+}: {
+  props: TranscriptProps;
+  attemptId: string;
+}) => {
+  const { view } = props;
+  const rows = view.items.filter((row) => row.attemptId === attemptId);
+  const current = view.turn?.attemptId === attemptId;
+  const textRows = rows.filter((row) => row.kind === "Text");
+  const last = textRows.at(-1);
 
-export const TranscriptTurns = ({
-  messages,
-  status,
-  error,
-  targets = true,
-  actions = true,
-  onRetry,
-}: TranscriptTurnsProps) => {
-  const turns = turnsOf(messages);
-
-  const resolve = resolveImages(
-    messages.flatMap((message) =>
-      message.type === "assistant" ? generatedImagesOf(message.content) : []
+  const text = textRows
+    .map((row) =>
+      row.item?._tag === "Text" ? row.item.text : (row.preview?.text ?? "")
     )
+    .join("\n\n");
+
+  const live = rows.some((row) => row.status === "running");
+
+  const usage = view.usage.findLast(
+    (sample) => sample.attemptId === attemptId
+  )?.value;
+
+  const retry =
+    current && view.state === "finished" && view.end?.uncertain !== true
+      ? props.onRetry
+      : undefined;
+
+  return (
+    <MessageScrollerItem messageId={attemptId}>
+      <Message>
+        <MessageContent>
+          {rows.map((row) => (
+            <Fragment key={JSON.stringify([row.attemptId, row.itemId])}>
+              <Item row={row} props={props} />
+              {row.status === "incomplete" && <span>Incomplete</span>}
+            </Fragment>
+          ))}
+          {view.nativeChildren.map((child) =>
+            child.attemptId === attemptId ? (
+              <p key={JSON.stringify([attemptId, child.id])}>
+                Native child {child.id} · {child.state} · {child.summary}
+              </p>
+            ) : null
+          )}
+          {current && <TurnStatus view={view} live={live} text={text} />}
+          {usage && (
+            <small>
+              Input {usage.inputTokens} · Output {usage.outputTokens}
+            </small>
+          )}
+          {props.actions !== false && last && (
+            <MessageActions aria-label="Reply actions" view={view} row={last}>
+              <MessageAction
+                label="Copy"
+                disabled={text === ""}
+                render={<CopyButton value={text} />}
+              />
+              {retry && (
+                <MessageAction label="Retry" onClick={retry}>
+                  <Icon name="refresh-ccw" />
+                </MessageAction>
+              )}
+            </MessageActions>
+          )}
+        </MessageContent>
+      </Message>
+    </MessageScrollerItem>
   );
+};
 
-  return turns.map(({ prompt, replies }, index) => {
-    const assistantParts = replies.flatMap((reply) =>
-      reply.type === "assistant" ? reply.content : []
-    );
+export const TranscriptTurns = (props: TranscriptProps) => {
+  const { view } = props;
+  const rendered = new Set<string>();
 
-    const replyStatus = index === turns.length - 1 ? status : idleStatus;
+  const prompt = (entry: SessionView["messages"][number]) => {
+    if (rendered.has(entry.command.id)) {
+      return null;
+    }
 
-    return (
-      <Fragment key={prompt.id}>
-        <MessageScrollerItem
-          id={targets ? promptTarget(prompt.id) : undefined}
-          className="scroll-mt-6"
-          messageId={prompt.id}
-          scrollAnchor
-        >
-          <PromptTurn message={prompt} resolve={resolve} actions={actions} />
-        </MessageScrollerItem>
-        {assistantParts.length > 0 ||
-        replies.some((reply) => reply.type !== "assistant") ||
-        replyStatus.type !== "idle" ? (
-          <MessageScrollerItem messageId={`${prompt.id}-reply`}>
-            <ReplyTurn
-              actions={actions}
-              error={error}
-              onRetry={index === turns.length - 1 ? onRetry : undefined}
-              replies={replies}
-              status={replyStatus}
-            />
-          </MessageScrollerItem>
-        ) : null}
-      </Fragment>
-    );
-  });
+    rendered.add(entry.command.id);
+
+    return <PromptRow key={entry.command.id} entry={entry} props={props} />;
+  };
+
+  return (
+    <>
+      {view.handoffs.map(({ source, method, omissions }, index) => (
+        <p key={JSON.stringify([source, index])}>
+          {source.sessionId} / {source.turnId} · {methodLabel(method)} ·{" "}
+          {omissions.join(", ")}
+        </p>
+      ))}
+      {view.turns.map((turn) => (
+        <Fragment key={turn.id}>
+          {view.messages.map((entry) => {
+            const { command } = entry;
+
+            return command.id === turn.commandId ||
+              (command.action._tag === "Control" &&
+                command.action.turnId === turn.id)
+              ? prompt(entry)
+              : null;
+          })}
+          <TurnReply props={props} attemptId={turn.attemptId} />
+          {view.children.map((child) =>
+            child.parentTurnId === turn.id ? (
+              <Child
+                key={child.delegationId}
+                child={child}
+                openSession={props.openSession}
+              />
+            ) : null
+          )}
+        </Fragment>
+      ))}
+      {view.messages.map((entry) =>
+        entry.delivery === "queued" ? prompt(entry) : null
+      )}
+      <Waiting view={view} />
+    </>
+  );
 };
 
 const QuoteSelection = ({
@@ -1030,27 +778,21 @@ const QuoteSelection = ({
   );
 };
 
-interface TranscriptProps {
-  threadId: string;
-  messages: readonly AgentMessage[];
-  status: SessionStatus;
-  error?: ReactNode;
-  onRetry?: () => void;
-}
+export const Transcript = (props: TranscriptProps) => {
+  const { view } = props;
 
-export const Transcript = ({
-  threadId,
-  messages,
-  status,
-  error,
-  onRetry,
-}: TranscriptProps) => {
-  const turns = turnsOf(messages);
+  const questions: TableOfContentsEntry[] = view.messages.flatMap((message) => {
+    const prompt = promptOf(message);
 
-  const questions: TableOfContentsEntry[] = turns.map(({ prompt }) => ({
-    id: promptTarget(prompt.id),
-    title: promptTitle(textOf(prompt)),
-  }));
+    return prompt
+      ? [
+          {
+            id: promptTarget(message.command.id),
+            title: promptTitle(prompt.text),
+          },
+        ]
+      : [];
+  });
 
   const source = useEntriesSource(questions, { history: "none" });
   const content = useRef<HTMLDivElement>(null);
@@ -1060,21 +802,16 @@ export const Transcript = ({
       <MessageScroller
         autoScroll
         defaultScrollPosition="last-anchor"
-        scrollRestorationId={`transcript-${threadId}`}
+        scrollRestorationId={`transcript-${view.sessionId}`}
         className="@container flex-1"
       >
         <MessageScrollerViewport aria-label="Chat transcript">
           <MessageScrollerContent
             ref={content}
-            aria-busy={isResponseBusy(status) || undefined}
+            aria-busy={isResponseBusy(view) || undefined}
             className="mx-auto w-full max-w-3xl p-6"
           >
-            <TranscriptTurns
-              error={error}
-              messages={messages}
-              onRetry={onRetry}
-              status={status}
-            />
+            <TranscriptTurns {...props} />{" "}
           </MessageScrollerContent>
         </MessageScrollerViewport>
         <PromptOutline />

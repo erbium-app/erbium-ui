@@ -1,13 +1,4 @@
 // @vitest-environment jsdom
-/* oxlint-disable anti-slop/no-chained-type-assertions, anti-slop/require-safety-comment-for-type-assertion, anti-slop/no-unsafe-dictionary-type, sonarjs/shorthand-property-grouping, sonarjs/no-undefined-assignment, typescript/no-unsafe-type-assertion -- the test server sends scripted OpenCode events through the chat endpoints. */
-import {
-  initialSessionState,
-  applySessionEvent,
-} from "@erbium-ui/react/streaming-response";
-import type {
-  OpenCodeEvent,
-  OpenCodeSessionState,
-} from "@erbium-ui/react/streaming-response";
 import { LightboxProvider } from "@erbium/ui/blocks/lightbox";
 import {
   createMemoryHistory,
@@ -33,302 +24,14 @@ import {
   vi,
 } from "vite-plus/test";
 
+import type { TestRun, Steering } from "@/chat/testing";
 import { scriptedAgent } from "@/chat/testing";
 
 import { ChatLayout } from "./chat-surface";
 
-interface TestRun {
-  reply: (text: string) => void;
-  runId: string;
-  text: string;
-  threadId: string;
-}
-
-let runs: TestRun[] = [];
-let steered: { settle: (taken: boolean) => void; text: string }[] = [];
-let chats = new Map<string, OpenCodeSessionState>();
+const runs: TestRun[] = [];
+let steered: Steering[] = [];
 let failNextSend = false;
-
-let runStreams = new Map<
-  string,
-  {
-    emit: (event: OpenCodeEvent) => void;
-    close: () => void;
-  }
->();
-
-const initialEvents = new Map<string, OpenCodeEvent[]>();
-
-const encoder = new TextEncoder();
-let created = 0;
-
-const makeEvent = (
-  type: string,
-  data: Record<string, unknown>,
-  _sessionID: string
-): OpenCodeEvent => {
-  created += 1;
-
-  // SAFETY: a test event with the OpenCode envelope and the fields the reducer reads.
-  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- scripted OpenCode event.
-  return {
-    created,
-    data,
-    id: `evt_${String(created)}`,
-    type,
-  } as unknown as OpenCodeEvent;
-};
-
-const update = (threadId: string, event: OpenCodeEvent) => {
-  const current = chats.get(threadId) ?? initialSessionState;
-
-  chats.set(threadId, applySessionEvent(current, event));
-};
-
-const replyText = (run: TestRun, text: string) => {
-  const stream = runStreams.get(run.runId);
-
-  if (!stream) {
-    return;
-  }
-
-  const assistant = `msg_${run.runId}_reply`;
-
-  const events = [
-    makeEvent(
-      "session.step.started",
-      {
-        agent: "workspace",
-        assistantMessageID: assistant,
-        credentialID: undefined,
-        model: { id: "workspace", providerID: "erbium" },
-        sessionID: run.threadId,
-        started: Date.now(),
-      },
-      run.threadId
-    ),
-    makeEvent(
-      "session.text.started",
-      { assistantMessageID: assistant, ordinal: 0, sessionID: run.threadId },
-      run.threadId
-    ),
-    makeEvent(
-      "session.text.delta",
-      {
-        assistantMessageID: assistant,
-        delta: text,
-        ordinal: 0,
-        sessionID: run.threadId,
-      },
-      run.threadId
-    ),
-    makeEvent(
-      "session.text.ended",
-      {
-        assistantMessageID: assistant,
-        ordinal: 0,
-        sessionID: run.threadId,
-        text,
-      },
-      run.threadId
-    ),
-    makeEvent(
-      "session.step.ended",
-      {
-        assistantMessageID: assistant,
-        cost: 0.001,
-        finish: "stop",
-        sessionID: run.threadId,
-        tokens: {
-          cache: { read: 0, write: 0 },
-          input: 10,
-          output: 5,
-          reasoning: 0,
-        },
-      },
-      run.threadId
-    ),
-    makeEvent(
-      "session.execution.succeeded",
-      { sessionID: run.threadId },
-      run.threadId
-    ),
-    makeEvent(
-      "session.status",
-      { sessionID: run.threadId, status: { type: "idle" } },
-      run.threadId
-    ),
-  ];
-
-  for (const event of events) {
-    update(run.threadId, event);
-    stream.emit(event);
-  }
-
-  stream.close();
-};
-
-// A server speaking the website's OpenCode chat endpoints, with runs each test finishes by hand.
-const server = async (input: RequestInfo | URL, init?: RequestInit) => {
-  const request = new Request(
-    new URL(input instanceof Request ? input.url : input, "http://site.test"),
-    init
-  );
-
-  const url = new URL(request.url);
-
-  if (request.method === "GET") {
-    const runId = url.searchParams.get("runId");
-    const threadId = url.searchParams.get("threadId") ?? "";
-
-    if (runId !== null) {
-      let controller: ReadableStreamDefaultController<Uint8Array> | null = null;
-
-      return new Response(
-        new ReadableStream<Uint8Array>({
-          start(streamController) {
-            controller = streamController;
-
-            const emit = (event: OpenCodeEvent) => {
-              controller?.enqueue(
-                encoder.encode(`data: ${JSON.stringify(event)}\n\n`)
-              );
-            };
-
-            const close = () => {
-              controller?.close();
-            };
-
-            runStreams.set(runId, { close, emit });
-            const pending = initialEvents.get(runId) ?? [];
-
-            initialEvents.delete(runId);
-
-            for (const event of pending) {
-              update(threadId, event);
-              emit(event);
-            }
-          },
-        }),
-        { headers: { "content-type": "text/event-stream" } }
-      );
-    }
-
-    return Response.json({
-      activeRun: null,
-      state: chats.get(threadId) ?? initialSessionState,
-    });
-  }
-
-  if (url.pathname.endsWith("/cancel")) {
-    const { runId, threadId } = (await request.json()) as {
-      runId: string;
-      threadId: string;
-    };
-
-    const stream = runStreams.get(runId);
-
-    if (stream) {
-      const interrupted = makeEvent(
-        "session.execution.interrupted",
-        { reason: "user", sessionID: threadId },
-        threadId
-      );
-
-      const idle = makeEvent(
-        "session.status",
-        { sessionID: threadId, status: { type: "idle" } },
-        threadId
-      );
-
-      update(threadId, interrupted);
-      update(threadId, idle);
-      stream.emit(interrupted);
-      stream.emit(idle);
-      stream.close();
-    }
-
-    return Response.json({});
-  }
-
-  if (url.pathname.endsWith("/steer")) {
-    const { text } = (await request.json()) as { text: string };
-
-    // oxlint-disable-next-line promise/avoid-new -- the test settles it.
-    return await new Promise<Response>((resolve) => {
-      steered.push({
-        settle: (taken) => {
-          resolve(Response.json(taken));
-        },
-        text,
-      });
-    });
-  }
-
-  if (failNextSend) {
-    failNextSend = false;
-
-    return new Response(null, { status: 503 });
-  }
-
-  const body = (await request.json()) as {
-    id?: string;
-    prompt: { text: string };
-    runId: string;
-    threadId: string;
-  };
-
-  const base = chats.get(body.threadId) ?? initialSessionState;
-  const promptID = body.id ?? `msg_${crypto.randomUUID()}`;
-
-  const run: TestRun = {
-    reply: (text) => {
-      replyText(run, text);
-    },
-    runId: body.runId,
-    text: body.prompt.text,
-    threadId: body.threadId,
-  };
-
-  chats.set(body.threadId, base);
-  runs.push(run);
-
-  // The prompt and busy status arrive once the client follows the run.
-  const events = [
-    makeEvent(
-      "session.inbox.enqueued",
-      {
-        inboxID: promptID,
-        item: {
-          delivery: "queue",
-          payload: { text: body.prompt.text },
-          type: "user",
-        },
-        sessionID: body.threadId,
-      },
-      body.threadId
-    ),
-    makeEvent(
-      "session.status",
-      { sessionID: body.threadId, status: { type: "busy" } },
-      body.threadId
-    ),
-    makeEvent(
-      "session.execution.started",
-      { sessionID: body.threadId },
-      body.threadId
-    ),
-    makeEvent(
-      "session.inbox.delivered",
-      { inboxID: promptID, sessionID: body.threadId },
-      body.threadId
-    ),
-  ];
-
-  initialEvents.set(body.runId, events);
-
-  return Response.json({ runId: body.runId, state: base });
-};
 
 const open = (path = "/w/atlas") => {
   const root = createRootRoute();
@@ -360,9 +63,7 @@ const open = (path = "/w/atlas") => {
     ]),
   });
 
-  // SAFETY: this stand-in tree has the paths the surface uses, not the app's registered type.
-  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- the same stand-in.
-  const app = <RouterProvider router={router as never} />;
+  const app = <RouterProvider router={router} />;
 
   render(<LightboxProvider>{app}</LightboxProvider>);
 
@@ -452,12 +153,10 @@ const click = (name: string, index = 0) => {
 };
 
 const goTo = async (router: ReturnType<typeof open>, chatId: string) => {
-  // SAFETY: the stand-in tree has this path.
-  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- not the app's registered type.
   await router.navigate({
     params: { chatId, workspaceSlug: "atlas" },
     to: "/w/$workspaceSlug/chats/$chatId",
-  } as never);
+  });
 };
 
 const beam = () => document.querySelector('[data-slot="border-beam"]');
@@ -466,23 +165,12 @@ const frame = () => document.querySelector('[data-slot="composer-frame"]');
 const heading = () =>
   screen.queryByRole("heading", { name: "What should the agent do?" });
 
-const drawLighthouse = () =>
-  scriptedAgent("Here is your lighthouse.", {
-    image: {
-      alt: "A lighthouse",
-      height: 768,
-      id: "lighthouse",
-      src: "data:image/svg+xml,%3Csvg%2F%3E",
-      width: 1024,
-    },
-  });
+const drawLighthouse = () => scriptedAgent("Here is your lighthouse.");
 
 describe(ChatLayout, () => {
   beforeEach(() => {
     steered = [];
-    runs = [];
-    chats = new Map();
-    runStreams = new Map();
+    runs.length = 0;
     failNextSend = false;
     localStorage.clear();
     Object.defineProperty(Element.prototype, "getAnimations", {
@@ -502,7 +190,15 @@ describe(ChatLayout, () => {
 
     vi.stubGlobal("ResizeObserver", Observer);
     vi.stubGlobal("IntersectionObserver", Observer);
-    vi.stubGlobal("fetch", server);
+    vi.stubGlobal(
+      "fetch",
+      scriptedAgent(undefined, runs, steered, () => {
+        const failed = failNextSend;
+        failNextSend = false;
+
+        return failed;
+      })
+    );
     vi.stubGlobal("scrollTo", () => {});
     Object.defineProperty(Element.prototype, "scrollIntoView", {
       configurable: true,
@@ -576,7 +272,7 @@ describe(ChatLayout, () => {
 
     expect(beam()).not.toBe(swept);
 
-    runs = [];
+    runs.length = 0;
     await send("Second");
 
     expect(runs[0]?.threadId).not.toBe(first);
@@ -864,7 +560,7 @@ describe(ChatLayout, () => {
     await submit("Draw a lighthouse");
 
     const image = await screen.findByRole("button", {
-      name: "Open A lighthouse",
+      name: "Open Generated image 1",
     });
 
     await type("Brighter");
