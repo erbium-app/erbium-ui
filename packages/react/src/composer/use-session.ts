@@ -257,6 +257,7 @@ export type {
 };
 
 export interface SessionComposerOptions extends SessionControls {
+  isHydrating?: boolean;
   queue?: ComposerQueue<ComposerMessage<unknown>>;
   onAction: (
     action: ComposerAction,
@@ -278,7 +279,10 @@ export const useSessionComposer = (options: SessionComposerOptions) => {
     view.state === "stopped" ||
     view.end?.uncertain === true;
 
-  const chat: ComposerChat = { ...view, isHydrating: blocked };
+  const chat: ComposerChat = {
+    ...view,
+    isHydrating: blocked || options.isHydrating === true,
+  };
 
   if (interrupt) {
     const stop = async () => {

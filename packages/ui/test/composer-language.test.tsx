@@ -80,4 +80,42 @@ describe("session contract", () => {
     expect(screen.getByText("Unknown item")).toBeTruthy();
     expect(screen.getByText("incomplete")).toBeTruthy();
   });
+
+  it("keeps a parent's input out of the person's controls", () => {
+    expect(
+      sessionControl(
+        {
+          capabilities,
+          view: {
+            turn,
+            state: "waitingForPerson",
+            questions: [
+              {
+                _tag: "Input",
+                audience: "parent",
+                id: "child",
+                prompt: "Next?",
+                choices: [],
+              },
+            ],
+          },
+        },
+        { _tag: "Reply", questionId: "child", text: "yes" }
+      )
+    ).toBeNull();
+  });
+
+  it("holds delivery until the host has hydrated the session", () => {
+    const { result } = renderHook(() =>
+      useSessionComposer({
+        capabilities,
+        view: { state: "finished", questions: [] },
+        isHydrating: true,
+        onAction: vi.fn<SessionComposerOptions["onAction"]>(),
+        onError: vi.fn<SessionComposerOptions["onError"]>(),
+      })
+    );
+
+    expect(result.current.phase).toBe("loading");
+  });
 });

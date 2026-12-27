@@ -79,7 +79,10 @@ export const sessionControl = (
       if (
         !capabilities.questions ||
         !questions.some(
-          (q) => q._tag === "Input" && q.id === control.questionId
+          (q) =>
+            q._tag === "Input" &&
+            q.audience === "person" &&
+            q.id === control.questionId
         )
       ) {
         return null;
