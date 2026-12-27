@@ -254,47 +254,10 @@ const isImage = (value: unknown): value is FileRef => {
   );
 };
 
-interface UriSource {
-  uri: string;
-  description?: string;
-}
-
-type EditorMessage<Result> = Pick<
-  ComposerMessage<unknown, Result>,
-  "markdown" | "attachments"
->;
-
-interface LocalPrompt {
-  text: string;
-  files?: readonly UriSource[];
-}
-
-function composerPrompt<Result>(message: EditorMessage<Result>): ComposerPrompt;
-function composerPrompt<Result>(
-  message: EditorMessage<Result>,
-  localSource: (
-    attachment: EditorMessage<Result>["attachments"][number]
-  ) => UriSource | null
-): LocalPrompt;
-function composerPrompt<Result>(
-  message: Pick<ComposerMessage<unknown, Result>, "markdown" | "attachments">,
-  localSource?: (
-    attachment: ComposerMessage<unknown, Result>["attachments"][number]
-  ) => UriSource | null
-): ComposerPrompt | LocalPrompt {
+const composerPrompt = <Result>(
+  message: Pick<ComposerMessage<unknown, Result>, "markdown" | "attachments">
+): ComposerPrompt => {
   const text = message.markdown;
-
-  // Custom URI uploads belong to the legacy local editor only.
-  if (localSource) {
-    const files = message.attachments.flatMap((attachment) => {
-      const source = localSource(attachment);
-
-      return source ? [{ name: attachment.label, ...source }] : [];
-    });
-
-    return files.length ? { text, files } : { text };
-  }
-
   const images: FileRef[] = [];
 
   for (const { result } of message.attachments) {
@@ -314,7 +277,7 @@ function composerPrompt<Result>(
   }
 
   return images.length ? { text, images } : { text };
-}
+};
 
 /**
  * Reads a file as a local `data:` URI, for an upload handler without storage of its own. It

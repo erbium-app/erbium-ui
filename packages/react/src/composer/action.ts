@@ -9,26 +9,9 @@ interface ComposerChat {
   stop?: () => void;
 }
 
-// Transitional input for existing local chat surfaces.
-interface LocalChat {
-  status: { type: string };
-  permissions?: readonly { id: string }[];
-  forms?: readonly { id: string }[];
-  isHydrating?: boolean;
-  stop?: () => void;
-}
-
-const composerPhase = (chat: ComposerChat | LocalChat): ComposerPhase => {
+const composerPhase = (chat: ComposerChat): ComposerPhase => {
   if (chat.isHydrating === true) {
     return "loading";
-  }
-
-  if ("status" in chat) {
-    if ((chat.permissions?.length ?? 0) > 0 || (chat.forms?.length ?? 0) > 0) {
-      return "asking";
-    }
-
-    return chat.status.type === "idle" ? "idle" : "busy";
   }
 
   if (chat.state === "waitingForPerson" || (chat.questions?.length ?? 0) > 0) {
@@ -39,8 +22,6 @@ const composerPhase = (chat: ComposerChat | LocalChat): ComposerPhase => {
     ? "busy"
     : "idle";
 };
-
-export type { LocalChat };
 
 /** Whether a turn runs, so a prompt cannot start one of its own. */
 const isComposerPhaseBusy = (phase: ComposerPhase) => phase === "busy";

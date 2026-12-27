@@ -13,7 +13,7 @@ import { animateItems } from "#lib/animate-items";
 import { skeletonIgnore } from "#lib/skeleton-hints";
 import { cn } from "#lib/utils";
 
-type TraceStatus = SessionItem["status"] | "error";
+type TraceStatus = SessionItem["status"];
 
 const working = new Set<TraceStatus | undefined>(["streaming", "running"]);
 
@@ -47,8 +47,8 @@ const TraceLine = ({
 }) => (
   <span
     data-slot="trace-line"
-    data-status={status === "error" ? "failed" : status}
-    data-working={status !== "error" && working.has(status) ? "" : undefined}
+    data-status={status}
+    data-working={working.has(status) ? "" : undefined}
     className={cn(
       "flex w-fit max-w-full min-w-0 items-center gap-related text-caption text-muted-foreground transition-colors duration-ui-fast in-[a:hover,button:hover]:text-foreground data-working:*:data-[slot=trace-title]:shimmer data-[status=failed]:text-error data-[status=failed]:in-[a:hover,button:hover]:text-error motion-reduce:transition-none",
       className

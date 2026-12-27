@@ -8,7 +8,6 @@ import { useStableCallback } from "#internal/use-stable-callback";
 import { composerPhase, isComposerPhaseBusy } from "./action";
 import type {
   ComposerChat,
-  LocalChat,
   ComposerSessionState,
   ComposerShortcutAction,
 } from "./action";
@@ -31,7 +30,7 @@ interface ComposerSendDetails {
 interface ComposerSessionOptions<Message> {
   interruptForFollowUp?: boolean;
   /** The session the composer writes to. */
-  chat: ComposerChat | LocalChat;
+  chat: ComposerChat;
   /**
    * Starts a turn, with a message command. Resolve
    * once the host has taken the prompt; a reply that begins to stream says so too. Reject when

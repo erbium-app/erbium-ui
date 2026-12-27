@@ -251,7 +251,6 @@
     "typecheck": "vp check --no-fmt --no-lint"
   },
   "dependencies": {
-    "@opencode/client": "catalog:",
     "embla-carousel": "catalog:",
     "uqr": "catalog:"
   },

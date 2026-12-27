@@ -308,7 +308,6 @@
     "typecheck": "tsc --noEmit -p tsconfig.json"
   },
   "dependencies": {
-    "@opencode/client": "catalog:",
     "uqr": "catalog:"
   },
   "devDependencies": {
