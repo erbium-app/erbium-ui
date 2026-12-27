@@ -6,5 +6,6 @@ shallow=$(git -C "$repository" rev-parse --is-shallow-repository)
 
 if [ "$shallow" = true ]; then
   commit=$(git -C "$repository" rev-parse HEAD)
-  git -C "$repository" fetch --unshallow --no-tags origin "$commit"
+  # A detached maintenance job can still write into a disposable checkout during cleanup.
+  git -C "$repository" fetch --no-auto-maintenance --unshallow --no-tags origin "$commit"
 fi
