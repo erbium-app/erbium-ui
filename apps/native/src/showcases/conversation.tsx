@@ -1,3 +1,9 @@
+import {
+  currentRow,
+  replyScript,
+  rowText,
+  useSnapshotPlayer,
+} from "@erbium/showcase/scripted-session";
 import { Avatar, AvatarFallback } from "@erbium/ui-native/components/avatar";
 import { Bubble, BubbleContent } from "@erbium/ui-native/components/bubble";
 import { Icon } from "@erbium/ui-native/components/icon";
@@ -13,7 +19,10 @@ import {
   MessageContent,
   MessageGroup,
 } from "@erbium/ui-native/components/message";
-import { Spinner } from "@erbium/ui-native/components/spinner";
+import {
+  StreamingResponse,
+  StreamingResponsePending,
+} from "@erbium/ui-native/components/streaming-response";
 import * as React from "react";
 import { ScrollView, View } from "react-native";
 
@@ -45,31 +54,21 @@ const Conversation = () => {
   const [turns, setTurns] = React.useState(opening);
   const [draft, setDraft] = React.useState("");
   const list = React.useRef<React.ComponentRef<typeof ScrollView>>(null);
-  const isWaiting = turns.at(-1)?.from === "traveller";
-
-  const say = React.useCallback((from: Turn["from"], text: string) => {
-    setTurns((current) => [...current, { from, id: current.length, text }]);
-  }, []);
-
-  React.useEffect(() => {
-    if (!isWaiting) {
-      return;
-    }
-
-    const timer = setTimeout(() => {
-      say("guide", "Let me look that up for you.");
-    }, 1200);
-
-    return () => {
-      clearTimeout(timer);
-    };
-  }, [isWaiting, say]);
+  const { play, view, done } = useSnapshotPlayer();
+  const row = currentRow(view);
+  const showingReply = turns.at(-1)?.from === "traveller";
+  const isWaiting = showingReply && !done;
 
   const send = () => {
     const text = draft.trim();
 
     if (text !== "" && !isWaiting) {
-      say("traveller", text);
+      const history: readonly Turn[] = showingReply
+        ? [...turns, { from: "guide", id: turns.length, text: rowText(row) }]
+        : turns;
+
+      setTurns([...history, { from: "traveller", id: history.length, text }]);
+      play(replyScript("Let me look that up for you."));
       setDraft("");
     }
   };
@@ -96,11 +95,15 @@ const Conversation = () => {
               </MessageContent>
             </Message>
           ))}
-          {isWaiting ? (
+          {showingReply ? (
             <Message>
               <GuideAvatar />
               <MessageContent className="justify-center">
-                <Spinner aria-label="Waiting for a reply" />
+                {row ? (
+                  <StreamingResponse view={view} row={row} />
+                ) : (
+                  <StreamingResponsePending view={view} />
+                )}
               </MessageContent>
             </Message>
           ) : null}

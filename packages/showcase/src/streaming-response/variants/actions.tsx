@@ -17,19 +17,27 @@ const reply = `A **stop** keeps the text that has arrived and finishes the respo
 actions appear. Retry reads a new stream from the start.`;
 
 export default function StreamingResponseActionsExample() {
-  const { start, status, stop, text } = useSimulatedReply();
-  const busy = isResponseBusy(status);
+  const { start, view, row, stop, text } = useSimulatedReply();
+  const busy = isResponseBusy(view);
 
   const ask = useCallback(() => {
-    void start(reply, { interval: 80 });
+    start(reply, { interval: 80 });
   }, [start]);
 
   useEffect(() => {
     ask();
   }, [ask]);
 
+  if (!row) {
+    return (
+      <StreamingResponsePending view={view}>
+        Reading the docs…
+      </StreamingResponsePending>
+    );
+  }
+
   return (
-    <StreamingResponse className="max-w-md" text={text} status={status}>
+    <StreamingResponse className="max-w-md" view={view} row={row}>
       <StreamingResponsePending>Reading the docs…</StreamingResponsePending>
       <StreamingResponseContent />
       <StreamingResponseError />

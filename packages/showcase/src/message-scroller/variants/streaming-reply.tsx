@@ -1,5 +1,8 @@
 import { isResponseBusy } from "@erbium-ui/react/streaming-response";
-import { StreamingResponse } from "@erbium/ui/blocks/streaming-response";
+import {
+  StreamingResponse,
+  StreamingResponsePending,
+} from "@erbium/ui/blocks/streaming-response";
 import { Bubble, BubbleContent } from "@erbium/ui/components/bubble";
 import { Button } from "@erbium/ui/components/button";
 import { Message, MessageContent } from "@erbium/ui/components/message";
@@ -51,13 +54,13 @@ const UserMessage = ({ id, children }: { id: string; children: string }) => (
 );
 
 export default function MessageScrollerStreamingReplyExample() {
-  const { start, status, stop, text } = useSimulatedReply();
+  const { start, view, row, stop } = useSimulatedReply();
   const [turn, setTurn] = useState(0);
-  const busy = isResponseBusy(status);
+  const busy = isResponseBusy(view);
 
   const ask = () => {
     setTurn((current) => current + 1);
-    void start(reply);
+    start(reply);
   };
 
   return (
@@ -87,7 +90,11 @@ export default function MessageScrollerStreamingReplyExample() {
                   key={`reply-${turn}`}
                   messageId={`reply-${turn}`}
                 >
-                  <StreamingResponse text={text} status={status} />
+                  {row ? (
+                    <StreamingResponse view={view} row={row} />
+                  ) : (
+                    <StreamingResponsePending view={view} />
+                  )}
                 </MessageScrollerItem>
               </>
             )}

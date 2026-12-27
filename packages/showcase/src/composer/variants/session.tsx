@@ -19,13 +19,13 @@ import {
 } from "@erbium/ui/components/item";
 import { Spinner } from "@erbium/ui/components/spinner";
 import { RotatingChevron } from "@erbium/ui/components/stateful-icon";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 
 import { useExampleRequests } from "#composer/examples/requests";
 import { useSimulatedChat } from "#simulated-chat";
 import { simulateUpload } from "#uploading";
 
-const capabilities = {
+const interactive = {
   steer: true,
   interrupt: true,
   questions: true,
@@ -91,6 +91,19 @@ const Changes = () => (
 );
 
 export default function ComposerSessionExample() {
+  const [limited, setLimited] = useState(false);
+
+  const capabilities = limited
+    ? {
+        ...interactive,
+        steer: false,
+        interrupt: false,
+        questions: false,
+        approvals: false,
+        images: false,
+      }
+    : interactive;
+
   const { requests, ask, renderRequest } = useExampleRequests();
 
   const { chat, onAction } = useSimulatedChat();
@@ -117,10 +130,20 @@ export default function ComposerSessionExample() {
   return (
     <div className="grid w-full max-w-lg gap-related">
       <Button
+        disabled={requests.length > 0 || chat.state === "working"}
+        onClick={() => {
+          setLimited(!limited);
+        }}
+      >
+        {limited
+          ? "Text harness · switch to interactive"
+          : "Interactive harness · switch to text"}
+      </Button>
+      <Button
         size="sm"
         variant="outline"
         className="justify-self-start"
-        disabled={requests.length > 0}
+        disabled={limited || requests.length > 0}
         onClick={() => {
           ask();
         }}
@@ -128,19 +151,24 @@ export default function ComposerSessionExample() {
         Ask for something
       </Button>
       <Composer.Root
+        key={String(limited)}
         scopeKey="session"
         label="Follow-up"
-        attachments={{
-          upload: async (file, ctx) => {
-            await simulateUpload(file, ctx);
+        attachments={
+          limited
+            ? undefined
+            : {
+                upload: async (file, ctx) => {
+                  await simulateUpload(file, ctx);
 
-            return {
-              fileId: crypto.randomUUID(),
-              bytes: file.size,
-              mediaType: file.type,
-            };
-          },
-        }}
+                  return {
+                    fileId: crypto.randomUUID(),
+                    bytes: file.size,
+                    mediaType: file.type,
+                  };
+                },
+              }
+        }
         session={session}
       >
         <div className="grid gap-related">

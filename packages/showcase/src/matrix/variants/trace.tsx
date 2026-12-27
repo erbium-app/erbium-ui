@@ -43,7 +43,7 @@ const steps: Step[] = [
   {
     done: "pnpm test failed",
     matrix: { motion: "columns" },
-    result: "error",
+    result: "failed",
     running: "Running pnpm test",
   },
   {

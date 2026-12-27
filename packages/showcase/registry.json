@@ -12831,8 +12831,8 @@
           "type": "registry:component"
         },
         {
-          "path": "src/opencode-script.ts",
-          "target": "@components/showcase/opencode-script.ts",
+          "path": "src/scripted-session.ts",
+          "target": "@components/showcase/scripted-session.ts",
           "type": "registry:component"
         },
         {
@@ -12941,13 +12941,13 @@
           "type": "registry:component"
         },
         {
-          "path": "src/opencode-script.ts",
-          "target": "@components/showcase/opencode-script.ts",
+          "path": "src/preview.tsx",
+          "target": "@components/showcase/preview.tsx",
           "type": "registry:component"
         },
         {
-          "path": "src/preview.tsx",
-          "target": "@components/showcase/preview.tsx",
+          "path": "src/scripted-session.ts",
+          "target": "@components/showcase/scripted-session.ts",
           "type": "registry:component"
         },
         {
@@ -19285,13 +19285,13 @@
           "type": "registry:component"
         },
         {
-          "path": "src/opencode-script.ts",
-          "target": "@components/showcase/opencode-script.ts",
+          "path": "src/preview.tsx",
+          "target": "@components/showcase/preview.tsx",
           "type": "registry:component"
         },
         {
-          "path": "src/preview.tsx",
-          "target": "@components/showcase/preview.tsx",
+          "path": "src/scripted-session.ts",
+          "target": "@components/showcase/scripted-session.ts",
           "type": "registry:component"
         },
         {
@@ -19322,8 +19322,8 @@
           "type": "registry:component"
         },
         {
-          "path": "src/opencode-script.ts",
-          "target": "@components/showcase/opencode-script.ts",
+          "path": "src/scripted-session.ts",
+          "target": "@components/showcase/scripted-session.ts",
           "type": "registry:component"
         },
         {
@@ -27899,8 +27899,8 @@
       ],
       "files": [
         {
-          "path": "src/opencode-script.ts",
-          "target": "@components/showcase/opencode-script.ts",
+          "path": "src/scripted-session.ts",
+          "target": "@components/showcase/scripted-session.ts",
           "type": "registry:component"
         },
         {
@@ -27929,8 +27929,8 @@
       ],
       "files": [
         {
-          "path": "src/opencode-script.ts",
-          "target": "@components/showcase/opencode-script.ts",
+          "path": "src/scripted-session.ts",
+          "target": "@components/showcase/scripted-session.ts",
           "type": "registry:component"
         },
         {
@@ -27960,11 +27960,17 @@
     },
     {
       "name": "streaming-response-markdown",
-      "type": "registry:component",
+      "type": "registry:block",
       "title": "Streaming Response: Markdown",
       "description": "Headings, lists, task lists, quotes, callouts, code, diffs, tables, footnotes and, with `math`, formulas.",
+      "dependencies": ["@erbium-ui/react@^0.19.0"],
       "registryDependencies": ["@erbium/streaming-response", "@erbium/styles"],
       "files": [
+        {
+          "path": "src/scripted-session.ts",
+          "target": "@components/showcase/scripted-session.ts",
+          "type": "registry:component"
+        },
         {
           "path": "src/streaming-response/variants/markdown.tsx",
           "target": "@components/showcase/streaming-response/variants/markdown.tsx",
@@ -27985,8 +27991,8 @@
       ],
       "files": [
         {
-          "path": "src/opencode-script.ts",
-          "target": "@components/showcase/opencode-script.ts",
+          "path": "src/scripted-session.ts",
+          "target": "@components/showcase/scripted-session.ts",
           "type": "registry:component"
         },
         {
@@ -28003,11 +28009,17 @@
     },
     {
       "name": "streaming-response-states",
-      "type": "registry:component",
+      "type": "registry:block",
       "title": "Streaming Response: States",
       "description": "A failed response keeps the text that arrived. A retry or reconnecting state shows what is happening while the reply waits.",
+      "dependencies": ["@erbium-ui/react@^0.19.0"],
       "registryDependencies": ["@erbium/streaming-response", "@erbium/styles"],
       "files": [
+        {
+          "path": "src/scripted-session.ts",
+          "target": "@components/showcase/scripted-session.ts",
+          "type": "registry:component"
+        },
         {
           "path": "src/streaming-response/variants/states.tsx",
           "target": "@components/showcase/streaming-response/variants/states.tsx",
@@ -28037,13 +28049,13 @@
       ],
       "files": [
         {
-          "path": "src/opencode-script.ts",
-          "target": "@components/showcase/opencode-script.ts",
+          "path": "src/preview.tsx",
+          "target": "@components/showcase/preview.tsx",
           "type": "registry:component"
         },
         {
-          "path": "src/preview.tsx",
-          "target": "@components/showcase/preview.tsx",
+          "path": "src/scripted-session.ts",
+          "target": "@components/showcase/scripted-session.ts",
           "type": "registry:component"
         },
         {
@@ -28957,13 +28969,13 @@
       ],
       "files": [
         {
-          "path": "src/opencode-script.ts",
-          "target": "@components/showcase/opencode-script.ts",
+          "path": "src/preview.tsx",
+          "target": "@components/showcase/preview.tsx",
           "type": "registry:component"
         },
         {
-          "path": "src/preview.tsx",
-          "target": "@components/showcase/preview.tsx",
+          "path": "src/scripted-session.ts",
+          "target": "@components/showcase/scripted-session.ts",
           "type": "registry:component"
         },
         {
@@ -29025,8 +29037,8 @@
       ],
       "files": [
         {
-          "path": "src/opencode-script.ts",
-          "target": "@components/showcase/opencode-script.ts",
+          "path": "src/scripted-session.ts",
+          "target": "@components/showcase/scripted-session.ts",
           "type": "registry:component"
         },
         {

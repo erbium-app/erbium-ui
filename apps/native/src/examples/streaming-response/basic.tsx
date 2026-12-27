@@ -1,7 +1,14 @@
+import {
+  currentRow,
+  replyScript,
+  useSnapshotPlayer,
+  settledReply,
+} from "@erbium/showcase/scripted-session";
 import { Button } from "@erbium/ui-native/components/button";
-import { StreamingResponse } from "@erbium/ui-native/components/streaming-response";
-import type { SessionStatus } from "@erbium/ui-native/components/streaming-response";
-import * as React from "react";
+import {
+  StreamingResponse,
+  StreamingResponsePending,
+} from "@erbium/ui-native/components/streaming-response";
 import { View } from "react-native";
 
 const reply = `## Two days in Lisbon
@@ -14,38 +21,27 @@ Start in **Alfama** and take [tram 28](https://www.carris.pt) up the hill.
 
 > Tickets cost less before noon.`;
 
+const script = replyScript(reply);
+
 const Example = () => {
-  const [length, setLength] = React.useState(reply.length);
-  const [status, setStatus] = React.useState<SessionStatus>({ type: "idle" });
-  const isBusy = status.type !== "idle";
-
-  React.useEffect(() => {
-    if (!isBusy) {
-      return;
-    }
-
-    const timer = setTimeout(
-      () => {
-        setStatus(length >= reply.length ? { type: "idle" } : { type: "busy" });
-        setLength((current) => Math.min(reply.length, current + 6));
-      },
-      length === 0 ? 900 : 40
-    );
-
-    return () => {
-      clearTimeout(timer);
-    };
-  }, [isBusy, length, status]);
+  const { view, play, run } = useSnapshotPlayer();
+  const row = currentRow(view);
+  const isBusy = view.state === "working";
 
   return (
     <View className="min-h-96 w-full gap-section">
-      <StreamingResponse status={status} text={reply.slice(0, length)} />
+      {run === 0 ? <StreamingResponse {...settledReply(reply)} /> : null}
+      {run > 0 &&
+        (row ? (
+          <StreamingResponse view={view} row={row} />
+        ) : (
+          <StreamingResponsePending view={view} />
+        ))}
       <Button
         className="self-start"
         disabled={isBusy}
         onPress={() => {
-          setLength(0);
-          setStatus({ type: "busy" });
+          play(script);
         }}
         size="sm"
         variant="outline"

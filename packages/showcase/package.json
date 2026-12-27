@@ -13,6 +13,7 @@
     "#package.json": "./package.json"
   },
   "exports": {
+    "./scripted-session": "./src/scripted-session.ts",
     "./catalog": "./src/catalog.ts",
     "./docs/install": "./src/docs/install.ts",
     "./docs/metadata": "./src/docs/metadata.ts",

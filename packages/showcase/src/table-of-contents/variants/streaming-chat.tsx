@@ -1,5 +1,8 @@
 import { isResponseBusy } from "@erbium-ui/react/streaming-response";
-import { StreamingResponse } from "@erbium/ui/blocks/streaming-response";
+import {
+  StreamingResponse,
+  StreamingResponsePending,
+} from "@erbium/ui/blocks/streaming-response";
 import { Bubble, BubbleContent } from "@erbium/ui/components/bubble";
 import { Button } from "@erbium/ui/components/button";
 import { Message, MessageContent } from "@erbium/ui/components/message";
@@ -67,13 +70,13 @@ export default function TableOfContentsStreamingChatExample() {
   const viewport = useRef<HTMLDivElement>(null);
   const response = useRef<HTMLDivElement>(null);
   const source = useHeadingsSource(response, { history: "none" });
-  const { start, status, stop, text } = useSimulatedReply();
-  const busy = isResponseBusy(status);
+  const { start, view, row, stop } = useSimulatedReply();
+  const busy = isResponseBusy(view);
 
   const streamReply = () => {
     viewport.current?.scrollTo({ behavior: "instant", top: 0 });
 
-    void start(reply);
+    start(reply);
   };
 
   return (
@@ -112,11 +115,11 @@ export default function TableOfContentsStreamingChatExample() {
               <MessageScrollerItem>
                 <Message>
                   <MessageContent>
-                    <StreamingResponse
-                      ref={response}
-                      status={status}
-                      text={text}
-                    />
+                    {row ? (
+                      <StreamingResponse ref={response} view={view} row={row} />
+                    ) : (
+                      <StreamingResponsePending view={view} />
+                    )}
                   </MessageContent>
                 </Message>
               </MessageScrollerItem>

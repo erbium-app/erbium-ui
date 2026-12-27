@@ -1,6 +1,7 @@
 import {
   StreamingResponse,
   StreamingResponseContent,
+  StreamingResponsePending,
 } from "@erbium/ui/blocks/streaming-response";
 import type { StreamingResponseIslands } from "@erbium/ui/blocks/streaming-response";
 import { Button } from "@erbium/ui/components/button";
@@ -50,10 +51,10 @@ Nothing ships until you confirm it.
 `;
 
 export default function StreamingResponseCustomUiExample() {
-  const { start, status, text } = useSimulatedReply();
+  const { start, view, row } = useSimulatedReply();
 
   const ask = useCallback(() => {
-    void start(reply);
+    start(reply);
   }, [start]);
 
   useEffect(() => {
@@ -70,9 +71,13 @@ export default function StreamingResponseCustomUiExample() {
       >
         Replay
       </Button>
-      <StreamingResponse text={text} status={status}>
-        <StreamingResponseContent islands={islands} />
-      </StreamingResponse>
+      {row ? (
+        <StreamingResponse view={view} row={row}>
+          <StreamingResponseContent islands={islands} />
+        </StreamingResponse>
+      ) : (
+        <StreamingResponsePending view={view} />
+      )}
     </div>
   );
 }

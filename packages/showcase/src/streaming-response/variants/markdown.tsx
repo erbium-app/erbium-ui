@@ -3,6 +3,8 @@ import {
   StreamingResponseContent,
 } from "@erbium/ui/blocks/streaming-response";
 
+import { settledReply } from "#scripted-session";
+
 const reply = `# Release checklist
 
 Text can be **bold**, *italic*, ~~struck through~~ or \`inline code\`, and can link to
@@ -52,7 +54,7 @@ $$
 
 export default function StreamingResponseMarkdownExample() {
   return (
-    <StreamingResponse className="max-w-xl" text={reply}>
+    <StreamingResponse className="max-w-xl" {...settledReply(reply)}>
       <StreamingResponseContent math />
     </StreamingResponse>
   );

@@ -1,23 +1,22 @@
-import { StreamingResponse } from "@erbium/ui-native/components/streaming-response";
+import { currentRow, responseStates } from "@erbium/showcase/scripted-session";
+import {
+  StreamingResponse,
+  StreamingResponsePending,
+} from "@erbium/ui-native/components/streaming-response";
 import { View } from "react-native";
 
 const Example = () => (
   <View className="w-full gap-section">
-    <StreamingResponse status={{ type: "busy" }} />
-    <StreamingResponse
-      status={{ type: "busy" }}
-      text="The **first** result is still arri"
-    />
-    <StreamingResponse
-      connection="reconnecting"
-      status={{ type: "busy" }}
-      text="The first result"
-    />
-    <StreamingResponse
-      error={{ message: "The connection was lost.", type: "ProviderError" }}
-      status={{ type: "idle" }}
-      text="The first result"
-    />
+    {responseStates.map((view) => {
+      const row = currentRow(view);
+      const key = view.end?.uncertain === true ? "uncertain" : view.state;
+
+      return row ? (
+        <StreamingResponse key={key} view={view} row={row} />
+      ) : (
+        <StreamingResponsePending key="pending" view={view} />
+      );
+    })}
   </View>
 );
 

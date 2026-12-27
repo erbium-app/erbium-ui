@@ -42,8 +42,15 @@ const useExampleRequests = () => {
 
       return true;
     }, []),
-    renderRequest: (q: Question) =>
-      q._tag === "Approval" ? (
+    renderRequest: (q: Question) => {
+      if (
+        q._tag !== "Approval" &&
+        !(q._tag === "Input" && q.audience === "person")
+      ) {
+        return null;
+      }
+
+      return q._tag === "Approval" ? (
         <Approval>
           <ApprovalTitle>{q.prompt}</ApprovalTitle>
           <ApprovalCommand>{q.tool}</ApprovalCommand>
@@ -76,7 +83,8 @@ const useExampleRequests = () => {
             </Button>
           ))}
         </div>
-      ),
+      );
+    },
   };
 };
 

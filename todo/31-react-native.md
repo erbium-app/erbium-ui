@@ -19,6 +19,8 @@ A module moves to `packages/core` when native needs it: number, pagination, rela
 
 ## Decisions
 
+- The conversation and streaming examples play the same typed session snapshots as the web showcase. The native app imports only the scripted session module.
+
 - Names follow the web components. `onPress` replaces `onClick`; there is no hover, hotkey or cursor.
 - Chat and media may use packages with native code when they suit us better than our own code. Say why in this file when one is added, and rebuild the development build.
 - No dependency on `@rn-primitives`, HeroUI Native or PanelUI, and no code copied from them. They were read for behaviour only.

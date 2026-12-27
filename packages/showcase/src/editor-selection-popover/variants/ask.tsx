@@ -131,8 +131,8 @@ const Prompt = () => {
     continuation: boolean;
   } | null>(null);
 
-  const { text: draft, status, start } = useSimulatedReply();
-  const loading = isResponseBusy(status);
+  const { text: draft, view, start } = useSimulatedReply();
+  const loading = isResponseBusy(view);
 
   const run = (instruction: string) => {
     input.current?.focus();
@@ -140,7 +140,7 @@ const Prompt = () => {
     const suggestion = suggest(text, instruction) || text;
     const continuation = suggestion.startsWith(text) && suggestion !== text;
     setRequest({ instruction, text, continuation });
-    void start(continuation ? suggestion.slice(text.length) : suggestion);
+    start(continuation ? suggestion.slice(text.length) : suggestion);
   };
 
   const submit = () => {

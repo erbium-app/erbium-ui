@@ -1,3 +1,4 @@
+import { settledReply } from "@erbium/showcase/scripted-session";
 import { StreamingResponse } from "@erbium/ui-native/components/streaming-response";
 
 const text = `### Before you deploy
@@ -17,6 +18,6 @@ bun run deploy --region frankfurt
 > [!WARNING]
 > A deploy cannot be undone.`;
 
-const Example = () => <StreamingResponse text={text} />;
+const Example = () => <StreamingResponse {...settledReply(text)} />;
 
 export default Example;

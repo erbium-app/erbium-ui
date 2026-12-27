@@ -2839,7 +2839,7 @@
         "source": "src/editor-selection-popover/variants/ask.tsx",
         "usage": [
           "src/editor-selection-popover/variants/ask.tsx",
-          "src/opencode-script.ts",
+          "src/scripted-session.ts",
           "src/streaming.ts"
         ],
         "title": "Ask AI"
@@ -4171,7 +4171,7 @@
         "source": "src/message-scroller/variants/streaming-reply.tsx",
         "usage": [
           "src/message-scroller/variants/streaming-reply.tsx",
-          "src/opencode-script.ts",
+          "src/scripted-session.ts",
           "src/streaming.ts"
         ],
         "title": "Streaming Reply"
@@ -6121,7 +6121,7 @@
         "source": "src/streaming-response/variants/overview.tsx",
         "usage": [
           "src/streaming-response/variants/overview.tsx",
-          "src/opencode-script.ts",
+          "src/scripted-session.ts",
           "src/streaming.ts"
         ],
         "title": "Overview"
@@ -6130,7 +6130,10 @@
         "exportName": "Markdown",
         "slug": "markdown",
         "source": "src/streaming-response/variants/markdown.tsx",
-        "usage": ["src/streaming-response/variants/markdown.tsx"],
+        "usage": [
+          "src/streaming-response/variants/markdown.tsx",
+          "src/scripted-session.ts"
+        ],
         "title": "Markdown"
       },
       {
@@ -6139,7 +6142,7 @@
         "source": "src/streaming-response/variants/actions.tsx",
         "usage": [
           "src/streaming-response/variants/actions.tsx",
-          "src/opencode-script.ts",
+          "src/scripted-session.ts",
           "src/streaming.ts"
         ],
         "title": "Actions"
@@ -6148,7 +6151,10 @@
         "exportName": "States",
         "slug": "states",
         "source": "src/streaming-response/variants/states.tsx",
-        "usage": ["src/streaming-response/variants/states.tsx"],
+        "usage": [
+          "src/streaming-response/variants/states.tsx",
+          "src/scripted-session.ts"
+        ],
         "title": "States"
       },
       {
@@ -6157,7 +6163,7 @@
         "source": "src/streaming-response/variants/custom-ui.tsx",
         "usage": [
           "src/streaming-response/variants/custom-ui.tsx",
-          "src/opencode-script.ts",
+          "src/scripted-session.ts",
           "src/streaming.ts"
         ],
         "title": "Custom UI"
@@ -6401,7 +6407,7 @@
         "source": "src/table-of-contents/variants/streaming-chat.tsx",
         "usage": [
           "src/table-of-contents/variants/streaming-chat.tsx",
-          "src/opencode-script.ts",
+          "src/scripted-session.ts",
           "src/streaming.ts"
         ],
         "title": "Streaming Chat"

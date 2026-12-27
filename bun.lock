@@ -75,6 +75,7 @@
         "@erbium-ui/fonts": "workspace:*",
         "@erbium-ui/icons": "workspace:*",
         "@erbium-ui/react-native": "workspace:*",
+        "@erbium/showcase": "workspace:*",
         "@erbium/ui-native": "workspace:*",
         "@expo/metro-runtime": "catalog:native",
         "@swmansion/react-native-bottom-sheet": "catalog:native",
@@ -137,6 +138,7 @@
         "@erbium-ui/fonts": "workspace:*",
         "@erbium-ui/icons": "workspace:*",
         "@erbium-ui/react": "workspace:*",
+        "@erbium/showcase": "workspace:*",
         "@erbium/ui": "workspace:*",
         "@tanstack/react-hotkeys": "catalog:",
         "@tanstack/react-pacer": "catalog:",
@@ -163,7 +165,7 @@
     },
     "packages/cli": {
       "name": "@erbium-ui/cli",
-      "version": "0.4.1",
+      "version": "0.4.2",
       "bin": {
         "erbium": "./dist/index.js",
       },
@@ -260,7 +262,7 @@
     },
     "packages/react": {
       "name": "@erbium-ui/react",
-      "version": "0.18.2",
+      "version": "0.19.0",
       "dependencies": {
         "@opencode/client": "catalog:",
         "embla-carousel": "catalog:",
@@ -348,7 +350,7 @@
     },
     "packages/react-native": {
       "name": "@erbium-ui/react-native",
-      "version": "0.2.2",
+      "version": "0.3.0",
       "dependencies": {
         "@opencode/client": "catalog:",
         "uqr": "catalog:",
