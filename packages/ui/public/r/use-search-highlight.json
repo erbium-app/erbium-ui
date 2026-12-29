@@ -1,0 +1,16 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "use-search-highlight",
+  "type": "registry:hook",
+  "title": "Use Search Highlight",
+  "description": "Erbium use search highlight hook.",
+  "registryDependencies": ["@erbium/search-highlight", "@erbium/search-match"],
+  "files": [
+    {
+      "path": "src/hooks/use-search-highlight.ts",
+      "target": "@hooks/use-search-highlight.ts",
+      "type": "registry:hook",
+      "content": "import * as React from \"react\";\n\nimport { highlightWords } from \"@/registry/erbium/lib/search-highlight\";\nimport { searchWords } from \"@/registry/erbium/lib/search-match\";\n\ninterface SearchHighlightOptions {\n  /**\n   * The elements whose text was searched, such as a list's rows. Text outside them, such as a\n   * group's label, is left alone. Defaults to options and menu items.\n   */\n  within?: string;\n  /** Highlights the query as a whole, for a filter that looks for it that way. */\n  phrase?: boolean;\n}\n\nconst rowSelector = '[role=\"option\"], [role^=\"menuitem\"]';\n\n/**\n * Highlights what was typed in the rows it found. Pass the ref it returns to the element around\n * the rows.\n */\nexport const useSearchHighlight = (\n  query: string,\n  { within = rowSelector, phrase = false }: SearchHighlightOptions = {}\n) =>\n  React.useCallback(\n    (container: Element | null) => {\n      const whole = query.trim();\n      const words = phrase && whole !== \"\" ? [whole] : searchWords(query);\n\n      return container ? highlightWords(container, words, within) : undefined;\n    },\n    [phrase, query, within]\n  );\n\nexport type { SearchHighlightOptions };\n"
+    }
+  ]
+}

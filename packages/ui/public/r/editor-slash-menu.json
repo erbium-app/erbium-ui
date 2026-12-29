@@ -5,7 +5,8 @@
   "title": "Editor Slash Menu",
   "description": "Erbium editor slash menu component.",
   "dependencies": [
-    "@erbium-ui/react@^0.19.0",
+    "@base-ui/utils@^0.6.0",
+    "@erbium-ui/react@^0.20.0",
     "@tiptap/core@~3.35.3",
     "@tiptap/extension-drag-handle-react@~3.35.3",
     "@tiptap/extension-drag-handle@~3.35.3",
@@ -17,6 +18,7 @@
   "registryDependencies": [
     "@erbium/editor-classes",
     "@erbium/menu-classes",
+    "@erbium/use-search-highlight",
     "@erbium/utils"
   ],
   "files": [
@@ -24,7 +26,7 @@
       "path": "src/editor/editor-slash-menu.tsx",
       "target": "@editor/editor-slash-menu.tsx",
       "type": "registry:component",
-      "content": "import { EditorSlashMenu as EditorSlashMenuPrimitive } from \"@erbium-ui/react/editor\";\nimport type {\n  EditorSlashMenuItemProps,\n  EditorSlashMenuListProps,\n  EditorSlashMenuPopupProps,\n  EditorSlashMenuRootProps,\n} from \"@erbium-ui/react/editor\";\n\nimport { editorMenuPopupClassName } from \"@/registry/erbium/lib/classes/editor.js\";\nimport { menuItemClassName } from \"@/registry/erbium/lib/classes/menu.js\";\nimport { cn } from \"@/registry/erbium/lib/erbium-utils\";\n\nconst EditorSlashMenu = (props: EditorSlashMenuRootProps) => (\n  <EditorSlashMenuPrimitive.Root {...props} />\n);\n\n/** The insert menu's popup at the slash. Options are styled as menu items. */\nconst EditorSlashMenuPopup = ({\n  className,\n  ...props\n}: EditorSlashMenuPopupProps) => (\n  <EditorSlashMenuPrimitive.Popup\n    data-slot=\"editor-slash-menu-popup\"\n    data-not-typeset=\"\"\n    className={cn(editorMenuPopupClassName, className)}\n    {...props}\n  />\n);\n\nconst EditorSlashMenuList = ({\n  className,\n  ...props\n}: EditorSlashMenuListProps) => (\n  <EditorSlashMenuPrimitive.List\n    data-slot=\"editor-slash-menu-list\"\n    className={cn(\"flex flex-col\", className)}\n    {...props}\n  />\n);\n\nconst EditorSlashMenuItem = ({\n  className,\n  ...props\n}: EditorSlashMenuItemProps) => (\n  <EditorSlashMenuPrimitive.Item\n    data-slot=\"editor-slash-menu-item\"\n    className={cn(menuItemClassName, \"w-full text-start\", className)}\n    {...props}\n  />\n);\n\nexport {\n  EditorSlashMenu,\n  EditorSlashMenuItem,\n  EditorSlashMenuList,\n  EditorSlashMenuPopup,\n};\n"
+      "content": "import { useMergedRefs } from \"@base-ui/utils/useMergedRefs\";\nimport {\n  EditorSlashMenu as EditorSlashMenuPrimitive,\n  useEditorSuggestionQuery,\n} from \"@erbium-ui/react/editor\";\nimport type {\n  EditorSlashMenuItemProps,\n  EditorSlashMenuListProps,\n  EditorSlashMenuPopupProps,\n  EditorSlashMenuRootProps,\n} from \"@erbium-ui/react/editor\";\n\nimport { editorMenuPopupClassName } from \"@/registry/erbium/lib/classes/editor.js\";\nimport { menuItemClassName } from \"@/registry/erbium/lib/classes/menu.js\";\nimport { useSearchHighlight } from \"@/registry/erbium/hooks/use-search-highlight\";\nimport { cn } from \"@/registry/erbium/lib/erbium-utils\";\n\nconst EditorSlashMenu = (props: EditorSlashMenuRootProps) => (\n  <EditorSlashMenuPrimitive.Root {...props} />\n);\n\n/** The insert menu's popup at the slash. Options are styled as menu items. */\nconst EditorSlashMenuPopup = ({\n  className,\n  ...props\n}: EditorSlashMenuPopupProps) => (\n  <EditorSlashMenuPrimitive.Popup\n    data-slot=\"editor-slash-menu-popup\"\n    data-not-typeset=\"\"\n    className={cn(editorMenuPopupClassName, className)}\n    {...props}\n  />\n);\n\nconst EditorSlashMenuList = ({\n  className,\n  ref,\n  ...props\n}: EditorSlashMenuListProps) => (\n  <EditorSlashMenuPrimitive.List\n    ref={useMergedRefs(\n      ref,\n      useSearchHighlight(useEditorSuggestionQuery(), { phrase: true })\n    )}\n    data-slot=\"editor-slash-menu-list\"\n    className={cn(\"flex flex-col\", className)}\n    {...props}\n  />\n);\n\nconst EditorSlashMenuItem = ({\n  className,\n  ...props\n}: EditorSlashMenuItemProps) => (\n  <EditorSlashMenuPrimitive.Item\n    data-slot=\"editor-slash-menu-item\"\n    className={cn(menuItemClassName, \"w-full text-start\", className)}\n    {...props}\n  />\n);\n\nexport {\n  EditorSlashMenu,\n  EditorSlashMenuItem,\n  EditorSlashMenuList,\n  EditorSlashMenuPopup,\n};\n"
     }
   ]
 }

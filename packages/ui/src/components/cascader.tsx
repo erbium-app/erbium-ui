@@ -1,5 +1,9 @@
 import type { Menu as MenuPrimitive } from "@base-ui/react/menu";
-import { Cascader as CascaderPrimitive } from "@erbium-ui/react/cascader";
+import { useMergedRefs } from "@base-ui/utils/useMergedRefs";
+import {
+  Cascader as CascaderPrimitive,
+  useCascaderQuery,
+} from "@erbium-ui/react/cascader";
 import type {
   CascaderNode as PrimitiveNode,
   CascaderRootMultipleProps,
@@ -21,6 +25,8 @@ import {
 } from "#classes/menu";
 import { searchInputClassName } from "#classes/menu-search";
 import { Truncate } from "#components/truncate";
+import { useSearchHighlight } from "#hooks/use-search-highlight";
+import { matchesSearch } from "#lib/search-match";
 import { skeletonBlock } from "#lib/skeleton-hints";
 import { cn } from "#lib/utils";
 
@@ -77,14 +83,19 @@ type CascaderProps<TNode extends CascaderNode = CascaderNode> =
   | Pick<CascaderRootSingleProps<TNode>, StyledRootProps>
   | Pick<CascaderRootMultipleProps<TNode>, StyledRootProps>;
 
+// Words may be spread over the label and the keywords.
+const matchesNode = ({ label, keywords = [] }: CascaderNode, query: string) =>
+  matchesSearch([label, ...keywords].join("\n"), query);
+
 function Cascader<TNode extends CascaderNode & { children?: readonly TNode[] }>(
   props: CascaderProps<TNode>
 ): React.JSX.Element;
 function Cascader(props: CascaderProps): React.JSX.Element;
+
 function Cascader<TNode extends CascaderNode & { children?: readonly TNode[] }>(
   props: CascaderProps<TNode>
 ) {
-  return <CascaderPrimitive.Root {...props} />;
+  return <CascaderPrimitive.Root filter={matchesNode} {...props} />;
 }
 
 // Trigger and value
@@ -363,10 +374,12 @@ const CascaderItem = <TNode extends CascaderNode>({
 const CascaderList = <TNode extends CascaderNode = CascaderNode>({
   children,
   className,
+  ref,
   ...props
 }: CascaderListProps<TNode>) => (
   <MenuScroll>
     <CascaderPrimitive.List
+      ref={useMergedRefs(ref, useSearchHighlight(useCascaderQuery()))}
       data-slot="cascader-list"
       className={cn(menuListClassName, className)}
       {...props}

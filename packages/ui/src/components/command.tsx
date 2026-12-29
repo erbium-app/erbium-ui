@@ -1,12 +1,15 @@
 import { Autocomplete as CommandPrimitive } from "@base-ui/react/autocomplete";
 import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
+import { useMergedRefs } from "@base-ui/utils/useMergedRefs";
 import { useHotkey } from "@tanstack/react-hotkeys";
 import type { RegisterableHotkey } from "@tanstack/react-hotkeys";
 import * as React from "react";
 
 import { searchInputClassName } from "#classes/menu-search";
+import { useSearchHighlight } from "#hooks/use-search-highlight";
 import { focusSearchInput } from "#lib/focus-search-input";
 import { ModalHotkeysScope } from "#lib/modal-hotkeys-scope";
+import { matchesItem } from "#lib/search-match";
 import { cn } from "#lib/utils";
 
 import {
@@ -47,11 +50,13 @@ const Command: CommandComponent = <ItemValue,>({
   children,
   autoHighlight = "always",
   keepHighlight = true,
+  filter = matchesItem,
   ...props
 }: CommandProps<ItemValue>): React.JSX.Element => (
   <CommandPrimitive.Root
     autoHighlight={autoHighlight}
     keepHighlight={keepHighlight}
+    filter={filter}
     {...props}
     inline
     open
@@ -245,6 +250,18 @@ const CommandInput = ({
   </div>
 );
 
+/** The list with what was typed highlighted, which only a part under `Value` can read. */
+const HighlightedList = ({
+  query,
+  ref,
+  ...props
+}: CommandPrimitive.List.Props & { query: string }) => (
+  <CommandPrimitive.List
+    ref={useMergedRefs(ref, useSearchHighlight(query))}
+    {...props}
+  />
+);
+
 const CommandList = ({
   className,
   children,
@@ -259,16 +276,21 @@ const CommandList = ({
       scrollFadePaddingClassName
     )}
   >
-    <CommandPrimitive.List
-      data-slot="command-list"
-      className={cn(
-        "flex flex-col gap-joined outline-none not-empty:p-1",
-        className
+    <CommandPrimitive.Value>
+      {(query) => (
+        <HighlightedList
+          query={query}
+          data-slot="command-list"
+          className={cn(
+            "flex flex-col gap-joined outline-none not-empty:p-1",
+            className
+          )}
+          {...props}
+        >
+          {children}
+        </HighlightedList>
       )}
-      {...props}
-    >
-      {children}
-    </CommandPrimitive.List>
+    </CommandPrimitive.Value>
   </ScrollArea>
 );
 

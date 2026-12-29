@@ -1,0 +1,17 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "search-highlight",
+  "type": "registry:lib",
+  "title": "Search Highlight",
+  "description": "Erbium search highlight lib.",
+  "dependencies": ["@base-ui/utils@^0.6.0"],
+  "registryDependencies": ["@erbium/search-match"],
+  "files": [
+    {
+      "path": "src/lib/search-highlight.ts",
+      "target": "@lib/search-highlight.ts",
+      "type": "registry:lib",
+      "content": "import { NOOP } from \"@base-ui/utils/empty\";\n\nimport { findWords } from \"@/registry/erbium/lib/search-match\";\n\n/*\n * Marks matching text with the CSS Custom Highlight API, which paints ranges and leaves the DOM\n * alone. So a row keeps the label it was given, whatever elements are in it, and React never\n * meets a node it did not render. `::highlight(search-match)` in base.css holds the look. A\n * browser without the API filters just the same, unmarked.\n */\n\nconst highlightName = \"search-match\";\n\n// Text that isn't searched: shortcuts, decoration, and whatever opts out.\nconst ignoredSelector = 'kbd, [aria-hidden=\"true\"], [data-search-ignore]';\n\n// One highlight for the page, which every search on it adds its ranges to.\nconst sharedHighlight = () => {\n  if (!(\"CSS\" in globalThis) || !(\"highlights\" in CSS)) {\n    return null;\n  }\n\n  const current = CSS.highlights.get(highlightName);\n\n  if (current) {\n    return current;\n  }\n\n  const created = new Highlight();\n  CSS.highlights.set(highlightName, created);\n\n  return created;\n};\n\n/** The ranges of each word in the text of the elements that match `selector`. */\nconst rangesIn = (\n  container: Element,\n  words: readonly string[],\n  selector: string\n) => {\n  const ranges: Range[] = [];\n  const texts = document.createTreeWalker(container, NodeFilter.SHOW_TEXT);\n\n  for (let node = texts.nextNode(); node; node = texts.nextNode()) {\n    const parent = node.parentElement;\n\n    if (!parent?.closest(selector) || parent.closest(ignoredSelector)) {\n      continue;\n    }\n\n    for (const { end, start } of findWords(node.textContent ?? \"\", words)) {\n      const range = document.createRange();\n      range.setStart(node, start);\n      range.setEnd(node, end);\n      ranges.push(range);\n    }\n  }\n\n  return ranges;\n};\n\n/**\n * Highlights the words in every element inside `container` that matches `selector`, and keeps up\n * as rows come, go and change. Returns how to stop.\n */\nconst highlightWords = (\n  container: Element,\n  words: readonly string[],\n  selector: string\n) => {\n  const highlight = sharedHighlight();\n\n  if (!highlight || words.length === 0) {\n    return NOOP;\n  }\n\n  let ranges: Range[] = [];\n\n  const clear = () => {\n    for (const range of ranges) {\n      highlight.delete(range);\n    }\n  };\n\n  const mark = () => {\n    clear();\n    ranges = rangesIn(container, words, selector);\n\n    for (const range of ranges) {\n      highlight.add(range);\n    }\n  };\n\n  mark();\n\n  // Delivered before the paint, so a row never shows without its marks.\n  const changes = new MutationObserver(mark);\n  changes.observe(container, {\n    // A sidebar row says it matched only once its label is known.\n    attributeFilter: [\"data-search-match\"],\n    characterData: true,\n    childList: true,\n    subtree: true,\n  });\n\n  return () => {\n    changes.disconnect();\n    clear();\n  };\n};\n\nexport { highlightWords };\n"
+    }
+  ]
+}

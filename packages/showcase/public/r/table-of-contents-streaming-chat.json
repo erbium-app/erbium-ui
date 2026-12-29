@@ -4,7 +4,7 @@
   "type": "registry:block",
   "title": "Table of Contents: Streaming Chat",
   "description": "Select **Stream reply** to start a simulated assistant response. The outline follows headings as they arrive, and an entry keeps its link while its text grows. Scroll the transcript or pick a section while the reply is still arriving.\n\n`useHeadingsSource` takes a ref to the rendered response. The transcript that scrolls it is found automatically.",
-  "dependencies": ["@erbium-ui/react@^0.19.0"],
+  "dependencies": ["@erbium-ui/react@^0.20.0"],
   "registryDependencies": [
     "@erbium/bubble",
     "@erbium/button",

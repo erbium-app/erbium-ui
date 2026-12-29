@@ -6191,6 +6191,33 @@
     ]
   },
   {
+    "name": "sub-item",
+    "title": "Components/Sub Item",
+    "variants": [
+      {
+        "exportName": "Overview",
+        "slug": "overview",
+        "source": "src/sub-item/variants/overview.tsx",
+        "usage": ["src/sub-item/variants/overview.tsx"],
+        "title": "Overview"
+      },
+      {
+        "exportName": "Nested",
+        "slug": "nested",
+        "source": "src/sub-item/variants/nested.tsx",
+        "usage": ["src/sub-item/variants/nested.tsx"],
+        "title": "Nested"
+      },
+      {
+        "exportName": "SearchResults",
+        "slug": "search-results",
+        "source": "src/sub-item/variants/search-results.tsx",
+        "usage": ["src/sub-item/variants/search-results.tsx"],
+        "title": "Search Results"
+      }
+    ]
+  },
+  {
     "name": "surfaces",
     "title": "Foundations/Surfaces",
     "variants": [

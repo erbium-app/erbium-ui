@@ -4,7 +4,7 @@
   "type": "registry:block",
   "title": "Streaming Response: Markdown",
   "description": "Headings, lists, task lists, quotes, callouts, code, diffs, tables, footnotes and, with `math`, formulas.",
-  "dependencies": ["@erbium-ui/react@^0.19.0"],
+  "dependencies": ["@erbium-ui/react@^0.20.0"],
   "registryDependencies": ["@erbium/streaming-response", "@erbium/styles"],
   "files": [
     {

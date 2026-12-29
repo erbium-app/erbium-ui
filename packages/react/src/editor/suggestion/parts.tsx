@@ -35,6 +35,10 @@ const useSuggestionMenuContext = (part: string) =>
   use(SuggestionMenuContext) ??
   missingContext(part, "<EditorSuggestionMenu.Root>");
 
+/** What was typed after the trigger, such as `head` in `/head`. Empty while the menu is closed. */
+const useEditorSuggestionQuery = () =>
+  useSuggestionMenuContext("useEditorSuggestionQuery").popup?.query ?? "";
+
 interface EditorSuggestionMenuRootProps {
   sources: EditorSuggestionSources;
   /** Change when the chat, permission set or provider identity changes. */
@@ -234,6 +238,7 @@ export {
   EditorSuggestionMenuList,
   EditorSuggestionMenuPopup,
   EditorSuggestionMenuRoot,
+  useEditorSuggestionQuery,
 };
 
 export type {

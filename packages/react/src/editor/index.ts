@@ -14,6 +14,7 @@ export {
   useEditorAttachments,
   useEditorSelectionSource,
   useEditorSelectionTarget,
+  useEditorSuggestionQuery,
   useEditorSelectionText,
   createEditorReferenceView,
   createEditorSelectionAnchor,

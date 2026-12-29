@@ -93,7 +93,7 @@ The open level is the list of branch values from the top. It can be controlled w
 
 ## Search
 
-`searchable` adds a search field that filters the open level and finds options at any depth below it. Matches below the open level carry `data-search-result`, and `Cascader.ItemTrail` shows the path to them. `filter` replaces the default locale-aware substring test on labels and keywords.
+`searchable` adds a search field that filters the open level and finds options at any depth below it. Matches below the open level carry `data-search-result`, and `Cascader.ItemTrail` shows the path to them. `filter` replaces the default locale-aware substring test on labels and keywords. Inside Root, `useCascaderQuery()` returns the trimmed query, to highlight it in the rows.
 
 ## Keyboard
 

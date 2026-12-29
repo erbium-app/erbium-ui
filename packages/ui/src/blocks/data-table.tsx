@@ -59,6 +59,7 @@ import type {
   DataTableInstance,
 } from "#hooks/use-data-table";
 import { useTableFilters } from "#hooks/use-filters";
+import { useSearchHighlight } from "#hooks/use-search-highlight";
 import { dataTablePageSizes } from "#lib/data-table-search";
 import { skeletonKnown } from "#lib/skeleton-hints";
 import { cn } from "#lib/utils";
@@ -536,7 +537,12 @@ const DataTableContent = ({
               </TableRow>
             ))}
           </TableHeader>
-          <TableBody>
+          <TableBody
+            ref={useSearchHighlight(String(table.state.globalFilter ?? ""), {
+              phrase: true,
+              within: "td",
+            })}
+          >
             {rows.length === 0 && !loading ? (
               <TableRow className="hover:bg-transparent">
                 <TableCell

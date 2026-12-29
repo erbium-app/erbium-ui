@@ -1,12 +1,17 @@
-import { EditorSuggestionMenu as Menu } from "@erbium-ui/react/editor";
+import {
+  EditorSuggestionMenu as Menu,
+  useEditorSuggestionQuery,
+} from "@erbium-ui/react/editor";
 import type {
-  EditorSuggestionMenuRootProps,
   EditorSuggestionItem,
+  EditorSuggestionMenuListProps,
+  EditorSuggestionMenuRootProps,
 } from "@erbium-ui/react/editor";
 import type { ReactNode } from "react";
 
 import { editorMenuPopupClassName } from "#classes/editor";
 import { menuItemClassName, menuLabelClassName } from "#classes/menu";
+import { useSearchHighlight } from "#hooks/use-search-highlight";
 import { cn } from "#lib/utils";
 
 const messages = {
@@ -25,6 +30,13 @@ interface EditorSuggestionMenuProps extends Pick<
   children?: (item: EditorSuggestionItem) => ReactNode;
 }
 
+const SuggestionList = (props: EditorSuggestionMenuListProps) => (
+  <Menu.List
+    ref={useSearchHighlight(useEditorSuggestionQuery(), { phrase: true })}
+    {...props}
+  />
+);
+
 /** One focus-preserving listbox for the editor's local and remote sources. */
 const EditorSuggestionMenu = ({
   label,
@@ -37,7 +49,7 @@ const EditorSuggestionMenu = ({
       data-not-typeset=""
       className={editorMenuPopupClassName}
     >
-      <Menu.List
+      <SuggestionList
         aria-label={label}
         data-slot="editor-suggestion-menu-list"
         className="flex flex-col"
@@ -65,7 +77,7 @@ const EditorSuggestionMenu = ({
             )}
           </Menu.Item>
         )}
-      </Menu.List>
+      </SuggestionList>
       <Menu.Status>
         {(status) =>
           status === "ready" ? null : (

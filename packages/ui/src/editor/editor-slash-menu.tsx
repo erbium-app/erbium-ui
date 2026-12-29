@@ -1,4 +1,8 @@
-import { EditorSlashMenu as EditorSlashMenuPrimitive } from "@erbium-ui/react/editor";
+import { useMergedRefs } from "@base-ui/utils/useMergedRefs";
+import {
+  EditorSlashMenu as EditorSlashMenuPrimitive,
+  useEditorSuggestionQuery,
+} from "@erbium-ui/react/editor";
 import type {
   EditorSlashMenuItemProps,
   EditorSlashMenuListProps,
@@ -8,6 +12,7 @@ import type {
 
 import { editorMenuPopupClassName } from "#classes/editor";
 import { menuItemClassName } from "#classes/menu";
+import { useSearchHighlight } from "#hooks/use-search-highlight";
 import { cn } from "#lib/utils";
 
 const EditorSlashMenu = (props: EditorSlashMenuRootProps) => (
@@ -29,9 +34,14 @@ const EditorSlashMenuPopup = ({
 
 const EditorSlashMenuList = ({
   className,
+  ref,
   ...props
 }: EditorSlashMenuListProps) => (
   <EditorSlashMenuPrimitive.List
+    ref={useMergedRefs(
+      ref,
+      useSearchHighlight(useEditorSuggestionQuery(), { phrase: true })
+    )}
     data-slot="editor-slash-menu-list"
     className={cn("flex flex-col", className)}
     {...props}

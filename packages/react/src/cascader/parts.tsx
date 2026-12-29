@@ -513,6 +513,10 @@ interface CascaderRowsProps<TNode extends CascaderNode = CascaderNode> {
  * The rows of the open level, or its search matches at any depth below it. Renders no element of
  * its own.
  */
+/** What is typed in the search field. Empty while nothing is searched for. */
+const useCascaderQuery = () =>
+  useCascaderContext("useCascaderQuery").state.query.trim();
+
 /** The rows on screen: the open level's nodes, or its search matches at any depth below it. */
 const useLevelRows = (part: string) => {
   const { items, match, state } = useCascaderContext(part);
@@ -893,6 +897,7 @@ export {
   CascaderTrigger,
   CascaderValue,
   useLevelRows,
+  useCascaderQuery,
 };
 
 export type {

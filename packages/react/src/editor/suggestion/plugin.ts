@@ -23,6 +23,8 @@ type SuggestionStatus = "loading" | "empty" | "error" | "ready" | "pending";
 interface Popup {
   host: HTMLElement;
   items: Item[];
+  /** What was typed after the trigger. */
+  query: string;
   active: number;
   status: SuggestionStatus;
   choose: (index: number) => void;
@@ -151,6 +153,7 @@ const registerSuggestions = (editor: Editor, options: Options) => {
       active,
       status,
       items: results,
+      query: match.query,
       choose: (index) => {
         choose(match, index);
       },

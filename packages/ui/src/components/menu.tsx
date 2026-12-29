@@ -1,4 +1,5 @@
 import { Menu as MenuPrimitive } from "@base-ui/react/menu";
+import { useMergedRefs } from "@base-ui/utils/useMergedRefs";
 import * as React from "react";
 
 import {
@@ -12,8 +13,10 @@ import {
   menuSubTriggerClassName,
 } from "#classes/menu";
 import { searchInputClassName } from "#classes/menu-search";
+import { useSearchHighlight } from "#hooks/use-search-highlight";
 import { linkAttributes } from "#lib/external-link";
 import { focusSearchInput } from "#lib/focus-search-input";
+import { matchesSearch } from "#lib/search-match";
 import { cn } from "#lib/utils";
 
 import { Button } from "./button";
@@ -29,7 +32,12 @@ import { RotatingChevron } from "./stateful-icon";
  * add only their own root, trigger and content.
  */
 
-const MenuSearchContext = React.createContext<(() => void) | null>(null);
+interface SearchContextValue {
+  clear: () => void;
+  query: string;
+}
+
+const MenuSearchContext = React.createContext<SearchContextValue | null>(null);
 
 /**
  * Base UI's `Menu.FilterProvider`, holding the query so the search clear can empty it. Base UI's
@@ -39,14 +47,21 @@ const MenuSearchContext = React.createContext<(() => void) | null>(null);
 const MenuSearchProvider = ({ children }: { children: React.ReactNode }) => {
   const [query, setQuery] = React.useState("");
 
-  const clear = React.useCallback(() => {
-    setQuery("");
-  }, []);
+  const search = React.useMemo(
+    () => ({
+      clear: () => {
+        setQuery("");
+      },
+      query,
+    }),
+    [query]
+  );
 
   return (
-    <MenuSearchContext value={clear}>
+    <MenuSearchContext value={search}>
       <MenuPrimitive.FilterProvider
         autoHighlight
+        filter={matchesSearch}
         value={query}
         onValueChange={setQuery}
       >
@@ -57,16 +72,16 @@ const MenuSearchProvider = ({ children }: { children: React.ReactNode }) => {
 };
 
 const MenuSearchClear = () => {
-  const clear = React.use(MenuSearchContext);
+  const search = React.use(MenuSearchContext);
 
   return (
     <MenuPrimitive.Clear
       aria-label="Clear search"
       render={<Button variant="ghost" size="icon-xs" />}
       onClick={(event) => {
-        if (clear !== null) {
+        if (search !== null) {
           event.preventBaseUIHandler();
-          clear();
+          search.clear();
         }
       }}
     >
@@ -130,10 +145,15 @@ const MenuScroll = ({ children }: { children: React.ReactNode }) => (
 const MenuList = ({
   className,
   children,
+  ref,
   ...props
 }: MenuPrimitive.List.Props) => (
   <MenuScroll>
     <MenuPrimitive.List
+      ref={useMergedRefs(
+        ref,
+        useSearchHighlight(React.use(MenuSearchContext)?.query ?? "")
+      )}
       data-slot="menu-list"
       className={cn(menuListClassName, className)}
       {...props}
@@ -364,7 +384,12 @@ const MenuSub = ({
 }) => {
   const menu = <MenuPrimitive.SubmenuRoot data-slot="menu-sub" {...props} />;
 
-  return searchable ? <MenuSearchProvider>{menu}</MenuSearchProvider> : menu;
+  // A plain submenu isn't filtered by the search of the menu around it.
+  return searchable ? (
+    <MenuSearchProvider>{menu}</MenuSearchProvider>
+  ) : (
+    <MenuSearchContext value={null}>{menu}</MenuSearchContext>
+  );
 };
 
 const MenuSubTrigger = ({

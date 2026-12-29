@@ -1,10 +1,13 @@
 import { Autocomplete as AutocompletePrimitive } from "@base-ui/react/autocomplete";
+import { useMergedRefs } from "@base-ui/utils/useMergedRefs";
 import { cva } from "class-variance-authority";
 import type React from "react";
 
 import { fieldControlVariants } from "#classes/input";
 import { searchInputClassName } from "#classes/menu-search";
+import { useSearchHighlight } from "#hooks/use-search-highlight";
 import { focusSearchInput } from "#lib/focus-search-input";
+import { matchesItem } from "#lib/search-match";
 import { cn } from "#lib/utils";
 
 import { Icon } from "./icon";
@@ -12,8 +15,12 @@ import { Input } from "./input";
 import { ScrollArea, scrollFadePaddingClassName } from "./scroll-area";
 import { Separator } from "./separator";
 
-export const Autocomplete: typeof AutocompletePrimitive.Root =
-  AutocompletePrimitive.Root;
+/** Finds items by the words typed, in any order. Pass `filter` to match them another way. */
+export const Autocomplete: typeof AutocompletePrimitive.Root = <ItemValue,>(
+  props: Omit<AutocompletePrimitive.Root.Props<ItemValue>, "items"> & {
+    items?: readonly ItemValue[];
+  }
+) => <AutocompletePrimitive.Root filter={matchesItem} {...props} />;
 
 /** Search within an inline surface; form fields use AutocompleteInput. */
 export const AutocompleteSearchInput = ({
@@ -300,6 +307,18 @@ export const AutocompleteRow = ({
 export const AutocompleteValue: typeof AutocompletePrimitive.Value =
   AutocompletePrimitive.Value;
 
+/** The list with what was typed highlighted, which only a part under `Value` can read. */
+const HighlightedList = ({
+  query,
+  ref,
+  ...props
+}: AutocompletePrimitive.List.Props & { query: string }) => (
+  <AutocompletePrimitive.List
+    ref={useMergedRefs(ref, useSearchHighlight(query))}
+    {...props}
+  />
+);
+
 export const AutocompleteList = ({
   className,
   ...props
@@ -313,14 +332,19 @@ export const AutocompleteList = ({
       scrollFadePaddingClassName
     )}
   >
-    <AutocompletePrimitive.List
-      className={cn(
-        "flex flex-col gap-joined not-empty:p-1 in-data-has-overflow-y:pe-3",
-        className
+    <AutocompletePrimitive.Value>
+      {(query) => (
+        <HighlightedList
+          query={query}
+          className={cn(
+            "flex flex-col gap-joined not-empty:p-1 in-data-has-overflow-y:pe-3",
+            className
+          )}
+          data-slot="autocomplete-list"
+          {...props}
+        />
       )}
-      data-slot="autocomplete-list"
-      {...props}
-    />
+    </AutocompletePrimitive.Value>
   </ScrollArea>
 );
 

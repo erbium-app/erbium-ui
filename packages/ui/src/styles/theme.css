@@ -40,6 +40,8 @@
   --accent: oklch(34.5413% 0.0103 114.6186deg / 6%);
   --accent-pressed: oklch(34.5413% 0.0103 114.6186deg / 10%);
   --accent-selected: color-mix(in srgb, var(--selection) 10%, transparent);
+  --search-match: color-mix(in srgb, var(--selection) 14%, transparent);
+  --search-match-foreground: var(--selection);
   --accent-foreground: oklch(34.5413% 0.0103 114.6186deg);
   --error: oklch(56.1563% 0.1075 21.0624deg);
   --error-foreground: oklch(100% 0 none);
@@ -190,6 +192,8 @@
   --color-accent: var(--accent);
   --color-accent-pressed: var(--accent-pressed);
   --color-accent-selected: var(--accent-selected);
+  --color-search-match: var(--search-match);
+  --color-search-match-foreground: var(--search-match-foreground);
   --color-muted-foreground: var(--muted-foreground);
   --color-muted: var(--muted);
   --color-skeleton: var(--skeleton);
@@ -245,6 +249,8 @@
   --accent: oklch(89.4097% 0.0097 93.5787deg / 7%);
   --accent-pressed: oklch(89.4097% 0.0097 93.5787deg / 11%);
   --accent-selected: color-mix(in srgb, var(--selection) 10%, transparent);
+  --search-match: color-mix(in srgb, var(--selection) 14%, transparent);
+  --search-match-foreground: var(--selection);
   --accent-foreground: oklch(87.8747% 0.0181 92.7009deg);
   --error: oklch(65.8749% 0.1069 20.3468deg);
   --error-fill: oklch(from var(--error) min(l, 0.54) c h);

@@ -50,6 +50,8 @@ const Cascader = {
 
 export { Cascader };
 
+export { useCascaderQuery } from "./parts";
+
 export type {
   CascaderLevelChangeDetails,
   CascaderLevelChangeReason,

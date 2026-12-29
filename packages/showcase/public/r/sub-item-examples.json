@@ -1,0 +1,12 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "description": "All sub-item examples.",
+  "name": "sub-item-examples",
+  "registryDependencies": [
+    "@erbium-examples/sub-item-overview",
+    "@erbium-examples/sub-item-nested",
+    "@erbium-examples/sub-item-search-results"
+  ],
+  "title": "Sub Item examples",
+  "type": "registry:item"
+}

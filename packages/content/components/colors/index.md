@@ -32,7 +32,7 @@ Erbium adds tokens for a few more interface roles:
 - **Categories:** `tag-*` colors distinguish labels without implying a status.
 - **Code and loading:** `code`, `code-foreground`, and `code-highlight` style code blocks; `skeleton` and `skeleton-highlight` style loading placeholders.
 - **Overlays and cursors:** Dedicated colors style backdrops and cursor rendering.
-- **Interaction:** `accent`, `accent-pressed`, and `accent-selected` paint hover, press, and selection on every surface.
+- **Interaction:** `accent`, `accent-pressed`, and `accent-selected` paint hover, press, and selection on every surface. `search-match` and `search-match-foreground` highlight what was typed in the rows a search found.
 - **Surfaces:** `surface-*` colors define layered backgrounds, edges, highlights, and shadows.
 
 ## Using the tokens

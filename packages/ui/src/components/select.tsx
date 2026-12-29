@@ -1,10 +1,13 @@
 import { Select as SelectPrimitive } from "@base-ui/react/select";
+import { useMergedRefs } from "@base-ui/utils/useMergedRefs";
 import * as React from "react";
 
 import { triggerVariants } from "#classes/control";
 import { searchInputClassName } from "#classes/menu-search";
 import { selectedItemClassName } from "#classes/selection";
+import { useSearchHighlight } from "#hooks/use-search-highlight";
 import { focusSearchInput } from "#lib/focus-search-input";
+import { matchesSearch } from "#lib/search-match";
 import { skeletonBlock } from "#lib/skeleton-hints";
 import { cn } from "#lib/utils";
 
@@ -15,8 +18,15 @@ import { Separator } from "./separator";
 import { RotatingChevron } from "./stateful-icon";
 import { Truncate } from "./truncate";
 
-/** Holds the filter query's reset while the select is searchable; `null` otherwise. */
-const SelectSearchContext = React.createContext<(() => void) | null>(null);
+interface SearchContextValue {
+  clear: () => void;
+  query: string;
+}
+
+/** The filter query and its reset while the select is searchable; `null` otherwise. */
+const SelectSearchContext = React.createContext<SearchContextValue | null>(
+  null
+);
 
 /**
  * Base UI's `Select.FilterProvider`, holding the query so the search clear can empty it. Base UI's
@@ -26,14 +36,21 @@ const SelectSearchContext = React.createContext<(() => void) | null>(null);
 const SelectSearchProvider = ({ children }: { children: React.ReactNode }) => {
   const [query, setQuery] = React.useState("");
 
-  const clear = React.useCallback(() => {
-    setQuery("");
-  }, []);
+  const search = React.useMemo(
+    () => ({
+      clear: () => {
+        setQuery("");
+      },
+      query,
+    }),
+    [query]
+  );
 
   return (
-    <SelectSearchContext value={clear}>
+    <SelectSearchContext value={search}>
       <SelectPrimitive.FilterProvider
         autoHighlight
+        filter={matchesSearch}
         value={query}
         onValueChange={setQuery}
       >
@@ -171,6 +188,7 @@ const SelectScrollDownButton = ({
 const SelectList = ({
   children,
   className,
+  ref,
   ...props
 }: SelectPrimitive.List.Props) => (
   <ScrollArea
@@ -182,7 +200,16 @@ const SelectList = ({
       scrollFadePaddingClassName
     )}
     viewportRole="listbox"
-    viewportRender={<SelectPrimitive.List className={className} {...props} />}
+    viewportRender={
+      <SelectPrimitive.List
+        ref={useMergedRefs(
+          ref,
+          useSearchHighlight(React.use(SelectSearchContext)?.query ?? "")
+        )}
+        className={className}
+        {...props}
+      />
+    }
     contentClassName="flex flex-col gap-joined p-1 in-data-has-overflow-y:pe-3"
   >
     {children}
@@ -190,16 +217,16 @@ const SelectList = ({
 );
 
 const SelectSearchClear = () => {
-  const clear = React.use(SelectSearchContext);
+  const search = React.use(SelectSearchContext);
 
   return (
     <SelectPrimitive.Clear
       aria-label="Clear search"
       render={<Button variant="ghost" size="icon-xs" />}
       onClick={(event) => {
-        if (clear !== null) {
+        if (search !== null) {
           event.preventBaseUIHandler();
-          clear();
+          search.clear();
         }
       }}
     >

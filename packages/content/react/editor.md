@@ -186,6 +186,8 @@ Give each row a stable unique `id`, a `label`, optional `disabled` and one behav
 
 `List` renders labels by default. Its render function receives the item and index for custom `Menu.Item` rows. `Status` reports `loading`, `ready`, `empty`, `pending` or `error`. The registry’s styled `EditorSuggestionMenu` takes `scopeKey`, `sources`, an accessible `label` and an optional row content function.
 
+Inside the Root of either menu, `useEditorSuggestionQuery()` returns what was typed after the trigger, to highlight it in the rows.
+
 ### EditorBlockMenu
 
 | Part | Purpose |

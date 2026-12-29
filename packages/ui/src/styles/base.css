@@ -24,6 +24,12 @@
     color: var(--color-selection-foreground);
   }
 
+  /* What was typed, in the rows a search found. lib/search-highlight sets the ranges. */
+  ::highlight(search-match) {
+    background-color: var(--color-search-match);
+    color: var(--color-search-match-foreground);
+  }
+
   @supports (corner-shape: squircle) {
     * {
       corner-shape: squircle;

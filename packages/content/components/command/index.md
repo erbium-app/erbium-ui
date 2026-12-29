@@ -75,9 +75,23 @@ Supply `items` and render the filtered results using the list callback. Objects 
 
 ## Filtering and migration
 
-`value` and `onValueChange` on Command control the search query. Use `filter` for custom matching or `filteredItems` for externally filtered and asynchronous results. Provide an accessible label on CommandInput. Disabled items are excluded from activation.
+`value` and `onValueChange` on Command control the search query. Items match when every word typed appears in them, in any order, ignoring case, accents and punctuation, and the words are highlighted in the rows. Use `filter` for custom matching or `filteredItems` for externally filtered and asynchronous results. Provide an accessible label on CommandInput. Disabled items are excluded from activation.
 
 The previous command API used implicit filtering of JSX children. Migrate to explicit item data and filtered collection callbacks, replace group `heading` with CommandGroupLabel, and replace item `onSelect` with `onClick`. For a persistent selected value, use the Combobox component rather than a command action list.
+
+## Results inside a page
+
+To show where a match is, list it under what it belongs to: make each page a group, render its row, then its matches in [`SubItems`](/docs/components/sub-item). A `CommandItem` stays an ordinary option there, so the arrow keys and Enter work as before. Choose the matches yourself and pass `filter={null}`, since a page has to stay while only something on it matches.
+
+```tsx
+<SubItems aria-label={`On ${page.title}`}>
+  {matches.map((match) => (
+    <SubItem key={match.id} render={<CommandItem value={match} />}>
+      {match.title}
+    </SubItem>
+  ))}
+</SubItems>
+```
 
 ## Current interaction contract
 

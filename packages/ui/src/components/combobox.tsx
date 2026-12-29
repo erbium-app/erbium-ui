@@ -5,6 +5,8 @@ import * as React from "react";
 import { controlIconVariants } from "#classes/control";
 import { fieldGroupVariants } from "#classes/input";
 import { selectedItemClassName } from "#classes/selection";
+import { useSearchHighlight } from "#hooks/use-search-highlight";
+import { matchesItem } from "#lib/search-match";
 import { useShake } from "#lib/shake";
 import { skeletonBlock } from "#lib/skeleton-hints";
 import { cn } from "#lib/utils";
@@ -22,7 +24,37 @@ import { ScrollArea, scrollFadePaddingClassName } from "./scroll-area";
 import { Separator } from "./separator";
 import { RotatingChevron } from "./stateful-icon";
 
-const Combobox = ComboboxPrimitive.Root;
+// What was typed since the popup last opened. The field also holds the label of the chosen item,
+// which filters nothing.
+const ComboboxQueryContext = React.createContext("");
+
+/** Finds items by the words typed, in any order. Pass `filter` to match them another way. */
+const Combobox = <
+  Value,
+  Multiple extends boolean | undefined = false,
+  Item = Value,
+>({
+  onInputValueChange,
+  ...props
+}: ComboboxPrimitive.Root.Props<Value, Multiple, Item>) => {
+  const [query, setQuery] = React.useState("");
+
+  return (
+    <ComboboxQueryContext value={query}>
+      <ComboboxPrimitive.Root
+        filter={matchesItem}
+        {...props}
+        onInputValueChange={(value, details) => {
+          onInputValueChange?.(value, details);
+
+          if (!details.isCanceled) {
+            setQuery(details.reason === "input-change" ? value : "");
+          }
+        }}
+      />
+    </ComboboxQueryContext>
+  );
+};
 
 const createComboboxItems = ComboboxPrimitive.createItems;
 
@@ -142,6 +174,7 @@ const ComboboxContent = ({
 const ComboboxList = ({
   className,
   children,
+  ref,
   ...props
 }: ComboboxPrimitive.List.Props) => (
   <ScrollArea
@@ -154,6 +187,10 @@ const ComboboxList = ({
     )}
   >
     <ComboboxPrimitive.List
+      ref={useMergedRefs(
+        ref,
+        useSearchHighlight(React.use(ComboboxQueryContext))
+      )}
       data-slot="combobox-list"
       className={cn(
         "flex flex-col gap-joined p-1 outline-none in-data-has-overflow-y:pe-3 data-empty:p-0",

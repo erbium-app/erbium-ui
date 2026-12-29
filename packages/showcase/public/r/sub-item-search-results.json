@@ -1,0 +1,22 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "sub-item-search-results",
+  "type": "registry:component",
+  "title": "Sub Item: Search Results",
+  "description": "Type \"size\": each heading that matches shows under its page, which stays as context. The rows are `CommandItem`s, so the arrow keys and Enter move through pages and headings alike.",
+  "registryDependencies": [
+    "@erbium/command",
+    "@erbium/icon",
+    "@erbium/search-match",
+    "@erbium/styles",
+    "@erbium/sub-item"
+  ],
+  "files": [
+    {
+      "content": "import {\n  Command,\n  CommandEmpty,\n  CommandGroup,\n  CommandInput,\n  CommandItem,\n  CommandList,\n} from \"@/registry/erbium/ui/command\";\nimport { Icon } from \"@/registry/erbium/ui/icon.jsx\";\nimport { SubItem, SubItems } from \"@/registry/erbium/ui/sub-item\";\nimport { matchesSearch } from \"@/registry/erbium/lib/search-match\";\nimport { useState } from \"react\";\n\nconst pages = [\n  { headings: [\"Sizes\", \"Loading\", \"Shortcuts\"], title: \"Button\" },\n  { headings: [\"Sizes\", \"Fallback\"], title: \"Avatar\" },\n  { headings: [\"Resizing\", \"Search\", \"Views\"], title: \"Sidebar\" },\n];\n\n/** The pages that match, or hold a heading that does. */\nconst search = (query: string) =>\n  pages.flatMap(({ headings, title }) => {\n    const found =\n      query.trim() === \"\"\n        ? []\n        : headings.filter((heading) => matchesSearch(heading, query));\n\n    return found.length > 0 || matchesSearch(title, query)\n      ? [{ headings: found, items: [title, ...found], title }]\n      : [];\n  });\n\nexport default function SubItemSearchResultsExample() {\n  const [query, setQuery] = useState(\"\");\n\n  return (\n    <Command\n      className=\"w-80\"\n      filter={null}\n      items={search(query)}\n      value={query}\n      onValueChange={setQuery}\n    >\n      <CommandInput aria-label=\"Search pages\" placeholder=\"Search pages…\" />\n      <CommandEmpty>No pages found.</CommandEmpty>\n      <CommandList>\n        {({ headings, items, title }: ReturnType<typeof search>[number]) => (\n          <CommandGroup key={title} items={items}>\n            <CommandItem value={title}>\n              <Icon name=\"file-01\" className=\"text-muted-foreground\" />\n              {title}\n            </CommandItem>\n            {headings.length > 0 && (\n              <SubItems aria-label={`On ${title}`}>\n                {headings.map((heading) => (\n                  <SubItem\n                    key={heading}\n                    render={<CommandItem value={heading} />}\n                  >\n                    {heading}\n                  </SubItem>\n                ))}\n              </SubItems>\n            )}\n          </CommandGroup>\n        )}\n      </CommandList>\n    </Command>\n  );\n}\n",
+      "path": "src/sub-item/variants/search-results.tsx",
+      "target": "@components/showcase/sub-item/variants/search-results.tsx",
+      "type": "registry:component"
+    }
+  ]
+}
