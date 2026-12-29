@@ -22,6 +22,8 @@ import * as React from "react";
 
 import { controlGeometryVariants } from "#classes/control";
 import { selectedItemClassName } from "#classes/selection";
+import { useNormalizedProps } from "#lib/normalize-input";
+import type { NormalizationProps } from "#lib/normalize-input";
 import { cn } from "#lib/utils";
 import type { CSSVariableStyle } from "#lib/utils";
 
@@ -289,6 +291,7 @@ const Switch = ({ label, className, ...props }: CheckedProps) => (
 // Text
 
 type TextProps = CommonProps &
+  NormalizationProps &
   Omit<
     React.ComponentProps<"input">,
     "type" | "onChange" | "value" | "defaultValue" | "disabled"
@@ -325,12 +328,13 @@ const Text = ({
       defaultValue={defaultValue}
       onValueChange={onValueChange}
       className={cn(valueClass, "relative self-stretch bg-transparent")}
-      {...props}
+      {...useNormalizedProps<HTMLInputElement, typeof props>(props)}
     />
   </FieldPrimitive.Root>
 );
 
 type TextareaProps = CommonProps &
+  NormalizationProps &
   Omit<
     React.ComponentProps<"textarea">,
     "onChange" | "value" | "defaultValue" | "disabled"
@@ -353,34 +357,40 @@ const Textarea = ({
   disabled,
   className,
   ...props
-}: TextareaProps) => (
-  <FieldPrimitive.Root
-    data-slot="control-textarea"
-    disabled={disabled}
-    className={cn(rowClass, "items-start", className)}
-  >
-    <FieldPrimitive.Label className={cn(labelClass, rowLabelClass)}>
-      {label}
-    </FieldPrimitive.Label>
-    <FieldPrimitive.Control
-      value={value}
-      defaultValue={defaultValue}
-      onValueChange={onValueChange}
-      id={props.id}
-      name={props.name}
-      render={(defaultProps: React.ComponentProps<"textarea">) => (
-        <textarea
-          rows={1}
-          className={cn(
-            valueClass,
-            "relative field-sizing-content max-h-40 min-h-5 resize-none bg-transparent"
-          )}
-          {...mergeProps(defaultProps, props)}
-        />
-      )}
-    />
-  </FieldPrimitive.Root>
-);
+}: TextareaProps) => {
+  const normalized = useNormalizedProps<HTMLTextAreaElement, typeof props>(
+    props
+  );
+
+  return (
+    <FieldPrimitive.Root
+      data-slot="control-textarea"
+      disabled={disabled}
+      className={cn(rowClass, "items-start", className)}
+    >
+      <FieldPrimitive.Label className={cn(labelClass, rowLabelClass)}>
+        {label}
+      </FieldPrimitive.Label>
+      <FieldPrimitive.Control
+        value={value}
+        defaultValue={defaultValue}
+        onValueChange={onValueChange}
+        id={props.id}
+        name={props.name}
+        render={(defaultProps: React.ComponentProps<"textarea">) => (
+          <textarea
+            rows={1}
+            className={cn(
+              valueClass,
+              "relative field-sizing-content max-h-40 min-h-5 resize-none bg-transparent"
+            )}
+            {...mergeProps(defaultProps, normalized)}
+          />
+        )}
+      />
+    </FieldPrimitive.Root>
+  );
+};
 
 // Number
 

@@ -18,3 +18,7 @@ import { Textarea } from "@erbium/ui/components/textarea";
 ```tsx
 <Textarea />
 ```
+
+## Normalizing edits
+
+Pass [`normalize`](/docs/components/input#normalizing-edits) to `Textarea` to format text as the user types or pastes it.

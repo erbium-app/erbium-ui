@@ -3384,6 +3384,13 @@
         "title": "Basic"
       },
       {
+        "exportName": "Slug",
+        "slug": "slug",
+        "source": "src/input/variants/slug.tsx",
+        "usage": ["src/input/examples/input-slug.tsx"],
+        "title": "Slug"
+      },
+      {
         "exportName": "Field",
         "slug": "field",
         "source": "src/input/variants/field.tsx",

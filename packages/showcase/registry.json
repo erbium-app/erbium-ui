@@ -15321,6 +15321,7 @@
         "@erbium-examples/input-disabled",
         "@erbium-examples/input-file",
         "@erbium-examples/input-basic",
+        "@erbium-examples/input-slug",
         "@erbium-examples/input-field",
         "@erbium-examples/input-fieldgroup",
         "@erbium-examples/input-inline",
@@ -16135,10 +16136,35 @@
       ]
     },
     {
+      "name": "input-slug",
+      "type": "registry:block",
+      "title": "Input: Slug",
+      "description": "Type or paste `Design Team` to get `design-team`. Add a space at the end and choose **Check ID** to see how Effect Schema rejects an unfinished slug. Type the next word to clear the error.",
+      "dependencies": ["effect@4.2.2"],
+      "registryDependencies": [
+        "@erbium/field",
+        "@erbium/form",
+        "@erbium/styles"
+      ],
+      "files": [
+        {
+          "path": "src/input/examples/input-slug.tsx",
+          "target": "@components/showcase/input/examples/input-slug.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/input/variants/slug.tsx",
+          "target": "@components/showcase/input/variants/slug.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
       "name": "input-stories",
       "type": "registry:item",
       "title": "Input stories",
       "description": "All input variants as portable React CSF stories.",
+      "dependencies": ["effect@4.2.2"],
       "devDependencies": ["@storybook/react@^10.6.1"],
       "registryDependencies": [
         "@erbium/badge",
@@ -16227,6 +16253,11 @@
         {
           "path": "src/input/examples/input-required.tsx",
           "target": "@components/showcase/input/examples/input-required.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/input/examples/input-slug.tsx",
+          "target": "@components/showcase/input/examples/input-slug.tsx",
           "type": "registry:component"
         },
         {
@@ -16322,6 +16353,11 @@
         {
           "path": "src/input/variants/required.tsx",
           "target": "@components/showcase/input/variants/required.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/input/variants/slug.tsx",
+          "target": "@components/showcase/input/variants/slug.tsx",
           "type": "registry:component"
         },
         {

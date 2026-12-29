@@ -1,0 +1,15 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "normalize-input",
+  "type": "registry:lib",
+  "title": "Normalize Input",
+  "description": "Erbium normalize input lib.",
+  "files": [
+    {
+      "path": "src/lib/normalize-input.ts",
+      "target": "@lib/normalize-input.ts",
+      "type": "registry:lib",
+      "content": "import * as React from \"react\";\n\ntype TextControl = HTMLInputElement | HTMLTextAreaElement;\n\ninterface NormalizationProps {\n  /** Format an edit before change handlers and Base UI read it. */\n  normalize?: (value: string) => string;\n}\n\ntype EditProps<T extends TextControl> = NormalizationProps &\n  Pick<React.DOMAttributes<T>, \"onCompositionStart\" | \"onCompositionEnd\"> & {\n    onChange?: React.ChangeEventHandler<T>;\n  };\n\nconst applyEdit = (\n  input: TextControl,\n  normalize: (value: string) => string,\n  commit = false\n) => {\n  const { value, selectionStart, selectionEnd, selectionDirection } = input;\n  const next = normalize(value);\n\n  if (next === value) {\n    return;\n  }\n\n  if (commit) {\n    // A composition can finish without a final change. Use a native edit so\n    // React observes the committed value through the usual input event.\n    Object.getOwnPropertyDescriptor(\n      Object.getPrototypeOf(input),\n      \"value\"\n    )?.set?.call(input, next);\n  } else {\n    input.value = next;\n  }\n\n  if (selectionStart !== null && selectionEnd !== null) {\n    const offset = (index: number) =>\n      index === value.length\n        ? next.length\n        : normalize(value.slice(0, index)).length;\n\n    input.setSelectionRange(\n      offset(selectionStart),\n      offset(selectionEnd),\n      selectionDirection ?? \"none\"\n    );\n  }\n\n  if (commit) {\n    input.dispatchEvent(new Event(\"input\", { bubbles: true }));\n  }\n};\n\nconst useNormalizedProps = <T extends TextControl, P extends EditProps<T>>({\n  normalize,\n  ...props\n}: P) => {\n  const composing = React.useRef(false);\n\n  if (!normalize) {\n    return props;\n  }\n\n  return {\n    ...props,\n    onChange(event: React.ChangeEvent<T>) {\n      if (!composing.current) {\n        applyEdit(event.currentTarget, normalize);\n      }\n\n      props.onChange?.(event);\n    },\n    onCompositionStart(event: React.CompositionEvent<T>) {\n      composing.current = true;\n      props.onCompositionStart?.(event);\n    },\n    onCompositionEnd(event: React.CompositionEvent<T>) {\n      composing.current = false;\n      applyEdit(event.currentTarget, normalize, true);\n      props.onCompositionEnd?.(event);\n    },\n  };\n};\n\nexport { useNormalizedProps };\n\nexport type { NormalizationProps };\n"
+    }
+  ]
+}

@@ -8,9 +8,11 @@ import {
   inputControlVariants,
   inputGroupButtonVariants,
 } from "#classes/input";
+import { useNormalizedProps } from "#lib/normalize-input";
 import { cn } from "#lib/utils";
 
 import { Button } from "./button";
+import type { InputProps } from "./input";
 import { Spinner } from "./spinner";
 import { Textarea } from "./textarea";
 
@@ -143,10 +145,7 @@ const InputGroupText = ({
  * such as a combobox input, would otherwise tint only its own box on hover. The group takes those
  * states from the control instead.
  */
-const InputGroupInput = ({
-  className,
-  ...props
-}: React.ComponentProps<"input">) => (
+const InputGroupInput = ({ className, ...props }: InputProps) => (
   <InputPrimitive
     data-slot="input-group-control"
     className={cn(
@@ -155,14 +154,14 @@ const InputGroupInput = ({
       "-my-px flex-1",
       className
     )}
-    {...props}
+    {...useNormalizedProps<HTMLInputElement, typeof props>(props)}
   />
 );
 
 const InputGroupTextarea = ({
   className,
   ...props
-}: React.ComponentProps<"textarea">) => (
+}: React.ComponentProps<typeof Textarea>) => (
   <Textarea
     data-slot="input-group-control"
     className={cn(

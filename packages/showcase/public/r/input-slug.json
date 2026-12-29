@@ -1,0 +1,23 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "input-slug",
+  "type": "registry:block",
+  "title": "Input: Slug",
+  "description": "Type or paste `Design Team` to get `design-team`. Add a space at the end and choose **Check ID** to see how Effect Schema rejects an unfinished slug. Type the next word to clear the error.",
+  "dependencies": ["effect@4.2.2"],
+  "registryDependencies": ["@erbium/field", "@erbium/form", "@erbium/styles"],
+  "files": [
+    {
+      "content": "import { FieldGroup } from \"@/registry/erbium/ui/field.jsx\";\nimport { Form, useAppForm } from \"@/registry/erbium/ui/form\";\nimport { Schema } from \"effect\";\n\nconst Workspace = Schema.Struct({\n  slug: Schema.String.check(\n    Schema.makeFilter((value) =>\n      /^[a-z0-9]+(?:-[a-z0-9]+)*$/u.test(value)\n        ? undefined\n        : \"Enter a workspace ID that starts and ends with a letter or number.\"\n    )\n  ),\n});\n\nexport default function InputSlugExample() {\n  const form = useAppForm({\n    defaultValues: { slug: \"\" },\n    validators: { onDynamic: Schema.toStandardSchemaV1(Workspace) },\n  });\n\n  return (\n    <Form form={form} className=\"w-full max-w-sm\">\n      <FieldGroup>\n        <form.AppField name=\"slug\">\n          {(field) => (\n            <field.SlugField\n              label=\"Workspace ID\"\n              description=\"Spaces become hyphens as you type.\"\n              placeholder=\"design-team\"\n              required\n            />\n          )}\n        </form.AppField>\n        <form.SubmitButton successLabel=\"Valid ID\">Check ID</form.SubmitButton>\n      </FieldGroup>\n    </Form>\n  );\n}\n",
+      "path": "src/input/examples/input-slug.tsx",
+      "target": "@components/showcase/input/examples/input-slug.tsx",
+      "type": "registry:component"
+    },
+    {
+      "content": "import InputSlugExample from \"../examples/input-slug\";\n\nconst Example = () => <InputSlugExample />;\n\nexport default Example;\n",
+      "path": "src/input/variants/slug.tsx",
+      "target": "@components/showcase/input/variants/slug.tsx",
+      "type": "registry:component"
+    }
+  ]
+}

@@ -5,13 +5,17 @@
   "title": "Input",
   "description": "Erbium input component.",
   "dependencies": ["@base-ui/react@^1.10.0"],
-  "registryDependencies": ["@erbium/input-classes", "@erbium/utils"],
+  "registryDependencies": [
+    "@erbium/input-classes",
+    "@erbium/normalize-input",
+    "@erbium/utils"
+  ],
   "files": [
     {
       "path": "src/components/input.tsx",
       "target": "@ui/input.tsx",
       "type": "registry:ui",
-      "content": "import { Input as InputPrimitive } from \"@base-ui/react/input\";\nimport type * as React from \"react\";\n\nimport { inputClassName } from \"@/registry/erbium/lib/classes/input.js\";\nimport { cn } from \"@/registry/erbium/lib/erbium-utils\";\n\nconst Input = ({ className, ...props }: React.ComponentProps<\"input\">) => (\n  <InputPrimitive\n    data-slot=\"input\"\n    className={cn(inputClassName, className)}\n    {...props}\n  />\n);\n\nexport { Input };\n"
+      "content": "import { Input as InputPrimitive } from \"@base-ui/react/input\";\nimport type * as React from \"react\";\n\nimport { inputClassName } from \"@/registry/erbium/lib/classes/input.js\";\nimport { useNormalizedProps } from \"@/registry/erbium/lib/normalize-input\";\nimport type { NormalizationProps } from \"@/registry/erbium/lib/normalize-input\";\nimport { cn } from \"@/registry/erbium/lib/erbium-utils\";\n\ntype InputProps = React.ComponentProps<\"input\"> &\n  NormalizationProps &\n  Pick<InputPrimitive.Props, \"onValueChange\">;\n\nconst Input = ({ className, ...props }: InputProps) => (\n  <InputPrimitive\n    data-slot=\"input\"\n    className={cn(inputClassName, className)}\n    {...useNormalizedProps<HTMLInputElement, typeof props>(props)}\n  />\n);\n\n/** Keep the last separator while editing so the next word can be typed. */\nconst slugify = (value: string) =>\n  value\n    .toLowerCase()\n    .replaceAll(/[\\s_]+/gu, \"-\")\n    .replaceAll(/[^a-z0-9-]/gu, \"\")\n    .replaceAll(/-+/gu, \"-\")\n    .replace(/^-/u, \"\");\n\nconst slugInputProps = {\n  autoCapitalize: \"none\",\n  autoCorrect: \"off\",\n  normalize: slugify,\n  spellCheck: false,\n};\n\nconst SlugInput = (props: InputProps) => (\n  <Input {...slugInputProps} {...props} />\n);\n\nexport { Input, SlugInput, slugify, slugInputProps };\n\nexport type { InputProps };\n"
     }
   ]
 }

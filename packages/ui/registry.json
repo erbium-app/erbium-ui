@@ -1083,6 +1083,7 @@
         "@erbium/collapsible",
         "@erbium/control-classes",
         "@erbium/icon",
+        "@erbium/normalize-input",
         "@erbium/scroll-area",
         "@erbium/segmented-control",
         "@erbium/selection-classes",
@@ -2143,7 +2144,11 @@
       "title": "Input",
       "description": "Erbium input component.",
       "dependencies": ["@base-ui/react@^1.10.0"],
-      "registryDependencies": ["@erbium/input-classes", "@erbium/utils"],
+      "registryDependencies": [
+        "@erbium/input-classes",
+        "@erbium/normalize-input",
+        "@erbium/utils"
+      ],
       "files": [
         {
           "path": "src/components/input.tsx",
@@ -2178,7 +2183,9 @@
       ],
       "registryDependencies": [
         "@erbium/button",
+        "@erbium/input",
         "@erbium/input-classes",
+        "@erbium/normalize-input",
         "@erbium/spinner",
         "@erbium/textarea",
         "@erbium/utils"
@@ -2576,6 +2583,19 @@
           "path": "src/components/navigation-menu.tsx",
           "target": "@ui/navigation-menu.tsx",
           "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "normalize-input",
+      "type": "registry:lib",
+      "title": "Normalize Input",
+      "description": "Erbium normalize input lib.",
+      "files": [
+        {
+          "path": "src/lib/normalize-input.ts",
+          "target": "@lib/normalize-input.ts",
+          "type": "registry:lib"
         }
       ]
     },
@@ -3721,7 +3741,11 @@
       "title": "Textarea",
       "description": "Erbium textarea component.",
       "dependencies": ["@base-ui/react@^1.10.0"],
-      "registryDependencies": ["@erbium/textarea-classes", "@erbium/utils"],
+      "registryDependencies": [
+        "@erbium/normalize-input",
+        "@erbium/textarea-classes",
+        "@erbium/utils"
+      ],
       "files": [
         {
           "path": "src/components/textarea.tsx",

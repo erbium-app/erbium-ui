@@ -61,6 +61,7 @@ Inside `form.AppField`, the `field` render argument carries Erbium's bound compo
 | Component | Use |
 | --- | --- |
 | `field.TextField` | Label, `Input`, description, and error for a string. |
+| `field.SlugField` | [Slug input](/docs/components/input#normalizing-edits) with a label, description, and error. |
 | `field.PasswordField` | Label, `PasswordInput`, description, and error for a password string. |
 | `field.TextareaField` | Label, `Textarea`, description, and error for a string. |
 | `field.CheckboxField` | `Checkbox` with its label and description for a boolean. |
@@ -69,6 +70,8 @@ Inside `form.AppField`, the `field` render argument carries Erbium's bound compo
 | `field.OTPField` | `OTPField` bound to a string. Validation drives its pending, error, and success states. |
 | `field.Field` | `Field` with `name`, `invalid`, `touched`, and `dirty` bound, for your own composition. |
 | `field.FieldError` | `FieldError` showing the field's messages. |
+
+Pass `normalize` to `field.TextField` or `field.TextareaField` to format edits before they reach form state. Use `field.SlugField` for lowercase ASCII identifiers. Keep the final format check in your schema so a trailing hyphen can be typed but cannot be submitted.
 
 Use `field.PasswordField` for passwords rather than `field.TextField` with `type="password"`: it adds the show and hide toggle, and pressing the toggle does not touch the field. See [Password Input](/docs/components/password-input).
 

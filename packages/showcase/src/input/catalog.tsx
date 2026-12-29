@@ -20,6 +20,7 @@ import InlineSource from "./examples/input-inline.tsx?raw";
 import InputGroupSource from "./examples/input-input-group.tsx?raw";
 import PasswordSource from "./examples/input-password.tsx?raw";
 import RequiredSource from "./examples/input-required.tsx?raw";
+import SlugSource from "./examples/input-slug.tsx?raw";
 import BadgeExample from "./variants/badge";
 import BasicExample from "./variants/basic";
 import ButtonGroupExample from "./variants/button-group";
@@ -44,6 +45,7 @@ import PlaygroundExample, {
 } from "./variants/playground";
 import PlaygroundSource from "./variants/playground.tsx?raw";
 import RequiredExample from "./variants/required";
+import SlugExample from "./variants/slug";
 
 const meta = {
   component: Input,
@@ -148,6 +150,16 @@ export const Basic: Story = {
     },
   },
   render: BasicExample,
+};
+
+export const Slug: Story = {
+  parameters: {
+    docs: {
+      description: { story: variantDocumentation("input", "slug") },
+      source: { code: SlugSource },
+    },
+  },
+  render: SlugExample,
 };
 
 export const Field: Story = {

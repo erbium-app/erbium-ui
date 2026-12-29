@@ -11,6 +11,7 @@
     "@erbium-examples/input-disabled",
     "@erbium-examples/input-file",
     "@erbium-examples/input-basic",
+    "@erbium-examples/input-slug",
     "@erbium-examples/input-field",
     "@erbium-examples/input-fieldgroup",
     "@erbium-examples/input-inline",

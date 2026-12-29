@@ -30,7 +30,7 @@ import {
   FieldLabel,
   useFieldRequired,
 } from "./field";
-import { Input } from "./input";
+import { Input, slugInputProps } from "./input";
 import { OTPField as OTPFieldControl } from "./otp-field";
 import type { OTPFieldProps } from "./otp-field";
 import { PasswordInput } from "./password-input";
@@ -254,6 +254,7 @@ type TextFieldProps = LabelledFieldProps &
     | "name"
     | "onBlur"
     | "onChange"
+    | "onValueChange"
     | "ref"
     | "value"
   >;
@@ -281,8 +282,8 @@ const TextField = ({
       <Input
         value={field.state.value}
         onBlur={field.handleBlur}
-        onChange={(event) => {
-          field.handleChange(event.target.value);
+        onValueChange={(value) => {
+          field.handleChange(value);
         }}
         required={required}
         {...props}
@@ -292,6 +293,10 @@ const TextField = ({
     </FormField>
   );
 };
+
+const SlugField = (props: TextFieldProps) => (
+  <TextField {...slugInputProps} {...props} />
+);
 
 type PasswordFieldProps = LabelledFieldProps &
   Omit<
@@ -369,6 +374,7 @@ type TextareaFieldProps = LabelledFieldProps &
     | "name"
     | "onBlur"
     | "onChange"
+    | "onValueChange"
     | "ref"
     | "value"
   >;
@@ -396,8 +402,8 @@ const TextareaField = ({
       <Textarea
         value={field.state.value}
         onBlur={field.handleBlur}
-        onChange={(event) => {
-          field.handleChange(event.target.value);
+        onValueChange={(value) => {
+          field.handleChange(value);
         }}
         required={required}
         {...props}
@@ -726,6 +732,7 @@ const {
     CheckboxField,
     PasswordField,
     SegmentedField,
+    SlugField,
     SwitchField,
     TextField,
     TextareaField,
@@ -835,6 +842,7 @@ export {
   PasswordField,
   SegmentedField,
   SubmitButton,
+  SlugField,
   SwitchField,
   TextareaField,
   TextField,

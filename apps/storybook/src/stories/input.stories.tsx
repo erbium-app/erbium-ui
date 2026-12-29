@@ -24,6 +24,8 @@ export { FileStory as File };
 
 export const Basic = { ...showcases.Basic, name: "Basic" };
 
+export const Slug = { ...showcases.Slug, name: "Slug" };
+
 export const Field = { ...showcases.Field, name: "Field" };
 
 export const Fieldgroup = { ...showcases.Fieldgroup, name: "Field Group" };

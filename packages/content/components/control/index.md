@@ -36,3 +36,7 @@ Use `Slider` instead when the value needs labelled marks, more than one thumb, o
 ## Portal container
 
 The lists of `Control.Select` and `Control.ImageSelect` portal to the document body, which is hidden while another element is fullscreen. Pass that element as `container` to keep them visible.
+
+## Normalizing edits
+
+Pass [`normalize`](/docs/components/input#normalizing-edits) to `Control.Text` and `Control.Textarea` to format text as the user types or pastes it.
