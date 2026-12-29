@@ -1,6 +1,7 @@
 import { Menu as MenuPrimitive } from "@base-ui/react/menu";
 import { mergeProps } from "@base-ui/react/merge-props";
 import { useRender } from "@base-ui/react/use-render";
+import { NOOP } from "@base-ui/utils/empty";
 import { useControlled } from "@base-ui/utils/useControlled";
 import { useMergedRefs } from "@base-ui/utils/useMergedRefs";
 import { useFormatForAria, useHotkey } from "@tanstack/react-hotkeys";
@@ -11,9 +12,11 @@ import * as React from "react";
 
 import { useEventListener } from "#hooks/use-event-listener";
 import { useIsMobile } from "#hooks/use-is-mobile";
-import { animateItems } from "#lib/animate-items";
+import { useSearchHighlight } from "#hooks/use-search-highlight";
+import { animateItems, landItems } from "#lib/animate-items";
 import { ModalHotkeysScope } from "#lib/modal-hotkeys-scope";
 import { updateResizeGlow } from "#lib/resize-glow";
+import { matchesWords, searchWords } from "#lib/search-match";
 import { cn } from "#lib/utils";
 import type { CSSVariableStyle } from "#lib/utils";
 
@@ -36,6 +39,12 @@ import {
 } from "./hover-card";
 import type { HoverCardHandle } from "./hover-card";
 import { Icon } from "./icon";
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupButton,
+  InputGroupInput,
+} from "./input-group";
 import { Kbd, KbdHint } from "./kbd";
 import { linkTarget, TargetLink } from "./link";
 import type {
@@ -54,6 +63,7 @@ import {
   SheetPanel,
   SheetTitle,
 } from "./sheet";
+import { SubItem, SubItems } from "./sub-item";
 import {
   Tooltip,
   TooltipContent,
@@ -64,7 +74,7 @@ import { Truncate } from "./truncate";
 import type { TruncateProps } from "./truncate";
 
 /*
- * The sidebar comes in three layers, each usable without the one above it:
+ * The sidebar comes in four layers, each usable without the one above it:
  *
  * - The frame (`SidebarRoot`, `SidebarPanel`, `SidebarInset`, `SidebarRail`, `SidebarTrigger`)
  *   places a collapsible, resizable panel beside the page, and a sheet on mobile.
@@ -73,6 +83,8 @@ import type { TruncateProps } from "./truncate";
  *   dialog or a settings page composes the same rows.
  * - Views (`SidebarViews`, `SidebarView`, `SidebarBack`) swap the panel's navigation, such as
  *   the app's pages for its settings, with a row that leads back.
+ * - Search (`SidebarSearch` and its parts) filters the rows inside it as the reader types, and
+ *   lists what is on the pages they open. Rows outside a search are unaffected by it.
  */
 
 /* Whether the view around a nav shows; outside `SidebarViews`, every nav does. */
@@ -161,14 +173,16 @@ const useIconOnly = () => {
   );
 };
 
-/* Closes the mobile sheet once a navigation lands on a new path, so rows need no handler. */
+/* Closes the mobile sheet once a navigation lands on a new path or section, so rows need no
+   handler. */
 const useCloseSheetOnNavigation = (setOpenMobile: (open: boolean) => void) => {
   const router = useRouter({ warn: false });
 
   React.useEffect(
     () =>
       router?.subscribe("onResolved", (event) => {
-        if (event.pathChanged) {
+        // A search result can lead to a section of the page already open.
+        if (event.pathChanged || event.hashChanged) {
           setOpenMobile(false);
         }
       }),
@@ -1226,7 +1240,6 @@ const SidebarNav = ({
   children,
   ...props
 }: SidebarNavProps) => {
-  const nav = React.useRef<HTMLElement>(null);
   const lastScroll = React.useRef(Number.NEGATIVE_INFINITY);
   const frame = React.use(SidebarContext);
   const viewActive = React.use(SidebarViewActiveContext);
@@ -1236,11 +1249,31 @@ const SidebarNav = ({
     []
   );
 
+  const nav = React.useRef<HTMLElement>(null);
+  const search = React.use(SidebarSearchContext);
+
+  const highlight = useSearchHighlight(search?.words.join(" ") ?? "", {
+    within: '[data-search-match] [data-slot="truncate"]',
+  });
+
+  const query = search?.query ?? "";
+
   useRevealCurrentRow(nav);
+  useSearchArrowKeys(nav, search);
   useClosePreviewOnScroll(nav, preview, lastScroll);
 
-  // Collapsing or expanding the panel and switching views move the rows from under the card.
-  const layout = `${frame?.state}:${viewActive}`;
+  // Each query starts at its first match.
+  React.useEffect(() => {
+    const viewport = nav.current?.closest(NAV_VIEWPORT_SELECTOR);
+
+    if (query !== "" && viewport) {
+      viewport.scrollTop = 0;
+    }
+  }, [query]);
+
+  // Collapsing or expanding the panel, switching views and searching move the rows from under the
+  // card.
+  const layout = `${frame?.state}:${viewActive}:${query}`;
   const previousLayout = React.useRef(layout);
 
   React.useEffect(() => {
@@ -1274,7 +1307,7 @@ const SidebarNav = ({
           value={frame?.isMobile === true ? null : preview}
         >
           <nav
-            ref={useMergedRefs(nav, animateItems)}
+            ref={useMergedRefs(nav, search?.navRef, animateItems, highlight)}
             data-slot="sidebar-nav"
             aria-label={label}
             className={cn("flex flex-col", className)}
@@ -1308,14 +1341,29 @@ const SidebarSectionContext = React.createContext<string | null>(null);
 
 /**
  * A group of rows, named by its label. With a `SidebarSectionTrigger` in place of the label,
- * it collapses; `open`, `defaultOpen` and `onOpenChange` control it.
+ * it collapses; `open`, `defaultOpen` and `onOpenChange` control it. During a search it is open
+ * while any of its rows match and hidden otherwise, then returns to how it was.
  */
 const SidebarSection = ({
   className,
   defaultOpen = true,
+  open: openProp,
+  onOpenChange,
+  hidden = false,
+  children,
   ...props
 }: Omit<React.ComponentProps<typeof Collapsible>, "role">) => {
   const labelId = React.useId();
+  const scope = useSearchScope();
+  const searching = useSearching();
+  const matches = useHasMatches(scope);
+
+  const [open, setOpen] = useControlled({
+    controlled: openProp,
+    default: defaultOpen,
+    name: "SidebarSection",
+    state: "open",
+  });
 
   return (
     <SidebarSectionContext value={labelId}>
@@ -1325,14 +1373,25 @@ const SidebarSection = ({
         // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role
         role="group"
         aria-labelledby={labelId}
-        defaultOpen={defaultOpen}
+        open={searching || open}
+        onOpenChange={(next, details) => {
+          if (!searching) {
+            setOpen(next);
+            onOpenChange?.(next, details);
+          }
+        }}
+        hidden={hidden || (searching && !matches)}
         className={cn(
           "group/sidebar-section relative flex w-full min-w-0 flex-col py-2",
           sidebarSectionPadding,
           className
         )}
         {...props}
-      />
+      >
+        <SidebarSearchScopeContext value={scope}>
+          {children}
+        </SidebarSearchScopeContext>
+      </Collapsible>
     </SidebarSectionContext>
   );
 };
@@ -1406,7 +1465,12 @@ const SidebarSectionContent = ({
 }: React.ComponentProps<typeof CollapsibleContent>) => (
   <CollapsibleContent
     data-slot="sidebar-section-content"
-    className={cn("w-full", className)}
+    // A search opens the section at once, at its rows' own height as they come and go.
+    className={cn(
+      "w-full",
+      useSearching() && "h-auto! transition-none!",
+      className
+    )}
     {...props}
   />
 );
@@ -1499,6 +1563,8 @@ interface SidebarItemContextValue {
   /** The nav's preview card while the row has a preview to show in it, otherwise `null`. */
   preview: SidebarPreviewHandle | null;
   previewPayload: SidebarItemPreviewPayload;
+  /** The keywords a search found the row by, when its label alone doesn't show why. */
+  foundBy: string;
 }
 
 const SidebarItemContext = React.createContext<SidebarItemContextValue | null>(
@@ -1636,6 +1702,8 @@ const sidebarItemClassName = cn(
 interface SidebarItemProps extends React.ComponentProps<"li"> {
   /** Identifies the row among its siblings, such as a record's id. */
   value?: string;
+  /** Other words a `SidebarSearch` finds the row by, besides its label. */
+  keywords?: readonly string[];
 }
 
 /**
@@ -1644,6 +1712,8 @@ interface SidebarItemProps extends React.ComponentProps<"li"> {
  */
 const SidebarItem = ({
   value,
+  keywords,
+  hidden = false,
   className,
   children,
   ref,
@@ -1659,6 +1729,8 @@ const SidebarItem = ({
   const published = useItemSlots(store, selectHasMenus);
   const publishedContextMenu = useItemSlots(store, selectContextMenuMode);
   const publishedPreview = useItemSlots(store, selectHasPreview);
+  const search = useRowSearch(store, keywords);
+  const isResult = React.use(SidebarSearchResultContext);
 
   // Parts among the row's own children decide from the first render, on the server too; parts
   // nested deeper take over once they mount.
@@ -1669,9 +1741,11 @@ const SidebarItem = ({
 
   const previewPayload = React.useMemo(() => ({ row, store }), [store]);
 
+  const { foundBy } = search;
+
   const context = React.useMemo(
-    () => ({ labelId, menuHandle, preview, previewPayload, store }),
-    [labelId, menuHandle, preview, previewPayload, store]
+    () => ({ foundBy, labelId, menuHandle, preview, previewPayload, store }),
+    [foundBy, labelId, menuHandle, preview, previewPayload, store]
   );
 
   // A menu opening over the row takes the preview's place.
@@ -1684,10 +1758,22 @@ const SidebarItem = ({
   const rowProps = {
     ...props,
     ref: rowRef,
-    className: cn(sidebarItemClassName, className),
+    className: cn(
+      sidebarItemClassName,
+      search.parentOnly && "text-muted-foreground",
+      className
+    ),
+    hidden: hidden || search.hidden,
+    "data-search-match": search.matched ? "" : undefined,
     "data-slot": "sidebar-item",
     "data-value": value,
   };
+
+  const rowElement = isResult ? (
+    <SubItem render={<li {...rowProps} />}>{children}</SubItem>
+  ) : (
+    <li {...rowProps}>{children}</li>
+  );
 
   return (
     <SidebarItemContext value={context}>
@@ -1695,16 +1781,14 @@ const SidebarItem = ({
           a row without a context menu renders none: a menu in the row works as anywhere. A
           disabled one stays, so turning it on keeps the row's element. */}
       {contextMenu === "none" ? (
-        <li {...rowProps}>{children}</li>
+        rowElement
       ) : (
         <ContextMenu
           disabled={contextMenu === "disabled"}
           searchable={contextMenu === "searchable"}
           onOpenChange={closePreview}
         >
-          <ContextMenuTrigger render={<li {...rowProps} />}>
-            {children}
-          </ContextMenuTrigger>
+          <ContextMenuTrigger render={rowElement} />
           <ContextMenuContent align="start" side="bottom">
             <ItemMenuContent select={selectContextMenu} />
           </ContextMenuContent>
@@ -1879,7 +1963,9 @@ const SidebarItemLabel = ({
   children,
   ...props
 }: Omit<TruncateProps, "id" | "variant" | "tooltip" | "lines">) => {
-  const { store, labelId, preview } = useSidebarItem("SidebarItemLabel");
+  const { foundBy, store, labelId, preview } =
+    useSidebarItem("SidebarItemLabel");
+
   usePublishSlot(store, "label", children);
 
   return (
@@ -1892,6 +1978,9 @@ const SidebarItemLabel = ({
       {...props}
     >
       {children}
+      {foundBy !== "" && (
+        <span className="text-muted-foreground"> · {foundBy}</span>
+      )}
     </Truncate>
   );
 };
@@ -2087,6 +2176,466 @@ const partsOf = (children: React.ReactNode) => {
 };
 
 /* ------------------------------------------------------------------------------------------ */
+/* Search                                                                                     */
+/* ------------------------------------------------------------------------------------------ */
+
+/*
+ * Rows filter themselves. `SidebarSearch` holds the query, each `SidebarItem` compares it with its
+ * label and keywords, and a row that matches counts itself in every scope around it: its group,
+ * its section and the whole search. So a section hides once none of its rows match, whatever sits
+ * between them, and nothing has to describe the rows a second time as data.
+ *
+ * A row that doesn't match is hidden rather than removed, so it keeps its label to match against,
+ * its element and its state. Counts change in layout effects, which settle before the paint.
+ */
+
+interface SidebarSearchScope {
+  /** Counts a match here and in every scope around this one, and returns how to take it back. */
+  add: () => () => void;
+  hasMatches: () => boolean;
+  subscribe: (listener: () => void) => () => void;
+}
+
+const createSearchScope = (parent: SidebarSearchScope): SidebarSearchScope => {
+  const matches = new Set<symbol>();
+  const listeners = new Set<() => void>();
+
+  const notify = () => {
+    for (const listener of listeners) {
+      listener();
+    }
+  };
+
+  return {
+    add: () => {
+      const match = Symbol("match");
+      const removeFromParent = parent.add();
+      matches.add(match);
+      notify();
+
+      return () => {
+        removeFromParent();
+        matches.delete(match);
+        notify();
+      };
+    },
+    hasMatches: () => matches.size > 0,
+    subscribe: (listener) => {
+      listeners.add(listener);
+
+      return () => {
+        listeners.delete(listener);
+      };
+    },
+  };
+};
+
+// Outside a search or a group. It never counts, since every search on the page would share it.
+const noSearchScope: SidebarSearchScope = {
+  add: () => NOOP,
+  hasMatches: () => false,
+  subscribe: () => NOOP,
+};
+
+interface SidebarSearchContextValue {
+  query: string;
+  setQuery: (query: string) => void;
+  /** The query's words, ready to compare. Empty while nothing is searched for. */
+  words: readonly string[];
+  inputRef: React.RefObject<HTMLInputElement | null>;
+  navRef: React.RefObject<HTMLElement | null>;
+}
+
+const SidebarSearchContext =
+  React.createContext<SidebarSearchContextValue | null>(null);
+
+// The nearest scope a row counts itself in: a group, a section or the whole search.
+const SidebarSearchScopeContext = React.createContext(noSearchScope);
+
+// The scope of a `SidebarSearchGroup`, for the row that leads it.
+const SidebarSearchGroupContext = React.createContext(noSearchScope);
+
+const useSidebarSearch = (part: string) => {
+  const search = React.use(SidebarSearchContext);
+
+  if (!search) {
+    throw new Error(`${part} must be used within a SidebarSearch.`);
+  }
+
+  return search;
+};
+
+const useSearching = () =>
+  (React.use(SidebarSearchContext)?.words.length ?? 0) > 0;
+
+const useSearchScope = () => {
+  const parent = React.use(SidebarSearchScopeContext);
+
+  return React.useMemo(() => createSearchScope(parent), [parent]);
+};
+
+const hasNoMatches = () => false;
+
+const useHasMatches = ({ subscribe, hasMatches }: SidebarSearchScope) =>
+  React.useSyncExternalStore(subscribe, hasMatches, hasNoMatches);
+
+/** The text written in a label. Text that a component inside it renders needs `keywords`. */
+const labelText = (node: React.ReactNode): string => {
+  if (Array.isArray(node)) {
+    return node.map(labelText).join("");
+  }
+
+  if (React.isValidElement<{ children?: React.ReactNode }>(node)) {
+    return labelText(node.props.children);
+  }
+
+  // oxlint-disable-next-line anti-slop/no-runtime-typeof -- A React node is text, a number or neither.
+  return typeof node === "string" || typeof node === "number"
+    ? String(node)
+    : "";
+};
+
+/** Whether a row matches the query, and whether it hides because nothing about it does. */
+const useRowSearch = (
+  store: SidebarItemStore,
+  keywords: readonly string[] = []
+) => {
+  const search = React.use(SidebarSearchContext);
+  const scope = React.use(SidebarSearchScopeContext);
+  const group = React.use(SidebarSearchGroupContext);
+  const searchable = search !== null;
+
+  const label = useItemSlots(store, (slots) =>
+    searchable ? labelText(slots.label) : ""
+  );
+
+  const groupMatches = useHasMatches(group);
+  const words = search?.words ?? [];
+  const searching = words.length > 0;
+
+  const matched =
+    searching && matchesWords([label, ...keywords].join("\n"), words);
+
+  // The keywords that hold a word the label lacks, which say why the row is here.
+  const missing = matched
+    ? words.filter((word) => !matchesWords(label, [word]))
+    : [];
+
+  const foundBy = keywords
+    .filter((keyword) => missing.some((word) => matchesWords(keyword, [word])))
+    .join(", ");
+
+  React.useLayoutEffect(
+    () => (matched ? scope.add() : undefined),
+    [matched, scope]
+  );
+
+  return {
+    foundBy,
+    matched,
+    hidden: searching && !matched && !groupMatches,
+    // Shown only for what was found under it.
+    parentOnly: searching && !matched && groupMatches,
+  };
+};
+
+const ROW_CONTROL_SELECTOR =
+  '[data-slot="sidebar-item"] [data-sidebar-primary]:not(:disabled, [aria-disabled="true"])';
+
+/** The main controls of the rows that show, in order. */
+const visibleControls = (nav: HTMLElement | null) =>
+  [...(nav?.querySelectorAll<HTMLElement>(ROW_CONTROL_SELECTOR) ?? [])].filter(
+    (control) => control.closest("[hidden]") === null
+  );
+
+/* Arrow keys move between the rows of a searchable nav, and up from the first back to the field. */
+const useSearchArrowKeys = (
+  nav: React.RefObject<HTMLElement | null>,
+  search: SidebarSearchContextValue | null
+) => {
+  useEventListener(
+    () => (search === null ? null : nav.current),
+    "keydown",
+    (event) => {
+      const step = { ArrowDown: 1, ArrowUp: -1 }[event.key];
+
+      if (step === undefined || event.defaultPrevented) {
+        return;
+      }
+
+      const controls = visibleControls(nav.current);
+
+      const index =
+        event.target instanceof HTMLElement
+          ? controls.indexOf(event.target)
+          : -1;
+
+      if (index === -1) {
+        return;
+      }
+
+      event.preventDefault();
+
+      if (index + step < 0) {
+        search?.inputRef.current?.focus();
+      } else {
+        controls[index + step]?.focus();
+      }
+    }
+  );
+};
+
+interface SidebarSearchProps {
+  children: React.ReactNode;
+  /** Controlled query. */
+  value?: string;
+  /** Initial query. */
+  defaultValue?: string;
+  onValueChange?: (value: string) => void;
+}
+
+/**
+ * Makes the rows inside it searchable. It renders nothing of its own: place a
+ * `SidebarSearchInput` in the header and a `SidebarNav` anywhere inside. Every word of the query
+ * has to appear in a row's label or `keywords`. The query clears when its `SidebarView` hides, and
+ * a collapsed icon panel, which has no room for the field, shows every row.
+ */
+const SidebarSearch = ({
+  children,
+  value,
+  defaultValue = "",
+  onValueChange,
+}: SidebarSearchProps) => {
+  const [query, setQueryState] = useControlled({
+    controlled: value,
+    default: defaultValue,
+    name: "SidebarSearch",
+    state: "value",
+  });
+
+  const inputRef = React.useRef<HTMLInputElement>(null);
+  const navRef = React.useRef<HTMLElement>(null);
+  const scope = useSearchScope();
+  const iconOnly = useIconOnly();
+  const viewActive = React.use(SidebarViewActiveContext);
+
+  const setQuery = React.useCallback(
+    (next: string) => {
+      setQueryState(next);
+      onValueChange?.(next);
+    },
+    [onValueChange, setQueryState]
+  );
+
+  React.useEffect(() => {
+    if (!viewActive && query !== "") {
+      // A view hides without an event of its own to clear the query from.
+      // oxlint-disable-next-line react-doctor/no-pass-data-to-parent
+      setQuery("");
+    }
+  }, [query, setQuery, viewActive]);
+
+  const words = React.useMemo(
+    () => (iconOnly ? [] : searchWords(query)),
+    [iconOnly, query]
+  );
+
+  const search = React.useMemo(
+    () => ({ inputRef, navRef, query, setQuery, words }),
+    [query, setQuery, words]
+  );
+
+  // Filtering shows its answer at once, whether typing, the clear button or a slow render led to it.
+  const landed = React.useRef(words);
+
+  React.useLayoutEffect(() => {
+    if (landed.current !== words && navRef.current) {
+      landItems(navRef.current);
+    }
+
+    landed.current = words;
+  }, [words]);
+
+  return (
+    <SidebarSearchContext value={search}>
+      <SidebarSearchScopeContext value={scope}>
+        {children}
+      </SidebarSearchScopeContext>
+    </SidebarSearchContext>
+  );
+};
+
+interface SidebarSearchInputProps extends Omit<
+  React.ComponentProps<typeof InputGroupInput>,
+  "value" | "defaultValue" | "type"
+> {
+  /** Names the field, and is its placeholder unless it has one, such as "Search settings". */
+  label: string;
+}
+
+/**
+ * The search's field. Enter opens the first match, Down moves into the rows, and Escape clears the
+ * query.
+ */
+const SidebarSearchInput = ({
+  label,
+  placeholder = label,
+  className,
+  ref,
+  onChange,
+  onKeyDown,
+  ...props
+}: SidebarSearchInputProps) => {
+  const { query, setQuery, words, inputRef, navRef } =
+    useSidebarSearch("SidebarSearchInput");
+
+  return (
+    <InputGroup
+      data-slot="sidebar-search"
+      className={cn(
+        "group-data-[collapsible=icon]/sidebar:invisible",
+        className
+      )}
+    >
+      <InputGroupAddon>
+        <Icon name="search-01" aria-hidden="true" />
+      </InputGroupAddon>
+      <InputGroupInput
+        ref={useMergedRefs(ref, inputRef)}
+        type="search"
+        aria-label={label}
+        autoComplete="off"
+        spellCheck={false}
+        placeholder={placeholder}
+        value={query}
+        onChange={(event) => {
+          onChange?.(event);
+          setQuery(event.target.value);
+        }}
+        onKeyDown={(event) => {
+          onKeyDown?.(event);
+
+          // Enter and the arrows belong to an input method while it composes.
+          if (event.defaultPrevented || event.nativeEvent.isComposing) {
+            return;
+          }
+
+          if (event.key === "ArrowDown") {
+            event.preventDefault();
+            visibleControls(navRef.current)[0]?.focus();
+          } else if (event.key === "Enter" && words.length > 0) {
+            event.preventDefault();
+            visibleControls(navRef.current)
+              .find((control) => control.closest("[data-search-match]"))
+              ?.click();
+          } else if (event.key === "Escape" && query !== "") {
+            // A dialog around the sidebar closes on the next press, not this one.
+            event.preventDefault();
+            event.stopPropagation();
+            setQuery("");
+          }
+        }}
+        {...props}
+      />
+      {query !== "" && (
+        <InputGroupAddon align="inline-end">
+          <InputGroupButton
+            size="icon-xs"
+            aria-label="Clear search"
+            onClick={() => {
+              setQuery("");
+              inputRef.current?.focus();
+            }}
+          >
+            <Icon name="x" aria-hidden="true" />
+          </InputGroupButton>
+        </InputGroupAddon>
+      )}
+    </InputGroup>
+  );
+};
+
+/**
+ * Ties a page's row to the `SidebarSearchResults` for what is on that page. While any of them
+ * match, the page's row shows above them.
+ */
+const SidebarSearchGroup = ({ children }: { children: React.ReactNode }) => {
+  const scope = useSearchScope();
+
+  return (
+    <SidebarSearchScopeContext value={scope}>
+      <SidebarSearchGroupContext value={scope}>
+        {children}
+      </SidebarSearchGroupContext>
+    </SidebarSearchScopeContext>
+  );
+};
+
+const SidebarSearchResultContext = React.createContext(false);
+
+/**
+ * Rows that show only while they match a search, such as the settings on a page, joined by a line
+ * to the row of their `SidebarSearchGroup`. Place it right after that row, and name it after the
+ * page with `aria-label`. They are ordinary `SidebarItem`s, usually links with a `hash`.
+ */
+const SidebarSearchResults = ({
+  className,
+  ...props
+}: React.ComponentProps<"ul">) => {
+  const scope = useSearchScope();
+  const searching = useSearching();
+  const matches = useHasMatches(scope);
+
+  if (!searching) {
+    return null;
+  }
+
+  return (
+    <li data-slot="sidebar-search-results" hidden={!matches}>
+      <SidebarSearchScopeContext value={scope}>
+        <SidebarSearchGroupContext value={noSearchScope}>
+          <SidebarSearchResultContext value>
+            <SubItems
+              render={<ul {...props} />}
+              role={undefined}
+              className={cn(
+                "[--sub-item-indent:1.5rem] [--sub-item-line:calc(var(--sidebar-item-inset,calc((var(--control-height-large)-0.875rem)/2))+0.4375rem)]",
+                className
+              )}
+            />
+          </SidebarSearchResultContext>
+        </SidebarSearchGroupContext>
+      </SidebarSearchScopeContext>
+    </li>
+  );
+};
+
+/** Shown, and announced, while no row matches. Place it in the nav, after the sections. */
+const SidebarSearchEmpty = ({
+  className,
+  children = "No results found.",
+  ...props
+}: React.ComponentProps<"output">) => {
+  useSidebarSearch("SidebarSearchEmpty");
+  const matches = useHasMatches(React.use(SidebarSearchScopeContext));
+  const empty = useSearching() && !matches;
+
+  // Always mounted: a live region announces changes only once it is in the page.
+  return (
+    <output
+      data-slot="sidebar-search-empty"
+      className={cn(
+        "block text-center text-control text-muted-foreground not-empty:px-4 not-empty:py-6",
+        className
+      )}
+      {...props}
+    >
+      {empty ? children : null}
+    </output>
+  );
+};
+
+/* ------------------------------------------------------------------------------------------ */
 /* Views                                                                                      */
 /* ------------------------------------------------------------------------------------------ */
 
@@ -2263,6 +2812,11 @@ export {
   SidebarPanel,
   SidebarRail,
   SidebarRoot,
+  SidebarSearch,
+  SidebarSearchEmpty,
+  SidebarSearchGroup,
+  SidebarSearchInput,
+  SidebarSearchResults,
   SidebarSection,
   SidebarSectionAction,
   SidebarSectionContent,
@@ -2286,6 +2840,8 @@ export type {
   SidebarNavProps,
   SidebarPanelProps,
   SidebarRootProps,
+  SidebarSearchInputProps,
+  SidebarSearchProps,
   SidebarSide,
   SidebarVariant,
   SidebarViewsProps,

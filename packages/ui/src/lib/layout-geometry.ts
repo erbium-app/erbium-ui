@@ -46,7 +46,8 @@ const sizeOf = (element: Element): Size => {
 
 /**
  * Where each child sits from the element's border box and its own scroll, so scrolling or moving
- * the element as a whole never makes a place stale.
+ * the element as a whole never makes a place stale. A child that isn't rendered has no place: it
+ * measures as nothing at the window's corner, and would seem to come from there once shown.
  */
 const placesIn = <Child extends Element>(
   element: Element,
@@ -58,6 +59,10 @@ const placesIn = <Child extends Element>(
 
   for (const child of children) {
     const { height, left, top, width } = child.getBoundingClientRect();
+
+    if (height === 0 && width === 0) {
+      continue;
+    }
 
     places.set(child, {
       height: height / scale.y,

@@ -11,6 +11,7 @@ import {
 import {
   animateItems,
   foldItems,
+  landItems,
   popItems,
   swapItems,
 } from "#lib/animate-items";
@@ -182,6 +183,36 @@ const addRowAfter = async (
   await delivered();
 
   return entrances();
+};
+
+/** Stacks rows in a list away from the window's corner, where a hidden row measures. */
+const renderHiddenRow = () => {
+  vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(
+    function rect(this: Element) {
+      if (this.closest("[hidden]")) {
+        return new DOMRect();
+      }
+
+      const list = find("#list");
+
+      const shown = [...list.children].filter(
+        (row) => !row.hasAttribute("hidden")
+      );
+
+      const index = Math.max(0, shown.indexOf(this));
+      const height = this === list ? shown.length * 32 : 32;
+
+      return new DOMRect(40, 200 + index * 32, 100, height);
+    }
+  );
+  render(
+    <div id="list" ref={animateItems}>
+      <div id="first" />
+      <div id="second" hidden />
+    </div>
+  );
+  layOut();
+  fireEvent.pointerDown(document);
 };
 
 describe("layout animation", () => {
@@ -418,6 +449,37 @@ describe("layout animation", () => {
 
       expect(margins()).toStrictEqual(["-32px"]);
       expect(slidFrom()).toStrictEqual([]);
+    });
+
+    describe("hidden in place", () => {
+      it("fade in where they are once shown", async () => {
+        renderHiddenRow();
+        find("#second").hidden = false;
+        await addRow(32);
+
+        expect(slidFrom()).toStrictEqual([]);
+        // The shown row and the added one.
+        expect(entrances()).toHaveLength(2);
+      });
+
+      it("go without a slide once hidden", async () => {
+        renderHiddenRow();
+        find("#first").hidden = true;
+        await addRow(32);
+
+        expect(slidFrom()).toStrictEqual([]);
+        expect(entrances()).toHaveLength(1);
+      });
+
+      it("land at once when their owner asks", async () => {
+        renderHiddenRow();
+        find("#second").hidden = false;
+        const added = addRow(32);
+        landItems(document.body);
+        await added;
+
+        expect(animate).not.toHaveBeenCalled();
+      });
     });
 
     it("ignore what changes inside them", async () => {

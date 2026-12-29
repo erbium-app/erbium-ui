@@ -14,25 +14,10 @@ export const SettingsDialog = {
 
 export const Views = { ...showcases.Views, name: "Views" };
 
-export const RowMenus = { ...showcases.RowMenus, name: "Row menus" };
+export const Search = { ...showcases.Search, name: "Search" };
 
-export const Sections = { ...showcases.Sections, name: "Sections" };
-
-export const IconCollapse = {
-  ...showcases.IconCollapse,
-  name: "Icon collapse",
-};
+export const RowMenus = { ...showcases.RowMenus, name: "Row actions" };
 
 export const Inset = { ...showcases.Inset, name: "Inset" };
 
 export const RightToLeft = { ...showcases.RightToLeft, name: "Right to left" };
-
-export const Documentation = {
-  ...showcases.Documentation,
-  name: "Documentation",
-};
-
-export const TableOfContents = {
-  ...showcases.TableOfContents,
-  name: "Table of contents",
-};

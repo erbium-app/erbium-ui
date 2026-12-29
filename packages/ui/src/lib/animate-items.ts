@@ -283,12 +283,7 @@ class ItemsAnimator {
     this.resumeSnapping = null;
   }
 
-  // DOM changes are delivered after they land but before they are painted.
-  change({ added, removed }: Changes) {
-    if (added.length === 0 && removed.length === 0) {
-      return;
-    }
-
+  observeChanged({ added, removed }: Changes) {
     for (const { child } of removed) {
       this.resizes.unobserve(child);
     }
@@ -296,6 +291,17 @@ class ItemsAnimator {
     for (const child of added) {
       this.resizes.observe(child);
     }
+  }
+
+  // DOM changes are delivered after they land but before they are painted.
+  change(changes: Changes) {
+    const { added, removed } = changes;
+
+    if (added.length === 0 && removed.length === 0) {
+      return;
+    }
+
+    this.observeChanged(changes);
 
     const { settled } = this;
     const input = lastInput();
@@ -332,6 +338,16 @@ class ItemsAnimator {
     }
 
     this.settle();
+  }
+
+  // Lands what changed and is not delivered yet, whatever input it answers.
+  landChanges() {
+    this.observeChanged(changesIn(this.element, this.mutations.takeRecords()));
+
+    // Before the first measurement there is nothing to move from.
+    if (this.settled !== null) {
+      this.land();
+    }
   }
 
   // Nothing moves, but the change is still seen.
@@ -694,6 +710,18 @@ const attach = (element: HTMLElement, style: ItemStyle) => {
 const refFor = (style: ItemStyle) => (element: HTMLElement | null) =>
   element ? attach(element, style) : undefined;
 
+/**
+ * Lands what just changed in every animated element inside `container`, with no motion. Call it in
+ * a layout effect, for a change that is never worth watching, such as filtering.
+ */
+const landItems = (container: Element) => {
+  for (const element of [container, ...container.querySelectorAll("*")]) {
+    if (element instanceof HTMLElement) {
+      animators.get(element)?.animator.landChanges();
+    }
+  }
+};
+
 /** Fades rows in and out as they are added and removed, while the others slide into place. */
 const animateItems = refFor(rows);
 
@@ -706,4 +734,4 @@ const foldItems = refFor(fold);
 /** Crosses one panel over to the one that takes its place, easing the surface between them. */
 const swapItems = refFor(swap);
 
-export { animateItems, foldItems, popItems, swapItems };
+export { animateItems, foldItems, landItems, popItems, swapItems };

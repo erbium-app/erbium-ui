@@ -1,12 +1,10 @@
 import { DirectionProvider } from "@erbium/ui/components/direction";
 import { Icon } from "@erbium/ui/components/icon";
-import { LogoLoader } from "@erbium/ui/components/logo-loader";
+import type { IconProps } from "@erbium/ui/components/icon";
 import { MenuItem, MenuList } from "@erbium/ui/components/menu";
 import {
-  SidebarHeader,
   SidebarInset,
   SidebarItem,
-  SidebarItemBadge,
   SidebarItemButton,
   SidebarItemLabel,
   SidebarItemMenu,
@@ -15,75 +13,55 @@ import {
   SidebarPanel,
   SidebarRoot,
   SidebarSection,
-  SidebarSectionContent,
-  SidebarSectionTrigger,
+  SidebarSectionLabel,
+  SidebarTrigger,
 } from "@erbium/ui/components/sidebar";
 import { useState } from "react";
 
-const projects = ["طراحی", "فروش و بازاریابی", "سفر و هزینه‌های گردهمایی پاییز"];
+const projects: { icon: IconProps["name"]; label: string }[] = [
+  { icon: "frame", label: "طراحی" },
+  { icon: "pie-chart", label: "فروش و بازاریابی" },
+  { icon: "map", label: "سفر و هزینه‌های گردهمایی پاییز" },
+];
 
-/*
- * A right-to-left sidebar on the right. Rows, the fade at the end of a label and the trailing
- * controls follow the direction. Mod+B toggles it.
- */
 export default function SidebarRightToLeftExample() {
-  const [current, setCurrent] = useState("صندوق ورودی");
-
-  // The current row, and a press that makes a row current.
-  const rowProps = (label: string) => ({
-    active: current === label,
-    onClick: () => {
-      setCurrent(label);
-    },
-  });
+  const [current, setCurrent] = useState("طراحی");
 
   return (
     <DirectionProvider direction="rtl">
       <div dir="rtl" className="h-full">
-        <SidebarRoot className="relative h-full min-h-120 overflow-hidden rounded-lg border contain-layout">
+        <SidebarRoot className="relative h-full min-h-96 overflow-hidden rounded-lg border contain-layout">
           <SidebarPanel side="right" className="absolute h-full">
-            <SidebarHeader>
-              <span className="inline-flex items-center gap-related text-subtitle font-semibold whitespace-nowrap text-foreground">
-                <LogoLoader />
-                اربیوم
-              </span>
-            </SidebarHeader>
-            <SidebarNav label="اصلی">
+            <SidebarNav label="اصلی" className="pt-2">
               <SidebarSection>
+                <SidebarSectionLabel>پروژه‌ها</SidebarSectionLabel>
                 <SidebarList>
-                  <SidebarItem>
-                    <SidebarItemButton {...rowProps("صندوق ورودی")}>
-                      <Icon name="inbox" />
-                      <SidebarItemLabel>صندوق ورودی</SidebarItemLabel>
-                    </SidebarItemButton>
-                    <SidebarItemBadge>۴</SidebarItemBadge>
-                  </SidebarItem>
+                  {projects.map(({ icon, label }) => (
+                    <SidebarItem key={label}>
+                      <SidebarItemButton
+                        active={current === label}
+                        onClick={() => {
+                          setCurrent(label);
+                        }}
+                      >
+                        <Icon name={icon} />
+                        <SidebarItemLabel>{label}</SidebarItemLabel>
+                      </SidebarItemButton>
+                      <SidebarItemMenu label="کارهای بیشتر">
+                        <MenuList>
+                          <MenuItem>تغییر نام</MenuItem>
+                          <MenuItem variant="error">حذف</MenuItem>
+                        </MenuList>
+                      </SidebarItemMenu>
+                    </SidebarItem>
+                  ))}
                 </SidebarList>
-              </SidebarSection>
-              <SidebarSection>
-                <SidebarSectionTrigger>پروژه‌ها</SidebarSectionTrigger>
-                <SidebarSectionContent>
-                  <SidebarList>
-                    {projects.map((project) => (
-                      <SidebarItem key={project} value={project}>
-                        <SidebarItemButton {...rowProps(project)}>
-                          <SidebarItemLabel>{project}</SidebarItemLabel>
-                        </SidebarItemButton>
-                        <SidebarItemMenu label="کارهای بیشتر">
-                          <MenuList>
-                            <MenuItem>تغییر نام</MenuItem>
-                            <MenuItem variant="error">حذف</MenuItem>
-                          </MenuList>
-                        </SidebarItemMenu>
-                      </SidebarItem>
-                    ))}
-                  </SidebarList>
-                </SidebarSectionContent>
               </SidebarSection>
             </SidebarNav>
           </SidebarPanel>
           <SidebarInset>
-            <header className="flex h-(--sidebar-header-height) shrink-0 items-center gap-related border-b px-2">
+            <header className="flex h-(--sidebar-header-height) items-center gap-related border-b px-2">
+              <SidebarTrigger />
               <span className="text-control">{current}</span>
             </header>
           </SidebarInset>

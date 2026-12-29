@@ -49,7 +49,17 @@ const {
   SidebarNav,
   SidebarPanel,
   SidebarRoot,
+  SidebarSearch,
+  SidebarSearchEmpty,
+  SidebarSearchGroup,
+  SidebarSearchInput,
+  SidebarSearchResults,
+  SidebarSection,
+  SidebarSectionContent,
+  SidebarSectionTrigger,
   SidebarTrigger,
+  SidebarView,
+  SidebarViews,
 } = await import("#components/sidebar");
 
 const { TooltipProvider } = await import("#components/tooltip");
@@ -236,5 +246,287 @@ describe("SidebarRoot", () => {
     resize("mobile");
 
     expect(part("sidebar-toggle-icon")).not.toBe(icon);
+  });
+});
+
+const searchRow = (
+  label: string,
+  {
+    keywords,
+    onClick,
+  }: { keywords?: readonly string[]; onClick?: () => void } = {}
+) => (
+  <SidebarItem key={label} keywords={keywords}>
+    <SidebarItemButton onClick={onClick}>
+      <SidebarItemLabel>{label}</SidebarItemLabel>
+    </SidebarItemButton>
+  </SidebarItem>
+);
+
+const renderSearch = ({
+  view = "settings",
+  openPassword = vi.fn<() => void>(),
+} = {}) => {
+  const settings = (value: string) => (
+    <SidebarViews value={value}>
+      <SidebarView value="app">App</SidebarView>
+      <SidebarView value="settings">
+        <SidebarSearch>
+          <SidebarSearchInput label="Search settings" />
+          <SidebarNav label="Settings">
+            <SidebarSection>
+              <SidebarSectionTrigger>Account</SidebarSectionTrigger>
+              <SidebarSectionContent>
+                <SidebarList>
+                  <SidebarSearchGroup>
+                    {searchRow("Profile")}
+                    <SidebarSearchResults aria-label="On Profile">
+                      {searchRow("Password", { onClick: openPassword })}
+                      {searchRow("Email")}
+                    </SidebarSearchResults>
+                  </SidebarSearchGroup>
+                  {searchRow("Résumé", { keywords: ["career", "history"] })}
+                </SidebarList>
+              </SidebarSectionContent>
+            </SidebarSection>
+            <SidebarSection defaultOpen={false}>
+              <SidebarSectionTrigger>Workspace</SidebarSectionTrigger>
+              <SidebarSectionContent>
+                <SidebarList>{searchRow("Members")}</SidebarList>
+              </SidebarSectionContent>
+            </SidebarSection>
+            <SidebarSearchEmpty>No settings found</SidebarSearchEmpty>
+          </SidebarNav>
+        </SidebarSearch>
+      </SidebarView>
+    </SidebarViews>
+  );
+
+  const { rerender } = render(settings(view));
+
+  return {
+    show: (next: string) => {
+      rerender(settings(next));
+    },
+  };
+};
+
+const searchField = () =>
+  screen.getByRole<HTMLInputElement>("searchbox", { name: "Search settings" });
+
+const searchFor = (value: string) => {
+  fireEvent.change(searchField(), { target: { value } });
+};
+
+/** Presses a key where the focus is, and returns the text of what then holds it. */
+const press = (key: string) => {
+  fireEvent.keyDown(document.activeElement ?? document.body, { key });
+
+  return document.activeElement?.textContent;
+};
+
+/** The rows and sections a reader sees. Queries by role skip hidden ones. */
+const shown = () => ({
+  rows: screen
+    .queryAllByRole("listitem")
+    .filter((row) => row.dataset.slot === "sidebar-item")
+    .map((row) => row.textContent),
+  sections: screen
+    .queryAllByRole("group")
+    .filter((group) => group.dataset.slot === "sidebar-section")
+    .map((group) => group.querySelector("button")?.textContent),
+});
+
+const everything = {
+  rows: ["Profile", "Résumé"],
+  sections: ["Account", "Workspace"],
+};
+
+describe("SidebarSearch", () => {
+  const { ResizeObserver } = globalThis;
+
+  afterEach(() => {
+    Reflect.deleteProperty(Element.prototype, "animate");
+    vi.stubGlobal("ResizeObserver", ResizeObserver);
+    vi.restoreAllMocks();
+  });
+
+  it.each([
+    ["a page by its label", "prof", ["Profile"], ["Account"]],
+    [
+      "what is on a page, under that page",
+      "passw",
+      ["Profile", "Password"],
+      ["Account"],
+    ],
+    ["a keyword, which it shows", "career", ["Résumé · career"], ["Account"]],
+    [
+      "every word, in any order",
+      "hist resu",
+      ["Résumé · history"],
+      ["Account"],
+    ],
+    ["nothing when one word is missing", "resume password", [], []],
+    ["a row in a closed section", "MEMB", ["Members"], ["Workspace"]],
+  ])("finds %s", (_name, query, rows, sections) => {
+    renderSearch();
+
+    expect(shown()).toStrictEqual(everything);
+
+    searchFor(query);
+
+    expect(shown()).toStrictEqual({ rows, sections });
+    expect(screen.queryByText("No settings found") === null).toBe(
+      rows.length > 0
+    );
+
+    searchFor("");
+
+    expect(shown()).toStrictEqual(everything);
+  });
+
+  it("marks what matched, and joins what is on a page to the page", async () => {
+    const highlights = new Map<string, Set<Range>>();
+    vi.stubGlobal("CSS", { highlights });
+    vi.stubGlobal("Highlight", Set);
+    renderSearch();
+
+    searchFor("pass");
+    await Promise.resolve();
+
+    const password = screen.getByRole("button", { name: "Password" });
+    const list = screen.getByRole("list", { name: "On Profile" });
+
+    expect(
+      [...(highlights.get("search-match") ?? [])].map(String)
+    ).toStrictEqual(["Pass"]);
+    expect(list.contains(password)).toBeTruthy();
+    expect(
+      password
+        .closest('li:has(> [data-slot="sub-item-connector"])')
+        ?.matches('[data-sub-item][data-slot="sidebar-item"]')
+    ).toBeTruthy();
+
+    vi.unstubAllGlobals();
+  });
+
+  it("filters without motion, also when a click clears it", async () => {
+    const animate = vi.fn<() => EventTarget>(() =>
+      Object.assign(new EventTarget(), {
+        cancel: vi.fn<() => void>(),
+        finish: vi.fn<() => void>(),
+      })
+    );
+
+    const reports = new Set<() => void>();
+    vi.stubGlobal(
+      "ResizeObserver",
+      class {
+        constructor(report: () => void) {
+          reports.add(report);
+        }
+
+        observe = vi.fn<() => void>();
+        unobserve = vi.fn<() => void>();
+        disconnect = vi.fn<() => void>();
+      }
+    );
+    vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(
+      function rect(this: Element) {
+        return this.closest("[hidden]")
+          ? new DOMRect()
+          : new DOMRect(40, 200, 100, this.querySelectorAll("li").length * 32);
+      }
+    );
+    Object.assign(Element.prototype, { animate });
+
+    const layOut = () => {
+      for (const report of reports) {
+        report();
+      }
+    };
+
+    renderSearch();
+    layOut();
+    // No key was pressed, as when pasting from a menu.
+    searchFor("email");
+    await Promise.resolve();
+    layOut();
+
+    const clear = screen.getByRole("button", { name: "Clear search" });
+    fireEvent.pointerDown(clear);
+    fireEvent.click(clear);
+    await Promise.resolve();
+
+    expect(shown()).toStrictEqual(everything);
+    expect(animate).not.toHaveBeenCalled();
+  });
+
+  it("clears from its button and from Escape, without closing what is around it", () => {
+    const closeDialog = vi.fn<() => void>();
+    document.addEventListener("keydown", closeDialog);
+    renderSearch();
+
+    searchFor("email");
+    fireEvent.click(screen.getByRole("button", { name: "Clear search" }));
+
+    expect(searchField().value).toBe("");
+    expect(document.activeElement).toBe(searchField());
+
+    searchFor("email");
+    fireEvent.keyDown(searchField(), { key: "Escape" });
+
+    expect(searchField().value).toBe("");
+    expect(closeDialog).not.toHaveBeenCalled();
+
+    fireEvent.keyDown(searchField(), { key: "Escape" });
+
+    expect(closeDialog).toHaveBeenCalledOnce();
+
+    document.removeEventListener("keydown", closeDialog);
+  });
+
+  it("opens the first match on Enter, not the page it is on", () => {
+    const openPassword = vi.fn<() => void>();
+    renderSearch({ openPassword });
+
+    fireEvent.keyDown(searchField(), { key: "Enter" });
+
+    expect(openPassword).not.toHaveBeenCalled();
+
+    searchFor("password");
+    fireEvent.keyDown(searchField(), { isComposing: true, key: "Enter" });
+
+    expect(openPassword).not.toHaveBeenCalled();
+
+    fireEvent.keyDown(searchField(), { key: "Enter" });
+
+    expect(openPassword).toHaveBeenCalledOnce();
+  });
+
+  it("moves between the field and the rows that show with the arrow keys", () => {
+    renderSearch();
+    searchFor("password");
+
+    searchField().focus();
+
+    expect(press("ArrowDown")).toBe("Profile");
+    expect(press("ArrowDown")).toBe("Password");
+    expect(press("ArrowDown")).toBe("Password");
+    expect(press("ArrowUp")).toBe("Profile");
+
+    press("ArrowUp");
+
+    expect(document.activeElement).toBe(searchField());
+  });
+
+  it("starts over once its view hides", () => {
+    const { show } = renderSearch();
+    searchFor("password");
+    show("app");
+    show("settings");
+
+    expect(searchField().value).toBe("");
+    expect(shown()).toStrictEqual(everything);
   });
 });

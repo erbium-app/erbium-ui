@@ -7,10 +7,6 @@ import { SidebarPanel } from "@erbium/ui/components/sidebar";
 import type { Meta, StoryObj } from "#types";
 
 import OverviewSource from "./examples/sidebar-demo.tsx?raw";
-import DocumentationExample from "./variants/documentation";
-import DocumentationSource from "./variants/documentation.tsx?raw";
-import IconCollapseExample from "./variants/icon-collapse";
-import IconCollapseSource from "./variants/icon-collapse.tsx?raw";
 import InsetExample from "./variants/inset";
 import InsetSource from "./variants/inset.tsx?raw";
 import OverviewExample from "./variants/overview";
@@ -21,12 +17,10 @@ import RightToLeftExample from "./variants/right-to-left";
 import RightToLeftSource from "./variants/right-to-left.tsx?raw";
 import RowMenusExample from "./variants/row-menus";
 import RowMenusSource from "./variants/row-menus.tsx?raw";
-import SectionsExample from "./variants/sections";
-import SectionsSource from "./variants/sections.tsx?raw";
+import SearchExample from "./variants/search";
+import SearchSource from "./variants/search.tsx?raw";
 import SettingsDialogExample from "./variants/settings-dialog";
 import SettingsDialogSource from "./variants/settings-dialog.tsx?raw";
-import TableOfContentsExample from "./variants/table-of-contents";
-import TableOfContentsSource from "./variants/table-of-contents.tsx?raw";
 import ViewsExample from "./variants/views";
 import ViewsSource from "./variants/views.tsx?raw";
 
@@ -103,6 +97,16 @@ export const Views: Story = {
   render: ViewsExample,
 };
 
+export const Search: Story = {
+  parameters: {
+    docs: {
+      description: { story: variantDocumentation("sidebar", "search") },
+      source: { code: SearchSource },
+    },
+  },
+  render: SearchExample,
+};
+
 export const RowMenus: Story = {
   parameters: {
     docs: {
@@ -111,26 +115,6 @@ export const RowMenus: Story = {
     },
   },
   render: RowMenusExample,
-};
-
-export const Sections: Story = {
-  parameters: {
-    docs: {
-      description: { story: variantDocumentation("sidebar", "sections") },
-      source: { code: SectionsSource },
-    },
-  },
-  render: SectionsExample,
-};
-
-export const IconCollapse: Story = {
-  parameters: {
-    docs: {
-      description: { story: variantDocumentation("sidebar", "icon-collapse") },
-      source: { code: IconCollapseSource },
-    },
-  },
-  render: IconCollapseExample,
 };
 
 export const Inset: Story = {
@@ -151,26 +135,4 @@ export const RightToLeft: Story = {
     },
   },
   render: RightToLeftExample,
-};
-
-export const Documentation: Story = {
-  parameters: {
-    docs: {
-      description: { story: variantDocumentation("sidebar", "documentation") },
-      source: { code: DocumentationSource },
-    },
-  },
-  render: DocumentationExample,
-};
-
-export const TableOfContents: Story = {
-  parameters: {
-    docs: {
-      description: {
-        story: variantDocumentation("sidebar", "table-of-contents"),
-      },
-      source: { code: TableOfContentsSource },
-    },
-  },
-  render: TableOfContentsExample,
 };

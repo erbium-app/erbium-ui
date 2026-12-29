@@ -15,36 +15,17 @@ import {
   SidebarList,
   SidebarNav,
   SidebarSection,
-  SidebarSectionLabel,
 } from "@erbium/ui/components/sidebar";
 import { useState } from "react";
 
-const groups = [
-  {
-    label: "Account",
-    panes: [
-      { icon: "user", label: "Profile" },
-      { icon: "bell", label: "Notifications" },
-    ],
-  },
-  {
-    label: "Workspace",
-    panes: [
-      { icon: "settings-01", label: "General" },
-      { icon: "building-02", label: "Members" },
-    ],
-  },
-] satisfies {
-  label: string;
-  panes: { icon: IconProps["name"]; label: string }[];
-}[];
+const panes: { icon: IconProps["name"]; label: string }[] = [
+  { icon: "user", label: "Profile" },
+  { icon: "bell", label: "Notifications" },
+  { icon: "building-02", label: "Members" },
+];
 
-/*
- * The sidebar's navigation parts work without a panel: here they list a settings dialog's
- * panes, and the open pane is the current row.
- */
 export default function SidebarSettingsDialogExample() {
-  const [pane, setPane] = useState("Profile");
+  const [current, setCurrent] = useState("Profile");
 
   return (
     <Dialog>
@@ -54,32 +35,29 @@ export default function SidebarSettingsDialogExample() {
       <DialogPanel className="flex h-112 flex-row gap-0 p-0 sm:max-w-2xl">
         <div className="flex w-52 shrink-0 flex-col bg-sidebar carve-end">
           <SidebarNav label="Settings" className="py-2">
-            {groups.map((group) => (
-              <SidebarSection key={group.label}>
-                <SidebarSectionLabel>{group.label}</SidebarSectionLabel>
-                <SidebarList>
-                  {group.panes.map((item) => (
-                    <SidebarItem key={item.label} value={item.label}>
-                      <SidebarItemButton
-                        active={pane === item.label}
-                        onClick={() => {
-                          setPane(item.label);
-                        }}
-                      >
-                        <Icon name={item.icon} />
-                        <SidebarItemLabel>{item.label}</SidebarItemLabel>
-                      </SidebarItemButton>
-                    </SidebarItem>
-                  ))}
-                </SidebarList>
-              </SidebarSection>
-            ))}
+            <SidebarSection>
+              <SidebarList>
+                {panes.map(({ icon, label }) => (
+                  <SidebarItem key={label}>
+                    <SidebarItemButton
+                      active={current === label}
+                      onClick={() => {
+                        setCurrent(label);
+                      }}
+                    >
+                      <Icon name={icon} />
+                      <SidebarItemLabel>{label}</SidebarItemLabel>
+                    </SidebarItemButton>
+                  </SidebarItem>
+                ))}
+              </SidebarList>
+            </SidebarSection>
           </SidebarNav>
         </div>
         <div className="flex min-w-0 flex-1 flex-col gap-tight p-6">
-          <DialogTitle>{pane}</DialogTitle>
+          <DialogTitle>{current}</DialogTitle>
           <DialogDescription>
-            Settings for {pane.toLowerCase()} appear here.
+            Settings for {current.toLowerCase()} appear here.
           </DialogDescription>
         </div>
       </DialogPanel>

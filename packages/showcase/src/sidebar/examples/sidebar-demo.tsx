@@ -9,12 +9,10 @@ import { LogoLoader } from "@erbium/ui/components/logo-loader";
 import {
   Menu,
   MenuContent,
-  MenuGroup,
   MenuItem,
-  MenuLabel,
   MenuList,
-  MenuSeparator,
-  MenuShortcut,
+  MenuRadioGroup,
+  MenuRadioItem,
   MenuTrigger,
 } from "@erbium/ui/components/menu";
 import {
@@ -44,7 +42,7 @@ import type {
   SidebarVariant,
 } from "@erbium/ui/components/sidebar";
 import { RotatingChevron } from "@erbium/ui/components/stateful-icon";
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 export interface SidebarExampleProps {
   side?: SidebarSide;
@@ -59,34 +57,22 @@ interface Page {
   label: string;
 }
 
-const teams = [
-  { name: "Erbium", plan: "Enterprise" },
-  { name: "Acme Studio", plan: "Startup" },
-  { name: "Evil Corp.", plan: "Free" },
-];
+const teams = ["Erbium", "Acme Studio"];
 
-const platform = [
+const pages: Page[] = [
   { icon: "home-01", label: "Home" },
   { badge: 4, icon: "inbox", label: "Inbox" },
-  { icon: "bot", label: "Models" },
-  { icon: "book-open-01", label: "Documentation" },
   { icon: "settings-01", label: "Settings" },
-] satisfies Page[];
+];
 
-const projects = [
+const initialProjects: Page[] = [
   { icon: "frame", label: "Design Engineering" },
   { icon: "pie-chart", label: "Sales & Marketing" },
   { icon: "map", label: "Travel and expenses for the autumn offsite" },
-] satisfies Page[];
+];
 
-const secondary = [
-  { icon: "lifebuoy", label: "Support" },
-  { icon: "send", label: "Feedback" },
-] satisfies Page[];
-
-/* The team switcher: a row whose main control opens a menu. */
 const TeamSwitcher = () => {
-  const [team, setTeam] = useState(teams[0]?.name ?? "");
+  const [team, setTeam] = useState("Erbium");
 
   return (
     <SidebarList>
@@ -94,35 +80,18 @@ const TeamSwitcher = () => {
         <Menu>
           <SidebarItemButton render={<MenuTrigger />} size="lg">
             <LogoLoader />
-            <span className="grid min-w-0 flex-1">
-              <SidebarItemLabel>{team}</SidebarItemLabel>
-              <span className="truncate text-metadata text-muted-foreground">
-                {teams.find(({ name }) => name === team)?.plan}
-              </span>
-            </span>
+            <SidebarItemLabel>{team}</SidebarItemLabel>
             <RotatingChevron />
           </SidebarItemButton>
-          <MenuContent align="start" className="min-w-56">
+          <MenuContent align="start">
             <MenuList>
-              <MenuGroup>
-                <MenuLabel>Teams</MenuLabel>
-                {teams.map(({ name }, index) => (
-                  <MenuItem
-                    key={name}
-                    onClick={() => {
-                      setTeam(name);
-                    }}
-                  >
+              <MenuRadioGroup value={team} onValueChange={setTeam}>
+                {teams.map((name) => (
+                  <MenuRadioItem key={name} value={name}>
                     {name}
-                    <MenuShortcut>⌘{index + 1}</MenuShortcut>
-                  </MenuItem>
+                  </MenuRadioItem>
                 ))}
-              </MenuGroup>
-              <MenuSeparator />
-              <MenuItem>
-                <Icon name="plus" />
-                Add team
-              </MenuItem>
+              </MenuRadioGroup>
             </MenuList>
           </MenuContent>
         </Menu>
@@ -131,7 +100,6 @@ const TeamSwitcher = () => {
   );
 };
 
-/* The signed-in user, with account actions behind the row. */
 const UserMenu = () => (
   <SidebarList>
     <SidebarItem>
@@ -150,33 +118,13 @@ const UserMenu = () => (
               ada@erbium.app
             </span>
           </span>
-          {/* The menu opens upward, so the chevron points up and turns down while open. */}
+          {/* The menu opens upward, so the chevron points up until it does. */}
           <RotatingChevron className="rotate-180 group-aria-expanded/disclosure:rotate-0" />
         </SidebarItemButton>
-        <MenuContent align="end" side="top" className="min-w-56">
+        <MenuContent align="end" side="top">
           <MenuList>
-            <MenuItem>
-              <Icon name="sparkles" />
-              Upgrade to Pro
-            </MenuItem>
-            <MenuSeparator />
-            <MenuItem>
-              <Icon name="badge-check" />
-              Account
-            </MenuItem>
-            <MenuItem>
-              <Icon name="credit-card" />
-              Billing
-            </MenuItem>
-            <MenuItem>
-              <Icon name="bell" />
-              Notifications
-            </MenuItem>
-            <MenuSeparator />
-            <MenuItem>
-              <Icon name="log-out" />
-              Log out
-            </MenuItem>
+            <MenuItem>Account</MenuItem>
+            <MenuItem>Log out</MenuItem>
           </MenuList>
         </MenuContent>
       </Menu>
@@ -191,28 +139,23 @@ export default function SidebarExample({
   defaultOpen = true,
 }: SidebarExampleProps) {
   const [current, setCurrent] = useState("Home");
-  const [projectList, setProjectList] = useState<Page[]>(projects);
+  const [projects, setProjects] = useState(initialProjects);
+  const created = useRef(initialProjects.length);
 
-  const rowProps = (label: string) => ({
-    active: current === label,
-    onClick: () => {
-      setCurrent(label);
-    },
-  });
-
-  const row = ({ badge, icon, label }: Page) => (
-    <SidebarItem key={label} value={label}>
-      <SidebarItemButton {...rowProps(label)}>
-        <Icon name={icon} />
-        <SidebarItemLabel>{label}</SidebarItemLabel>
-      </SidebarItemButton>
-      {badge !== undefined && <SidebarItemBadge>{badge}</SidebarItemBadge>}
-    </SidebarItem>
+  const button = ({ icon, label }: Page) => (
+    <SidebarItemButton
+      active={current === label}
+      onClick={() => {
+        setCurrent(label);
+      }}
+    >
+      <Icon name={icon} />
+      <SidebarItemLabel>{label}</SidebarItemLabel>
+    </SidebarItemButton>
   );
 
   return (
-    // The root fills the viewport by default. Here it fills its container, at least 30rem
-    // tall, and the panel is positioned inside it instead of against the viewport.
+    // The root and panel fill the viewport by default. These classes keep them in a frame.
     <SidebarRoot
       key={String(defaultOpen)}
       defaultOpen={defaultOpen}
@@ -222,7 +165,6 @@ export default function SidebarExample({
         side={side}
         variant={variant}
         collapsible={collapsible}
-        // The panel is fixed to the viewport by default; this one stays in the frame.
         className="absolute h-full"
       >
         <SidebarHeader>
@@ -230,21 +172,27 @@ export default function SidebarExample({
         </SidebarHeader>
         <SidebarNav label="Main">
           <SidebarSection>
-            <SidebarSectionLabel>Platform</SidebarSectionLabel>
-            <SidebarList>{platform.map(row)}</SidebarList>
+            <SidebarSectionLabel>Workspace</SidebarSectionLabel>
+            <SidebarList>
+              {pages.map((page) => (
+                <SidebarItem key={page.label}>
+                  {button(page)}
+                  {page.badge !== undefined && (
+                    <SidebarItemBadge>{page.badge}</SidebarItemBadge>
+                  )}
+                </SidebarItem>
+              ))}
+            </SidebarList>
           </SidebarSection>
           <SidebarSection>
             <SidebarSectionTrigger>Projects</SidebarSectionTrigger>
-            {/* Rows animate in and out as projects are added and deleted. */}
             <SidebarSectionAction
               aria-label="New project"
               onClick={() => {
-                setProjectList([
-                  ...projectList,
-                  {
-                    icon: "folder-01",
-                    label: `Untitled project ${projectList.length + 1}`,
-                  },
+                created.current += 1;
+                setProjects([
+                  ...projects,
+                  { icon: "folder-01", label: `Project ${created.current}` },
                 ]);
               }}
             >
@@ -252,36 +200,21 @@ export default function SidebarExample({
             </SidebarSectionAction>
             <SidebarSectionContent>
               <SidebarList>
-                {projectList.map((project) => (
-                  <SidebarItem key={project.label} value={project.label}>
-                    <SidebarItemButton {...rowProps(project.label)}>
-                      <Icon name={project.icon} />
-                      <SidebarItemLabel>{project.label}</SidebarItemLabel>
-                    </SidebarItemButton>
-                    {/* Shown from ⋯ and from a right-click or long-press on the row. */}
+                {projects.map((project) => (
+                  <SidebarItem key={project.label}>
+                    {button(project)}
                     <SidebarItemMenu>
                       <MenuList>
-                        <MenuItem>
-                          <Icon name="folder-open" />
-                          View project
-                        </MenuItem>
-                        <MenuItem>
-                          <Icon name="share-01" />
-                          Share project
-                        </MenuItem>
-                        <MenuSeparator />
+                        <MenuItem>Share</MenuItem>
                         <MenuItem
                           variant="error"
                           onClick={() => {
-                            setProjectList(
-                              projectList.filter(
-                                ({ label }) => label !== project.label
-                              )
+                            setProjects(
+                              projects.filter((item) => item !== project)
                             );
                           }}
                         >
-                          <Icon name="trash" />
-                          Delete project
+                          Delete
                         </MenuItem>
                       </MenuList>
                     </SidebarItemMenu>
@@ -292,7 +225,6 @@ export default function SidebarExample({
           </SidebarSection>
         </SidebarNav>
         <SidebarFooter>
-          <SidebarList>{secondary.map(row)}</SidebarList>
           <UserMenu />
         </SidebarFooter>
         <SidebarRail />
@@ -302,9 +234,6 @@ export default function SidebarExample({
           <SidebarTrigger />
           <span className="text-control">{current}</span>
         </header>
-        <div className="p-6 text-body text-muted-foreground">
-          Three projects are on track.
-        </div>
       </SidebarInset>
     </SidebarRoot>
   );
