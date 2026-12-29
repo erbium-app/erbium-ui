@@ -119,7 +119,7 @@ const ToastViewport = ({
       data-slot="toast-viewport"
       dir={direction}
       className={cn(
-        "group/toast-viewport pointer-events-none fixed inset-x-4 bottom-4 z-50 mx-auto w-auto max-w-sm outline-none sm:inset-s-auto sm:inset-e-4 sm:mx-0 sm:w-full",
+        "group/toast-viewport pointer-events-none fixed inset-x-4 bottom-4 z-60 mx-auto w-auto max-w-sm outline-none sm:inset-s-auto sm:inset-e-4 sm:mx-0 sm:w-full",
         "data-expanded:inset-x-0 data-expanded:bottom-0 data-expanded:flex data-expanded:max-h-dvh data-expanded:max-w-104 data-expanded:scroll-fade-y data-expanded:flex-col-reverse data-expanded:overflow-y-auto data-expanded:p-panel sm:data-expanded:inset-s-auto sm:data-expanded:inset-e-0",
         className
       )}
