@@ -15,6 +15,7 @@ import type { Plugin } from "vite-plus";
 import { changelogDirectory, readChangelog, recentPages } from "./changelog";
 import { platforms } from "./commits";
 import { nativeFiles, nativeMarkdown, nativePages } from "./native-pages";
+import { searchIndex } from "./search-index";
 import { releaseDay } from "./src/content/release-date";
 
 const root = new URL("../../packages/", import.meta.url);
@@ -121,6 +122,12 @@ const resolvedId = `\0${virtualId}`;
 // The text of the native pages, which only the build reads.
 const nativeId = "virtual:docs-native";
 
+// The text of every page, which the search palette loads when it opens.
+const searchId = "virtual:docs-search";
+
+// A release's notes name every component, so they would answer every search.
+const isChangelog = (href: string) => href.endsWith("/changelog");
+
 export const contentPlugin = (): Plugin => {
   // A light showcase in a dark page resets every token that `.dark` overrides.
   const light = ["theme", "surfaces", "brand/logo"]
@@ -162,7 +169,7 @@ export const contentPlugin = (): Plugin => {
       server.watcher.on("unlink", reload);
     },
     load: {
-      filter: { id: /^\0virtual:docs-(?:catalog|native)$/u },
+      filter: { id: /^\0virtual:docs-(?:catalog|native|search)$/u },
       handler(id) {
         const { components, guides } = docsCatalog();
         const native = nativeCatalog();
@@ -185,6 +192,36 @@ export const contentPlugin = (): Plugin => {
           );
 
           return `export default ${JSON.stringify(documents)};`;
+        }
+
+        if (id === `\0${searchId}`) {
+          const index = searchIndex(
+            [
+              ...components.map(({ file, hasShowcase, href, name }) => ({
+                file,
+                href,
+                showcase: hasShowcase ? name : undefined,
+              })),
+              ...guides.flatMap(({ file, href }) =>
+                isChangelog(href) ? [] : [{ file, href }]
+              ),
+            ],
+            Object.fromEntries(
+              native.flatMap((page) =>
+                isChangelog(page.href)
+                  ? []
+                  : [[page.href, nativeMarkdown(page, "")]]
+              )
+            )
+          );
+
+          for (const page of [...components, ...guides]) {
+            this.addWatchFile(
+              fileURLToPath(new URL(`content/${page.file}.md`, root))
+            );
+          }
+
+          return `export default ${JSON.stringify(index)};`;
         }
 
         const { files, markdown, news, version } = readChangelog(
@@ -224,7 +261,7 @@ export const contentPlugin = (): Plugin => {
     },
     name: "erbium:start-content",
     resolveId: {
-      filter: { id: /^virtual:docs-(?:catalog|native)$/u },
+      filter: { id: /^virtual:docs-(?:catalog|native|search)$/u },
       handler: (id) => `\0${id}`,
     },
   };

@@ -57,6 +57,11 @@ declare module "virtual:docs-catalog" {
   export const nativePages: import("../native-types").NativePage[];
 }
 
+declare module "virtual:docs-search" {
+  const index: import("@/content/search").SearchIndex;
+  export default index;
+}
+
 declare module "virtual:docs-native" {
   /** The Markdown of each page, by route. */
   const documents: Record<string, string>;
