@@ -242,18 +242,28 @@ const notesFolder = (platform: Platform = platforms.web) =>
     ? "packages/content/changelog/"
     : "packages/content/changelog/native/";
 
+/** The versions with a breaking change and no notes that say how to upgrade. */
+const versionsWithoutNotes = (
+  releases: readonly Release[],
+  { notes, platform }: Pick<ChangelogInput, "notes" | "platform">
+) =>
+  releases.flatMap(({ changes, version }) => {
+    const breaking = changes.find(({ kind }) => kind === "breaking");
+
+    return breaking === undefined || notes.has(version)
+      ? []
+      : [
+          `v${version} has a breaking change (${breaking.commit.subject}). Say how to upgrade in ${notesFolder(platform)}${version}.md.`,
+        ];
+  });
+
 /** Builds the changelog from Git history, plus the notes written for a version. */
 export const buildChangelog = (input: ChangelogInput) => {
   const releases = groupByRelease(input);
+  const [problem] = versionsWithoutNotes(releases, input);
 
-  for (const { changes, version } of releases) {
-    const breaking = changes.find(({ kind }) => kind === "breaking");
-
-    if (breaking !== undefined && !input.notes.has(version)) {
-      throw new Error(
-        `v${version} has a breaking change (${breaking.commit.subject}). Say how to upgrade in ${notesFolder(input.platform)}${version}.md.`
-      );
-    }
+  if (problem !== undefined) {
+    throw new Error(problem);
   }
 
   const { main } = input.platform ?? platforms.web;
@@ -302,24 +312,31 @@ const registryVersions = {
   react: reactPackage.version,
 };
 
+const readInput = (platform: (typeof platforms)[keyof typeof platforms]) => ({
+  bumps: Object.fromEntries(
+    platform.packages.map((name) => [name, readVersionBumps(name)])
+  ),
+  commits: readCommits(),
+  notes: readNotes(new URL(`../../${notesFolder(platform)}`, import.meta.url)),
+  platform,
+});
+
+/** What the docs build would stop on: each version that breaks something and has no notes. */
+export const readMissingNotes = () =>
+  Object.values(platforms).flatMap((platform) => {
+    const input = readInput(platform);
+
+    return versionsWithoutNotes(groupByRelease({ ...input, pages: [] }), input);
+  });
+
 export const readChangelog = (
   pages: readonly ChangelogPage[],
   platform: (typeof platforms)[keyof typeof platforms] = platforms.web
 ) => {
   const directory = new URL(`../../${notesFolder(platform)}`, import.meta.url);
-  const notes = readNotes(directory);
-
-  const bumps = Object.fromEntries(
-    platform.packages.map((name) => [name, readVersionBumps(name)])
-  );
-
-  const { unknown, ...changelog } = buildChangelog({
-    commits: readCommits(),
-    notes,
-    pages,
-    platform,
-    bumps,
-  });
+  const input = readInput(platform);
+  const { notes } = input;
+  const { unknown, ...changelog } = buildChangelog({ ...input, pages });
 
   // The registry asks for this version of the package, so it is the registry's version too.
   const version = registryVersions[platform.main];

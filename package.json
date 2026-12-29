@@ -177,6 +177,7 @@
   },
   "type": "module",
   "imports": {
+    "#apps/docs/changelog": "./apps/docs/changelog.ts",
     "#apps/docs/commits": "./apps/docs/commits.ts",
     "#apps/*": "./apps/*",
     "#package.json": "./package.json",
@@ -235,6 +236,7 @@
     "infra": "vp run --filter ./packages/infra --fail-if-no-match",
     "release": "vpx scripts/release.ts",
     "release:check": "vpx scripts/release.ts --check",
+    "release:notes": "vpx scripts/release.ts --notes",
     "cli:publish:dry": "cd packages/cli && vp pm publish --dry-run",
     "fonts:test": "vp run --filter ./packages/fonts --fail-if-no-match test",
     "fonts:pack": "mkdir -p dist && cd packages/fonts && vp pm pack --pack-destination ../../dist",

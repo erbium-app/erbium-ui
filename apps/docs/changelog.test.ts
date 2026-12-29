@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import { buildChangelog, readNotes, recentPages } from "./changelog";
+import {
+  buildChangelog,
+  readMissingNotes,
+  readNotes,
+  recentPages,
+} from "./changelog";
 import { packagesChanged } from "./commits";
 import type { Commit } from "./commits";
 
@@ -216,6 +221,12 @@ describe(recentPages, () => {
       "/4",
       "/3",
     ]);
+  });
+});
+
+describe(readMissingNotes, () => {
+  it("finds upgrade notes for every breaking change so far", () => {
+    expect(readMissingNotes()).toStrictEqual([]);
   });
 });
 

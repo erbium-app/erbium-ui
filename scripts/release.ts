@@ -5,6 +5,9 @@
  *   (no flag)       publish each package whose version npm does not have
  *   --check         fail when npm is behind: a version to publish, or changes that need one
  *   --check --wait  the same, giving npm a few minutes to serve a version just published
+ *   --notes         fail when a breaking change has no upgrade notes; the pre-push hook runs it
+ *
+ * `--check` looks for missing notes too, since the docs build stops on them after npm is done.
  */
 import { execFileSync } from "node:child_process";
 import { mkdirSync } from "node:fs";
@@ -12,6 +15,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 
+import { readMissingNotes } from "#apps/docs/changelog";
 import {
   describeCommit,
   packagesChanged,
@@ -113,6 +117,17 @@ const unreleasedReport = ({
         ),
       ];
 
+const report = (problems: readonly string[], fine: string) => {
+  if (problems.length > 0) {
+    process.stderr.write(`${problems.join("\n")}\n`);
+    process.exitCode = 1;
+
+    return;
+  }
+
+  process.stdout.write(`${fine}\n`);
+};
+
 const check = async (wait: boolean) => {
   const deadline = Date.now() + (wait ? 5 * 60_000 : 0);
   let packages = await inspectAll();
@@ -128,22 +143,18 @@ const check = async (wait: boolean) => {
     packages = await inspectAll();
   }
 
-  const problems = packages.flatMap((entry) =>
-    entry.published
-      ? unreleasedReport(entry)
-      : [
-          `${packageName(entry.name)} ${entry.version} is not on npm. Run \`vp run release\`, then deploy again.`,
-        ]
-  );
+  const problems = [
+    ...readMissingNotes(),
+    ...packages.flatMap((entry) =>
+      entry.published
+        ? unreleasedReport(entry)
+        : [
+            `${packageName(entry.name)} ${entry.version} is not on npm. Run \`vp run release\`, then deploy again.`,
+          ]
+    ),
+  ];
 
-  if (problems.length > 0) {
-    process.stderr.write(`${problems.join("\n")}\n`);
-    process.exitCode = 1;
-
-    return;
-  }
-
-  process.stdout.write("npm has every version this commit needs.\n");
+  report(problems, "npm has every version this commit needs.");
 };
 
 const publish = async () => {
@@ -216,6 +227,10 @@ const publish = async () => {
   );
 };
 
-await (process.argv.includes("--check")
-  ? check(process.argv.includes("--wait"))
-  : publish());
+if (process.argv.includes("--notes")) {
+  report(readMissingNotes(), "Every breaking change has upgrade notes.");
+} else if (process.argv.includes("--check")) {
+  await check(process.argv.includes("--wait"));
+} else {
+  await publish();
+}
