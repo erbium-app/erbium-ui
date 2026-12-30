@@ -32,5 +32,6 @@ Work areas 1–19 are also tracked in the Linear project [Erbium UI roadmap](htt
 22. [Agent experience: delivery order](./28-agent-experience.md)
 23. [Formal verification with TLA-ts](./29-formal-verification.md)
 24. [React Native](./31-react-native.md)
+25. [Charts](./34-charts.md)
 
 Keep these notes aligned with the public roadmap when scope changes. Add components and stories for recurring needs, not inventory parity.
