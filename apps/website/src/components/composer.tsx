@@ -354,11 +354,13 @@ export const ComposerPanel = (
                   aria-invalid={!field.state.meta.isValid}
                   onBlur={field.handleBlur}
                 />
-                <PromptComposer.Toolbar className="flex-wrap">
+                <PromptComposer.Toolbar className="@container flex-wrap gap-y-tight">
                   <PromptComposer.Tools labels={{ files: "Images" }} />
                   {options.settings}
-                  <PromptComposer.Stop />
-                  <PromptComposer.Submit />
+                  <div className="ms-auto flex shrink-0 items-center gap-related">
+                    <PromptComposer.Stop />
+                    <PromptComposer.Submit />
+                  </div>
                 </PromptComposer.Toolbar>
               </PromptComposer.Requests>
             </PromptComposer.Frame>

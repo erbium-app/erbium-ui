@@ -33,14 +33,15 @@ export default function ComposerAgentExample() {
         <Composer.DropOverlay />
         <Composer.Status />
         <Composer.Input placeholder="What would you like to build?" />
-        <Composer.Toolbar>
+        <Composer.Toolbar className="@container flex-wrap gap-y-tight">
           <Composer.Tools />
           <ComputerSelect
+            className="max-w-32 @sm:max-w-44"
             computers={computers}
             value={computer}
             onValueChange={prompts.length === 0 ? setComputer : undefined}
           />
-          <div className="ms-auto flex items-center gap-related">
+          <div className="ms-auto flex shrink-0 items-center gap-related">
             <ContextMeter used={82_000} limit={200_000} />
             <Composer.Submit />
           </div>

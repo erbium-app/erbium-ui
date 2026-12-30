@@ -35,6 +35,7 @@ export const SessionSettings = ({
   return (
     <>
       <ComputerSelect
+        className="max-w-32 @md:max-w-44"
         computers={computers}
         value={value.hostId}
         {...(fixed
@@ -46,6 +47,7 @@ export const SessionSettings = ({
             })}
       />
       <ModelSelect
+        className="max-w-32 @md:max-w-44"
         items={models.map(({ id }) => ({
           value: id,
           label: displayName(id),

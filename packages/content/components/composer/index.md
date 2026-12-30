@@ -44,6 +44,8 @@ The [selection popover](/docs/editor/editor-selection-popover) uses a separate c
 
 ## Toolbar
 
+The Model and Agent examples use a wrapping toolbar. Size the triggers against the toolbar’s container so a narrow panel behaves the same on a phone and a desktop. Keep the final actions together in a nonshrinking group with `ms-auto`. This preserves their order in RTL and lets the group move to another line without separating Stop from Send.
+
 `<Composer.Toolbar />` puts a plus button at the leading edge and the session’s stop and submit actions at the trailing edge. The plus menu shows only tools the draft can use.
 
 - **Images and files** opens the picker when the root has `attachments`.

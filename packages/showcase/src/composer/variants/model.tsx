@@ -139,10 +139,10 @@ export default function ComposerModelExample() {
           <Composer.DropOverlay />
           <Composer.Status />
           <Composer.Input placeholder="Ask anything" />
-          <Composer.Toolbar className="flex-wrap">
+          <Composer.Toolbar className="@container flex-wrap gap-y-tight">
             <Composer.Tools />
             <ModelSelect
-              className="-ms-2"
+              className="-ms-2 max-w-32 @sm:max-w-44"
               items={models}
               value={model.value}
               onValueChange={(value) => {
@@ -162,7 +162,7 @@ export default function ComposerModelExample() {
               value={effort}
               onValueChange={setEffort}
             />
-            <div className="ms-auto flex items-center gap-related">
+            <div className="ms-auto flex shrink-0 items-center gap-related">
               <ContextMeter used={82_000} limit={model.limit} />
               <Composer.Submit />
             </div>
