@@ -100,7 +100,7 @@ const StepperTrigger = ({
     data-slot="stepper-trigger"
     className={cn(
       // The padding is for the hover fill. Drawn outside, it leaves the marker on the item's edge.
-      "touch-target -m-1 flex max-w-[calc(100%+0.5rem)] min-w-0 items-start gap-related rounded-lg p-1 text-start outline-none",
+      "touch-target -m-1 flex max-w-[calc(100%+0.5rem)] min-w-0 items-start gap-related rounded-lg p-1 text-start outline-none select-none",
       "transition-colors duration-150 motion-reduce:transition-none",
       "not-aria-disabled:not-aria-[current=step]:hover:bg-accent",
       "aria-disabled:cursor-not-allowed aria-[current=step]:cursor-default",

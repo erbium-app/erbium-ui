@@ -56,7 +56,7 @@ const Chip = ({
         ...skeletonBlock,
         className: cn(
           tone === "soft" ? "bg-current/10 text-link" : badgeTones[tone],
-          "group/chip relative inline-flex w-fit max-w-[min(100%,12rem)] min-w-0 shrink items-center justify-start gap-tight overflow-visible rounded-md border-0 px-2 align-middle whitespace-nowrap transition-colors has-data-[slot=chip-remove]:pe-0 has-data-[slot=chip-trigger]:px-0",
+          "group/chip relative inline-flex w-fit max-w-[min(100%,12rem)] min-w-0 shrink items-center justify-start gap-tight overflow-visible rounded-md border-0 px-2 align-middle whitespace-nowrap transition-colors select-none has-data-[slot=chip-remove]:pe-0 has-data-[slot=chip-trigger]:px-0",
           chipVariants({ size }),
           // A hover remove button lies over the end, so the label keeps the chip's padding. A
           // trigger brings that padding itself.

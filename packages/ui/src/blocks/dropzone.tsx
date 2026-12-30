@@ -42,7 +42,7 @@ const DropzoneArea = ({ className, ...props }: DropzoneTriggerProps) => (
   <DropzonePrimitive.Trigger
     data-slot="dropzone-area"
     className={cn(
-      "flex w-full min-w-0 flex-col items-center justify-center gap-tight rounded-xl border border-dashed border-border p-8 text-center text-balance transition-colors duration-150 outline-none group-data-dragging/dropzone:border-ring group-data-dragging/dropzone:bg-accent hover:bg-accent focus-visible:border-ring focus-visible:ring-(length:--control-ring-width) focus-visible:ring-focus-halo-strong motion-reduce:transition-none data-disabled:cursor-not-allowed data-disabled:opacity-50 data-disabled:hover:bg-transparent",
+      "flex w-full min-w-0 flex-col items-center justify-center gap-tight rounded-xl border border-dashed border-border p-8 text-center text-balance transition-colors duration-150 outline-none select-none group-data-dragging/dropzone:border-ring group-data-dragging/dropzone:bg-accent hover:bg-accent focus-visible:border-ring focus-visible:ring-(length:--control-ring-width) focus-visible:ring-focus-halo-strong motion-reduce:transition-none data-disabled:cursor-not-allowed data-disabled:opacity-50 data-disabled:hover:bg-transparent",
       className
     )}
     {...props}

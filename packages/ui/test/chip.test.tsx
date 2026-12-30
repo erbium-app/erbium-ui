@@ -17,6 +17,7 @@ import {
   ComboboxChipsInput,
   ComboboxValue,
 } from "#components/combobox";
+import { InlineReference } from "#components/inline-reference";
 
 describe("chip", () => {
   it("keeps the full label and remove control separate from the media", () => {
@@ -40,6 +41,21 @@ describe("chip", () => {
     fireEvent.click(close);
 
     expect(remove).toHaveBeenCalledOnce();
+  });
+
+  it("is not selectable, except as a reference in running text", () => {
+    const { container } = render(
+      <>
+        <Chip>Design</Chip>
+        <InlineReference>notes.md</InlineReference>
+      </>
+    );
+
+    const [chip, reference] = container.children;
+
+    expect(chip?.classList.contains("select-none")).toBe(true);
+    expect(reference?.classList.contains("select-none")).toBe(false);
+    expect(reference?.classList.contains("select-auto")).toBe(true);
   });
 
   it("marks a chip that keeps its hover remove button shown", () => {

@@ -13,7 +13,7 @@ const CollapsibleTrigger = ({
 }: CollapsiblePrimitive.Trigger.Props) => (
   <CollapsiblePrimitive.Trigger
     data-slot="collapsible-trigger"
-    className={cn("group/disclosure", className)}
+    className={cn("group/disclosure select-none", className)}
     {...props}
   />
 );

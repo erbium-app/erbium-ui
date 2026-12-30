@@ -65,6 +65,8 @@ const InlineReference = ({
       variant="outline"
       size="xs"
       className={cn(
+        // Part of the text around it, so selecting and copying that text includes the name.
+        "select-auto",
         "relative mx-px min-h-0 gap-joined px-1.5 py-px align-baseline text-control [--chip-media:1.25em]",
         "data-[state=denied]:text-muted-foreground data-[state=unavailable]:text-muted-foreground",
         "data-[state=failed]:surface-tint-error-soft data-[state=failed]:text-error-soft-foreground",

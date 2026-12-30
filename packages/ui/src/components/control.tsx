@@ -45,7 +45,7 @@ const rowClass = cn(
 );
 
 const labelClass =
-  "min-w-0 shrink-0 truncate text-control text-muted-foreground";
+  "min-w-0 shrink-0 truncate text-control text-muted-foreground select-none";
 
 const valueClass =
   "ms-auto min-w-0 flex-1 text-end text-field text-foreground outline-none placeholder:text-muted-foreground";
@@ -641,7 +641,7 @@ const NumberValue = ({
         disabled={disabled}
         aria-label={`Edit ${label} value`}
         className={cn(
-          "absolute inset-e-2.5 top-1/2 z-20 -translate-y-1/2 rounded-sm px-0.5 text-control text-muted-foreground hover:text-foreground",
+          "absolute inset-e-2.5 top-1/2 z-20 -translate-y-1/2 rounded-sm px-0.5 text-control text-muted-foreground select-none hover:text-foreground",
           monoClass,
           editing && "invisible"
         )}
@@ -844,7 +844,7 @@ const Select = ({
       aria-label={label}
       className={cn(
         rowClass,
-        "group/disclosure justify-between outline-none",
+        "group/disclosure justify-between outline-none select-none",
         className
       )}
     >
@@ -865,7 +865,7 @@ const Select = ({
           key={option.value}
           value={option.value}
           className={cn(
-            "flex cursor-default items-center justify-between gap-related rounded-md px-2.5 py-1.5 outline-none data-highlighted:bg-accent data-highlighted:text-accent-foreground",
+            "flex cursor-default items-center justify-between gap-related rounded-md px-2.5 py-1.5 outline-none select-none data-highlighted:bg-accent data-highlighted:text-accent-foreground",
             selectedItemClassName
           )}
         >
@@ -929,7 +929,7 @@ const ImageSelect = ({
       <SelectPrimitive.Trigger
         data-slot="control-image-select"
         aria-label={label}
-        className="group/disclosure ms-auto flex min-w-0 items-center gap-related rounded-sm text-control text-muted-foreground outline-none hover:text-foreground"
+        className="group/disclosure ms-auto flex min-w-0 items-center gap-related rounded-sm text-control text-muted-foreground outline-none select-none hover:text-foreground"
       >
         <SelectPrimitive.Value className="flex min-w-0 items-center gap-related">
           {(selected: string | null) => {
@@ -958,7 +958,7 @@ const ImageSelect = ({
             key={option.value}
             value={option.value}
             className={cn(
-              "flex cursor-default items-center gap-related rounded-md px-2 py-1.5 text-control outline-none data-highlighted:bg-accent data-highlighted:text-accent-foreground",
+              "flex cursor-default items-center gap-related rounded-md px-2 py-1.5 text-control outline-none select-none data-highlighted:bg-accent data-highlighted:text-accent-foreground",
               selectedItemClassName
             )}
           >
@@ -1007,7 +1007,7 @@ const ImageUpload = ({
         disabled={disabled}
         aria-label={`Upload ${label}`}
         onClick={() => inputRef.current?.click()}
-        className="ms-auto flex min-w-0 items-center gap-related rounded-sm text-control text-muted-foreground hover:text-foreground [[data-slot=control-image-select]~&]:ms-2"
+        className="ms-auto flex min-w-0 items-center gap-related rounded-sm text-control text-muted-foreground select-none hover:text-foreground [[data-slot=control-image-select]~&]:ms-2"
       >
         {src === undefined || src === "" ? (
           <Icon name="image-plus" className="size-4" />
@@ -1041,7 +1041,7 @@ const Action = ({ label, disabled, className, ...props }: ActionProps) => (
     disabled={disabled}
     className={cn(
       rowClass,
-      "justify-center font-medium outline-none",
+      "justify-center font-medium outline-none select-none",
       className
     )}
     {...props}

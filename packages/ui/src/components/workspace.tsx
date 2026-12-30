@@ -323,7 +323,7 @@ const WorkspaceTabTrigger = ({
       variant={props["data-tab-selected"] === undefined ? "subtle" : "outline"}
       revealed={props["data-tab-selected"] !== undefined}
       className={cn(
-        "relative max-w-48 min-w-20 cursor-pointer focus-inset select-none data-tab-dragging:opacity-50",
+        "relative max-w-48 min-w-20 cursor-pointer focus-inset data-tab-dragging:opacity-50",
         /*
          * The surface tints a hovered tab already, so an unselected one drops the chip's own fill.
          * Clicking the selected tab does nothing, so the pointer leaves its face as it is.
