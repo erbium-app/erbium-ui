@@ -193,6 +193,7 @@
     "slug": "react",
     "kind": "primitive",
     "names": [
+      "chart",
       "carousel",
       "cascader",
       "cropper",

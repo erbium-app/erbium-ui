@@ -29,6 +29,7 @@ Install styled Erbium components through the [Erbium registry](/docs/installatio
 | Say how long ago something happened | [Unstyled Relative Time](/docs/react/relative-time) | [Styled Relative Time](/docs/components/relative-time) |
 | Pick one of a few options side by side | [Unstyled Segmented Control](/docs/react/segmented-control) | [Styled Segmented Control](/docs/components/segmented-control) |
 | Act on selected text | [Unstyled Selection Popover](/docs/react/selection-popover) | [Styled Selection Popover](/docs/components/selection-popover) |
+| Compare values and trends | [Unstyled Chart](/docs/react/chart) | [Styled Chart](/docs/charts/chart) |
 | Pick a value on a track | [Unstyled Slider](/docs/react/slider) | [Styled Slider](/docs/components/slider) |
 | Inspect a session | [Session](/docs/react/session) | [Trace](/docs/blocks/trace) |
 | Read a streamed reply | [Unstyled Streaming Response](/docs/react/streaming-response) | [Styled Streaming Response](/docs/blocks/streaming-response) |
@@ -72,6 +73,7 @@ Import components, hooks, types and helpers from the same feature path. For exam
 | `@erbium-ui/react/relative-time` | `RelativeTime` and hooks | Date, time and locale helpers |
 | `@erbium-ui/react/segmented-control` | `SegmentedControl.Indicator` | Indicator measurements |
 | `@erbium-ui/react/selection-popover` | `SelectionPopover`, store and hooks | Selection rectangles and anchors |
+| `@erbium-ui/react/chart` | `Chart` and `useChartSeries` | Accessible plots, series visibility and value formatting |
 | `@erbium-ui/react/slider` | `Slider` and `useSlider` | Scales, steps and marks |
 | `@erbium-ui/react/stepper` | `Stepper`, hooks and form adapter | Flow state machine |
 | `@erbium-ui/react/session` | — | Session types and command helpers |

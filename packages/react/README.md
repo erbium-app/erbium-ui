@@ -42,6 +42,7 @@ Import components, hooks, types and helpers from the same feature path. For exam
 | `@erbium-ui/react/relative-time` | `RelativeTime` and hooks | Date, time and locale helpers |
 | `@erbium-ui/react/segmented-control` | `SegmentedControl.Indicator` | Indicator measurements |
 | `@erbium-ui/react/selection-popover` | `SelectionPopover`, store and hooks | Selection rectangles and anchors |
+| `@erbium-ui/react/chart` | `Chart` and `useChartSeries` | Accessible plots, series visibility and value formatting |
 | `@erbium-ui/react/slider` | `Slider` and `useSlider` | Scales, steps and marks |
 | `@erbium-ui/react/stepper` | `Stepper`, hooks and form adapter | Flow state machine |
 | `@erbium-ui/react/session` | — | Session types and command helpers |
@@ -521,3 +522,7 @@ The registry asks for the version in `packages/react/package.json`, and every pu
 ```
 
 Use `vp run react:pack` to build a tarball in the root `dist/` directory, or `vp run react:publish:dry` to preview the package contents.
+
+## Chart
+
+Import `Chart`, `useChartSeries` and `chartNumberFormat` from `@erbium-ui/react/chart`. Use `Chart.Frame` for a named plot with an empty state and `Chart.Legend` for keyboard-accessible series toggles. See [Chart](https://ui.erbium.app/docs/react/chart).

@@ -16,6 +16,7 @@
     "session/index"
   ],
   "facades": {
+    "chart/index": "chart/client",
     "attachment-manager/index": "attachment-manager/client",
     "carousel/index": "carousel/client",
     "composer/index": "composer/client",

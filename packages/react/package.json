@@ -1,6 +1,6 @@
 {
   "name": "@erbium-ui/react",
-  "version": "0.20.0",
+  "version": "0.21.0",
   "description": "Unstyled, accessible React primitives for Erbium UI.",
   "keywords": [
     "accessible",
@@ -89,6 +89,7 @@
     "./relative-time": "./src/relative-time/index.ts",
     "./segmented-control": "./src/segmented-control/index.ts",
     "./selection-popover": "./src/selection-popover/index.ts",
+    "./chart": "./src/chart/index.ts",
     "./slider": "./src/slider/index.ts",
     "./stepper": "./src/stepper/index.ts",
     "./streaming-response": "./src/streaming-response/index.ts",
@@ -199,6 +200,10 @@
         "types": "./dist/selection-popover/index.d.ts",
         "default": "./dist/selection-popover/index.js"
       },
+      "./chart": {
+        "types": "./dist/chart/index.d.ts",
+        "default": "./dist/chart/index.js"
+      },
       "./slider": {
         "types": "./dist/slider/index.d.ts",
         "default": "./dist/slider/index.js"
@@ -251,6 +256,10 @@
     "typecheck": "vp check --no-fmt --no-lint"
   },
   "dependencies": {
+    "@bklit/ui": "0.1.0-beta.1",
+    "d3-array": "^3.2.5",
+    "d3-hierarchy": "^3.1.3",
+    "d3-shape": "catalog:",
     "embla-carousel": "catalog:",
     "uqr": "catalog:"
   },
@@ -278,6 +287,9 @@
     "@tiptap/react": "catalog:",
     "@tiptap/starter-kit": "catalog:",
     "@tiptap/suggestion": "catalog:",
+    "@types/d3-array": "^3.2.2",
+    "@types/d3-hierarchy": "^3.1.7",
+    "@types/d3-shape": "catalog:",
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
     "@videojs/react": "catalog:",
