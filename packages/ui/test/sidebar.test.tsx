@@ -401,12 +401,10 @@ describe("SidebarSearch", () => {
       [...(highlights.get("search-match") ?? [])].map(String)
     ).toStrictEqual(["Pass"]);
     expect(list.contains(password)).toBe(true);
-    expect(password.closest("li")?.classList).toContain(
+    // Every row rests at the sidebar's color, so only the highlight tells a match.
+    expect(password.closest("li")?.classList).not.toContain(
       "text-sidebar-accent-foreground"
     );
-    expect(
-      screen.getByRole("button", { name: "Profile" }).closest("li")?.classList
-    ).not.toContain("text-sidebar-accent-foreground");
     expect(
       password
         .closest('li:has(> [data-slot="sub-item-connector"])')

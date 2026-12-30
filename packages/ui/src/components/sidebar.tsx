@@ -1758,12 +1758,7 @@ const SidebarItem = ({
   const rowProps = {
     ...props,
     ref: rowRef,
-    className: cn(
-      sidebarItemClassName,
-      // Beside a parent shown only for what was found under it.
-      search.matched && "text-sidebar-accent-foreground",
-      className
-    ),
+    className: cn(sidebarItemClassName, className),
     hidden: hidden || search.hidden,
     "data-search-match": search.matched ? "" : undefined,
     "data-slot": "sidebar-item",
