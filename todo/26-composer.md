@@ -253,8 +253,7 @@ Resolve application defaults, saved user preferences and per-surface overrides i
 - [ ] Follow a run started in another tab. Offer controls only when the host permits them. Verify stale actions cannot affect a later turn.
 - [ ] Exercise new and existing chats with delayed, lost and repeated acknowledgements. Retry identical operations once per ID and preserve edits made while waiting.
 - [ ] For a new turn, validate nonempty content, supported attachment-only sends, pending uploads, final transcription, references, model compatibility and permissions before any dispatch. Recheck at queue drain. Reject stale events by scope and request ID. Never auto-send text typed while waiting.
-- [ ] Allow host-supplied localized placeholders for empty chat, follow-up, queued follow-up, waiting, missing context, listening and transcription. Provide a persistent accessible label and announce meaningful transitions once. Never replace typed content or announce each stream token.
-- [ ] After a response, choosing a suggested answer fills the draft as one undoable edit and returns focus. If a draft exists offer insert, replace or cancel. Preserve context unless explicitly removed. A suggestion never submits or answers a pending questionnaire implicitly. See [28 F1](./28-agent-experience.md#4-composer-identity-suggestions-and-model-selection).
+- [ ] Allow host-supplied localized placeholders for empty chat, follow-up, queued follow-up, waiting, missing context, listening and transcription. Provide a persistent accessible label and announce meaningful transitions once. Never replace typed content or announce each stream token. The [suggestions example](../packages/showcase/src/composer/examples/suggestions.tsx) inserts literal text as one undoable edit. With existing content, choose Append, Replace or Cancel.
 
 ### Queue and history
 
@@ -315,7 +314,7 @@ The website stores the computer, model and optional reasoning level with nonempt
 
 ## Controls, content and presentation
 
-The detail for the suggestion surfaces and the model, effort and context controls, including replacing the website starter row, is in [28](./28-agent-experience.md#4-composer-identity-suggestions-and-model-selection). The contracts here still apply: model, effort and tier come from host capabilities, travel in the prompt's `data`, are snapshotted into queued prompts, and revalidate on model or workspace switches; a suggestion fills the draft as one undoable edit and never sends.
+The detail for the suggestion surfaces and the model, effort and context controls, is in [28](./28-agent-experience.md#4-composer-identity-suggestions-and-model-selection). The contracts here still apply: model, effort and tier come from host capabilities, travel in the prompt's `data`, are snapshotted into queued prompts, and revalidate on model or workspace switches; a suggestion fills the draft as one undoable edit and never sends.
 
 The [website settings](../apps/website/src/components/model-selector.tsx) select the scripted session target before the first turn. The server checks computer, model and effort compatibility. The [model](../packages/showcase/src/composer/variants/model.tsx) and [agent](../packages/showcase/src/composer/variants/agent.tsx) examples demonstrate the same controls.
 

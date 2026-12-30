@@ -14,7 +14,7 @@ Written 2026-12-17 from a comparison of the website chat with Open WebUI (`1a60b
 
 The [website](../apps/website/src/components/chat-surface.tsx) shares a composer across new and existing chats. It supports send, Stop, rejoin, streamed replies, outline navigation, attachments, slash commands, Tab completion, local drafts, stash, queue editing and steering. The [request UI](./26-composer.md#questions-and-permissions) still needs a host that accepts answers and decisions.
 
-Starter prompts are the old design: plain outline buttons in a wrapping row, filtered against the draft text with `includes`, and clicking one replaces the editor contents ([`composer-starters.tsx`](../apps/website/src/components/composer-starters.tsx)). The website has no model selection, effort control, real context meter or generated follow-ups. The composer's agent example is the only place with a context meter, and it uses fixed numbers.
+The [suggestions example](../packages/showcase/src/composer/examples/suggestions.tsx) supplies the website interaction. The host chooses starters and follow-ups.
 
 ## Agent-first architecture
 
@@ -34,7 +34,7 @@ Build only the missing behaviour and presentation:
 | `Trace` | `packages/ui` block | Shipped | Tool, reasoning, task and plan rows from one component | K1, K9 |
 | `TraceOutput` | `packages/ui` component | Need | Bounded output pane that follows its end; loading, empty, error and truncated states | K2 |
 | `TurnStatus` | `packages/ui` component | Need | The status union with an elapsed label, announced politely | K2 |
-| `Suggestions`, `FollowUps` | `packages/ui` block | Need | Host-supplied prompt triggers for an empty chat and after a reply; one selection contract; no auto-send | F1 |
+| `Suggestions`, `FollowUps` | Showcase and website | Button and Dialog examples | Host-supplied prompt triggers for an empty chat and after a reply; one selection contract; no auto-send | F1 |
 | Model and reasoning | Showcase and website | Select examples | Searchable provider groups and model-specific effort levels | F2 |
 | Computer | Showcase and website | Select example | Choose a destination or display the bound computer | F2 |
 | `ContextMeter` | `packages/ui` block | Shipped, needs contract | Toolbar meter with usage breakdown, unknown state and limit from the active model | F4 |
@@ -62,9 +62,9 @@ Shadcn's suggestion is a horizontal scrolling row of outline buttons; its model 
 
 OpenCode (`/Volumes/AlirezaDev/Codes/Chat/opencode`, `packages/app/src/composer`) and t3code (`/Volumes/AlirezaDev/Codes/Chat/t3code`, `apps/web/src`, `docs/user`) are the references for the [edge cases](#edge-cases) and [code work](#8-code-work). Their fix history (`git log --grep '^fix'`) is the best list of what breaks.
 
-### Suggestions: replace the starter row
+### Suggestions and follow-ups
 
-- Remove `ComposerStarters` and the `includes` filter on typed text. Typing edits the prompt; `/` commands, `@` context and Tab completion already own matching. There is no second tier of categories, no live suggestion autocomplete, no number-key shortcuts and no roving tab stop.
+- Keep starters independent of typed text. Typing edits the prompt; `/` commands, `@` context and Tab completion already own matching. There is no second tier of categories, no live suggestion autocomplete, no number-key shortcuts and no roving tab stop.
 - **Empty chat:** `Suggestions` sits under the centered composer. The host supplies three to five prompts that fit the current workspace or agent. On narrow widths they scroll horizontally with a scroll fade; on wide widths they wrap. Each prompt stays short enough to scan in one or two lines. Use quiet outline buttons with native focus order and accessible names.
 - **After a reply:** `FollowUps` sits below the latest completed assistant reply, not in the composer or beside older turns. It uses the same trigger styling and interaction, arranged as a short stack or wrapped row that does not compete with message actions. It appears only when suggestions exist, hides while a new run streams, and does not push the transcript when the list is absent.
 - **Selecting a prompt** fills the draft as one undoable edit and returns focus to the composer. It never sends. If the draft already has content, offer append, replace or cancel instead of overwriting. Never answer a pending questionnaire or approval implicitly. When generated suggestions are not ready, leave the space absent rather than showing a placeholder list.
@@ -98,10 +98,7 @@ OpenCode (`/Volumes/AlirezaDev/Codes/Chat/opencode`, `packages/app/src/composer`
 
 These do not wait for a real model. Build them against host fixtures so the website's starter and agent controls are redesigned before provider wiring lands.
 
-- [ ] **F1. Replace starter prompts with `Suggestions` and add `FollowUps`.** Build the shared block from the design above, remove `ComposerStarters`, and move prompt lists into host data.
-  - Done when: an empty chat shows `Suggestions` supplied by the host, with no `includes` filtering, no auto-send and no editor suggestion conflict; narrow widths scroll horizontally in RTL and wide widths wrap.
-  - Done when: `FollowUps` renders beneath the latest completed reply only when the host supplies prompts, hides while a run streams, and disappears after a new prompt or edit; selecting either surface fills the draft as one undoable edit, returns focus, and asks append/replace/cancel when the draft is not empty.
-  - Add showcase states (empty, prompts present, selection with a draft, long prompt, RTL, reduced motion) and docs following the repo's component conventions.
+The website uses scripted starter prompts and follow-ups. The [showcase](../packages/showcase/src/composer/variants/suggestions.tsx) demonstrates insertion, cancellation and Undo. Verify RTL scrolling, long labels and reduced motion on devices. Generated suggestions remain in F5.
 
 - [ ] **F2. Complete host settings and recovery.** New-chat drafts restore scripted settings. Verify recovery with a changing host catalog. Check compact layouts, provider availability, context sizes and service tiers against a real catalog. Explain incompatible changes before applying defaults.
   - Verify inaccessible destinations block dispatch. For hosts allowing per-turn settings, snapshot each prompt, show its choices on queue rows and restore them on edit.

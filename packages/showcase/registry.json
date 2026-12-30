@@ -9593,6 +9593,7 @@
       "registryDependencies": [
         "@erbium-examples/composer-overview",
         "@erbium-examples/composer-submit",
+        "@erbium-examples/composer-suggestions",
         "@erbium-examples/composer-follow-ups",
         "@erbium-examples/composer-agent",
         "@erbium-examples/composer-model",
@@ -9748,7 +9749,8 @@
       "dependencies": [
         "@base-ui/react@^1.10.0",
         "@erbium-ui/icons@^0.1.3",
-        "@erbium-ui/react@^0.23.0"
+        "@erbium-ui/react@^0.23.0",
+        "@tiptap/pm@3.35.3"
       ],
       "devDependencies": ["@storybook/react@^10.6.1"],
       "registryDependencies": [
@@ -9759,8 +9761,12 @@
         "@erbium/composer",
         "@erbium/context-meter",
         "@erbium/csp-provider",
+        "@erbium/dialog",
+        "@erbium/editor",
+        "@erbium/field",
         "@erbium/icon",
         "@erbium/item",
+        "@erbium/message",
         "@erbium/segmented-control",
         "@erbium/select",
         "@erbium/skeleton",
@@ -9794,6 +9800,11 @@
           "type": "registry:component"
         },
         {
+          "path": "src/composer/examples/suggestions.tsx",
+          "target": "@components/showcase/composer/examples/suggestions.tsx",
+          "type": "registry:component"
+        },
+        {
           "path": "src/composer/variants/agent.tsx",
           "target": "@components/showcase/composer/variants/agent.tsx",
           "type": "registry:component"
@@ -9821,6 +9832,11 @@
         {
           "path": "src/composer/variants/submit.tsx",
           "target": "@components/showcase/composer/variants/submit.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/composer/variants/suggestions.tsx",
+          "target": "@components/showcase/composer/variants/suggestions.tsx",
           "type": "registry:component"
         },
         {
@@ -9861,6 +9877,35 @@
         {
           "path": "src/uploading.ts",
           "target": "@components/showcase/uploading.ts",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "composer-suggestions",
+      "type": "registry:block",
+      "title": "Composer: Suggestions",
+      "description": "Choose a starter to fill the prompt, then undo it. Type a draft before choosing another suggestion to try **Append**, **Replace** or **Cancel**. Replace keeps attached resources at the start of the new text. Each insertion is a single undoable edit. Sending the prompt reveals a simulated reply with suggested follow-ups.\n\nThe host supplies the prompt lists. Keep starters visible while typing and show follow-ups only below the latest completed reply. Omit the row while a reply streams or when there are no suggestions. Buttons follow the page direction and normal tab order. Narrow rows scroll horizontally and wider rows wrap.",
+      "dependencies": ["@erbium-ui/react@^0.23.0", "@tiptap/pm@3.35.3"],
+      "registryDependencies": [
+        "@erbium/button",
+        "@erbium/composer",
+        "@erbium/dialog",
+        "@erbium/editor",
+        "@erbium/field",
+        "@erbium/message",
+        "@erbium/styles",
+        "@erbium/utils"
+      ],
+      "files": [
+        {
+          "path": "src/composer/examples/suggestions.tsx",
+          "target": "@components/showcase/composer/examples/suggestions.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/composer/variants/suggestions.tsx",
+          "target": "@components/showcase/composer/variants/suggestions.tsx",
           "type": "registry:component"
         }
       ]
@@ -30248,6 +30293,28 @@
         {
           "path": "src/sub-item/variants/search-results.tsx",
           "target": "@components/showcase/sub-item/variants/search-results.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "suggestions",
+      "type": "registry:component",
+      "title": "suggestions",
+      "description": "Erbium suggestions example.",
+      "dependencies": ["@erbium-ui/react@^0.23.0", "@tiptap/pm@3.35.3"],
+      "registryDependencies": [
+        "@erbium/button",
+        "@erbium/dialog",
+        "@erbium/editor",
+        "@erbium/field",
+        "@erbium/styles",
+        "@erbium/utils"
+      ],
+      "files": [
+        {
+          "path": "src/composer/examples/suggestions.tsx",
+          "target": "@components/showcase/composer/examples/suggestions.tsx",
           "type": "registry:component"
         }
       ]

@@ -5,6 +5,7 @@
   "registryDependencies": [
     "@erbium-examples/composer-overview",
     "@erbium-examples/composer-submit",
+    "@erbium-examples/composer-suggestions",
     "@erbium-examples/composer-follow-ups",
     "@erbium-examples/composer-agent",
     "@erbium-examples/composer-model",

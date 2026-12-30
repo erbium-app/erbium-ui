@@ -13,6 +13,7 @@ import type {
   Prompt,
 } from "@erbium-ui/react/session";
 import { isResponseBusy } from "@erbium-ui/react/streaming-response";
+import { FollowUps } from "@erbium/showcase/composer-examples/suggestions";
 import { CopyButton, CopyMenuItem } from "@erbium/ui/blocks/copy-button";
 import { FileLink } from "@erbium/ui/blocks/file-link";
 import {
@@ -83,6 +84,7 @@ interface TranscriptProps {
   resolveFile: (file: FileRef) => Promise<string>;
   openSession: (id: string) => void;
   images?: readonly GeneratedImage[];
+  followUps?: readonly string[];
   actions?: boolean;
   targets?: boolean;
   onRetry?: () => void;
@@ -606,10 +608,10 @@ const TurnReply = ({
     (sample) => sample.attemptId === attemptId
   )?.value;
 
-  const retry =
-    current && view.state === "finished" && view.end?.uncertain !== true
-      ? props.onRetry
-      : undefined;
+  const finished =
+    current && view.state === "finished" && view.end?.uncertain !== true;
+
+  const retry = finished ? props.onRetry : undefined;
 
   return (
     <MessageScrollerItem
@@ -650,6 +652,9 @@ const TurnReply = ({
                 </MessageAction>
               )}
             </MessageActions>
+          )}
+          {finished && last?.status === "completed" && props.followUps && (
+            <FollowUps prompts={props.followUps} />
           )}
         </MessageContent>
       </Message>

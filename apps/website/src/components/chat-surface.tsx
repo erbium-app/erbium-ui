@@ -1,6 +1,7 @@
 import { useSessionComposer } from "@erbium-ui/react/composer";
 import type { SessionComposerOptions } from "@erbium-ui/react/composer";
 import { prefersReducedMotion } from "@erbium-ui/react/reduced-motion";
+import { Suggestions } from "@erbium/showcase/composer-examples/suggestions";
 import {
   createLightboxHandle,
   Lightbox,
@@ -27,7 +28,6 @@ import { settleChat, startChat } from "@/components/chat-list";
 import { queueOf } from "@/components/chat-queue";
 import { useStash } from "@/components/chat-stash";
 import { Composer, ComposerPanel } from "@/components/composer";
-import { ComposerStarters } from "@/components/composer-starters";
 import { SessionSettings } from "@/components/model-selector";
 import {
   artifactReference,
@@ -35,6 +35,19 @@ import {
   sentDrafts,
   Transcript,
 } from "@/components/transcript";
+
+const starters = [
+  "List the workspace files",
+  "Explain how the workspace is organized",
+  "Generate an image of a lighthouse at dusk",
+];
+
+const followUps = ["Summarize the result", "What should I do next?"];
+
+const suggestionsFor = (
+  attempt: string | undefined,
+  dismissed: string | undefined
+) => (attempt === dismissed ? [] : followUps);
 
 const identities = new Map([["demo", "You"]]);
 
@@ -248,6 +261,8 @@ const ChatSurface = ({
   );
 
   const resolve = useMemo(() => resolveImages(images), [images]);
+  const [dismissed, setDismissed] = useState<string>();
+  const attempt = view.turn?.attemptId;
   const history = useMemo(() => sentDrafts(view), [view]);
   const { restoreDraft, onDraftChange } = storage;
 
@@ -260,7 +275,13 @@ const ChatSurface = ({
         history={history}
         blocked={unavailable}
         restoreDraft={restoreDraft}
-        onDraftChange={onDraftChange}
+        onDraftChange={(value) => {
+          onDraftChange(value);
+
+          if (value && attempt !== undefined && view.state === "finished") {
+            setDismissed(attempt);
+          }
+        }}
         className={
           empty
             ? "flex min-h-0 flex-1 flex-col justify-center gap-section"
@@ -279,6 +300,7 @@ const ChatSurface = ({
           </h1>
         ) : (
           <Transcript
+            followUps={suggestionsFor(attempt, dismissed)}
             identities={identities}
             view={view}
             images={images}
@@ -319,7 +341,12 @@ const ChatSurface = ({
           )}
           <ComposerPanel {...options} settings={settings} />
         </LightboxCompanion>
-        <ComposerStarters shown={empty} />
+        {empty && (
+          <Suggestions
+            prompts={starters}
+            className="mx-auto w-full max-w-3xl px-6"
+          />
+        )}
         <LightboxGallery
           label="Generated images"
           items={images.map((image) => ({ ...image, label: image.alt }))}

@@ -168,6 +168,9 @@ const goTo = async (router: ReturnType<typeof open>, chatId: string) => {
 const beam = () => document.querySelector('[data-slot="border-beam"]');
 const frame = () => document.querySelector('[data-slot="composer-frame"]');
 
+const followUp = () =>
+  screen.queryByRole("button", { name: "Summarize the result" });
+
 const heading = () =>
   screen.queryByRole("heading", { name: "What should the agent do?" });
 
@@ -330,10 +333,13 @@ describe(ChatLayout, () => {
   it("starts from a prompt that fills the draft and never sends", async () => {
     open("/w/atlas");
     await type("list");
-    await waitFor(() => {
-      expect(screen.queryByRole("button", { name: /^Explain/u })).toBeNull();
-    });
+    await screen.findByRole("button", { name: /^Explain/u });
     click("List the workspace files");
+    await screen.findByRole("dialog");
+    click("Replace");
+    await waitFor(() => {
+      expect(screen.queryByRole("dialog")).toBeNull();
+    });
 
     expect(written()).toBe("List the workspace files");
     expect(runs).toHaveLength(0);
@@ -344,6 +350,28 @@ describe(ChatLayout, () => {
     });
 
     expect(runs[0]?.text).toBe("List the workspace files");
+  });
+
+  it("offers follow-ups for the latest completed turn and hides them while writing", async () => {
+    open();
+    await send("First");
+
+    expect(followUp()).toBeNull();
+
+    runs[0]?.reply("Reply one");
+    await screen.findByRole("button", { name: "Summarize the result" });
+    click("Summarize the result");
+
+    expect(written()).toBe("Summarize the result");
+    expect(runs).toHaveLength(1);
+    expect(followUp()).toBeNull();
+
+    await send("");
+
+    expect(followUp()).toBeNull();
+
+    runs[1]?.reply("Reply two");
+    await screen.findByRole("button", { name: "Summarize the result" });
   });
 
   it("returns to the middle with the draft when nothing starts", async () => {

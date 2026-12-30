@@ -13,6 +13,7 @@
     "#package.json": "./package.json"
   },
   "exports": {
+    "./composer-examples/suggestions": "./src/composer/examples/suggestions.tsx",
     "./composer-examples/model-select": "./src/composer/examples/model-select.tsx",
     "./composer-examples/computer-select": "./src/composer/examples/computer-select.tsx",
     "./scripted-session": "./src/scripted-session.ts",
@@ -45,6 +46,7 @@
     "@tanstack/react-pacer": "catalog:",
     "@tanstack/react-router": "catalog:",
     "@tanstack/react-table": "catalog:",
+    "@tiptap/pm": "catalog:",
     "effect": "catalog:",
     "motion": "catalog:",
     "react": "catalog:",

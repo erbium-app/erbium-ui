@@ -261,7 +261,7 @@
     },
     "packages/react": {
       "name": "@erbium-ui/react",
-      "version": "0.21.0",
+      "version": "0.22.0",
       "dependencies": {
         "@bklit/ui": "0.1.0-beta.1",
         "d3-array": "^3.2.5",
@@ -395,6 +395,7 @@
         "@tanstack/react-pacer": "catalog:",
         "@tanstack/react-router": "catalog:",
         "@tanstack/react-table": "catalog:",
+        "@tiptap/pm": "catalog:",
         "effect": "catalog:",
         "motion": "catalog:",
         "react": "catalog:",

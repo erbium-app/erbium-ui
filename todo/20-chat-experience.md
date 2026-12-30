@@ -32,7 +32,7 @@ Reviewed 2026-11-27; Elavie and the website chat added 2026-12-03; the scroller 
 | Message actions | `MessageActions` and `MessageAction` in `components/message`, shown once a reply finishes; the website has Copy and Retry |
 | Loading, failed and stopped replies, edit | Missing in the website ([28](./28-agent-experience.md): B, C2, C3) |
 | Question, permission, plan and queue docks | The website renders the queue and person requests. [Reply and Decision](./26-composer.md#questions-and-permissions) still need host support. |
-| Suggestions, follow-ups, model picker and context meter | The website uses shared computer, model and effort controls with scripted choices. Replace starter buttons with suggestions and wire usage in [28](./28-agent-experience.md#4-composer-identity-suggestions-and-model-selection). |
+| Suggestions, follow-ups, model picker and context meter | The website uses shared computer, model and effort controls with scripted choices. The website uses host-supplied starters and follow-ups. Track usage in [28](./28-agent-experience.md#4-composer-identity-suggestions-and-model-selection). |
 
 ## Transcript scrolling
 
@@ -256,7 +256,7 @@ By layer, following [19](./19-erbium-ui-react.md): behaviour in `@erbium-ui/reac
 | Component | `TurnStatus` | The status union with an elapsed label, announced politely |
 | Component | `MessageActions`, `MessageAction` | Shipped; the branch navigator will compose them |
 | Component | `Composer` parts | Compose the shared Tiptap surface, attachments and submit or stop controls |
-| Block | `suggestions` | Empty-chat `Suggestions` and post-reply `FollowUps` share one trigger and selection contract. Selecting fills the draft as one undoable edit and never auto-sends; host supplies the prompts ([28](./28-agent-experience.md#4-composer-identity-suggestions-and-model-selection)) |
+| Showcase example | `suggestions` | Empty-chat `Suggestions` and post-reply `FollowUps` share one trigger and selection contract. Selecting fills the draft as one undoable edit and never auto-sends; host supplies the prompts ([28](./28-agent-experience.md#4-composer-identity-suggestions-and-model-selection)) |
 | Block | `transcript` | Scroller, turns, the outline (promoted from `PromptOutline`) and jump to latest |
 | Block | `message-parts` | Renders ordered parts with a renderer per part and per tool, passed as props, and a raw fallback |
 

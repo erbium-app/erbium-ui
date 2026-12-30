@@ -2122,6 +2122,16 @@
         "title": "Submit button"
       },
       {
+        "exportName": "Suggestions",
+        "slug": "suggestions",
+        "source": "src/composer/variants/suggestions.tsx",
+        "usage": [
+          "src/composer/variants/suggestions.tsx",
+          "src/composer/examples/suggestions.tsx"
+        ],
+        "title": "Suggestions"
+      },
+      {
         "exportName": "FollowUps",
         "slug": "follow-ups",
         "source": "src/composer/variants/follow-ups.tsx",
