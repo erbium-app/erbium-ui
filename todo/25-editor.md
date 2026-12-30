@@ -78,13 +78,13 @@ The current [conversion code](../packages/react/src/editor/block-type/convert.ts
 
 Keep the page slash palette and prompt results on the same interaction path. See the [Base UI review](./26-composer.md#base-ui-review) for filtering and async behavior.
 
-Use the [selection comment example](../packages/showcase/src/editor-selection-popover/variants/comment.tsx) to prove the [compact composition](./26-composer.md#composition-contract) with a page and prompt mounted together.
+The [selection comment example](../packages/showcase/src/editor-selection-popover/variants/comment.tsx) supports replies and inline edits with the [compact composer](./26-composer.md#composition-contract). Its [tests](../packages/showcase/src/editor-selection-popover/comment.test.tsx) cover editing while a reply is open, independent Undo, saving, cancellation and focus return.
 
 - [ ] Keep [useEditorAttachments](../packages/react/src/editor/attachments.ts) as the bridge for file paste, picker and page drops. Test one batch per Undo step, Undo during upload, reattachment after missing bytes and focus preservation with a second editor open.
 - [ ] Compare Markdown copy with structured submission. Repeated mentions must preserve their positions in the outgoing parts while the manifest resolves a resource once. Refuse an inaccessible resource before dispatch.
 
 - [ ] Offer reattachment when the mapped range disappears. The compact composer already checks the target before posting. Verify the draft survives deletion and reselection.
-- [ ] Test independent Undo histories, deliberate focus changes, cancellation, page switches and late replies. Keep persistent threads separate from this example.
+- [ ] Test deliberate focus changes, page switches and late replies with a persistent host. Keep persistent threads separate from this example.
 
 ## 4. Persistence and retrieval
 

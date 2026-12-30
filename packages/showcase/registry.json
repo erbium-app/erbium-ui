@@ -13637,16 +13637,18 @@
       "name": "editor-selection-popover-comment",
       "type": "registry:component",
       "title": "Selection Popover: Comment",
-      "description": "Select a phrase, choose **Comment**, and type a note. The [compact composer](/docs/blocks/composer#compact-replies) grows as you type. Shift+Enter adds a line. Enter or **Post** adds the note with its quote below the editor. **Cancel** or Escape returns to the selected passage. The example checks the selection again before posting. It keeps comments in memory and leaves the document unchanged.",
+      "description": "Select a phrase and choose **Comment**. The [compact composer](/docs/blocks/composer#compact-replies) grows as you type. Shift+Enter adds a line. Enter or **Post** checks the selection again and adds the note with its quote below the editor. **Cancel** or Escape returns to the selected passage.\n\nChoose **Reply** to continue the thread. You can leave a reply open while you **Edit** a note. **Save** updates just that note. **Cancel** discards only the open edit. Each composer has its own Undo history.\n\nThis example keeps discussions in memory and shows a plain text preview of each saved note. Editing reopens its rich document. The quote captures the original passage and stays the same when the page changes.",
       "dependencies": ["@erbium-ui/react@^0.23.0"],
       "registryDependencies": [
+        "@erbium/button",
         "@erbium/composer",
         "@erbium/editor",
         "@erbium/editor-selection-popover",
         "@erbium/icon",
         "@erbium/input-group",
         "@erbium/selection-popover",
-        "@erbium/styles"
+        "@erbium/styles",
+        "@erbium/use-toggle"
       ],
       "files": [
         {
@@ -13710,6 +13712,7 @@
         "@erbium/styles",
         "@erbium/toast",
         "@erbium/tooltip",
+        "@erbium/use-toggle",
         "@erbium/utils"
       ],
       "files": [

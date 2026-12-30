@@ -1,6 +1,6 @@
 # Composer primitives and delivery plan
 
-**Reviewed 2026-12-30.** Start with [draft isolation](#persistence-and-navigation) and [delivery recovery](#chat-state-and-delivery), then prove [compact replies and editing](#composition-contract). The [editor plan](./25-editor.md#3-contextual-composer) owns selection anchors. The [agent plan](./28-agent-experience.md) owns website controls.
+**Reviewed 2026-12-30.** Continue [missing file recovery](#attachments-and-context) and [delivery reconciliation](#chat-state-and-delivery). [Compact replies and editing](#composition-contract) now have a local example. The [editor plan](./25-editor.md#3-contextual-composer) owns selection anchors. The [agent plan](./28-agent-experience.md) owns website controls.
 
 The [headless composer](../packages/react/src/composer/index.ts) and [styled block](../packages/ui/src/blocks/composer.tsx) ship together in the workspace. The editor supports Enter or modified Enter, grouped providers, ghost text, large pastes, attachments and inline references. The controller captures a scoped snapshot, guards against duplicate submission and resets history on unchanged acceptance.
 
@@ -19,7 +19,7 @@ Build one rich input with Tiptap included. The styled block wraps the headless c
 | [Code and diff reviews](./11-files-and-session-ui.md#2-review-comments) | Write a line or range comment and reply in the review thread | Track file, revision, side and range. Handle outdated anchors and publish pending reviews. |
 | Contextual AI | Compose a rich rewrite request with references or attachments | Supply selected context and own streaming, preview, accept and discard. Keep the existing filterable Ask AI menu for short commands. |
 
-**First proof.** Deliver a docked chat prompt and a compact task comment with the same input and submission path. Exercise replies and inline edits before adding agent controls. Then reuse the compact composition for document threads and reviews. Inbox replies and future image or canvas pins can follow when those hosts exist. A pin supplies an asset ID and location through the host, with no geometry in the composer.
+**Working surfaces.** The chat dock and selection discussion use the same composer. Adapt the compact composition to task comments and code reviews when those hosts exist. Inbox replies and future image or canvas pins can follow when those hosts exist. A pin supplies an asset ID and location through the host, with no geometry in the composer.
 
 **Draft identity.** Scope drafts by workspace, author and resource. Distinguish a new discussion by a temporary draft ID, a reply by thread ID and an edit by comment ID and expected revision. Keep placement out of the key. Move the active composer or transfer ownership explicitly between views. Test switching from a floating reply to the sidebar while an upload is pending, then opening another thread before the first receipt arrives.
 
@@ -128,7 +128,7 @@ The website tracks document changes while submission is pending. The fixture cov
 | --- | --- | --- |
 | 1 | [Draft isolation and recovery](#persistence-and-navigation) | Switching accounts or workspaces never restores another draft. A missing file can be replaced. |
 | 2 | [Delivery and queue](#chat-state-and-delivery) | Delayed receipts, retries and queue edits preserve newer text, settings and destination. |
-| 3 | [Compact composition](#composition-contract) | A page comment, reply and inline edit reuse the chat controller with independent history. |
+| 3 | [Compact composition](#composition-contract) | Rejected saves retain the correct reply or edit across thread switches. |
 | 4 | [Suggestions](#e3-share-suggestion-interaction) and [menus](#menus-and-submenus) | Permission changes invalidate stale results. Each key has one owner. |
 | 5 | [Requests](#questions-and-permissions) and [website controls](./28-agent-experience.md#4-composer-identity-suggestions-and-model-selection) | A real answer or decision reaches its target without disturbing the prompt. |
 | Later | [Media](#future-image-and-video-variant) and dictation | Final text is one undoable edit. Jobs retain their settings. |
@@ -141,7 +141,9 @@ Lift the provider to the closest common owner of transcript suggestions, the que
 
 Use the [existing parts](../packages/content/components/composer/index.md) and [controller](../packages/content/react/composer.md). Keep layout, slots and skeleton hints in UI. Keep queue and task docks optional.
 
-- [ ] Extend compact comment creation to reply and edit examples with a fake host. Reuse submit, reset and restore. Test rejection, retry, cancellation and switching between two threads.
+The [selection discussion](../packages/showcase/src/editor-selection-popover/variants/comment.tsx) keeps notes in memory. An open reply survives editing another note. The page, reply and edit each have their own history.
+
+- [ ] Connect a persistent thread host and test rejected saves, retry and switching between two threads.
 - [ ] Check the [selection comment](./25-editor.md#3-contextual-composer) on narrow screens with a virtual keyboard. `Composer.Input compact` starts at one line, grows with the draft and scrolls at the height limit.
 - [ ] Verify switching between text, question and approval bodies preserves draft, focus and history. Exclude hidden controls from keyboard and accessibility navigation and avoid nested forms.
 
