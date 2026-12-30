@@ -571,7 +571,7 @@
         "@base-ui/react@^1.10.0",
         "@erbium-ui/react@^0.23.0",
         "class-variance-authority@^0.7.1",
-        "motion@^15.0.3"
+        "motion@^15.0.4"
       ],
       "registryDependencies": [
         "@erbium/button",
@@ -1204,7 +1204,7 @@
       "dependencies": [
         "@base-ui/react@^1.10.0",
         "@erbium-ui/react@^0.23.0",
-        "motion@^15.0.3"
+        "motion@^15.0.4"
       ],
       "registryDependencies": [
         "@erbium/collapsible",
@@ -2712,7 +2712,7 @@
       "type": "registry:ui",
       "title": "Logo Loader",
       "description": "Erbium logo loader component.",
-      "dependencies": ["motion@^15.0.3"],
+      "dependencies": ["motion@^15.0.4"],
       "registryDependencies": [
         "@erbium/skeleton-hints",
         "@erbium/use-reduced-motion",
@@ -3837,7 +3837,7 @@
       "type": "registry:block",
       "title": "Step Indicator",
       "description": "Erbium step indicator block.",
-      "dependencies": ["@base-ui/react@^1.10.0", "motion@^15.0.3"],
+      "dependencies": ["@base-ui/react@^1.10.0", "motion@^15.0.4"],
       "registryDependencies": [
         "@erbium/animate-items",
         "@erbium/use-autoplay-progress",
@@ -4264,7 +4264,7 @@
       "dependencies": [
         "@base-ui/react@^1.10.0",
         "@erbium-ui/react@^0.23.0",
-        "motion@^15.0.3"
+        "motion@^15.0.4"
       ],
       "registryDependencies": [
         "@erbium/tooltip",
@@ -4596,7 +4596,7 @@
       "type": "registry:hook",
       "title": "Use Autoplay Progress",
       "description": "Erbium use autoplay progress hook.",
-      "dependencies": ["motion@^15.0.3"],
+      "dependencies": ["motion@^15.0.4"],
       "registryDependencies": ["@erbium/use-reduced-motion"],
       "files": [
         {

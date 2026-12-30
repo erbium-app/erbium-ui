@@ -8,7 +8,7 @@
     "@base-ui/react@^1.10.0",
     "@erbium-ui/react@^0.23.0",
     "class-variance-authority@^0.7.1",
-    "motion@^15.0.3"
+    "motion@^15.0.4"
   ],
   "registryDependencies": [
     "@erbium/button",

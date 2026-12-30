@@ -37861,7 +37861,7 @@
       "type": "registry:component",
       "title": "use autoplay progress demo",
       "description": "Erbium use autoplay progress demo example.",
-      "dependencies": ["motion@^15.0.3"],
+      "dependencies": ["motion@^15.0.4"],
       "registryDependencies": [
         "@erbium/button",
         "@erbium/styles",
@@ -37891,7 +37891,7 @@
       "type": "registry:block",
       "title": "Use Autoplay Progress: Overview",
       "description": "The bar shows the time left on each tip. Point at the tip or focus a button to hold it, pause it with the button, or move on yourself and the bar starts over.",
-      "dependencies": ["motion@^15.0.3"],
+      "dependencies": ["motion@^15.0.4"],
       "registryDependencies": [
         "@erbium/button",
         "@erbium/styles",
@@ -37918,7 +37918,7 @@
       "type": "registry:item",
       "title": "Use Autoplay Progress stories",
       "description": "All use-autoplay-progress variants as portable React CSF stories.",
-      "dependencies": ["motion@^15.0.3"],
+      "dependencies": ["motion@^15.0.4"],
       "devDependencies": ["@storybook/react@^10.6.1"],
       "registryDependencies": [
         "@erbium/button",

@@ -7,7 +7,7 @@
   "dependencies": [
     "@base-ui/react@^1.10.0",
     "@erbium-ui/react@^0.23.0",
-    "motion@^15.0.3"
+    "motion@^15.0.4"
   ],
   "registryDependencies": [
     "@erbium/tooltip",
