@@ -56,7 +56,7 @@ type TooltipPopupProps = TooltipPrimitive.Popup.Props &
 const TooltipContent = ({
   className,
   side = "top",
-  sideOffset = 4,
+  sideOffset = 8,
   align = "center",
   alignOffset = 0,
   children,
@@ -74,13 +74,12 @@ const TooltipContent = ({
       <TooltipPrimitive.Popup
         data-slot="tooltip-content"
         className={cn(
-          "z-50 inline-flex w-fit max-w-xs origin-(--transform-origin) items-center gap-tight rounded-md bg-foreground px-3 py-1.5 text-metadata text-background transition-[opacity,scale] duration-125 ease-ui-out has-data-[slot=kbd]:pe-1.5 data-ending-style:scale-97 data-ending-style:opacity-0 data-instant:duration-0 data-starting-style:scale-97 data-starting-style:opacity-0 **:data-[slot=kbd]:relative **:data-[slot=kbd]:isolate **:data-[slot=kbd]:z-50 **:data-[slot=kbd]:rounded-sm motion-reduce:data-ending-style:scale-100 motion-reduce:data-starting-style:scale-100",
+          "z-50 inline-flex w-fit max-w-xs origin-(--transform-origin) items-center gap-tight rounded-lg surface-overlay px-3 py-1.5 text-metadata text-popover-foreground transition-[opacity,scale] duration-125 ease-ui-out has-data-[slot=kbd]:pe-1.5 data-ending-style:scale-97 data-ending-style:opacity-0 data-instant:duration-0 data-starting-style:scale-97 data-starting-style:opacity-0 **:data-[slot=kbd]:relative **:data-[slot=kbd]:isolate **:data-[slot=kbd]:z-50 **:data-[slot=kbd]:rounded-sm motion-reduce:data-ending-style:scale-100 motion-reduce:data-starting-style:scale-100",
           className
         )}
         {...props}
       >
         {children}
-        <TooltipPrimitive.Arrow className="z-50 size-2.5 translate-y-[calc(-50%-2px)] rotate-45 rounded-xs bg-foreground fill-foreground data-[side=bottom]:top-1 data-[side=inline-end]:-inset-s-1 data-[side=inline-end]:top-1/2! data-[side=inline-end]:-translate-y-1/2 data-[side=inline-start]:-inset-e-1 data-[side=inline-start]:top-1/2! data-[side=inline-start]:-translate-y-1/2 data-[side=left]:top-1/2! data-[side=left]:-right-1 data-[side=left]:-translate-y-1/2 data-[side=right]:top-1/2! data-[side=right]:-left-1 data-[side=right]:-translate-y-1/2 data-[side=top]:-bottom-2.5" />
       </TooltipPrimitive.Popup>
     </TooltipPrimitive.Positioner>
   </TooltipPrimitive.Portal>

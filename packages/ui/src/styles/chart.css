@@ -1,6 +1,7 @@
 @import "@bklit/ui/tailwind.css";
 
 .erbium-chart {
+  --bklit-font-mono: var(--font-sans);
   --chart-background: var(--background);
   --chart-foreground: var(--foreground);
   --chart-foreground-muted: var(--muted-foreground);
@@ -17,11 +18,11 @@
   --chart-tooltip-foreground: var(--popover-foreground);
   --chart-scale-mix: var(--background);
 
-  @apply m-0 flex min-w-0 flex-col gap-group text-metadata tabular-nums;
+  @apply m-0 flex min-w-0 flex-col gap-group font-sans text-metadata tabular-nums;
 }
 
 .erbium-chart [data-chart-legend] {
-  @apply flex flex-wrap items-center justify-center gap-1;
+  @apply flex flex-wrap items-center justify-center gap-1 text-control-sm;
 }
 
 .erbium-chart [data-chart-legend] button {
@@ -92,4 +93,53 @@
 
 .erbium-chart [data-chart-tree] path {
   stroke: var(--background);
+}
+
+/* Bklit sets SVG label typography inline, including the sunburst's old
+   heavy outline. Use the same role as a compact legend control. */
+.erbium-chart svg text {
+  font-family: var(--font-sans) !important;
+  font-size: var(--text-control-sm) !important;
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--text-control-sm--font-weight) !important;
+}
+
+/* Both cursor-following and anchored tooltips use this panel. The overlay
+   already paints the rim, catchlight and shadow. Keep the inner clipping
+   element for size transitions but remove Bklit's second edge. */
+.erbium-chart [data-slot="tooltip-panel-surface"] {
+  @apply rounded-lg surface-overlay font-sans text-caption text-popover-foreground tabular-nums;
+
+  backdrop-filter: none;
+}
+
+.erbium-chart [data-slot="tooltip-panel-surface"]::before {
+  content: none;
+}
+
+.erbium-chart [data-slot="tooltip-panel-surface"] > div {
+  border-radius: inherit;
+}
+
+.erbium-chart [data-slot="tooltip-panel-surface"] .bk-el {
+  font-family: inherit;
+  font-size: inherit;
+  line-height: inherit;
+}
+
+.erbium-chart [data-slot="tooltip-panel-surface"] [class~="bk:font-medium"] {
+  @apply text-control;
+}
+
+.erbium-chart [data-slot="tooltip-panel-surface"] [class~="bk:border-b"] {
+  @apply border-border text-start;
+}
+
+.erbium-chart[data-slot="sunburst-chart"] path[fill-opacity] {
+  fill-opacity: 0.32;
+}
+
+.erbium-chart[data-slot="sunburst-chart"] text {
+  fill: currentcolor !important;
+  stroke: none !important;
 }
