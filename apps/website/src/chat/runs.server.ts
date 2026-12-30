@@ -3,6 +3,7 @@ import { initialView, stopView } from "@erbium/showcase/scripted-session";
 import type { ScriptSnapshot } from "@erbium/showcase/scripted-session";
 
 import { scriptedRun } from "./agent";
+import { supportsTarget } from "./tools";
 import type { Saved } from "./tools";
 
 interface Cursor {
@@ -131,6 +132,9 @@ export const startRun = (command: Command) => {
     (action._tag === "Start") !== !cursor.saved.view.turn
   ) {
     return { error: "Unexpected prompt" };
+  }
+  if (action._tag === "Start" && !supportsTarget(action.target)) {
+    return { error: "Unsupported session settings" };
   }
   const script = scriptedRun(cursor.saved.view, command);
   const [first] = script;

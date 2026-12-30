@@ -1,5 +1,6 @@
 import { useSessionComposer } from "@erbium-ui/react/composer";
 import type { SessionComposerOptions } from "@erbium-ui/react/composer";
+import type { Target } from "@erbium-ui/react/session";
 import { prefersReducedMotion } from "@erbium-ui/react/reduced-motion";
 import {
   createLightboxHandle,
@@ -21,12 +22,13 @@ import { Schema } from "effect";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 
 import { useSessionChat } from "@/chat/client";
-import { generatedImage, resolveFile } from "@/chat/tools";
+import { generatedImage, resolveFile, target } from "@/chat/tools";
 import { useDraft } from "@/components/chat-drafts";
 import { settleChat, startChat } from "@/components/chat-list";
 import { queueOf } from "@/components/chat-queue";
 import { useStash } from "@/components/chat-stash";
 import { Composer, ComposerPanel } from "@/components/composer";
+import { SessionSettings } from "@/components/model-selector";
 import { ComposerStarters } from "@/components/composer-starters";
 import {
   artifactReference,
@@ -85,7 +87,9 @@ interface ChatSurfaceProps {
 const ChatHost = (props: ChatSurfaceProps) => {
   const router = useRouter();
 
+  const [destination,setDestination] = useState<Target>(target);
   const chat = useSessionChat({
+    destination,
     onFinish: () => {
       void router.invalidate();
     },
@@ -93,7 +97,12 @@ const ChatHost = (props: ChatSurfaceProps) => {
     workspaceSlug: props.workspaceSlug,
   });
 
-  return <ChatSurface {...props} {...chat} />;
+  return <ChatSurface {...props} {...chat} settings={props.draft || chat.view.turn ? <SessionSettings
+   value={chat.view.turn?.target ?? destination}
+   onChange={setDestination}
+   locked={!props.draft || Boolean(chat.view.turn)}
+   models={chat.capabilities.models}
+ /> : null} />;
 };
 
 const ChatSurface = ({
@@ -104,8 +113,8 @@ const ChatSurface = ({
   draftKey,
   sessionKey,
   onSend,
-  ...chat
-}: ChatSurfaceProps & ReturnType<typeof useSessionChat>) => {
+  settings, ...chat
+}: ChatSurfaceProps & ReturnType<typeof useSessionChat> & {settings: React.ReactNode}) => {
   const router = useRouter();
   const queue = useMemo(() => queueOf(sessionKey), [sessionKey]);
   const stash = useStash(sessionKey, draftKey);
@@ -263,7 +272,7 @@ const ChatSurface = ({
               <Button onClick={reload}>Refresh</Button>
             </div>
           )}
-          <ComposerPanel {...options} />
+          <ComposerPanel {...options} settings={settings} />
         </LightboxCompanion>
         <ComposerStarters shown={empty} />
         <LightboxGallery

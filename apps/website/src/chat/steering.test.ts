@@ -105,6 +105,14 @@ describe("steering a run", () => {
     await expect(saved(threadId)).resolves.toStrictEqual(["prompt", "steered"]);
   });
 
+  it("rejects unknown computers and unsupported model efforts", async () => {
+    const startWith = async (choice: typeof target) => await send(crypto.randomUUID(),"prompt",{_tag:"Start",target:choice,prompt:{text:"Hello"}});
+    const invalid = {...target,model:"quick",effort:"high"};
+
+    expect((await startWith(invalid)).ok).toBe(false);
+    expect((await startWith({...target,hostId:"missing"})).ok).toBe(false);
+  });
+
   it("rejects unknown versions", async () => {
     const response = await send(
       crypto.randomUUID(),

@@ -38,7 +38,6 @@ import {
   uploadedFile,
   capabilities as defaults,
 } from "@/chat/tools";
-import { ModelSelector } from "@/components/model-selector";
 
 import type { GeneratedImage } from "./transcript";
 
@@ -299,8 +298,8 @@ const Request = ({
   );
 };
 
-export const ComposerPanel = (options: SessionComposerOptions) => {
-  const { capabilities, view } = options;
+export const ComposerPanel = (options: SessionComposerOptions & { settings?: React.ReactNode }) => {
+  const { view } = options;
 
   const requests = view.questions.filter((q) => {
     if (q._tag === "Approval") {
@@ -352,9 +351,9 @@ export const ComposerPanel = (options: SessionComposerOptions) => {
                   aria-invalid={!field.state.meta.isValid}
                   onBlur={field.handleBlur}
                 />
-                <PromptComposer.Toolbar>
+                <PromptComposer.Toolbar className="flex-wrap">
                   <PromptComposer.Tools labels={{ files: "Images" }} />
-                  <ModelSelector models={capabilities.models} />
+                  {options.settings}
                   <PromptComposer.Stop />
                   <PromptComposer.Submit />
                 </PromptComposer.Toolbar>

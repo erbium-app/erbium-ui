@@ -1,23 +1,45 @@
-import type { Capabilities } from "@erbium-ui/react/session";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@erbium/ui/components/select";
+import { useComposerAvailability } from "@erbium-ui/react/composer";
+import type { Capabilities, Target } from "@erbium-ui/react/session";
+import { ComposerComputer } from "@erbium/ui/blocks/composer-computer";
+import { ComposerModel, ComposerReasoning } from "@erbium/ui/blocks/composer-model";
 
-export const ModelSelector = ({ models }: Pick<Capabilities, "models">) => (
-  <Select value={models[0]?.id}>
-    <SelectTrigger aria-label="Model">
-      <SelectValue />
-    </SelectTrigger>
-    <SelectContent>
-      {models.map((model) => (
-        <SelectItem key={model.id} value={model.id}>
-          {model.id}
-        </SelectItem>
-      ))}
-    </SelectContent>
-  </Select>
-);
+import { computers } from "@/chat/tools";
+
+interface SessionSettingsProps {
+  value: Target;
+  onChange: (choice: Target) => void;
+  locked: boolean;
+  models: Capabilities["models"];
+}
+
+export const SessionSettings = ({value, onChange, locked, models}: SessionSettingsProps) => {
+  const availability = useComposerAvailability();
+  const fixed = locked || availability === "submitting" || availability === "uncertain";
+  const selected = models.find(({id}) => id === value.model);
+  const levels = selected?.efforts ?? [];
+  const {effort, ...base} = value;
+
+  return (
+    <>
+      <ComposerComputer computers={computers} value={value.hostId} {...(fixed ? {} : {onValueChange:(hostId:string) => {onChange({...value, hostId});}})} />
+      <ComposerModel
+        items={models.map(({id})=>({value:id,label:id==="workspace"?"Workspace": "Quick",provider:"Demo"}))}
+        disabled={fixed}
+        value={value.model ?? null}
+        onValueChange={(model)=>{
+          const next = models.find(({id}) => id === model);
+
+          if(next) {
+            onChange(effort && next.efforts.includes(effort) ? {...value, model} : {...base,model});
+          }
+        }}
+      />
+      {levels.length > 0 && <ComposerReasoning
+        items={[{value:"default",label:"Default"},...levels.map((level)=>({value:level,label:level === "low" ? "Low" : "High"}))]}
+        disabled={fixed}
+        value={effort ?? "default"}
+        onValueChange={(level)=>{onChange(level==="default" ? base : {...base,effort:level});}}
+      />}
+    </>
+  );
+};

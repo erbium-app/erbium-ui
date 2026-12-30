@@ -2149,7 +2149,6 @@
         "source": "src/composer/variants/model.tsx",
         "usage": [
           "src/composer/variants/model.tsx",
-          "src/select/examples/select-models.tsx",
           "src/simulated-chat.ts",
           "src/uploading.ts"
         ],

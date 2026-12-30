@@ -1,5 +1,5 @@
 import type { SessionComposerOptions } from "@erbium-ui/react/composer";
-import type { Command } from "@erbium-ui/react/session";
+import type { Command, Target } from "@erbium-ui/react/session";
 import { initialView } from "@erbium/showcase/scripted-session";
 /* oxlint-disable eslint/no-await-in-loop -- stream reads and reconnect attempts must run in order. */
 import { Schema } from "effect";
@@ -152,11 +152,13 @@ const follow = async (
 
 interface ChatOptions {
   threadId: string;
+  destination?: Target;
   workspaceSlug: string;
   onFinish: () => void;
 }
 
 export const useSessionChat = ({
+ destination = target,
   threadId,
   workspaceSlug,
   onFinish,
@@ -258,7 +260,7 @@ export const useSessionChat = ({
       sessionId: threadId,
       action:
         action._tag === "Message" && !view.turn
-          ? { target, _tag: "Start", prompt: action.prompt }
+          ? { target: destination, _tag: "Start", prompt: action.prompt }
           : action,
     };
 
