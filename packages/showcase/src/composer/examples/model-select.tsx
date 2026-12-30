@@ -1,6 +1,5 @@
 import type { IconName } from "@erbium-ui/icons";
-
-import { Icon } from "#components/icon";
+import { Icon } from "@erbium/ui/components/icon";
 import {
   Select,
   SelectContent,
@@ -12,17 +11,17 @@ import {
   SelectSearch,
   SelectTrigger,
   SelectValue,
-} from "#components/select";
-import { Truncate } from "#components/truncate";
-import { cn } from "#lib/utils";
+} from "@erbium/ui/components/select";
+import { Truncate } from "@erbium/ui/components/truncate";
+import { cn } from "@erbium/ui/lib/utils";
 
-interface ComposerReasoningItem {
+interface EffortSelectItem {
   value: string;
   label: string;
   disabled?: boolean;
 }
 
-interface ComposerModelItem extends ComposerReasoningItem {
+interface ModelSelectItem extends EffortSelectItem {
   provider?: string;
   icon?: IconName;
   detail?: string;
@@ -43,26 +42,23 @@ const modelLabels = {
   empty: "No models found.",
 };
 
-interface ComposerModelProps extends ChoiceProps<ComposerModelItem> {
-  labels?: Partial<typeof modelLabels>;
-}
+type ModelSelectProps = ChoiceProps<ModelSelectItem>;
 
 /** Keep account and route IDs intact, even when two providers offer the same model. */
-const ComposerModel = ({
+const ModelSelect = ({
   items,
   value,
   onValueChange,
   className,
   disabled,
-  labels,
-}: ComposerModelProps) => {
+}: ModelSelectProps) => {
   if (items.length === 0) {
     return null;
   }
 
-  const text = { ...modelLabels, ...labels };
+  const text = modelLabels;
   const selected = items.find((item) => item.value === value);
-  const groups = new Map<string, ComposerModelItem[]>();
+  const groups = new Map<string, ModelSelectItem[]>();
 
   for (const item of items) {
     const key = item.provider ?? "";
@@ -136,24 +132,21 @@ const reasoningLabels = {
   placeholder: "Default",
 };
 
-interface ComposerReasoningProps extends ChoiceProps<ComposerReasoningItem> {
-  labels?: Partial<typeof reasoningLabels>;
-}
+type EffortSelectProps = ChoiceProps<EffortSelectItem>;
 
 /** Supply only the levels supported by the selected model. */
-const ComposerReasoning = ({
+const EffortSelect = ({
   items,
   value,
   onValueChange,
   className,
   disabled,
-  labels,
-}: ComposerReasoningProps) => {
+}: EffortSelectProps) => {
   if (items.length === 0) {
     return null;
   }
 
-  const text = { ...reasoningLabels, ...labels };
+  const text = reasoningLabels;
 
   return (
     <Select<string>
@@ -189,11 +182,6 @@ const ComposerReasoning = ({
   );
 };
 
-export { ComposerModel, ComposerReasoning };
+export { ModelSelect, EffortSelect };
 
-export type {
-  ComposerModelItem,
-  ComposerModelProps,
-  ComposerReasoningItem,
-  ComposerReasoningProps,
-};
+export type { ModelSelectItem };

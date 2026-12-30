@@ -13,6 +13,8 @@
     "#package.json": "./package.json"
   },
   "exports": {
+    "./composer-examples/model-select": "./src/composer/examples/model-select.tsx",
+    "./composer-examples/computer-select": "./src/composer/examples/computer-select.tsx",
     "./scripted-session": "./src/scripted-session.ts",
     "./catalog": "./src/catalog.ts",
     "./docs/install": "./src/docs/install.ts",

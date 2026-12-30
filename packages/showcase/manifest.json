@@ -2138,6 +2138,7 @@
         "source": "src/composer/variants/agent.tsx",
         "usage": [
           "src/composer/variants/agent.tsx",
+          "src/composer/examples/computer-select.tsx",
           "src/simulated-chat.ts",
           "src/uploading.ts"
         ],
@@ -2149,6 +2150,7 @@
         "source": "src/composer/variants/model.tsx",
         "usage": [
           "src/composer/variants/model.tsx",
+          "src/composer/examples/model-select.tsx",
           "src/simulated-chat.ts",
           "src/uploading.ts"
         ],

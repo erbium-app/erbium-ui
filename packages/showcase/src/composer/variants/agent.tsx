@@ -1,9 +1,9 @@
 import { useComposerSession } from "@erbium-ui/react/composer";
 import { Composer } from "@erbium/ui/blocks/composer";
-import { ComposerComputer } from "@erbium/ui/blocks/composer-computer";
 import { ContextMeter } from "@erbium/ui/blocks/context-meter";
 import { useState } from "react";
 
+import { ComputerSelect } from "#composer/examples/computer-select";
 import { useSimulatedChat } from "#simulated-chat";
 import { simulateUpload } from "#uploading";
 
@@ -34,7 +34,7 @@ export default function ComposerAgentExample() {
         <Composer.Input placeholder="What would you like to build?" />
         <Composer.Toolbar>
           <Composer.Tools />
-          <ComposerComputer
+          <ComputerSelect
             computers={computers}
             value={computer}
             onValueChange={prompts.length === 0 ? setComputer : undefined}

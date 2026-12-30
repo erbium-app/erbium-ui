@@ -35,8 +35,8 @@ Build only the missing behaviour and presentation:
 | `TraceOutput` | `packages/ui` component | Need | Bounded output pane that follows its end; loading, empty, error and truncated states | K2 |
 | `TurnStatus` | `packages/ui` component | Need | The status union with an elapsed label, announced politely | K2 |
 | `Suggestions`, `FollowUps` | `packages/ui` block | Need | Host-supplied prompt triggers for an empty chat and after a reply; one selection contract; no auto-send | F1 |
-| `ComposerModel` and `ComposerReasoning` | `packages/ui` block | Shipped | Searchable provider groups and model-specific effort levels | F2 |
-| `ComposerComputer` | `packages/ui` block | Shipped | Choose a destination or display the bound computer | F2 |
+| Model and reasoning | Showcase and website | Select examples | Searchable provider groups and model-specific effort levels | F2 |
+| Computer | Showcase and website | Select example | Choose a destination or display the bound computer | F2 |
 | `ContextMeter` | `packages/ui` block | Shipped, needs contract | Toolbar meter with usage breakdown, unknown state and limit from the active model | F4 |
 | `Composer` | `@erbium-ui/react` + `packages/ui` | Shipped | Draft, session, queue, requests and snapshots; hosts fill its pickers and suggestion actions | F1, F2 |
 | `MessageActions` | `packages/ui` component | Shipped | Copy, retry, edit and branch controls; the branch navigator composes it | C2, C3 |
@@ -75,7 +75,7 @@ OpenCode (`/Volumes/AlirezaDev/Codes/Chat/opencode`, `packages/app/src/composer`
 - Keep provider groups and searchable route IDs. Show unavailable choices with reasons. Preserve compatible reasoning levels across model changes. Use host capabilities for optional service tiers.
 - **For hosts supporting per-prompt overrides.** Store the active model, effort and tier with the draft's settings; snapshot them into each prompt's `data`. `Composer.Queue` shows them in `detail` and restores them through `onEdit`. The host keeps secrets and enforces policy. The website session contract currently accepts target settings only on Start.
 - **`ContextMeter`** in the toolbar shows used and limit tokens for the active model. Opening it shows a breakdown (input, output, reasoning, cached where available), marks unknown estimates as unknown, updates its limit on model change, and warns as the limit nears. Do not show fixed numbers as if they were real.
-- **Toolbar order:** `Composer.Tools`, `ComposerComputer`, `ComposerModel`, `ComposerReasoning` at the leading edge; `ContextMeter`, `Composer.Submit` at the trailing edge. On narrow widths keep the model trigger visible and let its label truncate; move less important controls into the model popover or overflow menu rather than hiding all agent context.
+- **Toolbar order:** `Composer.Tools`, computer, model and reasoning selectors at the leading edge; `ContextMeter`, `Composer.Submit` at the trailing edge. On narrow widths keep the model trigger visible and let its label truncate; move less important controls into the model popover or overflow menu rather than hiding all agent context.
 
 ## 1. Never lose what was typed
 
@@ -120,7 +120,7 @@ These do not wait for a real model. Build them against host fixtures so the webs
 
 ## 7. Needs a real model
 
-`Suggestions`, `ComposerComputer`, `ComposerModel`, `ComposerReasoning` and the context meter contract (F1, F2, F4) do not wait for a provider. These do:
+`Suggestions`, computer, model and reasoning selectors and the context meter contract (F1, F2, F4) do not wait for a provider. These do:
 
 - [ ] **F5. Generated follow-up suggestions.** Generate a few prompts beside a completed reply on the server, as titles are ([`titles.server.ts`](../apps/website/src/chat/titles.server.ts)), and render them through `FollowUps`.
   - Done when: generation runs once per completed assistant reply, matches the reply's language, ignores stale or abandoned runs, survives reload with the chat, and a generation failure leaves the reply unchanged and shows no list.

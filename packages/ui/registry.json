@@ -955,46 +955,6 @@
       ]
     },
     {
-      "name": "composer-computer",
-      "type": "registry:block",
-      "title": "Composer Computer",
-      "description": "Erbium composer computer block.",
-      "registryDependencies": [
-        "@erbium/badge",
-        "@erbium/icon",
-        "@erbium/select",
-        "@erbium/truncate",
-        "@erbium/utils"
-      ],
-      "files": [
-        {
-          "path": "src/blocks/composer-computer.tsx",
-          "target": "@blocks/composer-computer.tsx",
-          "type": "registry:block"
-        }
-      ]
-    },
-    {
-      "name": "composer-model",
-      "type": "registry:block",
-      "title": "Composer Model",
-      "description": "Erbium composer model block.",
-      "dependencies": ["@erbium-ui/icons@^0.1.3"],
-      "registryDependencies": [
-        "@erbium/icon",
-        "@erbium/select",
-        "@erbium/truncate",
-        "@erbium/utils"
-      ],
-      "files": [
-        {
-          "path": "src/blocks/composer-model.tsx",
-          "target": "@blocks/composer-model.tsx",
-          "type": "registry:block"
-        }
-      ]
-    },
-    {
       "name": "composer-queue",
       "type": "registry:block",
       "title": "Composer Queue",

@@ -1,0 +1,23 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "computer-select",
+  "type": "registry:component",
+  "title": "computer select",
+  "description": "Erbium computer select example.",
+  "registryDependencies": [
+    "@erbium/badge",
+    "@erbium/icon",
+    "@erbium/select",
+    "@erbium/styles",
+    "@erbium/truncate",
+    "@erbium/utils"
+  ],
+  "files": [
+    {
+      "content": "import { Badge } from \"@/registry/erbium/ui/badge\";\nimport { Icon } from \"@/registry/erbium/ui/icon.jsx\";\nimport {\n  Select,\n  SelectContent,\n  SelectItem,\n  SelectTrigger,\n  SelectValue,\n} from \"@/registry/erbium/ui/select\";\nimport { Truncate } from \"@/registry/erbium/ui/truncate\";\nimport { cn } from \"@/registry/erbium/lib/erbium-utils\";\n\nconst icons = {\n  cloud: \"cloud\",\n  computer: \"computer\",\n  laptop: \"laptop\",\n  server: \"server-stack-01\",\n} as const;\n\ninterface ComputerSelectOption {\n  id: string;\n  label: string;\n  kind?: keyof typeof icons;\n  online: boolean;\n}\n\nconst labels = {\n  trigger: \"Computer\",\n  placeholder: \"Choose a computer\",\n  unavailable: \"Unavailable\",\n  offline: \"Offline\",\n};\n\ninterface ComputerSelectProps {\n  computers: readonly ComputerSelectOption[];\n  value: string | null;\n  /** Omit for a conversation bound to one computer. */\n  onValueChange?: (id: string) => void;\n  className?: string;\n}\n\n/** The host authorizes the destination and commits the selection. */\nconst ComputerSelect = ({\n  computers,\n  value,\n  onValueChange,\n  className,\n}: ComputerSelectProps) => {\n  const text = labels;\n  const current = computers.find((computer) => computer.id === value);\n\n  const title =\n    current?.label ?? (value === null ? text.placeholder : text.unavailable);\n\n  const content = (\n    <>\n      <Icon name={icons[current?.kind ?? \"computer\"]} />\n      <Truncate dir=\"auto\" tooltip>\n        {title}\n      </Truncate>\n      {current?.online === false && (\n        <Badge variant=\"warning\">{text.offline}</Badge>\n      )}\n    </>\n  );\n\n  if (!onValueChange) {\n    return (\n      <span\n        data-slot=\"composer-computer\"\n        className={cn(\n          \"inline-flex max-w-44 min-w-0 items-center gap-tight text-control-sm text-muted-foreground\",\n          className\n        )}\n      >\n        <span className=\"sr-only\">{text.trigger}</span>\n        {content}\n      </span>\n    );\n  }\n\n  return (\n    <Select\n      value={current?.id ?? null}\n      disabled={computers.length === 0}\n      onValueChange={(id) => {\n        if (\n          id !== null &&\n          computers.some((computer) => computer.id === id && computer.online)\n        ) {\n          onValueChange(id);\n        }\n      }}\n    >\n      <SelectTrigger\n        data-slot=\"composer-computer\"\n        size=\"sm\"\n        aria-label={text.trigger}\n        className={cn(\"max-w-44 surface-flat\", className)}\n      >\n        <SelectValue>{content}</SelectValue>\n      </SelectTrigger>\n      <SelectContent align=\"start\" side=\"top\" alignItemWithTrigger={false}>\n        {computers.map((computer) => (\n          <SelectItem\n            key={computer.id}\n            value={computer.id}\n            label={computer.label}\n            disabled={!computer.online}\n          >\n            <Icon name={icons[computer.kind ?? \"computer\"]} />\n            <Truncate dir=\"auto\" className=\"max-w-48\">\n              {computer.label}\n            </Truncate>\n            {!computer.online && (\n              <Badge variant=\"warning\">{text.offline}</Badge>\n            )}\n          </SelectItem>\n        ))}\n      </SelectContent>\n    </Select>\n  );\n};\n\nexport { ComputerSelect };\n",
+      "path": "src/composer/examples/computer-select.tsx",
+      "target": "@components/showcase/composer/examples/computer-select.tsx",
+      "type": "registry:component"
+    }
+  ]
+}

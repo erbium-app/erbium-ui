@@ -1,10 +1,10 @@
 import { useComposerAvailability } from "@erbium-ui/react/composer";
 import type { Capabilities, Target } from "@erbium-ui/react/session";
-import { ComposerComputer } from "@erbium/ui/blocks/composer-computer";
+import { ComputerSelect } from "@erbium/showcase/composer-examples/computer-select";
 import {
-  ComposerModel,
-  ComposerReasoning,
-} from "@erbium/ui/blocks/composer-model";
+  ModelSelect,
+  EffortSelect,
+} from "@erbium/showcase/composer-examples/model-select";
 
 import { computers } from "@/chat/tools";
 
@@ -34,7 +34,7 @@ export const SessionSettings = ({
 
   return (
     <>
-      <ComposerComputer
+      <ComputerSelect
         computers={computers}
         value={value.hostId}
         {...(fixed
@@ -45,7 +45,7 @@ export const SessionSettings = ({
               },
             })}
       />
-      <ComposerModel
+      <ModelSelect
         items={models.map(({ id }) => ({
           value: id,
           label: displayName(id),
@@ -66,7 +66,7 @@ export const SessionSettings = ({
         }}
       />
       {levels.length > 0 && (
-        <ComposerReasoning
+        <EffortSelect
           items={[
             { value: "default", label: "Default" },
             ...levels.map((level) => ({

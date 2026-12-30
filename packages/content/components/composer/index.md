@@ -135,7 +135,7 @@ A composer that sends with Mod+Enter steers with Mod+Shift+Enter. Change or turn
 
 ## Agent work
 
-Place `ComposerComputer`, `ComposerModel` and `ComposerReasoning` beside `Composer.Tools` in the toolbar. Import the computer control from `@erbium/ui/blocks/composer-computer` and the model and reasoning controls from `@erbium/ui/blocks/composer-model`.
+Place your own controls beside `Composer.Tools` in the toolbar. The **Model** and **Agent** examples compose [Select](/docs/components/select), `Icon` and [Truncate](/docs/components/truncate). Copy the controls you need from the example source. Your application owns the catalog, permissions and selected values.
 
 The **Model** example groups routes by provider. Give each route a stable ID even when two providers use the same display name. Keep the current reasoning level if the new model supports it. Otherwise return to the provider default. Hide the reasoning control when the model offers no levels.
 

@@ -1,14 +1,14 @@
-import { Badge } from "#components/badge";
-import { Icon } from "#components/icon";
+import { Badge } from "@erbium/ui/components/badge";
+import { Icon } from "@erbium/ui/components/icon";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "#components/select";
-import { Truncate } from "#components/truncate";
-import { cn } from "#lib/utils";
+} from "@erbium/ui/components/select";
+import { Truncate } from "@erbium/ui/components/truncate";
+import { cn } from "@erbium/ui/lib/utils";
 
 const icons = {
   cloud: "cloud",
@@ -17,7 +17,7 @@ const icons = {
   server: "server-stack-01",
 } as const;
 
-interface ComposerComputerOption {
+interface ComputerSelectOption {
   id: string;
   label: string;
   kind?: keyof typeof icons;
@@ -31,24 +31,22 @@ const labels = {
   offline: "Offline",
 };
 
-interface ComposerComputerProps {
-  computers: readonly ComposerComputerOption[];
+interface ComputerSelectProps {
+  computers: readonly ComputerSelectOption[];
   value: string | null;
   /** Omit for a conversation bound to one computer. */
   onValueChange?: (id: string) => void;
-  labels?: Partial<typeof labels>;
   className?: string;
 }
 
 /** The host authorizes the destination and commits the selection. */
-const ComposerComputer = ({
+const ComputerSelect = ({
   computers,
   value,
   onValueChange,
-  labels: overrides,
   className,
-}: ComposerComputerProps) => {
-  const text = { ...labels, ...overrides };
+}: ComputerSelectProps) => {
+  const text = labels;
   const current = computers.find((computer) => computer.id === value);
 
   const title =
@@ -124,6 +122,4 @@ const ComposerComputer = ({
   );
 };
 
-export { ComposerComputer };
-
-export type { ComposerComputerOption, ComposerComputerProps };
+export { ComputerSelect };

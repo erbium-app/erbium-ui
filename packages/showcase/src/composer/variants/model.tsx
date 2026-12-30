@@ -1,14 +1,11 @@
 import { useComposerSession } from "@erbium-ui/react/composer";
 import type { ComposerMessage } from "@erbium-ui/react/composer";
 import { Composer } from "@erbium/ui/blocks/composer";
-import {
-  ComposerModel,
-  ComposerReasoning,
-} from "@erbium/ui/blocks/composer-model";
-import type { ComposerModelItem } from "@erbium/ui/blocks/composer-model";
 import { ContextMeter } from "@erbium/ui/blocks/context-meter";
 import { useState } from "react";
 
+import { ModelSelect, EffortSelect } from "#composer/examples/model-select";
+import type { ModelSelectItem } from "#composer/examples/model-select";
 import { useSimulatedChat } from "#simulated-chat";
 import { simulateUpload } from "#uploading";
 
@@ -53,7 +50,7 @@ const models = [
     disabled: true,
     detail: "Offline",
   },
-] satisfies (ComposerModelItem & { efforts: typeof levels; limit: number })[];
+] satisfies (ModelSelectItem & { efforts: typeof levels; limit: number })[];
 
 export default function ComposerModelExample() {
   const [model, setModel] = useState(models[0]);
@@ -96,7 +93,7 @@ export default function ComposerModelExample() {
           <Composer.Input placeholder="Ask anything" />
           <Composer.Toolbar className="flex-wrap">
             <Composer.Tools />
-            <ComposerModel
+            <ModelSelect
               className="-ms-2"
               items={models}
               value={model.value}
@@ -112,7 +109,7 @@ export default function ComposerModelExample() {
                 }
               }}
             />
-            <ComposerReasoning
+            <EffortSelect
               items={model.efforts}
               value={effort}
               onValueChange={setEffort}
