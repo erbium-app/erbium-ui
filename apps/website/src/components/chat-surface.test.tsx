@@ -566,6 +566,30 @@ describe(ChatLayout, () => {
     });
   });
 
+  it("swaps saved pre-session settings with their prompt after reload", async () => {
+    open();
+    await type("Remote");
+    fireEvent.click(screen.getByRole("combobox", { name: "Computer" }));
+    await choose("Sandbox demo");
+    stashKey();
+    cleanup();
+    open();
+    await type("Cloud");
+    stashKey();
+
+    expect(written()).toBe("Remote");
+    expect(
+      screen.getByRole("combobox", { name: "Computer" }).textContent
+    ).toContain("Sandbox demo");
+
+    stashKey();
+
+    expect(written()).toBe("Cloud");
+    expect(
+      screen.getByRole("combobox", { name: "Computer" }).textContent
+    ).toContain("Cloud demo");
+  });
+
   it("restores the latest choices alongside an unsent new prompt", async () => {
     open();
     await type("Keep my choices");

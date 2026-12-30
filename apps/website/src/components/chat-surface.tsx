@@ -142,7 +142,13 @@ const ChatSurface = ({
   }) => {
   const router = useRouter();
   const queue = useMemo(() => queueOf(sessionKey), [sessionKey]);
-  const stash = useStash(sessionKey, draftKey);
+
+  const stash = useStash(
+    sessionKey,
+    draftKey,
+    draft && !chat.view.turn ? storage : undefined
+  );
+
   const mounted = useRef(true);
   useEffect(() => {
     mounted.current = true;

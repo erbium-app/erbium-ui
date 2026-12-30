@@ -307,7 +307,7 @@ Rejected: a storage adapter prop (`draft={{ load, save, remove }}`), because flu
 
 [ChatLayout](../apps/website/src/components/chat-surface.tsx) scopes drafts, stashes and follow-ups to the account and workspace IDs. A null chat ID identifies the unsent draft. The queue stays with the thread when the chat gets its URL. Unscoped legacy records remain unread because their owner is unknown. [Draft storage](../apps/website/src/components/chat-drafts.ts) preserves the edit timestamp on transfer so newer destination records win.
 
-The website stores the computer, model and optional reasoning level with nonempty new-chat drafts. Restoration checks the saved target against current capabilities. Unavailable settings block sending until the user chooses the demo defaults. Existing chats take their target from the session.
+The website stores the computer, model and optional reasoning level with nonempty new-chat drafts and restores them on stash swaps before the first turn. Once a session starts, the bound target applies to all follow-ups. Restoration checks the saved target against current capabilities. Unavailable settings block sending until the user chooses the demo defaults. Existing chats take their target from the session.
 
 - [ ] Extend versioned recovery to safe context, durable file IDs and separate partial answers. Reauthorize files on restore. Keep tokens, raw files, temporary URLs and privileged approvals out of storage.
 - [ ] Verify late hydration and cross-tab saves cannot overwrite newer edits or resurrect a sent draft. Surface recovery for failed writes and honor private sessions.

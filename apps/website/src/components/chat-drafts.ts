@@ -140,7 +140,7 @@ export const useDraft = (chat: string, newChat: boolean) => {
 
   return {
     destination,
-    changeDestination: (choice: Target) => {
+    changeDestination: (choice: Target | null) => {
       setDestination(choice);
 
       if (newChat && latest.current) {
