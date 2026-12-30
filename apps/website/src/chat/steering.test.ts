@@ -105,12 +105,19 @@ describe("steering a run", () => {
     await expect(saved(threadId)).resolves.toStrictEqual(["prompt", "steered"]);
   });
 
-  it("rejects unknown computers and unsupported model efforts", async () => {
-    const startWith = async (choice: typeof target) => await send(crypto.randomUUID(),"prompt",{_tag:"Start",target:choice,prompt:{text:"Hello"}});
-    const invalid = {...target,model:"quick",effort:"high"};
+  it.each([
+    { ...target, model: "quick", effort: "high" },
+    { ...target, hostId: "missing" },
+  ])("rejects unsupported settings %o", async (choice) => {
+    const response = await send(crypto.randomUUID(), "prompt", {
+      _tag: "Start",
+      target: choice,
+      prompt: { text: "Hello" },
+    });
 
-    expect((await startWith(invalid)).ok).toBe(false);
-    expect((await startWith({...target,hostId:"missing"})).ok).toBe(false);
+    await expect(response.json()).resolves.toStrictEqual({
+      error: "Unsupported session settings",
+    });
   });
 
   it("rejects unknown versions", async () => {
@@ -121,13 +128,13 @@ describe("steering a run", () => {
       2
     );
 
-    expect(response.ok).toBeFalsy();
+    expect(response.ok).toBe(false);
   });
 
   it("gives a prompt back when no step is left, or nothing runs", async () => {
     const threadId = crypto.randomUUID();
 
-    await expect(steer(threadId, "early", "Hello")).resolves.toBeFalsy();
+    await expect(steer(threadId, "early", "Hello")).resolves.toBe(false);
 
     const runId = await start(threadId, "Explain the router");
 
@@ -146,7 +153,7 @@ describe("steering a run", () => {
       }
     }
 
-    await expect(late).resolves.toBeFalsy();
+    await expect(late).resolves.toBe(false);
     await expect(saved(threadId)).resolves.not.toContain("late");
   });
 });

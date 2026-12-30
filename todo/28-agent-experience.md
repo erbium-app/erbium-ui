@@ -35,8 +35,8 @@ Build only the missing behaviour and presentation:
 | `TraceOutput` | `packages/ui` component | Need | Bounded output pane that follows its end; loading, empty, error and truncated states | K2 |
 | `TurnStatus` | `packages/ui` component | Need | The status union with an elapsed label, announced politely | K2 |
 | `Suggestions`, `FollowUps` | `packages/ui` block | Need | Host-supplied prompt triggers for an empty chat and after a reply; one selection contract; no auto-send | F1 |
-| `ModelPicker` | `packages/ui` block | Need | Searchable, provider-grouped model choice with availability, capabilities and context size | F2 |
-| `AgentOptions` | `packages/ui` block | Need | Reasoning effort and optional service tier, validated against the selected model and saved in the prompt's `data` | F2 |
+| `ComposerModel` and `ComposerReasoning` | `packages/ui` block | Shipped | Searchable provider groups and model-specific effort levels | F2 |
+| `ComposerComputer` | `packages/ui` block | Shipped | Choose a destination or display the bound computer | F2 |
 | `ContextMeter` | `packages/ui` block | Shipped, needs contract | Toolbar meter with usage breakdown, unknown state and limit from the active model | F4 |
 | `Composer` | `@erbium-ui/react` + `packages/ui` | Shipped | Draft, session, queue, requests and snapshots; hosts fill its pickers and suggestion actions | F1, F2 |
 | `MessageActions` | `packages/ui` component | Shipped | Copy, retry, edit and branch controls; the branch navigator composes it | C2, C3 |
@@ -71,11 +71,11 @@ OpenCode (`/Volumes/AlirezaDev/Codes/Chat/opencode`, `packages/app/src/composer`
 
 ### Model selection and agent options: build a compact control
 
-- **`ModelPicker`** is a toolbar control, not a full-screen command palette. Its trigger shows the provider mark and short model name. The popup is grouped by provider, searchable when the catalog is long, marks the selected model, and shows availability with a reason when disabled, plus capabilities and context size. Use the existing `Combobox` and Base UI menu/drawer primitives. On compact widths it opens in a responsive drawer. Do not port Elavie's virtualized 23rem list wholesale; virtualize only if a real catalog needs it.
-- **`AgentOptions`** holds reasoning effort and, when the host supplies it, service tier. Show it beside the model picker as one compact control or split trigger. Options come from the selected model, not a fixed low/medium/high list. Changing model revalidates effort, tier and attachments; explain what would be lost before applying defaults. While a reply runs, a change applies to the next prompt and the control says so. Never rewrite an in-flight or queued prompt.
-- **Settings travel with the draft and the queued prompt.** Store the active model, effort and tier with the draft's settings; snapshot them into each prompt's `data`. `Composer.Queue` shows them in `detail` and restores them through `onEdit`. The host keeps secrets and enforces policy. The website can wire the picker against a fixture catalog before a provider exists.
+- The [website toolbar](../apps/website/src/components/model-selector.tsx) uses the shared computer, model and reasoning controls with a scripted catalog. A new chat can choose a target. Once accepted, the session fixes its destination, model and effort.
+- Keep provider groups and searchable route IDs. Show unavailable choices with reasons. Preserve compatible reasoning levels across model changes. Use host capabilities for optional service tiers.
+- **For hosts supporting per-prompt overrides.** Store the active model, effort and tier with the draft's settings; snapshot them into each prompt's `data`. `Composer.Queue` shows them in `detail` and restores them through `onEdit`. The host keeps secrets and enforces policy. The website session contract currently accepts target settings only on Start.
 - **`ContextMeter`** in the toolbar shows used and limit tokens for the active model. Opening it shows a breakdown (input, output, reasoning, cached where available), marks unknown estimates as unknown, updates its limit on model change, and warns as the limit nears. Do not show fixed numbers as if they were real.
-- **Toolbar order:** `Composer.Tools`, `ModelPicker`, `AgentOptions` at the leading edge; `ContextMeter`, `Composer.Submit` at the trailing edge. On narrow widths keep the model trigger visible and let its label truncate; move less important controls into the model popover or overflow menu rather than hiding all agent context.
+- **Toolbar order:** `Composer.Tools`, `ComposerComputer`, `ComposerModel`, `ComposerReasoning` at the leading edge; `ContextMeter`, `Composer.Submit` at the trailing edge. On narrow widths keep the model trigger visible and let its label truncate; move less important controls into the model popover or overflow menu rather than hiding all agent context.
 
 ## 1. Never lose what was typed
 
@@ -103,10 +103,8 @@ These do not wait for a real model. Build them against host fixtures so the webs
   - Done when: `FollowUps` renders beneath the latest completed reply only when the host supplies prompts, hides while a run streams, and disappears after a new prompt or edit; selecting either surface fills the draft as one undoable edit, returns focus, and asks append/replace/cancel when the draft is not empty.
   - Add showcase states (empty, prompts present, selection with a draft, long prompt, RTL, reduced motion) and docs following the repo's component conventions.
 
-- [ ] **F2. Build `ModelPicker` and `AgentOptions`, and use them in the website composer.** Supply a fixture catalog first so the API is not coupled to a provider.
-  - Done when: the picker groups models by provider with marks, searches the catalog, shows selected, unavailable (with reason), capabilities and context size, and works with keyboard and in a compact drawer.
-  - Done when: effort and optional service tier update from the selected model; incompatible values are explained before resetting; changes during a running reply show that they apply next turn.
-  - Done when: the website toolbar uses both controls, saves the choice with the draft, sends it in each prompt's `data`, shows it on queued rows through `detail`, restores it on queue edit, and keeps older and queued prompts on their original settings.
+- [ ] **F2. Complete host settings and recovery.** Restore unsent settings by draft identity. Check compact layouts, provider availability, context sizes and service tiers against a real catalog. Explain incompatible changes before applying defaults.
+  - Verify inaccessible destinations block dispatch. For hosts allowing per-turn settings, snapshot each prompt, show its choices on queue rows and restore them on edit.
 
 - [ ] **F4. Wire `ContextMeter` to usage and the active model.** Keep the existing block; upgrade its contract.
   - Done when: the website shows real or scripted run usage against the selected model's limit, opens a breakdown, shows unknown rather than a guessed exact number when usage or limit is missing, updates on model change, and warns near the limit.
@@ -122,7 +120,7 @@ These do not wait for a real model. Build them against host fixtures so the webs
 
 ## 7. Needs a real model
 
-`Suggestions`, `ModelPicker`, `AgentOptions` and the context meter contract (F1, F2, F4) do not wait for a provider. These do:
+`Suggestions`, `ComposerComputer`, `ComposerModel`, `ComposerReasoning` and the context meter contract (F1, F2, F4) do not wait for a provider. These do:
 
 - [ ] **F5. Generated follow-up suggestions.** Generate a few prompts beside a completed reply on the server, as titles are ([`titles.server.ts`](../apps/website/src/chat/titles.server.ts)), and render them through `FollowUps`.
   - Done when: generation runs once per completed assistant reply, matches the reply's language, ignores stale or abandoned runs, survives reload with the chat, and a generation failure leaves the reply unchanged and shows no list.

@@ -158,7 +158,7 @@ interface ChatOptions {
 }
 
 export const useSessionChat = ({
- destination = target,
+  destination = target,
   threadId,
   workspaceSlug,
   onFinish,

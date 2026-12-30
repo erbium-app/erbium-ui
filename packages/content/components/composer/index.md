@@ -135,7 +135,13 @@ A composer that sends with Mod+Enter steers with Mod+Shift+Enter. Change or turn
 
 ## Agent work
 
-`data` on the root goes with every prompt, so keep the choices the agent needs there: the machine, workspace, model or permissions. Compose the pickers from [Menu](/docs/components/menu) in the toolbar and [Toggle Group](/docs/components/toggle-group) above the frame.
+Place `ComposerComputer`, `ComposerModel` and `ComposerReasoning` beside `Composer.Tools` in the toolbar. Import the computer control from `@erbium/ui/blocks/composer-computer` and the model and reasoning controls from `@erbium/ui/blocks/composer-model`.
+
+The **Model** example groups routes by provider. Give each route a stable ID even when two providers use the same display name. Keep the current reasoning level if the new model supports it. Otherwise return to the provider default. Hide the reasoning control when the model offers no levels.
+
+The **Agent** example fixes the computer after the first task. For a session with a fixed target, send the computer, model and optional effort on `Start`. Display the accepted target on subsequent turns. Omit the computer’s `onValueChange` to show a fixed destination and disable the model and reasoning controls. The website uses simulated destinations and models.
+
+For hosts that allow per-prompt settings, pass them as `data` on the root. Validate the captured choices again before dispatch.
 
 ```tsx
 <Composer.Root

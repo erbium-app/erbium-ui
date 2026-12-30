@@ -298,7 +298,9 @@ const Request = ({
   );
 };
 
-export const ComposerPanel = (options: SessionComposerOptions & { settings?: React.ReactNode }) => {
+export const ComposerPanel = (
+  options: SessionComposerOptions & { settings?: React.ReactNode }
+) => {
   const { view } = options;
 
   const requests = view.questions.filter((q) => {

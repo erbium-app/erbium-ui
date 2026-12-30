@@ -1,3 +1,4 @@
+import type { Target } from "@erbium-ui/react/session";
 import { initialView, stopView } from "@erbium/showcase/scripted-session";
 import { Schema } from "effect";
 
@@ -6,6 +7,7 @@ import { RunRequest } from "./schema";
 import type { Saved } from "./tools";
 
 export interface TestRun {
+  target: Target | undefined;
   reply: (text: string) => void;
   runId: string;
   text: string;
@@ -121,7 +123,13 @@ export const scriptedAgent = (
             controller.close();
           };
 
-          runs.push({ threadId, runId, reply, text: action.prompt.text });
+          runs.push({
+            threadId,
+            runId,
+            reply,
+            target: first.view.turn?.target,
+            text: action.prompt.text,
+          });
 
           if (answer !== undefined) {
             reply(answer);

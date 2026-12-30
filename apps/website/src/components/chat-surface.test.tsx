@@ -84,6 +84,12 @@ const type = async (text: string) => {
   return surface;
 };
 
+const choose = async (label: string) => {
+  const row = await screen.findByRole("option", { name: label });
+  fireEvent.keyDown(row, { key: "Enter" });
+  fireEvent.keyUp(row, { key: "Enter" });
+};
+
 const submit = async (text: string) => {
   const surface = await type(text);
   fireEvent.keyDown(surface, { key: "Enter" });
@@ -241,6 +247,49 @@ describe(ChatLayout, () => {
 
     runs[0]?.reply("Hi.");
     await screen.findByText("Hi.");
+  });
+
+  it("binds a computer, model and compatible effort on the first prompt", async () => {
+    open();
+    fireEvent.click(await screen.findByRole("combobox", { name: "Computer" }));
+
+    await choose("Sandbox demo");
+
+    expect(
+      screen.getByRole("combobox", { name: "Computer" }).textContent
+    ).toContain("Sandbox demo");
+
+    fireEvent.click(screen.getByRole("combobox", { name: "Reasoning effort" }));
+    await choose("High");
+    fireEvent.click(screen.getByRole("combobox", { name: "Model" }));
+    fireEvent.click(await screen.findByRole("option", { name: /Quick/u }));
+
+    expect(
+      screen.queryByRole("combobox", { name: "Reasoning effort" })
+    ).toBeNull();
+
+    fireEvent.click(screen.getByRole("combobox", { name: "Model" }));
+    fireEvent.click(await screen.findByRole("option", { name: /Workspace/u }));
+    const effort = screen.getByRole("combobox", { name: "Reasoning effort" });
+
+    expect(effort.textContent).toContain("Default");
+
+    fireEvent.click(effort);
+    await choose("Low");
+
+    await submit("Start here");
+    await waitFor(() => {
+      expect(runs[0]?.target).toMatchObject({
+        hostId: "sandbox",
+        model: "workspace",
+        effort: "low",
+      });
+    });
+
+    expect(screen.queryByRole("combobox", { name: "Computer" })).toBeNull();
+
+    runs[0]?.reply("Done.");
+    await screen.findByText("Done.");
   });
 
   it("does not sweep a saved chat's composer as it opens", async () => {

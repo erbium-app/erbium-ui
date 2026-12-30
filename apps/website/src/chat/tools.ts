@@ -1,14 +1,15 @@
 import type {
   Capabilities,
   FileRef,
-  SessionView, Target,
+  SessionView,
+  Target,
 } from "@erbium-ui/react/session";
 import { Schema } from "effect";
 
 // These destinations and models select scripted sessions only.
 export const computers = [
- {id:"demo", label:"Cloud demo", kind:"cloud", online:true},
- {id:"sandbox", label:"Sandbox demo", kind:"server", online:true},
+  { id: "demo", label: "Cloud demo", kind: "cloud", online: true },
+  { id: "sandbox", label: "Sandbox demo", kind: "server", online: true },
 ] as const;
 
 export const capabilities: Capabilities = {
@@ -22,7 +23,10 @@ export const capabilities: Capabilities = {
   nativeFork: false,
   resume: false,
   history: [],
-  models: [{ id: "workspace", efforts: ["low","high"] },{id:"quick",efforts:[]}],
+  models: [
+    { id: "workspace", efforts: ["low", "high"] },
+    { id: "quick", efforts: [] },
+  ],
 };
 
 export const target = {
@@ -33,10 +37,20 @@ export const target = {
 };
 
 export const supportsTarget = (choice: Target) => {
- const model = capabilities.models.find(({id})=>id===choice.model);
- return choice.agentId === target.agentId && choice.revision===target.revision &&
- computers.some(({id,online})=>online && id===choice.hostId) &&
- model !== undefined && (choice.effort === undefined || model.efforts.includes(choice.effort));
+  const model = capabilities.models.find(({ id }) => id === choice.model);
+
+  if (
+    choice.agentId !== target.agentId ||
+    choice.revision !== target.revision
+  ) {
+    return false;
+  }
+
+  return (
+    computers.some(({ id, online }) => online && id === choice.hostId) &&
+    model !== undefined &&
+    (choice.effort === undefined || model.efforts.includes(choice.effort))
+  );
 };
 
 const uploads = new Map<string, File>();
