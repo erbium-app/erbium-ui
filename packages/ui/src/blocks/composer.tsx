@@ -118,17 +118,21 @@ const Frame = ({ className, ...props }: ComponentProps<typeof InputGroup>) => (
 
 const Input = ({
   className,
+  compact = false,
   placeholder,
   suggestionsLabel = "Suggestions",
   ...props
 }: ComponentProps<typeof EditorContent> & {
+  /** Start at one line and grow with the draft until the input scrolls. */
+  compact?: boolean;
   placeholder?: string;
   suggestionsLabel?: string;
 }) => (
   <>
     <EditorContent
       className={cn(
-        "relative max-h-48 min-h-16 w-full overflow-y-auto px-3 py-2 [&_.tiptap]:min-h-12 [&_.tiptap:focus-visible]:ring-0",
+        "relative max-h-48 w-full overflow-y-auto px-3 py-2 [&_.tiptap:focus-visible]:ring-0",
+        !compact && "min-h-16 [&_.tiptap]:min-h-12",
         className
       )}
       data-placeholder={placeholder}

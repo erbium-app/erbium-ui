@@ -13562,9 +13562,10 @@
       "name": "editor-selection-popover-comment",
       "type": "registry:component",
       "title": "Selection Popover: Comment",
-      "description": "Select a phrase, choose **Comment**, and type a note. **Post** adds the note with its quote below the editor. **Cancel** or Escape returns to the selected passage. The example keeps comments in memory and leaves the document unchanged.",
+      "description": "Select a phrase, choose **Comment**, and type a note. The [compact composer](/docs/blocks/composer#compact-replies) grows as you type. Shift+Enter adds a line. Enter or **Post** adds the note with its quote below the editor. **Cancel** or Escape returns to the selected passage. The example checks the selection again before posting. It keeps comments in memory and leaves the document unchanged.",
       "dependencies": ["@erbium-ui/react@^0.22.0"],
       "registryDependencies": [
+        "@erbium/composer",
         "@erbium/editor",
         "@erbium/editor-selection-popover",
         "@erbium/icon",
@@ -13621,6 +13622,7 @@
       "devDependencies": ["@storybook/react@^10.6.1"],
       "registryDependencies": [
         "@erbium/button",
+        "@erbium/composer",
         "@erbium/csp-provider",
         "@erbium/editor",
         "@erbium/editor-selection-popover",

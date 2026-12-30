@@ -68,6 +68,47 @@ const press = async (name: string) => {
 };
 
 describe("composer submit", () => {
+  it("keeps a multiline draft when switching to compact input", async () => {
+    const post = vi.fn<(message: Message) => void>();
+
+    const comment = (compact: boolean) => (
+      <Composer.Root scopeKey="comment" label="Comment" onSubmit={post}>
+        <Composer.Frame>
+          <Composer.Input compact={compact} />
+          <Composer.Toolbar>
+            <Composer.Submit labels={{ send: "Post" }} />
+          </Composer.Toolbar>
+        </Composer.Frame>
+      </Composer.Root>
+    );
+
+    const { rerender } = render(comment(false));
+    const input = await screen.findByRole("textbox");
+    const viewport = input.closest('[data-slot="editor-content"]');
+
+    expect(viewport?.classList.contains("min-h-16")).toBe(true);
+
+    fireEvent.paste(input, {
+      clipboardData: {
+        files: [],
+        getData: (type: string) => (type === "text/plain" ? "One\nTwo" : ""),
+        types: ["text/plain"],
+      },
+    });
+
+    rerender(comment(true));
+
+    expect(screen.getByRole("textbox")).toBe(input);
+    expect(viewport?.classList.contains("min-h-16")).toBe(false);
+    expect([...(viewport?.classList ?? [])]).toStrictEqual(
+      expect.arrayContaining(["overflow-y-auto", "max-h-48"])
+    );
+
+    await press("Post");
+
+    expect(post.mock.calls[0]?.[0].text).toMatch(/One\s+Two/u);
+  });
+
   it.each([
     [{}, undefined, ["Send"]],
     [{}, "Hello", ["Send"]],
@@ -102,7 +143,7 @@ describe("composer submit", () => {
     await screen.findByRole("button", { name: "Queue" });
 
     // The same element, so the icons cross over instead of being replaced.
-    expect(slot?.isConnected).toBeTruthy();
+    expect(slot?.isConnected).toBe(true);
     expect(shown()).toBe("queue");
     expect(slot?.querySelector('[data-state="answer"]')).toBeNull();
   });
@@ -121,7 +162,7 @@ describe("composer submit", () => {
     await press("Send");
 
     expect(button.getAttribute("aria-disabled")).toBe("true");
-    expect(button.hasAttribute("disabled")).toBeFalsy();
+    expect(button.hasAttribute("disabled")).toBe(false);
     expect(button.getAttribute("aria-description")).toBe("Loading the chat");
     expect([
       queue.getSnapshot().items.length,

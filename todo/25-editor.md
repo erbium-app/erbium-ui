@@ -2,7 +2,7 @@
 
 Reviewed 2026-12-30. This file owns page editing and interactions between a page and an embedded prompt. Track reusable draft and delivery behavior in [26](./26-composer.md).
 
-**Next priority.** Verify everyday editing and [shared prompt interactions](./26-composer.md#editor-work-in-commit-order). Then use the existing composer for a selection comment. Keep indexing and dedicated performance work deferred.
+**Next priority.** Verify everyday editing and [shared prompt interactions](./26-composer.md#editor-work-in-commit-order). Verify the selection comment across focus changes and target deletion. Keep indexing and dedicated performance work deferred.
 
 | Order | Work | Ready to move on when |
 | --- | --- | --- |
@@ -20,7 +20,7 @@ Keep a shared Tiptap document model. The page exposes block actions on demand. T
 
 - [Editor.Root](../packages/react/src/editor/parts.tsx) creates a managed instance from initial `defaultValue` and extensions or accepts an owner-managed `editor`. Only the creator destroys it. There is no controlled `value`. `onDocumentChange` delivers an immutable ProseMirror document. Serialize it at the save boundary.
 - The [schema](../packages/react/src/editor/schema/block.ts) configures StarterKit with H1–3, links, hard breaks and no trailing node, plus Highlight and nested tasks. The [preset](../packages/react/src/editor/presets/block.ts) adds history, a drop cursor and a React checkbox view. [Block Editor](../packages/ui/src/blocks/block-editor.tsx) composes slash and gutter insertion, selection formatting, links, block conversion, code panels, history, top-level dragging, duplicate, move and delete. The optional [outline](../packages/react/src/editor/table-of-contents/source.ts) maps positions and then traverses the document again. Its keys are local to the view.
-- Both chat routes use the [styled composer](../packages/ui/src/blocks/composer.tsx). The [website](../apps/website/src/components/composer.tsx) validates the captured prompt and resolves image references. [ChatSurface](../apps/website/src/components/chat-surface.tsx) supplies the session, queue and draft storage. Page comments still use a textarea.
+- Both chat routes use the [styled composer](../packages/ui/src/blocks/composer.tsx). The [website](../apps/website/src/components/composer.tsx) validates the captured prompt and resolves image references. [ChatSurface](../apps/website/src/components/chat-surface.tsx) supplies the session, queue and draft storage. Page comments use a separate compact composer.
 - The workspace and [npm core dist-tag](https://registry.npmjs.org/@tiptap/core/latest) agreed on 3.35.2 at review. Check installed packages and the [tagged source](https://github.com/ueberdosis/tiptap/tree/v3.35.2), not the local checkout's manifest version. Keep public, free dependencies. Check package licenses individually against the [open-source announcement](https://tiptap.dev/blog/release-notes/were-open-sourcing-more-of-tiptap) and [Pro terms](https://tiptap.dev/pro-license).
 
 ## Decisions and what would change them
@@ -83,7 +83,7 @@ Use the [selection comment example](../packages/showcase/src/editor-selection-po
 - [ ] Keep [useEditorAttachments](../packages/react/src/editor/attachments.ts) as the bridge for file paste, picker and page drops. Test one batch per Undo step, Undo during upload, reattachment after missing bytes and focus preservation with a second editor open.
 - [ ] Compare Markdown copy with structured submission. Repeated mentions must preserve their positions in the outgoing parts while the manifest resolves a resource once. Refuse an inaccessible resource before dispatch.
 
-- [ ] Replace the comment textarea with the compact composer. Hold the page selection while typing. Recheck the mapped target with `useEditorSelectionTarget().getSelection()` before posting. Preserve the draft and offer reattachment if the range disappears.
+- [ ] Offer reattachment when the mapped range disappears. The compact composer already checks the target before posting. Verify the draft survives deletion and reselection.
 - [ ] Test independent Undo histories, deliberate focus changes, cancellation, page switches and late replies. Keep persistent threads separate from this example.
 
 ## 4. Persistence and retrieval

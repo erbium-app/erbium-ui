@@ -1,16 +1,13 @@
+import { Composer as HeadlessComposer } from "@erbium-ui/react/composer";
 import {
   useEditorSelectionTarget,
   useEditorSelectionText,
 } from "@erbium-ui/react/editor";
 import type { EditorSelectionTarget } from "@erbium-ui/react/editor";
 import { useSelectionPopover } from "@erbium-ui/react/selection-popover";
+import { Composer } from "@erbium/ui/blocks/composer";
 import { Icon } from "@erbium/ui/components/icon";
-import {
-  InputGroup,
-  InputGroupAddon,
-  InputGroupButton,
-  InputGroupTextarea,
-} from "@erbium/ui/components/input-group";
+import { InputGroupButton } from "@erbium/ui/components/input-group";
 import {
   SelectionPopoverPanel,
   SelectionPopoverToolbar,
@@ -36,49 +33,45 @@ const CommentComposer = ({ onPost }: { onPost: (draft: Draft) => void }) => {
   const editor = useEditorInstance();
   const target = useEditorSelectionTarget();
   const { back, dismiss } = useSelectionPopover();
-  const [body, setBody] = useState("");
-
-  const post = () => {
-    const selection = target?.getSelection();
-
-    if (!selection || !body.trim()) {
-      return;
-    }
-
-    onPost({ body: body.trim(), selection });
-    dismiss();
-    editor?.commands.focus();
-  };
 
   return (
-    <InputGroup>
-      <InputGroupTextarea
-        aria-label="Comment"
-        placeholder="Add a comment…"
-        value={body}
-        onChange={(event) => {
-          setBody(event.target.value);
-        }}
-      />
-      <InputGroupAddon align="block-end">
-        {!target && <output>The selected text was removed.</output>}
-        <InputGroupButton
-          className="ms-auto"
-          onClick={() => {
-            back();
-          }}
-        >
-          Cancel
-        </InputGroupButton>
-        <InputGroupButton
-          variant="default"
-          disabled={!target || !body.trim()}
-          onClick={post}
-        >
-          Post
-        </InputGroupButton>
-      </InputGroupAddon>
-    </InputGroup>
+    <Composer.Root
+      scopeKey="selection-comment"
+      label="Comment"
+      blocked={!target}
+      onSubmit={({ text }) => {
+        const selection = target?.getSelection();
+
+        if (!selection) {
+          throw new Error("The selected text was removed.");
+        }
+
+        onPost({ body: text.trim(), selection });
+        dismiss();
+        editor?.commands.focus();
+      }}
+    >
+      <Composer.Frame>
+        <Composer.Input compact placeholder="Add a comment…" />
+        <Composer.Toolbar>
+          {!target && <output>The selected text was removed.</output>}
+          <InputGroupButton
+            className="ms-auto"
+            onClick={() => {
+              back();
+            }}
+          >
+            Cancel
+          </InputGroupButton>
+          <HeadlessComposer.Submit
+            render={<InputGroupButton variant="default" />}
+          >
+            Post
+          </HeadlessComposer.Submit>
+        </Composer.Toolbar>
+      </Composer.Frame>
+      <Composer.Error />
+    </Composer.Root>
   );
 };
 

@@ -36,6 +36,12 @@ import { Composer } from "@erbium/ui/blocks/composer";
 
 `Composer.Beam` sweeps once on mount and stays quiet through sends and replies; pass `entrance={false}` to skip it where mounting is nothing new, such as a saved chat. Pass `active` to orbit while the draft itself is being worked on, such as being translated; a streaming reply shows in the transcript, so leave the composer quiet then. `Composer.Status` tells screen readers what the chat is doing; pass `activity="Searching"` to be more precise.
 
+## Compact replies
+
+Use `<Composer.Input compact />` for a comment or inline reply. It starts at one line, grows as text wraps or the user adds lines, and shrinks when they delete text. At the height limit the input scrolls while the toolbar stays in place. Override the limit with `className`, for example `max-h-32`.
+
+The [selection popover](/docs/editor/editor-selection-popover) uses a separate composer for a comment so Undo in the reply leaves the page unchanged.
+
 ## Toolbar
 
 `<Composer.Toolbar />` puts a plus button at the leading edge and the session’s stop and submit actions at the trailing edge. The plus menu shows only tools the draft can use.

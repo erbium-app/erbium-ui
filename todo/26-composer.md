@@ -137,8 +137,8 @@ Lift the provider to the closest common owner of transcript suggestions, the que
 
 Use the [existing parts](../packages/content/components/composer/index.md) and [controller](../packages/content/react/composer.md). Keep layout, slots and skeleton hints in UI. Keep queue and task docks optional.
 
-- [ ] Add compact create, reply and edit examples with a fake host. Reuse submit, reset and restore. Test rejection, retry, cancellation and switching between two threads.
-- [ ] Prove the [selection comment](./25-editor.md#3-contextual-composer) works with the same controller. Keep compact input height bounded and preserve keyboard access to attachments and Send.
+- [ ] Extend compact comment creation to reply and edit examples with a fake host. Reuse submit, reset and restore. Test rejection, retry, cancellation and switching between two threads.
+- [ ] Check the [selection comment](./25-editor.md#3-contextual-composer) on narrow screens with a virtual keyboard. `Composer.Input compact` starts at one line, grows with the draft and scrolls at the height limit.
 - [ ] Verify switching between text, question and approval bodies preserves draft, focus and history. Exclude hidden controls from keyboard and accessibility navigation and avoid nested forms.
 
 ## Headless state model
