@@ -114,7 +114,27 @@
       "pie-chart",
       "radar-chart",
       "scatter-chart",
-      "heatmap-chart"
+      "heatmap-chart",
+      "composed-chart",
+      "profit-loss-line",
+      "box-plot-chart",
+      "violin-chart",
+      "waterfall-chart",
+      "candlestick-chart",
+      "sparkline",
+      "particle-line",
+      "live-line-chart",
+      "gauge-chart",
+      "funnel-chart",
+      "ring-chart",
+      "radial-chart",
+      "treemap-chart",
+      "sunburst-chart",
+      "gantt-chart",
+      "sankey-chart",
+      "globe-chart",
+      "choropleth-chart",
+      "calendar-heatmap"
     ]
   },
   {

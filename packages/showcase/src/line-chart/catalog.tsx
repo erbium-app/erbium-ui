@@ -6,12 +6,18 @@ import { LineChart } from "@erbium/ui/charts/line-chart";
 
 import type { Meta, StoryObj } from "#types";
 
+import GlowExample from "./variants/glow";
+import GlowSource from "./variants/glow.tsx?raw";
+import IntervalExample from "./variants/interval";
+import IntervalSource from "./variants/interval.tsx?raw";
 import PlaygroundExample, {
   defaultProps as PlaygroundDefaults,
 } from "./variants/playground";
 import PlaygroundSource from "./variants/playground.tsx?raw";
 import TimeExample from "./variants/time";
 import TimeSource from "./variants/time.tsx?raw";
+import TrendExample from "./variants/trend";
+import TrendSource from "./variants/trend.tsx?raw";
 
 const componentName = "line-chart";
 
@@ -66,4 +72,34 @@ export const Time: Story = {
     },
   },
   render: TimeExample,
+};
+
+export const Interval: StoryObj = {
+  parameters: {
+    docs: {
+      description: { story: variantDocumentation(componentName, "interval") },
+      source: { code: IntervalSource },
+    },
+  },
+  render: IntervalExample,
+};
+
+export const Trend: StoryObj = {
+  parameters: {
+    docs: {
+      description: { story: variantDocumentation(componentName, "trend") },
+      source: { code: TrendSource },
+    },
+  },
+  render: TrendExample,
+};
+
+export const Glow: StoryObj = {
+  parameters: {
+    docs: {
+      description: { story: variantDocumentation(componentName, "glow") },
+      source: { code: GlowSource },
+    },
+  },
+  render: GlowExample,
 };

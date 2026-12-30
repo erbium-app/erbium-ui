@@ -8,19 +8,25 @@ import type { Meta, StoryObj } from "#types";
 
 import HorizontalExample from "./variants/horizontal";
 import HorizontalSource from "./variants/horizontal.tsx?raw";
+import LollipopExample from "./variants/lollipop";
+import LollipopSource from "./variants/lollipop.tsx?raw";
 import PlaygroundExample, {
   defaultProps as PlaygroundDefaults,
 } from "./variants/playground";
 import PlaygroundSource from "./variants/playground.tsx?raw";
+import SquaresExample from "./variants/squares";
+import SquaresSource from "./variants/squares.tsx?raw";
 import StackedExample from "./variants/stacked";
 import StackedSource from "./variants/stacked.tsx?raw";
+
+const componentName = "bar-chart";
 
 const meta = {
   component: BarChart,
   parameters: {
     docs: {
       description: {
-        component: componentDocumentation("bar-chart"),
+        component: componentDocumentation(componentName),
       },
     },
     layout: "centered",
@@ -54,7 +60,7 @@ export const Playground: StoryObj<{
   args: PlaygroundDefaults,
   parameters: {
     docs: {
-      description: { story: variantDocumentation("bar-chart", "playground") },
+      description: { story: variantDocumentation(componentName, "playground") },
       source: { code: PlaygroundSource },
     },
   },
@@ -64,7 +70,7 @@ export const Playground: StoryObj<{
 export const Stacked: Story = {
   parameters: {
     docs: {
-      description: { story: variantDocumentation("bar-chart", "stacked") },
+      description: { story: variantDocumentation(componentName, "stacked") },
       source: { code: StackedSource },
     },
   },
@@ -74,9 +80,29 @@ export const Stacked: Story = {
 export const Horizontal: Story = {
   parameters: {
     docs: {
-      description: { story: variantDocumentation("bar-chart", "horizontal") },
+      description: { story: variantDocumentation(componentName, "horizontal") },
       source: { code: HorizontalSource },
     },
   },
   render: HorizontalExample,
+};
+
+export const Squares: StoryObj = {
+  parameters: {
+    docs: {
+      description: { story: variantDocumentation(componentName, "squares") },
+      source: { code: SquaresSource },
+    },
+  },
+  render: SquaresExample,
+};
+
+export const Lollipop: StoryObj = {
+  parameters: {
+    docs: {
+      description: { story: variantDocumentation(componentName, "lollipop") },
+      source: { code: LollipopSource },
+    },
+  },
+  render: LollipopExample,
 };

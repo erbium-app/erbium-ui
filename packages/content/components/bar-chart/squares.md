@@ -1,0 +1,4 @@
+---
+title: "Squares"
+story: Squares
+---
