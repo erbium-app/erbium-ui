@@ -1,0 +1,8 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "description": "All gantt-chart examples.",
+  "name": "gantt-chart-examples",
+  "registryDependencies": ["@erbium-examples/gantt-chart-default"],
+  "title": "Gantt Chart examples",
+  "type": "registry:item"
+}

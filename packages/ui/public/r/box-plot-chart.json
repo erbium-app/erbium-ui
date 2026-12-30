@@ -1,0 +1,17 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "box-plot-chart",
+  "type": "registry:component",
+  "title": "Box Plot Chart",
+  "description": "Erbium box plot chart component.",
+  "dependencies": ["@erbium-ui/react@^0.21.0"],
+  "registryDependencies": ["@erbium/utils"],
+  "files": [
+    {
+      "path": "src/charts/box-plot-chart.tsx",
+      "target": "@components/charts/box-plot-chart.tsx",
+      "type": "registry:component",
+      "content": "import { BoxPlotChart as Primitive } from \"@erbium-ui/react/chart\";\nimport type { BoxPlotChartProps } from \"@erbium-ui/react/chart\";\n\nimport { cn } from \"@/registry/erbium/lib/erbium-utils\";\n\nexport const BoxPlotChart = (props: BoxPlotChartProps) => (\n  <Primitive\n    {...props}\n    data-slot=\"box-plot-chart\"\n    className={cn(\"erbium-chart\", props.className)}\n  />\n);\n\nexport type { BoxPlotChartProps } from \"@erbium-ui/react/chart\";\n"
+    }
+  ]
+}

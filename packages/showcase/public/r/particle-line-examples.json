@@ -1,0 +1,12 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "description": "All particle-line examples.",
+  "name": "particle-line-examples",
+  "registryDependencies": [
+    "@erbium-examples/particle-line-assemble",
+    "@erbium-examples/particle-line-comet",
+    "@erbium-examples/particle-line-stardust"
+  ],
+  "title": "Particle Line examples",
+  "type": "registry:item"
+}

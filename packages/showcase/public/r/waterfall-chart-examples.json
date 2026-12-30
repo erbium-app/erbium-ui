@@ -1,0 +1,8 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "description": "All waterfall-chart examples.",
+  "name": "waterfall-chart-examples",
+  "registryDependencies": ["@erbium-examples/waterfall-chart-default"],
+  "title": "Waterfall Chart examples",
+  "type": "registry:item"
+}

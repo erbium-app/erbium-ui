@@ -1,0 +1,8 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "description": "All sankey-chart examples.",
+  "name": "sankey-chart-examples",
+  "registryDependencies": ["@erbium-examples/sankey-chart-default"],
+  "title": "Sankey Chart examples",
+  "type": "registry:item"
+}

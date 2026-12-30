@@ -1,0 +1,17 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "sparkline",
+  "type": "registry:component",
+  "title": "Sparkline",
+  "description": "Erbium sparkline component.",
+  "dependencies": ["@erbium-ui/react@^0.21.0"],
+  "registryDependencies": ["@erbium/utils"],
+  "files": [
+    {
+      "path": "src/charts/sparkline.tsx",
+      "target": "@components/charts/sparkline.tsx",
+      "type": "registry:component",
+      "content": "import { Sparkline as Primitive } from \"@erbium-ui/react/chart\";\nimport type { SparklineProps } from \"@erbium-ui/react/chart\";\n\nimport { cn } from \"@/registry/erbium/lib/erbium-utils\";\n\nexport const Sparkline = (props: SparklineProps) => (\n  <Primitive\n    {...props}\n    data-slot=\"sparkline\"\n    className={cn(\"erbium-chart\", props.className)}\n  />\n);\n\nexport type { SparklineProps } from \"@erbium-ui/react/chart\";\n"
+    }
+  ]
+}

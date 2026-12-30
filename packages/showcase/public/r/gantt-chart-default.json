@@ -1,0 +1,16 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "gantt-chart-default",
+  "type": "registry:component",
+  "title": "Gantt Chart: Default",
+  "description": "",
+  "registryDependencies": ["@erbium/gantt-chart", "@erbium/styles"],
+  "files": [
+    {
+      "content": "import { GanttChart } from \"@/registry/erbium/charts/gantt-chart\";\n\nconst data = [\n  {\n    id: \"plan\",\n    name: \"Plan\",\n    start: \"2026-03-01\",\n    end: \"2026-03-07\",\n    progress: 1,\n  },\n  {\n    id: \"build\",\n    name: \"Build\",\n    start: \"2026-03-08\",\n    end: \"2026-03-22\",\n    progress: 0.6,\n    dependencies: [\"plan\"],\n  },\n  {\n    id: \"ship\",\n    name: \"Ship\",\n    start: \"2026-03-23\",\n    end: \"2026-03-29\",\n    dependencies: [\"build\"],\n  },\n];\n\nexport default function GanttChartDefaultExample() {\n  return (\n    <div className=\"w-full p-4\">\n      <GanttChart ariaLabel=\"Release timeline\" data={data} />\n    </div>\n  );\n}\n",
+      "path": "src/gantt-chart/variants/default.tsx",
+      "target": "@components/showcase/gantt-chart/variants/default.tsx",
+      "type": "registry:component"
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "description": "All treemap-chart examples.",
+  "name": "treemap-chart-examples",
+  "registryDependencies": [
+    "@erbium-examples/treemap-chart-squared",
+    "@erbium-examples/treemap-chart-convex",
+    "@erbium-examples/treemap-chart-bubbles"
+  ],
+  "title": "Treemap Chart examples",
+  "type": "registry:item"
+}

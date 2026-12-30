@@ -1,0 +1,16 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "sunburst-chart-default",
+  "type": "registry:component",
+  "title": "Sunburst Chart: Default",
+  "description": "",
+  "registryDependencies": ["@erbium/styles", "@erbium/sunburst-chart"],
+  "files": [
+    {
+      "content": "import { SunburstChart } from \"@/registry/erbium/charts/sunburst-chart\";\n\nconst data = {\n  name: \"Storage\",\n  children: [\n    {\n      name: \"Photos\",\n      children: [\n        { name: \"Raw\", value: 30 },\n        { name: \"Exports\", value: 15 },\n      ],\n    },\n    { name: \"Video\", value: 28 },\n    { name: \"Projects\", value: 18 },\n    { name: \"Audio\", value: 9 },\n  ],\n};\n\nexport default function SunburstChartDefaultExample() {\n  return (\n    <div className=\"w-full p-4\">\n      <SunburstChart ariaLabel=\"Storage by folder\" data={data} />\n    </div>\n  );\n}\n",
+      "path": "src/sunburst-chart/variants/default.tsx",
+      "target": "@components/showcase/sunburst-chart/variants/default.tsx",
+      "type": "registry:component"
+    }
+  ]
+}

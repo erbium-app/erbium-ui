@@ -1,0 +1,16 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "waterfall-chart-default",
+  "type": "registry:component",
+  "title": "Waterfall Chart: Default",
+  "description": "",
+  "registryDependencies": ["@erbium/styles", "@erbium/waterfall-chart"],
+  "files": [
+    {
+      "content": "import { WaterfallChart } from \"@/registry/erbium/charts/waterfall-chart\";\n\nconst data = [\n  { label: \"Opening\", value: 120 },\n  { label: \"Sales\", value: 58 },\n  { label: \"Payroll\", value: -42 },\n  { label: \"Rent\", value: -15 },\n  { label: \"Closing\", total: true },\n];\n\nexport default function WaterfallChartDefaultExample() {\n  return (\n    <div className=\"w-full p-4\">\n      <WaterfallChart ariaLabel=\"Quarterly cash flow\" data={data} />\n    </div>\n  );\n}\n",
+      "path": "src/waterfall-chart/variants/default.tsx",
+      "target": "@components/showcase/waterfall-chart/variants/default.tsx",
+      "type": "registry:component"
+    }
+  ]
+}

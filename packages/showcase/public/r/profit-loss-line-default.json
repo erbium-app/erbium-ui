@@ -1,0 +1,16 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "profit-loss-line-default",
+  "type": "registry:component",
+  "title": "Loss Line: Default",
+  "description": "",
+  "registryDependencies": ["@erbium/profit-loss-line", "@erbium/styles"],
+  "files": [
+    {
+      "content": "import { ProfitLossLine } from \"@/registry/erbium/charts/profit-loss-line\";\n\nconst data = [\n  { month: \"Jan\", sales: 52, goal: 60, low: 45, high: 72 },\n  { month: \"Feb\", sales: 78, goal: 65, low: 64, high: 84 },\n  { month: \"Mar\", sales: 62, goal: 70, low: 52, high: 78 },\n  { month: \"Apr\", sales: 86, goal: 75, low: 70, high: 96 },\n  { month: \"May\", sales: 90, goal: 80, low: 79, high: 105 },\n].map((row) => ({ ...row, sales: row.sales - row.goal }));\n\nexport default function ProfitLossLineDefaultExample() {\n  return (\n    <div className=\"w-full p-4\">\n      <ProfitLossLine\n        ariaLabel=\"Monthly net change\"\n        data={data}\n        index=\"month\"\n        series={[{ key: \"sales\", label: \"Orders\" }]}\n      />\n    </div>\n  );\n}\n",
+      "path": "src/profit-loss-line/variants/default.tsx",
+      "target": "@components/showcase/profit-loss-line/variants/default.tsx",
+      "type": "registry:component"
+    }
+  ]
+}

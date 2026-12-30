@@ -1,0 +1,43 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "gauge-chart-stories",
+  "type": "registry:item",
+  "title": "Gauge Chart stories",
+  "description": "All gauge-chart variants as portable React CSF stories.",
+  "devDependencies": ["@storybook/react@^10.6.1"],
+  "registryDependencies": [
+    "@erbium/csp-provider",
+    "@erbium/gauge-chart",
+    "@erbium/skeleton",
+    "@erbium/styles",
+    "@erbium/toast",
+    "@erbium/tooltip",
+    "@erbium/utils"
+  ],
+  "files": [
+    {
+      "content": "// Generated from the Erbium showcase catalog and shared Markdown.\nimport { ShowcaseProviders, ShowcaseSurface } from \"../preview\";\nimport { GaugeChart } from \"@/registry/erbium/charts/gauge-chart\";\n\nimport type { Meta, StoryObj } from \"@storybook/react\";\n\nimport ArcExample from \"./variants/arc\";\nimport LinearExample from \"./variants/linear\";\n\n\nconst meta = {\n  component: GaugeChart,\n  parameters: {\n    docs: { description: { component: \"## Usage\\n\\nPass a percentage from zero to one hundred. Use the linear orientation in narrow rows.\\n\\n```tsx\\nimport { GaugeChart } from \\\"@/registry/erbium/charts/gauge-chart\\\";\\n\\n<GaugeChart ariaLabel=\\\"Storage utilization\\\" value={72} />;\\n```\\n\\nSee [Chart](/docs/charts/chart) for shared conventions and [React Chart](/docs/react/chart) for the primitive.\" } },\n    layout: \"centered\",\n  },\n  tags: [\"autodocs\"],\n} satisfies Meta<typeof GaugeChart>;\n\nexport default { ...meta, title: \"Charts/Gauge Chart\",  decorators: [(Story, context) => <ShowcaseProviders toast={false && context.viewMode !== \"docs\"}><ShowcaseSurface><Story /></ShowcaseSurface></ShowcaseProviders>] } satisfies Meta;\n\nexport const Arc: StoryObj = {\n  parameters: {\n    docs: {\n      description: { story: \"\" },\n      source: { code: \"import { GaugeChart } from \\\"@/registry/erbium/charts/gauge-chart\\\";\\n\\nexport default function GaugeChartArcExample() {\\n  return (\\n    <div className=\\\"w-full p-4\\\">\\n      <GaugeChart ariaLabel=\\\"Storage utilization\\\" value={72} />\\n    </div>\\n  );\\n}\\n\" },\n    },\n  },\n  render: ArcExample,\n};\n\nexport const Linear: StoryObj = {\n  parameters: {\n    docs: {\n      description: { story: \"\" },\n      source: { code: \"import { GaugeChart } from \\\"@/registry/erbium/charts/gauge-chart\\\";\\n\\nexport default function GaugeChartLinearExample() {\\n  return (\\n    <div className=\\\"w-full p-4\\\">\\n      <GaugeChart\\n        ariaLabel=\\\"Storage utilization\\\"\\n        value={72}\\n        orientation=\\\"linear\\\"\\n        height={80}\\n      />\\n    </div>\\n  );\\n}\\n\" },\n    },\n  },\n  render: LinearExample,\n};\n",
+      "path": "src/gauge-chart/gauge-chart.stories.tsx",
+      "target": "@components/showcase/gauge-chart/gauge-chart.stories.tsx",
+      "type": "registry:file"
+    },
+    {
+      "content": "import { GaugeChart } from \"@/registry/erbium/charts/gauge-chart\";\n\nexport default function GaugeChartArcExample() {\n  return (\n    <div className=\"w-full p-4\">\n      <GaugeChart ariaLabel=\"Storage utilization\" value={72} />\n    </div>\n  );\n}\n",
+      "path": "src/gauge-chart/variants/arc.tsx",
+      "target": "@components/showcase/gauge-chart/variants/arc.tsx",
+      "type": "registry:component"
+    },
+    {
+      "content": "import { GaugeChart } from \"@/registry/erbium/charts/gauge-chart\";\n\nexport default function GaugeChartLinearExample() {\n  return (\n    <div className=\"w-full p-4\">\n      <GaugeChart\n        ariaLabel=\"Storage utilization\"\n        value={72}\n        orientation=\"linear\"\n        height={80}\n      />\n    </div>\n  );\n}\n",
+      "path": "src/gauge-chart/variants/linear.tsx",
+      "target": "@components/showcase/gauge-chart/variants/linear.tsx",
+      "type": "registry:component"
+    },
+    {
+      "content": "import { CSPProvider } from \"@/registry/erbium/ui/csp-provider\";\nimport { SkeletonProvider } from \"@/registry/erbium/ui/skeleton\";\nimport { Toaster } from \"@/registry/erbium/ui/toast\";\nimport { TooltipProvider } from \"@/registry/erbium/ui/tooltip\";\nimport { cn } from \"@/registry/erbium/lib/erbium-utils\";\nimport type { ReactNode } from \"react\";\n\nexport const ShowcaseProviders = ({\n  children,\n  toast = false,\n}: {\n  children?: ReactNode;\n  toast?: boolean;\n}) => (\n  <CSPProvider disableStyleElements>\n    <SkeletonProvider>\n      <TooltipProvider>\n        {children}\n        {toast && <Toaster />}\n      </TooltipProvider>\n    </SkeletonProvider>\n  </CSPProvider>\n);\n\n/**\n * The box an example renders in. Inline it is capped to the reading width; with `fill` (a\n * full-screen slide) it takes the whole panel, so an example sized from its container (`w-full`,\n * `h-full` with a minimum) grows with it, while one with a natural size stays centred.\n */\nexport const ShowcaseSurface = ({\n  children,\n  fill = false,\n}: {\n  children?: ReactNode;\n  fill?: boolean;\n}) => (\n  <div\n    data-slot=\"component-preview\"\n    className={cn(\n      \"relative isolate mx-auto flex w-full min-w-0 items-center justify-center gap-section p-5 font-sans text-foreground contain-layout sm:p-8 [&>.min-w-72.max-w-2xl]:flex [&>.min-w-72.max-w-2xl]:flex-col [&>.min-w-72.max-w-2xl]:items-center [&>.min-w-72.max-w-2xl]:justify-center\",\n      fill ? \"flex-1\" : \"min-h-64 max-w-3xl\"\n    )}\n  >\n    {children}\n  </div>\n);\n",
+      "path": "src/preview.tsx",
+      "target": "@components/showcase/preview.tsx",
+      "type": "registry:component"
+    }
+  ]
+}

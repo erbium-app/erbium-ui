@@ -1,0 +1,8 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "description": "All profit-loss-line examples.",
+  "name": "profit-loss-line-examples",
+  "registryDependencies": ["@erbium-examples/profit-loss-line-default"],
+  "title": "Loss Line examples",
+  "type": "registry:item"
+}

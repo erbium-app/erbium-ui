@@ -1,0 +1,16 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "live-line-chart-default",
+  "type": "registry:component",
+  "title": "Live Line Chart: Default",
+  "description": "",
+  "registryDependencies": ["@erbium/live-line-chart", "@erbium/styles"],
+  "files": [
+    {
+      "content": "import { LiveLineChart } from \"@/registry/erbium/charts/live-line-chart\";\n\nconst data = Array.from({ length: 31 }, (_, i) => ({\n  time: Math.floor(Date.now() / 1000) - 30 + i,\n  value: 30 + Math.round(9 * Math.cos(i / 2)),\n}));\n\nexport default function LiveLineChartDefaultExample() {\n  return (\n    <div className=\"w-full p-4\">\n      <LiveLineChart ariaLabel=\"Requests per second\" data={data} paused />\n    </div>\n  );\n}\n",
+      "path": "src/live-line-chart/variants/default.tsx",
+      "target": "@components/showcase/live-line-chart/variants/default.tsx",
+      "type": "registry:component"
+    }
+  ]
+}

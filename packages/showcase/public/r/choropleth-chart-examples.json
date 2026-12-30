@@ -1,0 +1,8 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "description": "All choropleth-chart examples.",
+  "name": "choropleth-chart-examples",
+  "registryDependencies": ["@erbium-examples/choropleth-chart-default"],
+  "title": "Choropleth Chart examples",
+  "type": "registry:item"
+}

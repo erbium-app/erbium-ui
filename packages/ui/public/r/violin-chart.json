@@ -1,0 +1,17 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "violin-chart",
+  "type": "registry:component",
+  "title": "Violin Chart",
+  "description": "Erbium violin chart component.",
+  "dependencies": ["@erbium-ui/react@^0.21.0"],
+  "registryDependencies": ["@erbium/utils"],
+  "files": [
+    {
+      "path": "src/charts/violin-chart.tsx",
+      "target": "@components/charts/violin-chart.tsx",
+      "type": "registry:component",
+      "content": "import { ViolinChart as Primitive } from \"@erbium-ui/react/chart\";\nimport type { ViolinChartProps } from \"@erbium-ui/react/chart\";\n\nimport { cn } from \"@/registry/erbium/lib/erbium-utils\";\n\nexport const ViolinChart = (props: ViolinChartProps) => (\n  <Primitive\n    {...props}\n    data-slot=\"violin-chart\"\n    className={cn(\"erbium-chart\", props.className)}\n  />\n);\n\nexport type { ViolinChartProps } from \"@erbium-ui/react/chart\";\n"
+    }
+  ]
+}

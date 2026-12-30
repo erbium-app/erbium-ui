@@ -1,0 +1,8 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "description": "All live-line-chart examples.",
+  "name": "live-line-chart-examples",
+  "registryDependencies": ["@erbium-examples/live-line-chart-default"],
+  "title": "Live Line Chart examples",
+  "type": "registry:item"
+}

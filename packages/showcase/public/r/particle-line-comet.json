@@ -1,0 +1,16 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "particle-line-comet",
+  "type": "registry:component",
+  "title": "Particle Line: Comet",
+  "description": "",
+  "registryDependencies": ["@erbium/particle-line", "@erbium/styles"],
+  "files": [
+    {
+      "content": "import { ParticleLine } from \"@/registry/erbium/charts/particle-line\";\n\nconst data = Array.from({ length: 45 }, (_, i) => ({\n  date: new Date(Date.UTC(2026, 0, i + 1)),\n  value: 45 + i + 12 * Math.sin(i / 3),\n}));\n\nexport default function ParticleLineCometExample() {\n  return (\n    <div className=\"w-full p-4\">\n      <ParticleLine\n        ariaLabel=\"Daily active sessions\"\n        data={data}\n        effect=\"comet\"\n      />\n    </div>\n  );\n}\n",
+      "path": "src/particle-line/variants/comet.tsx",
+      "target": "@components/showcase/particle-line/variants/comet.tsx",
+      "type": "registry:component"
+    }
+  ]
+}

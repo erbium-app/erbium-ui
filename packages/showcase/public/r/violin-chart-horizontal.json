@@ -1,0 +1,16 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "violin-chart-horizontal",
+  "type": "registry:component",
+  "title": "Violin Chart: Horizontal",
+  "description": "",
+  "registryDependencies": ["@erbium/styles", "@erbium/violin-chart"],
+  "files": [
+    {
+      "content": "import { ViolinChart } from \"@/registry/erbium/charts/violin-chart\";\n\nconst data = [\n  {\n    label: \"East\",\n    values: [10, 13, 14, 15, 16, 19, 20, 20, 22, 25, 32, 55],\n    comparison: [12, 23, 29, 30, 31, 34, 36],\n  },\n  {\n    label: \"West\",\n    values: [10, 18, 19, 21, 24, 32, 33, 35, 38, 39, 42],\n    comparison: [11, 13, 14, 16, 18, 20, 28],\n  },\n];\n\nexport default function ViolinChartHorizontalExample() {\n  return (\n    <div className=\"w-full p-4\">\n      <ViolinChart\n        ariaLabel=\"Delivery times by region\"\n        data={data}\n        orientation=\"horizontal\"\n      />\n    </div>\n  );\n}\n",
+      "path": "src/violin-chart/variants/horizontal.tsx",
+      "target": "@components/showcase/violin-chart/variants/horizontal.tsx",
+      "type": "registry:component"
+    }
+  ]
+}

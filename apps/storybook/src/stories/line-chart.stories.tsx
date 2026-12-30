@@ -6,3 +6,9 @@ export default { ...meta, title: "Charts/Line Chart" };
 export const Playground = { ...showcases.Playground, name: "Playground" };
 
 export const Time = { ...showcases.Time, name: "Time" };
+
+export const Interval = { ...showcases.Interval, name: "Interval" };
+
+export const Trend = { ...showcases.Trend, name: "Trend" };
+
+export const Glow = { ...showcases.Glow, name: "Glow" };

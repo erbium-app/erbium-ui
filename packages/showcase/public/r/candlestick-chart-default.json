@@ -1,0 +1,16 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "candlestick-chart-default",
+  "type": "registry:component",
+  "title": "Candlestick Chart: Default",
+  "description": "",
+  "registryDependencies": ["@erbium/candlestick-chart", "@erbium/styles"],
+  "files": [
+    {
+      "content": "import { CandlestickChart } from \"@/registry/erbium/charts/candlestick-chart\";\n\nconst data = Array.from({ length: 24 }, (_, i) => {\n  const open = 100 + i + Math.sin(i) * 5;\n  const close = 100 + i + Math.sin(i + 1) * 5;\n\n  return {\n    open,\n    close,\n    date: new Date(Date.UTC(2026, 1, i + 1)),\n    high: Math.max(open, close) + 3,\n    low: Math.min(open, close) - 2,\n  };\n});\n\nexport default function CandlestickChartDefaultExample() {\n  return (\n    <div className=\"w-full p-4\">\n      <CandlestickChart ariaLabel=\"Daily open and close prices\" data={data} />\n    </div>\n  );\n}\n",
+      "path": "src/candlestick-chart/variants/default.tsx",
+      "target": "@components/showcase/candlestick-chart/variants/default.tsx",
+      "type": "registry:component"
+    }
+  ]
+}

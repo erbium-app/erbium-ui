@@ -142,14 +142,14 @@
       "type": "registry:component",
       "title": "Area Chart",
       "description": "Erbium area chart component.",
-      "dependencies": ["@tanstack/charts@^1.7.2"],
-      "registryDependencies": ["@erbium/chart"],
+      "dependencies": ["@erbium-ui/react@^0.21.0"],
+      "registryDependencies": ["@erbium/utils"],
       "files": [
         {
           "path": "src/charts/area-chart.tsx",
           "target": "@components/charts/area-chart.tsx",
           "type": "registry:component",
-          "content": "import { areaY, defineChart, lineY, stack } from \"@tanstack/charts\";\nimport type { ChartGradient, ChartValue } from \"@tanstack/charts\";\nimport { scaleLinear } from \"@tanstack/charts/scales/linear\";\nimport * as React from \"react\";\n\nimport {\n  Chart,\n  ChartLegend,\n  ChartRoot,\n  chartColorScale,\n  chartCurves,\n  chartIndexScale,\n  chartTheme,\n  chartValueTooltip,\n  foldChartSeries,\n  formatChartNumber,\n  useChartSeries,\n} from \"@/registry/erbium/charts/chart\";\nimport type {\n  ChartCurve,\n  ChartDatum,\n  ChartFrameProps,\n  ChartIndexType,\n  ChartRow,\n  ChartSeries,\n} from \"@/registry/erbium/charts/chart\";\n\ntype AreaChartProps<\n  TIndex extends string,\n  TKey extends string,\n  TDatum extends ChartDatum<TIndex, TKey>,\n> = ChartFrameProps & {\n  /** One row per x value, with one numeric field per series. */\n  data: readonly TDatum[];\n  /** The field on the x axis, such as `\"month\"` or `\"date\"`. */\n  index: TIndex;\n  /** How the x field reads: categories, numbers, or UTC dates. Defaults to `category`. */\n  indexType?: ChartIndexType;\n  /** The numeric fields to draw, in order. */\n  series: readonly ChartSeries<TKey>[];\n  /** Stacks the series so the top edge is their total. */\n  stacked?: boolean;\n  /** Defaults to `smooth`. */\n  curve?: ChartCurve;\n  /** `gradient` fades the fill toward the baseline; `solid` fills it evenly. Defaults to `gradient`. */\n  fill?: \"gradient\" | \"solid\";\n  /** Shows gridlines along the value axis. Defaults to on. */\n  grid?: boolean;\n  /** Shows the axes. Defaults to on. */\n  axis?: boolean;\n  /** Formats x-axis labels and the tooltip heading. */\n  indexFormat?: (value: ChartValue) => string;\n};\n\n/** TanStack Charts scopes resource ids to each chart, so a fixed prefix cannot collide. */\nconst gradientPrefix = \"erbium-area\";\n\n/** Shows a trend over a range where volume matters, with a fill under each line. */\nconst AreaChart = <\n  const TIndex extends string,\n  const TKey extends string,\n  TDatum extends ChartDatum<TIndex, TKey>,\n>({\n  data,\n  index,\n  indexType = \"category\",\n  series,\n  stacked = false,\n  curve = \"smooth\",\n  fill = \"gradient\",\n  grid = true,\n  axis = true,\n  indexFormat,\n  ariaLabel,\n  height = 240,\n  initialWidth,\n  className,\n  legend,\n  tooltip = true,\n  format,\n  locale,\n  emptyMessage,\n  hiddenSeries,\n  defaultHiddenSeries,\n  onHiddenSeriesChange,\n}: AreaChartProps<TIndex, TKey, TDatum>) => {\n  const { all, hidden, toggle, visible } = useChartSeries(series, {\n    defaultHiddenSeries,\n    hiddenSeries,\n    onHiddenSeriesChange,\n  });\n\n  const showLegend = legend ?? series.length > 1;\n\n  const definition = React.useMemo(() => {\n    const rows = foldChartSeries(data, index, visible);\n\n    const seriesPosition = new Map(\n      all.map((item, position) => [item.label, position])\n    );\n\n    const gradients: ChartGradient[] = all.map((item, position) => ({\n      id: `${gradientPrefix}-${position}`,\n      stops: [\n        { color: item.color, offset: 0, opacity: 0.02 },\n        { color: item.color, offset: 1, opacity: stacked ? 0.5 : 0.32 },\n      ],\n      x1: 0,\n      x2: 0,\n      y1: 1,\n      y2: 0,\n    }));\n\n    const gradientFill = (row: ChartRow<TDatum>) =>\n      `url(#${gradientPrefix}-${seriesPosition.get(row.series) ?? 0})`;\n\n    return defineChart({\n      gradients,\n      color: { scale: chartColorScale(all) },\n      focus: \"group-x\",\n      marks: [\n        // Without explicit endpoints, areaY stacks its series, so unstacked areas\n        // span from zero to their own value.\n        stacked\n          ? areaY(rows, {\n              color: \"series\",\n              curve: chartCurves[curve],\n              fill: fill === \"gradient\" ? gradientFill : undefined,\n              fillOpacity: fill === \"gradient\" ? 1 : 0.24,\n              layout: stack(),\n              x: \"index\",\n              y: \"value\",\n              z: \"series\",\n            })\n          : areaY(rows, {\n              color: \"series\",\n              curve: chartCurves[curve],\n              fill: fill === \"gradient\" ? gradientFill : undefined,\n              fillOpacity: fill === \"gradient\" ? 1 : 0.24,\n              x: \"index\",\n              y1: 0,\n              y2: \"value\",\n              z: \"series\",\n            }),\n        // A stacked area's top edges come from the stack, so only unstacked areas get a line.\n        ...(stacked\n          ? []\n          : [\n              lineY(rows, {\n                color: \"series\",\n                curve: chartCurves[curve],\n                strokeWidth: 2,\n                x: \"index\",\n                y: \"value\",\n                z: \"series\",\n              }),\n            ]),\n      ],\n      scales: {\n        x: {\n          axis: axis ? { ticks: { format: indexFormat } } : false,\n          scale: chartIndexScale(indexType),\n        },\n        y: {\n          grid,\n          axis: axis\n            ? {\n                ticks: {\n                  format: (value: number) => formatChartNumber(value, format),\n                },\n              }\n            : false,\n          nice: true,\n          scale: scaleLinear,\n        },\n      },\n      theme: chartTheme,\n      tooltip: tooltip\n        ? chartValueTooltip({ format, indexFormat, locale })\n        : false,\n    });\n  }, [\n    all,\n    axis,\n    curve,\n    data,\n    fill,\n    format,\n    grid,\n    index,\n    indexFormat,\n    indexType,\n    locale,\n    stacked,\n    tooltip,\n    visible,\n  ]);\n\n  return (\n    <ChartRoot\n      ariaLabel={ariaLabel}\n      className={className}\n      empty={data.length === 0}\n      emptyMessage={emptyMessage}\n      height={height}\n      legend={\n        showLegend ? (\n          <ChartLegend\n            series={all}\n            hiddenSeries={hidden}\n            onToggleSeries={toggle}\n          />\n        ) : null\n      }\n    >\n      <Chart\n        ariaLabel={ariaLabel}\n        definition={definition}\n        height={height}\n        initialWidth={initialWidth}\n      />\n    </ChartRoot>\n  );\n};\n\nexport { AreaChart };\n\nexport type { AreaChartProps };\n"
+          "content": "import { AreaChart as Primitive } from \"@erbium-ui/react/chart\";\nimport type { CartesianProps } from \"@erbium-ui/react/chart\";\n\nimport { cn } from \"@/registry/erbium/lib/erbium-utils\";\n\nexport const AreaChart = <I extends string, K extends string>(\n  props: CartesianProps<I, K>\n) => (\n  <Primitive\n    {...props}\n    data-slot=\"area-chart\"\n    className={cn(\"erbium-chart\", props.className)}\n  />\n);\n\nexport type { CartesianProps } from \"@erbium-ui/react/chart\";\n"
         }
       ]
     },
@@ -276,14 +276,14 @@
       "type": "registry:component",
       "title": "Bar Chart",
       "description": "Erbium bar chart component.",
-      "dependencies": ["@tanstack/charts@^1.7.2"],
-      "registryDependencies": ["@erbium/chart"],
+      "dependencies": ["@erbium-ui/react@^0.21.0"],
+      "registryDependencies": ["@erbium/utils"],
       "files": [
         {
           "path": "src/charts/bar-chart.tsx",
           "target": "@components/charts/bar-chart.tsx",
           "type": "registry:component",
-          "content": "import { barX, barY, defineChart, group, stack } from \"@tanstack/charts\";\nimport type { ChartValue } from \"@tanstack/charts\";\nimport { scaleBand } from \"@tanstack/charts/scales/band\";\nimport { scaleLinear } from \"@tanstack/charts/scales/linear\";\nimport * as React from \"react\";\n\nimport {\n  Chart,\n  ChartLegend,\n  ChartRoot,\n  chartColorScale,\n  chartTheme,\n  chartValueTooltip,\n  foldChartSeries,\n  formatChartNumber,\n  useChartSeries,\n} from \"@/registry/erbium/charts/chart\";\nimport type { ChartDatum, ChartFrameProps, ChartSeries } from \"@/registry/erbium/charts/chart\";\n\ntype BarChartProps<\n  TIndex extends string,\n  TKey extends string,\n  TDatum extends ChartDatum<TIndex, TKey>,\n> = ChartFrameProps & {\n  /** One row per category, with one numeric field per series. */\n  data: readonly TDatum[];\n  /** The field that names each category, such as `\"month\"`. */\n  index: TIndex;\n  /** The numeric fields to draw, in order. */\n  series: readonly ChartSeries<TKey>[];\n  /** Stacks the series instead of grouping them side by side. */\n  stacked?: boolean;\n  /** `horizontal` lists categories down the side, which fits long names. */\n  orientation?: \"vertical\" | \"horizontal\";\n  /** Shows gridlines along the value axis. Defaults to on. */\n  grid?: boolean;\n  /** Shows the axes. Defaults to on. */\n  axis?: boolean;\n  /** Formats category labels and the tooltip heading. */\n  indexFormat?: (value: ChartValue) => string;\n};\n\n/** Compares values across categories, grouped, stacked, or horizontal. */\nconst BarChart = <\n  const TIndex extends string,\n  const TKey extends string,\n  TDatum extends ChartDatum<TIndex, TKey>,\n>({\n  data,\n  index,\n  series,\n  stacked = false,\n  orientation = \"vertical\",\n  grid = true,\n  axis = true,\n  indexFormat,\n  ariaLabel,\n  height = 240,\n  initialWidth,\n  className,\n  legend,\n  tooltip = true,\n  format,\n  locale,\n  emptyMessage,\n  hiddenSeries,\n  defaultHiddenSeries,\n  onHiddenSeriesChange,\n}: BarChartProps<TIndex, TKey, TDatum>) => {\n  const { all, hidden, toggle, visible } = useChartSeries(series, {\n    defaultHiddenSeries,\n    hiddenSeries,\n    onHiddenSeriesChange,\n  });\n\n  const showLegend = legend ?? series.length > 1;\n\n  const definition = React.useMemo(() => {\n    const rows = foldChartSeries(data, index, visible);\n    const horizontal = orientation === \"horizontal\";\n    const layout = stacked ? stack() : group({ padding: 0.12 });\n    // Stacked bars round only the outer end of each stack, so segments meet flush.\n    const radius = stacked ? { end: 4, stack: \"outer\" as const } : 4;\n\n    const indexAxis = {\n      axis: axis ? { ticks: { format: indexFormat } } : (false as const),\n      scale: scaleBand,\n    };\n\n    const valueAxis = {\n      grid,\n      axis: axis\n        ? {\n            ticks: {\n              format: (value: number) => formatChartNumber(value, format),\n            },\n          }\n        : (false as const),\n      nice: true,\n      scale: scaleLinear,\n    };\n\n    return defineChart({\n      color: { scale: chartColorScale(all) },\n      focus: horizontal ? \"group-y\" : \"group-x\",\n      marks: [\n        horizontal\n          ? barX(rows, {\n              layout,\n              radius,\n              color: \"series\",\n              inset: 1,\n              x: \"value\",\n              y: \"index\",\n              z: \"series\",\n            })\n          : barY(rows, {\n              layout,\n              radius,\n              color: \"series\",\n              inset: 1,\n              x: \"index\",\n              y: \"value\",\n              z: \"series\",\n            }),\n      ],\n      scales: horizontal\n        ? { x: valueAxis, y: indexAxis }\n        : { x: indexAxis, y: valueAxis },\n      theme: chartTheme,\n      tooltip: tooltip\n        ? chartValueTooltip({\n            format,\n            indexFormat,\n            locale,\n            valueAxis: horizontal ? \"x\" : \"y\",\n          })\n        : false,\n    });\n  }, [\n    all,\n    axis,\n    data,\n    format,\n    grid,\n    index,\n    indexFormat,\n    locale,\n    orientation,\n    stacked,\n    tooltip,\n    visible,\n  ]);\n\n  return (\n    <ChartRoot\n      ariaLabel={ariaLabel}\n      className={className}\n      empty={data.length === 0}\n      emptyMessage={emptyMessage}\n      height={height}\n      legend={\n        showLegend ? (\n          <ChartLegend\n            series={all}\n            hiddenSeries={hidden}\n            onToggleSeries={toggle}\n          />\n        ) : null\n      }\n    >\n      <Chart\n        ariaLabel={ariaLabel}\n        definition={definition}\n        height={height}\n        initialWidth={initialWidth}\n      />\n    </ChartRoot>\n  );\n};\n\nexport { BarChart };\n\nexport type { BarChartProps };\n"
+          "content": "import { BarChart as Primitive } from \"@erbium-ui/react/chart\";\nimport type { CartesianProps } from \"@erbium-ui/react/chart\";\n\nimport { cn } from \"@/registry/erbium/lib/erbium-utils\";\n\nexport const BarChart = <I extends string, K extends string>(\n  props: CartesianProps<I, K>\n) => (\n  <Primitive\n    {...props}\n    data-slot=\"bar-chart\"\n    className={cn(\"erbium-chart\", props.className)}\n  />\n);\n\nexport type { CartesianProps } from \"@erbium-ui/react/chart\";\n"
         }
       ]
     },
@@ -293,7 +293,7 @@
       "title": "Block Editor",
       "description": "Erbium block editor block.",
       "dependencies": [
-        "@erbium-ui/react@^0.20.0",
+        "@erbium-ui/react@^0.21.0",
         "@tiptap/core@~3.35.3",
         "@tiptap/extension-details@~3.35.3",
         "@tiptap/extension-drag-handle-react@~3.35.3",
@@ -343,6 +343,22 @@
           "target": "@blocks/border-beam.tsx",
           "type": "registry:block",
           "content": "import { useMergedRefs } from \"@base-ui/utils/useMergedRefs\";\nimport * as React from \"react\";\n\nimport { skeletonIgnore } from \"@/registry/erbium/lib/skeleton-hints\";\n\n/** How the light travels: two trails down both sides, or one round the whole rim. */\ntype BorderBeamEffect = \"sweep\" | \"orbit\";\n\n/** Whether the light runs once and rests, repeats, or fades out and stops. */\ntype BorderBeamPlayback = \"once\" | \"loop\" | \"stopped\";\n\ntype BorderBeamProps = Omit<React.ComponentProps<\"span\">, \"children\"> & {\n  /**\n   * `sweep` starts two trails at the top and bottom centres and runs each half way round,\n   * twice, so the light circles the rim once. `orbit` runs one trail round the whole rim.\n   * @default \"sweep\"\n   */\n  effect?: BorderBeamEffect;\n  /**\n   * `once` plays one run (two sweeps, or one orbit lap) and fades to rest, `loop` repeats\n   * until changed, and `stopped` fades out where the light is. Mounting, or leaving `stopped`, starts a run.\n   * Change the element's `key` to replay a finished run.\n   * @default \"once\"\n   */\n  playback?: BorderBeamPlayback;\n};\n\nconst sides = [\"top\", \"right\", \"bottom\", \"left\"] as const;\n\n/**\n * Light that travels along the rim of the positioned surface it is placed in. It is\n * decorative: it takes no space or pointer input, and is hidden from assistive technology.\n */\nconst BorderBeam = ({\n  className,\n  effect = \"sweep\",\n  playback = \"once\",\n  ref,\n  ...props\n}: BorderBeamProps) => {\n  const rootRef = React.useRef<HTMLSpanElement>(null);\n\n  // The run that is playing, or that a stop is fading out. Trails remount when a new run\n  // starts, which restarts their animations, but not when it stops or on other renders.\n  const [run, setRun] = React.useState<Exclude<BorderBeamPlayback, \"stopped\">>(\n    playback === \"stopped\" ? \"once\" : playback\n  );\n\n  if (playback !== \"stopped\" && playback !== run) {\n    setRun(playback);\n  }\n\n  // CSS cannot read the host's border width, which sits between the overlay's containing\n  // block and the visible rim. Read it once as a run starts and hand it to the stylesheet;\n  // radius, corner shape and size are inherited or follow the host without measuring.\n  React.useLayoutEffect(() => {\n    const root = rootRef.current;\n    const host = root?.parentElement;\n\n    if (!(root && host) || playback === \"stopped\") {\n      return;\n    }\n\n    const style = getComputedStyle(host);\n\n    for (const side of sides) {\n      root.style.setProperty(\n        `--border-beam-border-${side}`,\n        style.getPropertyValue(`border-${side}-width`) || \"0px\"\n      );\n    }\n  }, [playback]);\n\n  return (\n    <span\n      aria-hidden=\"true\"\n      data-slot=\"border-beam\"\n      data-effect={effect}\n      data-playback={playback}\n      {...skeletonIgnore}\n      className={className}\n      ref={useMergedRefs(ref, rootRef)}\n      {...props}\n    >\n      <span data-slot=\"border-beam-light\">\n        {effect === \"sweep\" ? (\n          <React.Fragment key={`sweep-${run}`}>\n            <span data-slot=\"border-beam-trail\" data-start=\"top\" />\n            <span data-slot=\"border-beam-trail\" data-start=\"bottom\" />\n          </React.Fragment>\n        ) : (\n          <span\n            key={`orbit-${run}`}\n            data-slot=\"border-beam-trail\"\n            data-start=\"top\"\n          />\n        )}\n      </span>\n    </span>\n  );\n};\n\n/**\n * Laps the rim while `active`, such as while a file uploads, then fades where it is once the work\n * settles. It never mounts for a surface that was never active, so a finished one shows no light.\n */\nconst ActivityBeam = ({ active }: { active: boolean }) => {\n  const [shown, setShown] = React.useState(active);\n\n  if (active && !shown) {\n    setShown(true);\n  }\n\n  return shown ? (\n    <BorderBeam effect=\"orbit\" playback={active ? \"loop\" : \"stopped\"} />\n  ) : null;\n};\n\nexport { ActivityBeam, BorderBeam };\n\nexport type { BorderBeamEffect, BorderBeamPlayback, BorderBeamProps };\n"
+        }
+      ]
+    },
+    {
+      "name": "box-plot-chart",
+      "type": "registry:component",
+      "title": "Box Plot Chart",
+      "description": "Erbium box plot chart component.",
+      "dependencies": ["@erbium-ui/react@^0.21.0"],
+      "registryDependencies": ["@erbium/utils"],
+      "files": [
+        {
+          "path": "src/charts/box-plot-chart.tsx",
+          "target": "@components/charts/box-plot-chart.tsx",
+          "type": "registry:component",
+          "content": "import { BoxPlotChart as Primitive } from \"@erbium-ui/react/chart\";\nimport type { BoxPlotChartProps } from \"@erbium-ui/react/chart\";\n\nimport { cn } from \"@/registry/erbium/lib/erbium-utils\";\n\nexport const BoxPlotChart = (props: BoxPlotChartProps) => (\n  <Primitive\n    {...props}\n    data-slot=\"box-plot-chart\"\n    className={cn(\"erbium-chart\", props.className)}\n  />\n);\n\nexport type { BoxPlotChartProps } from \"@erbium-ui/react/chart\";\n"
         }
       ]
     },
@@ -500,6 +516,38 @@
       ]
     },
     {
+      "name": "calendar-heatmap",
+      "type": "registry:component",
+      "title": "Calendar Heatmap",
+      "description": "Erbium calendar heatmap component.",
+      "dependencies": ["@erbium-ui/react@^0.21.0"],
+      "registryDependencies": ["@erbium/utils"],
+      "files": [
+        {
+          "path": "src/charts/calendar-heatmap.tsx",
+          "target": "@components/charts/calendar-heatmap.tsx",
+          "type": "registry:component",
+          "content": "import { CalendarHeatmap as Primitive } from \"@erbium-ui/react/chart\";\nimport type { CalendarHeatmapProps } from \"@erbium-ui/react/chart\";\n\nimport { cn } from \"@/registry/erbium/lib/erbium-utils\";\n\nexport const CalendarHeatmap = (props: CalendarHeatmapProps) => (\n  <Primitive\n    {...props}\n    data-slot=\"calendar-heatmap\"\n    className={cn(\"erbium-chart\", props.className)}\n  />\n);\n\nexport type { CalendarHeatmapProps } from \"@erbium-ui/react/chart\";\n"
+        }
+      ]
+    },
+    {
+      "name": "candlestick-chart",
+      "type": "registry:component",
+      "title": "Candlestick Chart",
+      "description": "Erbium candlestick chart component.",
+      "dependencies": ["@erbium-ui/react@^0.21.0"],
+      "registryDependencies": ["@erbium/utils"],
+      "files": [
+        {
+          "path": "src/charts/candlestick-chart.tsx",
+          "target": "@components/charts/candlestick-chart.tsx",
+          "type": "registry:component",
+          "content": "import { CandlestickChart as Primitive } from \"@erbium-ui/react/chart\";\nimport type { CandlestickChartProps } from \"@erbium-ui/react/chart\";\n\nimport { cn } from \"@/registry/erbium/lib/erbium-utils\";\n\nexport const CandlestickChart = (props: CandlestickChartProps) => (\n  <Primitive\n    {...props}\n    data-slot=\"candlestick-chart\"\n    className={cn(\"erbium-chart\", props.className)}\n  />\n);\n\nexport type { CandlestickChartProps } from \"@erbium-ui/react/chart\";\n"
+        }
+      ]
+    },
+    {
       "name": "card",
       "type": "registry:ui",
       "title": "Card",
@@ -521,7 +569,7 @@
       "description": "Erbium carousel component.",
       "dependencies": [
         "@base-ui/react@^1.10.0",
-        "@erbium-ui/react@^0.20.0",
+        "@erbium-ui/react@^0.21.0",
         "class-variance-authority@^0.7.1",
         "motion@^15.0.3"
       ],
@@ -549,7 +597,7 @@
       "dependencies": [
         "@base-ui/react@^1.10.0",
         "@base-ui/utils@^0.6.0",
-        "@erbium-ui/react@^0.20.0"
+        "@erbium-ui/react@^0.21.0"
       ],
       "registryDependencies": [
         "@erbium/button",
@@ -580,7 +628,7 @@
       "type": "registry:lib",
       "title": "Change Theme",
       "description": "Erbium change theme lib.",
-      "dependencies": ["@erbium-ui/react@^0.20.0"],
+      "dependencies": ["@erbium-ui/react@^0.21.0"],
       "registryDependencies": ["@erbium/motion"],
       "files": [
         {
@@ -596,18 +644,14 @@
       "type": "registry:component",
       "title": "Chart",
       "description": "Erbium chart component.",
-      "dependencies": ["@tanstack/charts@^1.7.2", "d3-shape@^3.2.1"],
-      "registryDependencies": [
-        "@erbium/button",
-        "@erbium/use-controllable-state",
-        "@erbium/utils"
-      ],
+      "dependencies": ["@erbium-ui/react@^0.21.0"],
+      "registryDependencies": ["@erbium/utils"],
       "files": [
         {
           "path": "src/charts/chart.tsx",
           "target": "@components/charts/chart.tsx",
           "type": "registry:component",
-          "content": "import { d3Curve } from \"@tanstack/charts\";\nimport type {\n  ChartPoint,\n  ChartTheme,\n  ChartTooltipContent,\n  ChartValue,\n} from \"@tanstack/charts\";\nimport { Chart as TanStackChart } from \"@tanstack/charts/react/tooltip\";\nimport type {\n  ChartProps as TanStackChartProps,\n  ChartTooltipBodyRenderContext,\n} from \"@tanstack/charts/react/tooltip\";\nimport { scaleLinear } from \"@tanstack/charts/scales/linear\";\nimport { scaleOrdinal } from \"@tanstack/charts/scales/ordinal\";\nimport { scalePoint } from \"@tanstack/charts/scales/point\";\nimport { scaleUtc } from \"@tanstack/charts/scales/time\";\nimport { tooltip } from \"@tanstack/charts/tooltip\";\nimport { curveLinear, curveMonotoneX, curveStepAfter } from \"d3-shape\";\nimport * as React from \"react\";\n\nimport { Button } from \"@/registry/erbium/ui/button.jsx\";\nimport { useControllableState } from \"@/registry/erbium/lib/use-controllable-state\";\nimport { cn } from \"@/registry/erbium/lib/erbium-utils\";\n\n/**\n * Series colors in order: the six Vitesse accents (green, blue, cyan, orange,\n * magenta, yellow), with separate light and dark values in `theme.css`. A series\n * without its own color takes the next one. Past six series, group the smallest\n * into one \"Other\" series: more colors stop being distinguishable.\n */\nconst chartColors = [\n  \"var(--chart-1)\",\n  \"var(--chart-2)\",\n  \"var(--chart-3)\",\n  \"var(--chart-4)\",\n  \"var(--chart-5)\",\n  \"var(--chart-6)\",\n] as const;\n\n/** Scene colors for TanStack Charts, resolved from Erbium's theme tokens. */\nconst chartTheme = {\n  background: \"transparent\",\n  foreground: \"var(--foreground)\",\n  grid: \"var(--border)\",\n  muted: \"var(--muted-foreground)\",\n  palette: chartColors,\n} satisfies Partial<ChartTheme>;\n\n/** The built-in tooltip, styled by `.erbium-chart-tooltip` in `chart.css`. */\nconst chartTooltip = {\n  className: \"erbium-chart-tooltip\",\n  use: tooltip,\n} as const;\n\n/** Formats a number for ticks and tooltips. Build one with `chartNumberFormat`. */\ntype ChartFormat = (value: number) => string;\n\n/** A `ChartFormat` from `Intl.NumberFormat` options, such as `{ style: \"percent\" }`. */\nconst chartNumberFormat = (\n  options?: Intl.NumberFormatOptions,\n  locale?: string\n): ChartFormat => {\n  const formatter = new Intl.NumberFormat(locale, options);\n\n  return (value) => formatter.format(value);\n};\n\nconst formatChartNumber = (\n  value: number,\n  format: ChartFormat = chartNumberFormat()\n) => format(value);\n\n/** Prints an x or category value: dates in the reader's locale, everything else as written. */\nconst formatChartIndex = (value: ChartValue, locale?: string) =>\n  value instanceof Date ? value.toLocaleDateString(locale) : String(value);\n\n/**\n * The fields of `TDatum` whose values fit `TValue`. Chart types use it to accept\n * only fields of the right kind, such as numeric fields for series.\n */\ntype ChartFieldOf<TDatum, TValue> = {\n  [TField in keyof TDatum]-?: TDatum[TField] extends TValue ? TField : never;\n}[keyof TDatum] &\n  string;\n\n/** A row with an x or category field and numeric series fields. */\ntype ChartDatum<TIndex extends string, TKey extends string> = Record<\n  TIndex,\n  ChartValue\n> &\n  Partial<Record<TKey, number | null>>;\n\n/** One series, or one category of a pie, scatter, or heatmap. */\ninterface ChartSeries<TKey extends string = string> {\n  /** The data key that holds the series' values, or the category value it names. */\n  key: TKey;\n  /** The name in the legend and tooltip. Defaults to `key`. */\n  label?: string;\n  /** Any CSS color. Defaults to the next of `--chart-1` to `--chart-6`. */\n  color?: string;\n}\n\ninterface ResolvedChartSeries<TKey extends string = string> {\n  key: TKey;\n  label: string;\n  color: string;\n}\n\nconst resolveChartSeries = <TKey extends string>(\n  series: readonly ChartSeries<TKey>[]\n): ResolvedChartSeries<TKey>[] =>\n  series.map((item, position) => ({\n    color:\n      item.color ??\n      chartColors[position % chartColors.length] ??\n      \"var(--chart-1)\",\n    key: item.key,\n    label: item.label ?? item.key,\n  }));\n\n/** One value of one series: the long form TanStack Charts marks consume. */\ninterface ChartRow<TDatum = unknown> {\n  datum: TDatum;\n  /** The category or position the value belongs to. */\n  index: ChartValue;\n  /** The series label, which is also its color-scale value. */\n  series: string;\n  value: number | null;\n}\n\n/** Turns wide rows (`{ month, desktop, mobile }`) into one row per series value. */\nconst foldChartSeries = <\n  TIndex extends string,\n  TKey extends string,\n  TDatum extends ChartDatum<TIndex, TKey>,\n>(\n  data: readonly TDatum[],\n  index: TIndex,\n  series: readonly ResolvedChartSeries<TKey>[]\n): ChartRow<TDatum>[] =>\n  data.flatMap((datum) =>\n    series.map((item) => ({\n      datum,\n      index: datum[index],\n      series: item.label,\n      value: datum[item.key] ?? null,\n    }))\n  );\n\n/** Maps series labels to their colors. Pass every series, hidden ones included, so colors stay put. */\nconst chartColorScale = (series: readonly ResolvedChartSeries[]) =>\n  scaleOrdinal(\n    series.map((item) => item.label),\n    series.map((item) => item.color)\n  );\n\n/** How the x axis reads its values: categories, numbers, or UTC dates. */\ntype ChartIndexType = \"category\" | \"number\" | \"time\";\n\n/** The x scale for line and area charts. Categories sit on points, inset from the edges. */\nconst chartIndexScale = (type: ChartIndexType) => {\n  if (type === \"number\") {\n    return scaleLinear;\n  }\n\n  if (type === \"time\") {\n    return scaleUtc;\n  }\n\n  return () => scalePoint().padding(0.2);\n};\n\n/** How a line or area moves between values. */\ntype ChartCurve = \"linear\" | \"smooth\" | \"step\";\n\nconst chartCurves = {\n  linear: d3Curve(curveLinear),\n  smooth: d3Curve(curveMonotoneX),\n  step: d3Curve(curveStepAfter),\n} as const;\n\ninterface ChartTooltipFormatOptions {\n  /** Which position channel carries the value. */\n  valueAxis?: \"x\" | \"y\";\n  format?: ChartFormat;\n  indexFormat?: (value: ChartValue) => string;\n  locale?: string;\n}\n\n/** The tooltip for series charts: the shared x value as the heading, one row per series. */\nconst chartValueTooltip = ({\n  valueAxis = \"y\",\n  format,\n  indexFormat,\n  locale,\n}: ChartTooltipFormatOptions) => {\n  const valueAt = (point: ChartPoint) =>\n    Number(valueAxis === \"y\" ? point.yValue : point.xValue);\n\n  const indexOf = (point: ChartPoint) =>\n    valueAxis === \"y\" ? point.xValue : point.yValue;\n\n  return {\n    ...chartTooltip,\n    format: (point: ChartPoint) => formatChartNumber(valueAt(point), format),\n    formatGroup: (points: readonly ChartPoint[]) => {\n      const [first] = points;\n\n      if (first === undefined) {\n        return \"\";\n      }\n\n      return indexFormat\n        ? indexFormat(indexOf(first))\n        : formatChartIndex(indexOf(first), locale);\n    },\n  };\n};\n\ninterface ChartSeriesStateOptions {\n  /** Series hidden through the legend, by key. */\n  hiddenSeries?: readonly string[];\n  defaultHiddenSeries?: readonly string[];\n  onHiddenSeriesChange?: (hiddenSeries: string[]) => void;\n}\n\nconst noSeries: readonly string[] = [];\n\n/**\n * Resolves colors and labels, and tracks which series the reader hid through the\n * legend. Hidden series keep their colors, so the remaining series do not repaint.\n */\nconst useChartSeries = <TKey extends string>(\n  series: readonly ChartSeries<TKey>[],\n  {\n    hiddenSeries,\n    defaultHiddenSeries = noSeries,\n    onHiddenSeriesChange,\n  }: ChartSeriesStateOptions = {}\n) => {\n  const [hidden, setHidden] = useControllableState(\n    hiddenSeries,\n    defaultHiddenSeries,\n    onHiddenSeriesChange\n  );\n\n  const all = React.useMemo(() => resolveChartSeries(series), [series]);\n\n  const visible = React.useMemo(() => {\n    const hiddenKeys = new Set(hidden);\n\n    return all.filter((item) => !hiddenKeys.has(item.key));\n  }, [all, hidden]);\n\n  const toggle = React.useCallback(\n    (key: string) => {\n      const next = hidden.includes(key)\n        ? hidden.filter((item) => item !== key)\n        : [...hidden, key];\n\n      setHidden(next);\n    },\n    [hidden, setHidden]\n  );\n\n  return { all, hidden, toggle, visible };\n};\n\n/** The key beside a legend entry or tooltip value. */\nconst ChartSwatch = ({\n  className,\n  color,\n  style,\n  ...props\n}: React.ComponentProps<\"span\">) => (\n  <span\n    aria-hidden\n    data-slot=\"chart-swatch\"\n    className={cn(\"size-2 shrink-0 rounded-full\", className)}\n    style={{ backgroundColor: color, ...style }}\n    {...props}\n  />\n);\n\ntype ChartLegendProps = Omit<React.ComponentProps<\"ul\">, \"children\"> & {\n  series: readonly ResolvedChartSeries[];\n  /** Keys of hidden series. */\n  hiddenSeries?: readonly string[];\n  /** Makes each entry a toggle that hides or shows its series. */\n  onToggleSeries?: (key: string) => void;\n};\n\n/** The chart's legend, as HTML so it follows text direction, wrapping, and focus styles. */\nconst ChartLegend = ({\n  className,\n  series,\n  hiddenSeries = noSeries,\n  onToggleSeries,\n  ...props\n}: ChartLegendProps) => {\n  const hiddenKeys = new Set(hiddenSeries);\n\n  return (\n    <ul\n      data-slot=\"chart-legend\"\n      className={cn(\n        \"flex flex-wrap items-center gap-x-tight gap-y-joined text-metadata\",\n        className\n      )}\n      {...props}\n    >\n      {series.map((item) => {\n        const isHidden = hiddenKeys.has(item.key);\n\n        const content = (\n          <>\n            <ChartSwatch color={item.color} />\n            {item.label}\n          </>\n        );\n\n        return (\n          <li key={item.key}>\n            {onToggleSeries ? (\n              <Button\n                variant=\"embedded\"\n                size={null}\n                aria-pressed={!isHidden}\n                data-hidden={isHidden ? \"\" : undefined}\n                onClick={() => {\n                  onToggleSeries(item.key);\n                }}\n                className=\"gap-tight px-1.5 py-0.5 text-metadata text-foreground hover:bg-accent data-hidden:text-muted-foreground data-hidden:line-through data-hidden:*:data-[slot=chart-swatch]:opacity-40\"\n              >\n                {content}\n              </Button>\n            ) : (\n              <span className=\"inline-flex items-center gap-tight px-1.5 py-0.5 text-foreground\">\n                {content}\n              </span>\n            )}\n          </li>\n        );\n      })}\n    </ul>\n  );\n};\n\n/**\n * TanStack Charts drops its own card styles when a custom body renders, so the\n * body carries the overlay surface that popovers and hover cards use.\n */\nconst tooltipSurface =\n  \"rounded-lg surface-overlay px-2 py-1.5 text-control-sm text-popover-foreground\";\n\n/** Tooltip content in Erbium markup. Passed to TanStack Charts as `renderTooltipBody`. */\nconst ChartTooltipBody = ({\n  content,\n}: {\n  content: ChartTooltipContent | string;\n}) => {\n  // oxlint-disable-next-line anti-slop/no-runtime-typeof -- TanStack Charts types tooltip content as its own union of a plain string or rows; this branches on that library contract, not on unparsed input.\n  if (typeof content === \"string\") {\n    return (\n      <div data-slot=\"chart-tooltip\" className={tooltipSurface}>\n        {content}\n      </div>\n    );\n  }\n\n  const { title = \"\", rows } = content;\n\n  return (\n    <div\n      data-slot=\"chart-tooltip\"\n      className={cn(tooltipSurface, \"grid min-w-32 gap-tight\")}\n    >\n      {title === \"\" ? null : (\n        <div data-slot=\"chart-tooltip-title\" className=\"text-muted-foreground\">\n          {title}\n        </div>\n      )}\n      {/* While a row is active, the others step back to muted, so the active row stands out\n          without a weight change that would widen it. */}\n      <ul className=\"grid gap-joined has-data-active:*:not-data-active:text-muted-foreground\">\n        {rows.map(({ active = false, color = \"\", label, value }) => (\n          <li\n            key={label}\n            data-slot=\"chart-tooltip-row\"\n            data-active={active ? \"\" : undefined}\n            className=\"flex items-center gap-related\"\n          >\n            {color === \"\" ? null : <ChartSwatch color={color} />}\n            <span className=\"flex-1\">{label}</span>\n            <span className=\"font-medium tabular-nums\">{value}</span>\n          </li>\n        ))}\n      </ul>\n    </div>\n  );\n};\n\nconst renderChartTooltip = ({ content }: ChartTooltipBodyRenderContext) => (\n  <ChartTooltipBody content={content} />\n);\n\ntype ChartProps<\n  TDatum,\n  TXValue extends ChartValue = ChartValue,\n  TYValue extends ChartValue = ChartValue,\n> = TanStackChartProps<TDatum, TXValue, TYValue>;\n\n/**\n * Renders any TanStack Charts definition with Erbium's palette, tooltip body,\n * and typography. Chart types such as `BarChart` build their definition and\n * render through this component; use it directly for compositions they do not cover.\n */\nconst Chart = <\n  TDatum,\n  TXValue extends ChartValue = ChartValue,\n  TYValue extends ChartValue = ChartValue,\n>({\n  className,\n  renderTooltipBody = renderChartTooltip,\n  ...props\n}: ChartProps<TDatum, TXValue, TYValue>) => (\n  <TanStackChart\n    className={cn(\"erbium-chart text-metadata\", className)}\n    renderTooltipBody={renderTooltipBody}\n    {...props}\n  />\n);\n\n/** Props every chart type shares. */\ninterface ChartFrameProps extends ChartSeriesStateOptions {\n  /** Names the chart for screen readers, such as \"Revenue by month\". */\n  ariaLabel: string;\n  /** Plot height in pixels. */\n  height?: number;\n  /** Width used for server rendering before the container is measured. */\n  initialWidth?: number;\n  className?: string;\n  /** Shows the legend. Defaults to on when there is more than one series. */\n  legend?: boolean;\n  /** Shows a tooltip for the hovered or focused value. Defaults to on. */\n  tooltip?: boolean;\n  /** Formats values in ticks and tooltips. */\n  format?: ChartFormat;\n  /** The locale dates are printed in. Defaults to the browser's. */\n  locale?: string;\n  /** Shown in place of the plot when there is no data. */\n  emptyMessage?: React.ReactNode;\n}\n\ntype ChartRootProps = Omit<React.ComponentProps<\"div\">, \"children\"> & {\n  ariaLabel: string;\n  height: number;\n  empty?: boolean;\n  emptyMessage?: React.ReactNode;\n  legend?: React.ReactNode;\n  children: React.ReactNode;\n};\n\n/** The frame every chart type renders inside: legend, plot, and empty state. */\nconst ChartRoot = ({\n  ariaLabel,\n  className,\n  height,\n  empty = false,\n  emptyMessage = \"No data to show.\",\n  legend,\n  children,\n  ...props\n}: ChartRootProps) => (\n  <div\n    data-slot=\"chart\"\n    className={cn(\"flex min-w-0 flex-col gap-group\", className)}\n    {...props}\n  >\n    {legend}\n    {empty ? (\n      <output\n        aria-label={ariaLabel}\n        data-slot=\"chart-empty\"\n        className=\"flex items-center justify-center rounded-lg border border-dashed text-metadata text-muted-foreground\"\n        style={{ height }}\n      >\n        {emptyMessage}\n      </output>\n    ) : (\n      children\n    )}\n  </div>\n);\n\nexport {\n  Chart,\n  ChartLegend,\n  ChartRoot,\n  ChartSwatch,\n  ChartTooltipBody,\n  chartColorScale,\n  chartColors,\n  chartCurves,\n  chartIndexScale,\n  chartNumberFormat,\n  chartTheme,\n  chartTooltip,\n  chartValueTooltip,\n  foldChartSeries,\n  formatChartIndex,\n  formatChartNumber,\n  resolveChartSeries,\n  useChartSeries,\n};\n\nexport type {\n  ChartCurve,\n  ChartDatum,\n  ChartFieldOf,\n  ChartFormat,\n  ChartFrameProps,\n  ChartIndexType,\n  ChartLegendProps,\n  ChartProps,\n  ChartRootProps,\n  ChartRow,\n  ChartSeries,\n  ChartSeriesStateOptions,\n  ResolvedChartSeries,\n};\n"
+          "content": "import { Chart as Primitive } from \"@erbium-ui/react/chart\";\nimport type { ChartRootProps } from \"@erbium-ui/react/chart\";\n\nimport { cn } from \"@/registry/erbium/lib/erbium-utils\";\n\nexport const ChartRoot = (props: ChartRootProps) => (\n  <Primitive.Frame\n    {...props}\n    className={cn(\"erbium-chart\", props.className)}\n    data-slot=\"chart\"\n  />\n);\n\nexport const ChartLegend = Primitive.Legend;\nexport const Chart = { ...Primitive, Frame: ChartRoot };\n\nexport {\n  chartNumberFormat,\n  formatChartIndex,\n  resolveChartSeries,\n  useChartSeries,\n} from \"@erbium-ui/react/chart\";\n\nexport type {\n  ChartValue,\n  ChartSeries,\n  ChartFrameProps,\n  ChartRootProps,\n  ChartFormat,\n  ChartCurve,\n  ChartIndexType,\n  ChartLegendProps,\n  ResolvedChartSeries,\n} from \"@erbium-ui/react/chart\";\n"
         }
       ]
     },
@@ -702,6 +746,22 @@
           "target": "@lib/classes/choice.ts",
           "type": "registry:lib",
           "content": "/**\n * Choice controls (checkbox, radio, switch) are raised controls: off is the outline button's\n * surface-control, on is the selection fill. Hover, press, focus, and invalid come from the\n * surface, so these recipes carry no focus, invalid, or dark: classes of their own.\n *\n * Inside a focused field card the card draws focus, so the control keeps its resting rim:\n * the control edge, or the fill's own rim once checked.\n */\nexport const choiceInFocusedCardClassName =\n  \"group-has-focus-visible/field-card:not-aria-invalid:[--surface-rim:var(--surface-edge)] group-has-focus-visible/field-card:not-aria-invalid:data-checked:[--surface-rim:color-mix(in_srgb,var(--surface-face)_88%,var(--surface-dark-source))] group-has-focus-visible/field-card:not-aria-invalid:data-indeterminate:[--surface-rim:color-mix(in_srgb,var(--surface-face)_88%,var(--surface-dark-source))]\";\n"
+        }
+      ]
+    },
+    {
+      "name": "choropleth-chart",
+      "type": "registry:component",
+      "title": "Choropleth Chart",
+      "description": "Erbium choropleth chart component.",
+      "dependencies": ["@erbium-ui/react@^0.21.0"],
+      "registryDependencies": ["@erbium/utils"],
+      "files": [
+        {
+          "path": "src/charts/choropleth-chart.tsx",
+          "target": "@components/charts/choropleth-chart.tsx",
+          "type": "registry:component",
+          "content": "import { ChoroplethChart as Primitive } from \"@erbium-ui/react/chart\";\nimport type { ChoroplethChartProps } from \"@erbium-ui/react/chart\";\n\nimport { cn } from \"@/registry/erbium/lib/erbium-utils\";\n\nexport const ChoroplethChart = (props: ChoroplethChartProps) => (\n  <Primitive\n    {...props}\n    data-slot=\"choropleth-chart\"\n    className={cn(\"erbium-chart\", props.className)}\n  />\n);\n\nexport type { ChoroplethChartProps } from \"@erbium-ui/react/chart\";\n"
         }
       ]
     },
@@ -883,12 +943,28 @@
       ]
     },
     {
+      "name": "composed-chart",
+      "type": "registry:component",
+      "title": "Composed Chart",
+      "description": "Erbium composed chart component.",
+      "dependencies": ["@erbium-ui/react@^0.21.0"],
+      "registryDependencies": ["@erbium/utils"],
+      "files": [
+        {
+          "path": "src/charts/composed-chart.tsx",
+          "target": "@components/charts/composed-chart.tsx",
+          "type": "registry:component",
+          "content": "import { ComposedChart as Primitive } from \"@erbium-ui/react/chart\";\nimport type { CartesianProps } from \"@erbium-ui/react/chart\";\n\nimport { cn } from \"@/registry/erbium/lib/erbium-utils\";\n\nexport const ComposedChart = <I extends string, K extends string>(\n  props: CartesianProps<I, K>\n) => (\n  <Primitive\n    {...props}\n    data-slot=\"composed-chart\"\n    className={cn(\"erbium-chart\", props.className)}\n  />\n);\n\nexport type { CartesianProps } from \"@erbium-ui/react/chart\";\n"
+        }
+      ]
+    },
+    {
       "name": "composer",
       "type": "registry:block",
       "title": "Composer",
       "description": "Erbium composer block.",
       "dependencies": [
-        "@erbium-ui/react@^0.20.0",
+        "@erbium-ui/react@^0.21.0",
         "@tiptap/core@~3.35.3",
         "@tiptap/extension-code-block@~3.35.3",
         "@tiptap/extension-highlight@~3.35.3",
@@ -933,7 +1009,7 @@
       "title": "Composer Queue",
       "description": "Erbium composer queue block.",
       "dependencies": [
-        "@erbium-ui/react@^0.20.0",
+        "@erbium-ui/react@^0.21.0",
         "@tiptap/core@~3.35.3",
         "@tiptap/extension-highlight@~3.35.3",
         "@tiptap/extension-list@~3.35.3",
@@ -965,7 +1041,7 @@
       "title": "Composer Requests",
       "description": "Erbium composer requests block.",
       "dependencies": [
-        "@erbium-ui/react@^0.20.0",
+        "@erbium-ui/react@^0.21.0",
         "@tiptap/core@~3.35.3",
         "@tiptap/extension-highlight@~3.35.3",
         "@tiptap/extension-list@~3.35.3",
@@ -992,7 +1068,7 @@
       "title": "Composer Stash",
       "description": "Erbium composer stash block.",
       "dependencies": [
-        "@erbium-ui/react@^0.20.0",
+        "@erbium-ui/react@^0.21.0",
         "@tiptap/core@~3.35.3",
         "@tiptap/extension-highlight@~3.35.3",
         "@tiptap/extension-list@~3.35.3",
@@ -1026,7 +1102,7 @@
       "title": "Composer Submit",
       "description": "Erbium composer submit block.",
       "dependencies": [
-        "@erbium-ui/react@^0.20.0",
+        "@erbium-ui/react@^0.21.0",
         "@tiptap/core@~3.35.3",
         "@tiptap/extension-highlight@~3.35.3",
         "@tiptap/extension-list@~3.35.3",
@@ -1060,7 +1136,7 @@
       "title": "Composer Tools",
       "description": "Erbium composer tools block.",
       "dependencies": [
-        "@erbium-ui/react@^0.20.0",
+        "@erbium-ui/react@^0.21.0",
         "@tiptap/core@~3.35.3",
         "@tiptap/extension-highlight@~3.35.3",
         "@tiptap/extension-list@~3.35.3",
@@ -1127,7 +1203,7 @@
       "description": "Erbium control component.",
       "dependencies": [
         "@base-ui/react@^1.10.0",
-        "@erbium-ui/react@^0.20.0",
+        "@erbium-ui/react@^0.21.0",
         "motion@^15.0.3"
       ],
       "registryDependencies": [
@@ -1209,7 +1285,7 @@
       "type": "registry:ui",
       "title": "Cropper",
       "description": "Erbium cropper component.",
-      "dependencies": ["@erbium-ui/react@^0.20.0"],
+      "dependencies": ["@erbium-ui/react@^0.21.0"],
       "registryDependencies": [
         "@erbium/button",
         "@erbium/icon",
@@ -1498,7 +1574,7 @@
       "type": "registry:block",
       "title": "Dropzone",
       "description": "Erbium dropzone block.",
-      "dependencies": ["@erbium-ui/react@^0.20.0"],
+      "dependencies": ["@erbium-ui/react@^0.21.0"],
       "registryDependencies": [
         "@erbium/attachment",
         "@erbium/icon",
@@ -1534,7 +1610,7 @@
       "type": "registry:ui",
       "title": "Editable",
       "description": "Erbium editable component.",
-      "dependencies": ["@erbium-ui/react@^0.20.0"],
+      "dependencies": ["@erbium-ui/react@^0.21.0"],
       "registryDependencies": ["@erbium/utils"],
       "files": [
         {
@@ -1551,7 +1627,7 @@
       "title": "Editor",
       "description": "Erbium editor component.",
       "dependencies": [
-        "@erbium-ui/react@^0.20.0",
+        "@erbium-ui/react@^0.21.0",
         "@tiptap/core@~3.35.3",
         "@tiptap/extension-code-block@~3.35.3",
         "@tiptap/extension-drag-handle-react@~3.35.3",
@@ -1586,7 +1662,7 @@
       "title": "Editor Block Menu",
       "description": "Erbium editor block menu component.",
       "dependencies": [
-        "@erbium-ui/react@^0.20.0",
+        "@erbium-ui/react@^0.21.0",
         "@tiptap/core@~3.35.3",
         "@tiptap/extension-drag-handle-react@~3.35.3",
         "@tiptap/extension-drag-handle@~3.35.3",
@@ -1616,7 +1692,7 @@
       "title": "Editor Callout",
       "description": "Erbium editor callout component.",
       "dependencies": [
-        "@erbium-ui/react@^0.20.0",
+        "@erbium-ui/react@^0.21.0",
         "@tiptap/core@~3.35.3",
         "@tiptap/extension-details@~3.35.3",
         "@tiptap/extension-table@~3.35.3",
@@ -1661,7 +1737,7 @@
       "title": "Editor Code Block",
       "description": "Erbium editor code block component.",
       "dependencies": [
-        "@erbium-ui/react@^0.20.0",
+        "@erbium-ui/react@^0.21.0",
         "@tiptap/core@~3.35.3",
         "@tiptap/extension-code-block@~3.35.3",
         "@tiptap/extension-highlight@~3.35.3",
@@ -1695,7 +1771,7 @@
       "title": "Editor Link",
       "description": "Erbium editor link component.",
       "dependencies": [
-        "@erbium-ui/react@^0.20.0",
+        "@erbium-ui/react@^0.21.0",
         "@tiptap/core@~3.35.3",
         "@tiptap/extension-drag-handle-react@~3.35.3",
         "@tiptap/extension-drag-handle@~3.35.3",
@@ -1727,7 +1803,7 @@
       "title": "Editor Reference",
       "description": "Erbium editor reference component.",
       "dependencies": [
-        "@erbium-ui/react@^0.20.0",
+        "@erbium-ui/react@^0.21.0",
         "@tiptap/core@~3.35.3",
         "@tiptap/extension-drag-handle-react@~3.35.3",
         "@tiptap/extension-drag-handle@~3.35.3",
@@ -1752,7 +1828,7 @@
       "title": "Editor Selection Popover",
       "description": "Erbium editor selection popover component.",
       "dependencies": [
-        "@erbium-ui/react@^0.20.0",
+        "@erbium-ui/react@^0.21.0",
         "@tiptap/core@~3.35.3",
         "@tiptap/extension-drag-handle-react@~3.35.3",
         "@tiptap/extension-drag-handle@~3.35.3",
@@ -1777,7 +1853,7 @@
       "description": "Erbium editor slash menu component.",
       "dependencies": [
         "@base-ui/utils@^0.6.0",
-        "@erbium-ui/react@^0.20.0",
+        "@erbium-ui/react@^0.21.0",
         "@tiptap/core@~3.35.3",
         "@tiptap/extension-drag-handle-react@~3.35.3",
         "@tiptap/extension-drag-handle@~3.35.3",
@@ -1807,7 +1883,7 @@
       "title": "Editor Suggestion Menu",
       "description": "Erbium editor suggestion menu component.",
       "dependencies": [
-        "@erbium-ui/react@^0.20.0",
+        "@erbium-ui/react@^0.21.0",
         "@tiptap/core@~3.35.3",
         "@tiptap/extension-drag-handle-react@~3.35.3",
         "@tiptap/extension-drag-handle@~3.35.3",
@@ -1837,7 +1913,7 @@
       "title": "Editor Table Of Contents",
       "description": "Erbium editor table of contents component.",
       "dependencies": [
-        "@erbium-ui/react@^0.20.0",
+        "@erbium-ui/react@^0.21.0",
         "@tiptap/core@~3.35.3",
         "@tiptap/extension-drag-handle-react@~3.35.3",
         "@tiptap/extension-drag-handle@~3.35.3",
@@ -1942,7 +2018,7 @@
       "type": "registry:block",
       "title": "File Link",
       "description": "Erbium file link block.",
-      "dependencies": ["@erbium-ui/react@^0.20.0"],
+      "dependencies": ["@erbium-ui/react@^0.21.0"],
       "registryDependencies": [
         "@erbium/button",
         "@erbium/button-classes",
@@ -2024,7 +2100,7 @@
       "type": "registry:lib",
       "title": "Filter Rules",
       "description": "Erbium filter rules lib.",
-      "dependencies": ["@erbium-ui/icons@^0.1.2", "@erbium-ui/react@^0.20.0"],
+      "dependencies": ["@erbium-ui/icons@^0.1.2", "@erbium-ui/react@^0.21.0"],
       "files": [
         {
           "path": "src/lib/filter-rules.ts",
@@ -2039,7 +2115,7 @@
       "type": "registry:lib",
       "title": "Filter Search",
       "description": "Erbium filter search lib.",
-      "dependencies": ["@erbium-ui/react@^0.20.0"],
+      "dependencies": ["@erbium-ui/react@^0.21.0"],
       "files": [
         {
           "path": "src/lib/filter-search.ts",
@@ -2057,7 +2133,7 @@
       "dependencies": [
         "@base-ui/utils@^0.6.0",
         "@erbium-ui/icons@^0.1.2",
-        "@erbium-ui/react@^0.20.0"
+        "@erbium-ui/react@^0.21.0"
       ],
       "registryDependencies": [
         "@erbium/animate-items",
@@ -2109,7 +2185,7 @@
       "dependencies": [
         "@base-ui/react@^1.10.0",
         "@base-ui/utils@^0.6.0",
-        "@erbium-ui/react@^0.20.0",
+        "@erbium-ui/react@^0.21.0",
         "@tanstack/react-form@^1.33.6",
         "effect@^4.2.3"
       ],
@@ -2136,18 +2212,82 @@
       ]
     },
     {
+      "name": "funnel-chart",
+      "type": "registry:component",
+      "title": "Funnel Chart",
+      "description": "Erbium funnel chart component.",
+      "dependencies": ["@erbium-ui/react@^0.21.0"],
+      "registryDependencies": ["@erbium/utils"],
+      "files": [
+        {
+          "path": "src/charts/funnel-chart.tsx",
+          "target": "@components/charts/funnel-chart.tsx",
+          "type": "registry:component",
+          "content": "import { FunnelChart as Primitive } from \"@erbium-ui/react/chart\";\nimport type { FunnelChartProps } from \"@erbium-ui/react/chart\";\n\nimport { cn } from \"@/registry/erbium/lib/erbium-utils\";\n\nexport const FunnelChart = (props: FunnelChartProps) => (\n  <Primitive\n    {...props}\n    data-slot=\"funnel-chart\"\n    className={cn(\"erbium-chart\", props.className)}\n  />\n);\n\nexport type { FunnelChartProps } from \"@erbium-ui/react/chart\";\n"
+        }
+      ]
+    },
+    {
+      "name": "gantt-chart",
+      "type": "registry:component",
+      "title": "Gantt Chart",
+      "description": "Erbium gantt chart component.",
+      "dependencies": ["@erbium-ui/react@^0.21.0"],
+      "registryDependencies": ["@erbium/utils"],
+      "files": [
+        {
+          "path": "src/charts/gantt-chart.tsx",
+          "target": "@components/charts/gantt-chart.tsx",
+          "type": "registry:component",
+          "content": "import { GanttChart as Primitive } from \"@erbium-ui/react/chart\";\nimport type { GanttChartProps } from \"@erbium-ui/react/chart\";\n\nimport { cn } from \"@/registry/erbium/lib/erbium-utils\";\n\nexport const GanttChart = (props: GanttChartProps) => (\n  <Primitive\n    {...props}\n    data-slot=\"gantt-chart\"\n    className={cn(\"erbium-chart\", props.className)}\n  />\n);\n\nexport type { GanttChartProps } from \"@erbium-ui/react/chart\";\n"
+        }
+      ]
+    },
+    {
+      "name": "gauge-chart",
+      "type": "registry:component",
+      "title": "Gauge Chart",
+      "description": "Erbium gauge chart component.",
+      "dependencies": ["@erbium-ui/react@^0.21.0"],
+      "registryDependencies": ["@erbium/utils"],
+      "files": [
+        {
+          "path": "src/charts/gauge-chart.tsx",
+          "target": "@components/charts/gauge-chart.tsx",
+          "type": "registry:component",
+          "content": "import { GaugeChart as Primitive } from \"@erbium-ui/react/chart\";\nimport type { GaugeChartProps } from \"@erbium-ui/react/chart\";\n\nimport { cn } from \"@/registry/erbium/lib/erbium-utils\";\n\nexport const GaugeChart = (props: GaugeChartProps) => (\n  <Primitive\n    {...props}\n    data-slot=\"gauge-chart\"\n    className={cn(\"erbium-chart\", props.className)}\n  />\n);\n\nexport type { GaugeChartProps } from \"@erbium-ui/react/chart\";\n"
+        }
+      ]
+    },
+    {
+      "name": "globe-chart",
+      "type": "registry:component",
+      "title": "Globe Chart",
+      "description": "Erbium globe chart component.",
+      "dependencies": ["@erbium-ui/react@^0.21.0"],
+      "registryDependencies": ["@erbium/utils"],
+      "files": [
+        {
+          "path": "src/charts/globe-chart.tsx",
+          "target": "@components/charts/globe-chart.tsx",
+          "type": "registry:component",
+          "content": "import { GlobeChart as Primitive } from \"@erbium-ui/react/chart\";\nimport type { GlobeChartProps } from \"@erbium-ui/react/chart\";\n\nimport { cn } from \"@/registry/erbium/lib/erbium-utils\";\n\nexport const GlobeChart = (props: GlobeChartProps) => (\n  <Primitive\n    {...props}\n    data-slot=\"globe-chart\"\n    className={cn(\"erbium-chart\", props.className)}\n  />\n);\n\nexport type { GlobeChartProps } from \"@erbium-ui/react/chart\";\n"
+        }
+      ]
+    },
+    {
       "name": "heatmap-chart",
       "type": "registry:component",
       "title": "Heatmap Chart",
       "description": "Erbium heatmap chart component.",
-      "dependencies": ["@tanstack/charts@^1.7.2"],
-      "registryDependencies": ["@erbium/chart"],
+      "dependencies": ["@erbium-ui/react@^0.21.0"],
+      "registryDependencies": ["@erbium/utils"],
       "files": [
         {
           "path": "src/charts/heatmap-chart.tsx",
           "target": "@components/charts/heatmap-chart.tsx",
           "type": "registry:component",
-          "content": "import { cell, defineChart } from \"@tanstack/charts\";\nimport type { ChartValue } from \"@tanstack/charts\";\nimport { scaleBand } from \"@tanstack/charts/scales/band\";\nimport { scaleOrdinal } from \"@tanstack/charts/scales/ordinal\";\nimport * as React from \"react\";\n\nimport {\n  Chart,\n  ChartRoot,\n  chartTheme,\n  chartTooltip,\n  formatChartIndex,\n  formatChartNumber,\n} from \"@/registry/erbium/charts/chart\";\nimport type { ChartFrameProps } from \"@/registry/erbium/charts/chart\";\n\ntype HeatmapDatum<\n  TX extends string,\n  TY extends string,\n  TValue extends string,\n> = Record<TX | TY, ChartValue> & Record<TValue, number | null>;\n\ntype HeatmapChartProps<\n  TX extends string,\n  TY extends string,\n  TValue extends string,\n  TDatum extends HeatmapDatum<TX, TY, TValue>,\n> = Omit<\n  ChartFrameProps,\n  \"hiddenSeries\" | \"defaultHiddenSeries\" | \"onHiddenSeriesChange\"\n> & {\n  /** One row per cell. */\n  data: readonly TDatum[];\n  /** The field for columns, such as `\"hour\"`. */\n  x: TX;\n  /** The field for rows, such as `\"weekday\"`. */\n  y: TY;\n  /** The numeric field that sets each cell's strength. */\n  value: TValue;\n  /** The color at full strength. Defaults to `--chart-1`. */\n  color?: string;\n  /** Column order. Defaults to data order. */\n  columns?: readonly ChartValue[];\n  /** Row order. Defaults to data order. */\n  rows?: readonly ChartValue[];\n};\n\n/** Strengths in percent of `color`, from the weakest level to the strongest. */\nconst levelStrength = [12, 30, 50, 72, 100] as const;\nconst levels = levelStrength.map((_, level) => level);\n\n/** Mixes the level into the surface rather than interpolating colors, so cells follow light and dark themes. */\nconst levelFill = (color: string, level: number) =>\n  `color-mix(in oklab, ${color} ${levelStrength[level] ?? 100}%, var(--background))`;\n\nconst levelOf = (amount: number, min: number, max: number) =>\n  max === min\n    ? levelStrength.length - 1\n    : Math.min(\n        levelStrength.length - 1,\n        Math.floor(((amount - min) / (max - min)) * levelStrength.length)\n      );\n\n/** One cell, with its fields resolved from the caller's row. */\ninterface HeatmapCell {\n  amount: number;\n  level: number;\n  x: ChartValue;\n  y: ChartValue;\n}\n\nconst bandScale = (domain: readonly ChartValue[] | undefined) =>\n  domain ? () => scaleBand<ChartValue>().domain(domain) : scaleBand;\n\n/** Shows intensity across two categories, such as activity by weekday and hour. */\nconst HeatmapChart = <\n  const TX extends string,\n  const TY extends string,\n  const TValue extends string,\n  TDatum extends HeatmapDatum<TX, TY, TValue>,\n>({\n  data,\n  x,\n  y,\n  value,\n  color = \"var(--chart-1)\",\n  columns,\n  rows,\n  ariaLabel,\n  height = 240,\n  initialWidth,\n  className,\n  legend = true,\n  tooltip = true,\n  format,\n  locale,\n  emptyMessage,\n}: HeatmapChartProps<TX, TY, TValue, TDatum>) => {\n  const definition = React.useMemo(() => {\n    const filled = data.flatMap((datum): Omit<HeatmapCell, \"level\">[] => {\n      const amount = datum[value];\n\n      return amount === null ? [] : [{ amount, x: datum[x], y: datum[y] }];\n    });\n\n    const amounts = filled.map((item) => item.amount);\n    const min = Math.min(...amounts);\n    const max = Math.max(...amounts);\n\n    const cells = filled.map((item) => ({\n      ...item,\n      level: levelOf(item.amount, min, max),\n    }));\n\n    return defineChart({\n      // An ordinal scale maps each strength level to its mixed color; a continuous\n      // scale would have to interpolate CSS variables, which it cannot.\n      color: {\n        scale: scaleOrdinal(\n          levels,\n          levels.map((level) => levelFill(color, level))\n        ),\n      },\n      focus: \"nearest\",\n      marks: [\n        cell(cells, { color: \"level\", inset: 1.5, radius: 3, x: \"x\", y: \"y\" }),\n      ],\n      scales: {\n        x: {\n          axis: { line: false, ticks: { line: false } },\n          scale: bandScale(columns),\n        },\n        y: {\n          axis: { line: false, ticks: { line: false } },\n          scale: bandScale(rows),\n        },\n      },\n      theme: chartTheme,\n      tooltip: tooltip\n        ? {\n            ...chartTooltip,\n            content: ([point]) =>\n              point === undefined\n                ? { rows: [] }\n                : {\n                    rows: [\n                      {\n                        color: levelFill(color, point.datum.level),\n                        label: formatChartIndex(point.datum.x, locale),\n                        value: formatChartNumber(point.datum.amount, format),\n                      },\n                    ],\n                    title: formatChartIndex(point.datum.y, locale),\n                  },\n          }\n        : false,\n    });\n  }, [color, columns, data, format, locale, rows, tooltip, value, x, y]);\n\n  return (\n    <ChartRoot\n      ariaLabel={ariaLabel}\n      className={className}\n      empty={data.length === 0}\n      emptyMessage={emptyMessage}\n      height={height}\n    >\n      <Chart\n        ariaLabel={ariaLabel}\n        definition={definition}\n        height={height}\n        initialWidth={initialWidth}\n      />\n      {legend ? (\n        <div\n          aria-hidden\n          data-slot=\"chart-scale\"\n          className=\"flex items-center gap-tight text-metadata text-muted-foreground\"\n        >\n          Less\n          {levelStrength.map((strength, level) => (\n            <span\n              key={strength}\n              className=\"h-3 w-5 rounded-sm\"\n              style={{ backgroundColor: levelFill(color, level) }}\n            />\n          ))}\n          More\n        </div>\n      ) : null}\n    </ChartRoot>\n  );\n};\n\nexport { HeatmapChart };\n\nexport type { HeatmapChartProps };\n"
+          "content": "import { HeatmapChart as Primitive } from \"@erbium-ui/react/chart\";\nimport type { HeatmapChartProps } from \"@erbium-ui/react/chart\";\n\nimport { cn } from \"@/registry/erbium/lib/erbium-utils\";\n\nexport const HeatmapChart = <\n  X extends string,\n  Y extends string,\n  V extends string,\n>(\n  props: HeatmapChartProps<X, Y, V>\n) => (\n  <Primitive\n    {...props}\n    data-slot=\"heatmap-chart\"\n    className={cn(\"erbium-chart\", props.className)}\n  />\n);\n\nexport type { HeatmapChartProps } from \"@erbium-ui/react/chart\";\n"
         }
       ]
     },
@@ -2425,14 +2565,14 @@
       "type": "registry:component",
       "title": "Line Chart",
       "description": "Erbium line chart component.",
-      "dependencies": ["@tanstack/charts@^1.7.2"],
-      "registryDependencies": ["@erbium/chart"],
+      "dependencies": ["@erbium-ui/react@^0.21.0"],
+      "registryDependencies": ["@erbium/utils"],
       "files": [
         {
           "path": "src/charts/line-chart.tsx",
           "target": "@components/charts/line-chart.tsx",
           "type": "registry:component",
-          "content": "import { defineChart, lineY } from \"@tanstack/charts\";\nimport type { ChartValue } from \"@tanstack/charts\";\nimport { scaleLinear } from \"@tanstack/charts/scales/linear\";\nimport * as React from \"react\";\n\nimport {\n  Chart,\n  ChartLegend,\n  ChartRoot,\n  chartColorScale,\n  chartCurves,\n  chartIndexScale,\n  chartTheme,\n  chartValueTooltip,\n  foldChartSeries,\n  formatChartNumber,\n  useChartSeries,\n} from \"@/registry/erbium/charts/chart\";\nimport type {\n  ChartCurve,\n  ChartDatum,\n  ChartFrameProps,\n  ChartIndexType,\n  ChartSeries,\n} from \"@/registry/erbium/charts/chart\";\n\ntype LineChartProps<\n  TIndex extends string,\n  TKey extends string,\n  TDatum extends ChartDatum<TIndex, TKey>,\n> = ChartFrameProps & {\n  /** One row per x value, with one numeric field per series. */\n  data: readonly TDatum[];\n  /** The field on the x axis, such as `\"month\"` or `\"date\"`. */\n  index: TIndex;\n  /** How the x field reads: categories, numbers, or UTC dates. Defaults to `category`. */\n  indexType?: ChartIndexType;\n  /** The numeric fields to draw, in order. */\n  series: readonly ChartSeries<TKey>[];\n  /** Defaults to `smooth`. */\n  curve?: ChartCurve;\n  /** Marks each value with a dot. */\n  points?: boolean;\n  /** Shows gridlines along the value axis. Defaults to on. */\n  grid?: boolean;\n  /** Shows the axes. Defaults to on. */\n  axis?: boolean;\n  /** Formats x-axis labels and the tooltip heading. */\n  indexFormat?: (value: ChartValue) => string;\n};\n\n/** Shows change over a range, for one series or several that overlap. */\nconst LineChart = <\n  const TIndex extends string,\n  const TKey extends string,\n  TDatum extends ChartDatum<TIndex, TKey>,\n>({\n  data,\n  index,\n  indexType = \"category\",\n  series,\n  curve = \"smooth\",\n  points = false,\n  grid = true,\n  axis = true,\n  indexFormat,\n  ariaLabel,\n  height = 240,\n  initialWidth,\n  className,\n  legend,\n  tooltip = true,\n  format,\n  locale,\n  emptyMessage,\n  hiddenSeries,\n  defaultHiddenSeries,\n  onHiddenSeriesChange,\n}: LineChartProps<TIndex, TKey, TDatum>) => {\n  const { all, hidden, toggle, visible } = useChartSeries(series, {\n    defaultHiddenSeries,\n    hiddenSeries,\n    onHiddenSeriesChange,\n  });\n\n  const showLegend = legend ?? series.length > 1;\n\n  const definition = React.useMemo(\n    () =>\n      defineChart({\n        color: { scale: chartColorScale(all) },\n        focus: \"group-x\",\n        marks: [\n          lineY(foldChartSeries(data, index, visible), {\n            points,\n            color: \"series\",\n            curve: chartCurves[curve],\n            strokeWidth: 2,\n            x: \"index\",\n            y: \"value\",\n            z: \"series\",\n          }),\n        ],\n        scales: {\n          x: {\n            axis: axis ? { ticks: { format: indexFormat } } : false,\n            scale: chartIndexScale(indexType),\n          },\n          y: {\n            grid,\n            axis: axis\n              ? {\n                  ticks: {\n                    format: (value: number) => formatChartNumber(value, format),\n                  },\n                }\n              : false,\n            nice: true,\n            scale: scaleLinear,\n          },\n        },\n        theme: chartTheme,\n        tooltip: tooltip\n          ? chartValueTooltip({ format, indexFormat, locale })\n          : false,\n      }),\n    [\n      all,\n      axis,\n      curve,\n      data,\n      format,\n      grid,\n      index,\n      indexFormat,\n      indexType,\n      locale,\n      points,\n      tooltip,\n      visible,\n    ]\n  );\n\n  return (\n    <ChartRoot\n      ariaLabel={ariaLabel}\n      className={className}\n      empty={data.length === 0}\n      emptyMessage={emptyMessage}\n      height={height}\n      legend={\n        showLegend ? (\n          <ChartLegend\n            series={all}\n            hiddenSeries={hidden}\n            onToggleSeries={toggle}\n          />\n        ) : null\n      }\n    >\n      <Chart\n        ariaLabel={ariaLabel}\n        definition={definition}\n        height={height}\n        initialWidth={initialWidth}\n      />\n    </ChartRoot>\n  );\n};\n\nexport { LineChart };\n\nexport type { LineChartProps };\n"
+          "content": "import { LineChart as Primitive } from \"@erbium-ui/react/chart\";\nimport type { CartesianProps } from \"@erbium-ui/react/chart\";\n\nimport { cn } from \"@/registry/erbium/lib/erbium-utils\";\n\nexport const LineChart = <I extends string, K extends string>(\n  props: CartesianProps<I, K>\n) => (\n  <Primitive\n    {...props}\n    data-slot=\"line-chart\"\n    className={cn(\"erbium-chart\", props.className)}\n  />\n);\n\nexport type { CartesianProps } from \"@erbium-ui/react/chart\";\n"
         }
       ]
     },
@@ -2455,6 +2595,22 @@
           "target": "@ui/link.tsx",
           "type": "registry:ui",
           "content": "import { useMergedRefs } from \"@base-ui/utils/useMergedRefs\";\nimport { createLink, useRouter } from \"@tanstack/react-router\";\nimport type {\n  AnyRouter,\n  LinkComponentProps,\n  RegisteredRouter,\n} from \"@tanstack/react-router\";\nimport type { ComponentProps, ReactElement, Ref } from \"react\";\n\nimport { usePredictedIntent } from \"@/registry/erbium/hooks/use-predicted-intent\";\nimport { linkAttributes } from \"@/registry/erbium/lib/external-link\";\n\nconst RouterLink = createLink(\"a\");\n\n// Router defaults, used when the app leaves an option unset.\nconst defaultPreloadStaleTime = 30_000;\nconst defaultPreloadGcTime = 5 * 60 * 1000;\n\n// A URL with a scheme (`https:`, `mailto:`) leaves the router, as it does for Link.\nconst isExternal = (destination: string | undefined) =>\n  destination !== undefined && URL.canParse(destination);\n\n/**\n * TanStack Router's `Link`, with route preloading driven by predicted intent.\n *\n * Router's `intent` preload waits for a hover, focus, or touch. This link also preloads when\n * the cursor is heading for it, when it is a tab stop or two away, or when scrolling brings it\n * under the cursor. Router's own preloading stays in place as the fallback, and the router\n * deduplicates the two.\n *\n * The signature is Router's own, so routes, params, search, and masks stay typed, and every\n * Link prop works unchanged. `preload={false}` turns prediction off along with Router's own\n * preloading; disabled, external, and `reloadDocument` links never predict.\n *\n * A link to another site opens a new tab. `target=\"_self\"` keeps it in this one.\n */\nfunction Link<\n  TRouter extends AnyRouter = RegisteredRouter,\n  const TFrom extends string = string,\n  const TTo extends string | undefined = undefined,\n  const TMaskFrom extends string = TFrom,\n  const TMaskTo extends string = \"\",\n>(\n  props: LinkComponentProps<\"a\", TRouter, TFrom, TTo, TMaskFrom, TMaskTo>\n): ReactElement;\n\n// The implementation sees the options of any link; the overload above restores the generic\n// parameters for callers.\nfunction Link({\n  ref,\n  ...props\n}: LinkComponentProps<\"a\", RegisteredRouter, string, string> & {\n  ref?: Ref<HTMLAnchorElement>;\n}) {\n  const router = useRouter();\n\n  const {\n    defaultPreload,\n    defaultPreloadGcTime: gcTime,\n    defaultPreloadStaleTime: staleTime,\n  } = router.options;\n\n  const preload = props.preload ?? defaultPreload;\n  const externalHref = isExternal(props.href);\n  const externalDestination = externalHref || isExternal(props.to);\n\n  const intentRef = usePredictedIntent(\n    // Reads the latest props when prediction fires, so it preloads the link's current\n    // destination: path, params, search, hash, and mask. The router catches and logs load\n    // failures; anything else surfaces as an unhandled rejection rather than being dropped.\n    () => {\n      void router.preloadRoute(props);\n    },\n    {\n      // Prediction follows Router's own preload rules.\n      enabled:\n        preload !== false &&\n        props.disabled !== true &&\n        props.reloadDocument !== true &&\n        !externalDestination,\n      name: props.to,\n      // Predict again once the router would treat the preloaded match as stale or collect it.\n      reactivateAfter: Math.min(\n        staleTime ?? defaultPreloadStaleTime,\n        gcTime ?? defaultPreloadGcTime\n      ),\n    }\n  );\n\n  // Router leaves itself only for an absolute `to`. A bare `href` is resolved as a route, which\n  // would drop an external URL's origin, so pass that URL as `to`.\n  const to = props.to ?? (externalHref ? props.href : undefined);\n\n  return (\n    <RouterLink\n      {...props}\n      {...linkAttributes(to, props)}\n      to={to}\n      ref={useMergedRefs(ref, intentRef)}\n    />\n  );\n}\n\n/*\n * Components that navigate take Router's own link options and render `Link` themselves, so\n * callers never pass a link element. `to` (with `params`, `search`, `hash`, `activeOptions`)\n * names a route, typed against the app's routes; `href` names a fully built or external URL.\n * Each component declares two signatures: one for its own element or an `href`, and a generic\n * one that restores Router's types for `to`.\n */\n\n/** Router's link options for a component that navigates to a route. */\ntype LinkTargetProps<\n  TRouter extends AnyRouter = RegisteredRouter,\n  TFrom extends string = string,\n  TTo extends string | undefined = undefined,\n  TMaskFrom extends string = TFrom,\n  TMaskTo extends string = \"\",\n> = LinkComponentProps<\"a\", TRouter, TFrom, TTo, TMaskFrom, TMaskTo> & {\n  render?: never;\n};\n\n/** A fully built or external URL. Router's link types require `to` beside a bare `href`. */\ntype HrefTargetProps = Omit<ComponentProps<\"a\">, \"href\"> & {\n  href: string;\n  to?: never;\n  render?: never;\n};\n\n/** Props for a component's own element, which take no destination. */\ninterface NoTargetProps {\n  to?: never;\n  href?: never;\n}\n\n/** What an implementation sees for a destination: the options of any link. */\ntype AnyLinkTargetProps = Omit<\n  LinkComponentProps<\"a\", RegisteredRouter, string, string>,\n  \"render\"\n>;\n\ntype TargetLinkProps =\n  | AnyLinkTargetProps\n  | (HrefTargetProps & { reloadDocument?: boolean });\n\n/**\n * A bare `href` uses native navigation when `reloadDocument` is enabled\n * or no router is available. Route destinations use `Link`.\n */\nconst TargetLink = (props: TargetLinkProps) => {\n  const router = useRouter({ warn: false });\n  const hasRouter = router !== undefined && router !== null;\n\n  if (\n    props.href !== undefined &&\n    props.to === undefined &&\n    (props.reloadDocument === true || !hasRouter)\n  ) {\n    return renderNativeLink(props);\n  }\n\n  return <Link {...props} to={props.to} />;\n};\n\n/** Forward anchor props without exposing router options as DOM attributes. */\nconst renderNativeLink = ({\n  activeOptions: _activeOptions,\n  activeProps: _activeProps,\n  children,\n  disabled = false,\n  from: _from,\n  hash: _hash,\n  hashScrollIntoView: _hashScrollIntoView,\n  href,\n  ignoreBlocker: _ignoreBlocker,\n  inactiveProps: _inactiveProps,\n  mask: _mask,\n  params: _params,\n  preload: _preload,\n  preloadDelay: _preloadDelay,\n  reloadDocument: _reloadDocument,\n  replace: _replace,\n  resetScroll: _resetScroll,\n  search: _search,\n  // oxlint-disable-next-line typescript/no-deprecated -- strip the legacy option from anchor attributes\n  startTransition: _startTransition,\n  state: _state,\n  to: _to,\n  unsafeRelative: _unsafeRelative,\n  viewTransition: _viewTransition,\n  ...anchor\n}: AnyLinkTargetProps) => (\n  <a\n    {...anchor}\n    {...linkAttributes(href, anchor)}\n    aria-disabled={disabled ? true : anchor[\"aria-disabled\"]}\n    href={disabled ? undefined : href}\n    role={disabled ? \"link\" : anchor.role}\n  >\n    {\n      // oxlint-disable-next-line anti-slop/no-runtime-typeof -- Router accepts either a React node or a render function\n      typeof children === \"function\" ? children({ isActive: false }) : children\n    }\n  </a>\n);\n\n/**\n * The element a navigating component renders: a link for a destination, which receives the\n * link options with the component's other props, otherwise the caller's `render`.\n */\nconst linkTarget = <TRender,>({\n  to,\n  href,\n  render,\n}: {\n  to?: string;\n  href?: string;\n  render?: TRender;\n}) =>\n  to === undefined && href === undefined ? (\n    render\n  ) : (\n    <TargetLink to={to} href={href} />\n  );\n\n/** Whether a component's props carry a destination. */\nconst hasLinkTarget = (props: {\n  to?: unknown;\n  href?: unknown;\n}): props is AnyLinkTargetProps | HrefTargetProps =>\n  props.to !== undefined || props.href !== undefined;\n\n/**\n * The link for a component's link options, for a component whose own element types its props\n * and so cannot take Router's options alongside them.\n */\nconst linkFromTarget = (props: AnyLinkTargetProps | HrefTargetProps) => (\n  <TargetLink {...props} />\n);\n\nexport { hasLinkTarget, Link, linkFromTarget, linkTarget, TargetLink };\n\nexport type {\n  AnyLinkTargetProps,\n  HrefTargetProps,\n  LinkTargetProps,\n  NoTargetProps,\n};\n"
+        }
+      ]
+    },
+    {
+      "name": "live-line-chart",
+      "type": "registry:component",
+      "title": "Live Line Chart",
+      "description": "Erbium live line chart component.",
+      "dependencies": ["@erbium-ui/react@^0.21.0"],
+      "registryDependencies": ["@erbium/utils"],
+      "files": [
+        {
+          "path": "src/charts/live-line-chart.tsx",
+          "target": "@components/charts/live-line-chart.tsx",
+          "type": "registry:component",
+          "content": "import { LiveLineChart as Primitive } from \"@erbium-ui/react/chart\";\nimport type { LiveLineChartProps } from \"@erbium-ui/react/chart\";\n\nimport { cn } from \"@/registry/erbium/lib/erbium-utils\";\n\nexport const LiveLineChart = (props: LiveLineChartProps) => (\n  <Primitive\n    {...props}\n    data-slot=\"live-line-chart\"\n    className={cn(\"erbium-chart\", props.className)}\n  />\n);\n\nexport type { LiveLineChartProps } from \"@erbium-ui/react/chart\";\n"
         }
       ]
     },
@@ -2607,7 +2763,7 @@
       "type": "registry:ui",
       "title": "Message",
       "description": "Erbium message component.",
-      "dependencies": ["@base-ui/react@^1.10.0", "@erbium-ui/react@^0.20.0"],
+      "dependencies": ["@base-ui/react@^1.10.0", "@erbium-ui/react@^0.21.0"],
       "registryDependencies": [
         "@erbium/settled-classes",
         "@erbium/toolbar",
@@ -2629,7 +2785,7 @@
       "title": "Message Scroller",
       "description": "Erbium message scroller component.",
       "dependencies": [
-        "@erbium-ui/react@^0.20.0",
+        "@erbium-ui/react@^0.21.0",
         "@tanstack/react-router@^1.172.1"
       ],
       "registryDependencies": [
@@ -2682,7 +2838,7 @@
       "type": "registry:lib",
       "title": "Motion",
       "description": "Erbium motion lib.",
-      "dependencies": ["@erbium-ui/react@^0.20.0"],
+      "dependencies": ["@erbium-ui/react@^0.21.0"],
       "files": [
         {
           "path": "src/lib/motion.ts",
@@ -2800,7 +2956,7 @@
       "dependencies": [
         "@base-ui/react@^1.10.0",
         "@base-ui/utils@^0.6.0",
-        "@erbium-ui/react@^0.20.0",
+        "@erbium-ui/react@^0.21.0",
         "@tanstack/react-router@^1.172.1"
       ],
       "registryDependencies": [
@@ -2816,6 +2972,22 @@
           "target": "@ui/pagination.tsx",
           "type": "registry:ui",
           "content": "import { Button as ButtonPrimitive } from \"@base-ui/react/button\";\nimport type { useRender } from \"@base-ui/react/use-render\";\nimport { useMergedRefs } from \"@base-ui/utils/useMergedRefs\";\nimport { Pagination as PaginationPrimitive } from \"@erbium-ui/react/pagination\";\nimport type {\n  PaginationOptions,\n  PaginationTargetProps,\n} from \"@erbium-ui/react/pagination\";\nimport type { AnyRouter, RegisteredRouter } from \"@tanstack/react-router\";\nimport * as React from \"react\";\n\nimport { buttonVariants } from \"@/registry/erbium/lib/classes/button.js\";\nimport { usePredictedIntent } from \"@/registry/erbium/hooks/use-predicted-intent\";\nimport { cn } from \"@/registry/erbium/lib/erbium-utils\";\nimport { Icon } from \"@/registry/erbium/ui/icon.jsx\";\nimport { hasLinkTarget, linkFromTarget, linkTarget } from \"@/registry/erbium/ui/link\";\nimport type {\n  AnyLinkTargetProps,\n  HrefTargetProps,\n  LinkTargetProps,\n  NoTargetProps,\n} from \"@/registry/erbium/ui/link\";\n\ntype PaginationSize = \"default\" | \"icon\" | \"sm\" | \"icon-sm\";\n\nconst pageClassName = (\n  size: PaginationSize,\n  isActive = false,\n  className?: string\n) =>\n  cn(\n    buttonVariants({ size, variant: isActive ? \"outline\" : \"ghost\" }),\n    \"tabular-nums\",\n    className\n  );\n\nconst Pagination = ({ className, ...props }: React.ComponentProps<\"nav\">) => (\n  <PaginationPrimitive.Nav\n    data-slot=\"pagination\"\n    className={cn(\"mx-auto flex w-full justify-center\", className)}\n    {...props}\n  />\n);\n\nconst PaginationContent = ({\n  className,\n  ...props\n}: React.ComponentProps<\"ul\">) => (\n  <PaginationPrimitive.List\n    data-slot=\"pagination-content\"\n    className={cn(\"flex items-center gap-joined\", className)}\n    {...props}\n  />\n);\n\nconst PaginationItem = ({ ...props }: React.ComponentProps<\"li\">) => (\n  <PaginationPrimitive.Item data-slot=\"pagination-item\" {...props} />\n);\n\ninterface PaginationLinkOwnProps {\n  isActive?: boolean;\n  size?: PaginationSize;\n}\n\ntype PaginationLinkProps = (\n  | (useRender.ComponentProps<\"a\"> & NoTargetProps)\n  | HrefTargetProps\n) &\n  PaginationLinkOwnProps;\n\n/**\n * A page link. It takes Router's link options, such as `to=\".\" search={{ page }}`, so the page\n * preloads before the click; `href` takes a fully built URL.\n */\nfunction PaginationLink(props: PaginationLinkProps): React.ReactElement;\n\n// Restores Router's generics, so `to` and `search` type against the app's routes.\nfunction PaginationLink<\n  TRouter extends AnyRouter = RegisteredRouter,\n  const TFrom extends string = string,\n  const TTo extends string | undefined = undefined,\n  const TMaskFrom extends string = TFrom,\n  const TMaskTo extends string = \"\",\n>(\n  props: LinkTargetProps<TRouter, TFrom, TTo, TMaskFrom, TMaskTo> &\n    PaginationLinkOwnProps\n): React.ReactElement;\n\nfunction PaginationLink({\n  className,\n  isActive,\n  size = \"icon\",\n  ...props\n}:\n  | PaginationLinkProps\n  | (AnyLinkTargetProps & PaginationLinkOwnProps & { render?: never })) {\n  const style = pageClassName(size, isActive, className);\n\n  if (hasLinkTarget(props)) {\n    return (\n      <PaginationPrimitive.Link\n        current={isActive}\n        data-slot=\"pagination-link\"\n        className={style}\n        render={linkFromTarget(props)}\n      />\n    );\n  }\n\n  const { children, ...anchorProps } = props;\n\n  return (\n    <PaginationPrimitive.Link\n      {...anchorProps}\n      current={isActive}\n      data-slot=\"pagination-link\"\n      className={style}\n    >\n      {/* The link overload also accepts a Router children callback. */}\n      {/* oxlint-disable-next-line anti-slop/no-runtime-typeof -- the Router children prop is a node or a render callback. */}\n      {typeof children === \"function\"\n        ? children({ isActive: isActive === true })\n        : children}\n    </PaginationPrimitive.Link>\n  );\n}\n\ntype PaginationButtonProps = Omit<React.ComponentProps<\"button\">, \"type\"> & {\n  isActive?: boolean;\n  size?: PaginationSize;\n  /**\n   * Called when the user is about to press the button: the cursor is heading for it, it is a\n   * tab stop or two away, or a finger touches it. Use it to fetch the page ahead of time.\n   */\n  onIntent?: () => void;\n};\n\n/** Supplies Erbium's preloading integration to a page button, already styled by the caller. */\nconst IntentButton = ({\n  onIntent,\n  ref,\n  ...props\n}: ButtonPrimitive.Props & { onIntent?: () => void }) => {\n  const intentRef = usePredictedIntent(\n    () => {\n      onIntent?.();\n    },\n    { enabled: onIntent !== undefined }\n  );\n\n  return <ButtonPrimitive {...props} ref={useMergedRefs(ref, intentRef)} />;\n};\n\n/** A standalone page button for pages kept in state. */\nconst PaginationButton = ({\n  className,\n  isActive,\n  size = \"icon\",\n  onIntent,\n  ...props\n}: PaginationButtonProps) => (\n  <PaginationPrimitive.Button\n    {...props}\n    current={isActive}\n    data-slot=\"pagination-button\"\n    className={pageClassName(size, isActive, className)}\n    render={(buttonProps, { canPrefetch }) => (\n      <IntentButton\n        {...buttonProps}\n        onIntent={canPrefetch ? onIntent : undefined}\n      />\n    )}\n  />\n);\n\ninterface PaginationStepOwnProps {\n  /**\n   * Marks the step unavailable, on the first or last page. A plain step loses its `href`; a\n   * link drops its destination, and a rendered `PaginationButton` disables natively.\n   */\n  disabled?: boolean;\n  text?: string;\n}\n\ntype PaginationStepProps = (\n  | (useRender.ComponentProps<\"a\"> & NoTargetProps)\n  | HrefTargetProps\n) &\n  PaginationStepOwnProps;\n\ntype PaginationStepImplementationProps =\n  | PaginationStepProps\n  | (AnyLinkTargetProps & PaginationStepOwnProps & { render?: never });\n\nconst StepLabel = ({\n  direction,\n  text,\n}: {\n  direction: \"previous\" | \"next\";\n  text: string;\n}) => (\n  <>\n    {direction === \"previous\" ? (\n      <Icon\n        name=\"chevron-left\"\n        data-icon=\"inline-start\"\n        className=\"rtl:rotate-180\"\n      />\n    ) : null}\n    <span className=\"hidden sm:block\">{text}</span>\n    {direction === \"next\" ? (\n      <Icon\n        name=\"chevron-right\"\n        data-icon=\"inline-end\"\n        className=\"rtl:rotate-180\"\n      />\n    ) : null}\n  </>\n);\n\nconst stepClassName = (direction: \"previous\" | \"next\", className?: string) =>\n  pageClassName(\n    \"default\",\n    false,\n    cn(direction === \"previous\" ? \"ps-1.5!\" : \"pe-1.5!\", className)\n  );\n\nconst PaginationStep = ({\n  className,\n  disabled,\n  direction,\n  render,\n  to,\n  href,\n  text,\n  ...props\n}: PaginationStepImplementationProps & {\n  direction: \"previous\" | \"next\";\n  text: string;\n}) => (\n  <PaginationPrimitive.Step\n    {...props}\n    direction={direction}\n    disabled={disabled}\n    data-slot={`pagination-${direction}`}\n    className={stepClassName(direction, className)}\n    render={disabled === true ? render : linkTarget({ href, render, to })}\n  >\n    <StepLabel direction={direction} text={text} />\n  </PaginationPrimitive.Step>\n);\n\n/** The step to the previous page. It takes the same link options as `PaginationLink`. */\nfunction PaginationPrevious(props: PaginationStepProps): React.ReactElement;\n\nfunction PaginationPrevious<\n  TRouter extends AnyRouter = RegisteredRouter,\n  const TFrom extends string = string,\n  const TTo extends string | undefined = undefined,\n  const TMaskFrom extends string = TFrom,\n  const TMaskTo extends string = \"\",\n>(\n  props: LinkTargetProps<TRouter, TFrom, TTo, TMaskFrom, TMaskTo> &\n    PaginationStepOwnProps\n): React.ReactElement;\n\nfunction PaginationPrevious({\n  className,\n  text = \"Previous\",\n  ...props\n}: PaginationStepImplementationProps) {\n  return (\n    <PaginationStep\n      direction=\"previous\"\n      className={className}\n      text={text}\n      {...props}\n    />\n  );\n}\n\n/** The step to the next page. It takes the same link options as `PaginationLink`. */\nfunction PaginationNext(props: PaginationStepProps): React.ReactElement;\n\nfunction PaginationNext<\n  TRouter extends AnyRouter = RegisteredRouter,\n  const TFrom extends string = string,\n  const TTo extends string | undefined = undefined,\n  const TMaskFrom extends string = TFrom,\n  const TMaskTo extends string = \"\",\n>(\n  props: LinkTargetProps<TRouter, TFrom, TTo, TMaskFrom, TMaskTo> &\n    PaginationStepOwnProps\n): React.ReactElement;\n\nfunction PaginationNext({\n  className,\n  text = \"Next\",\n  ...props\n}: PaginationStepImplementationProps) {\n  return (\n    <PaginationStep\n      direction=\"next\"\n      className={className}\n      text={text}\n      {...props}\n    />\n  );\n}\n\nconst PaginationEllipsis = ({\n  className,\n  ...props\n}: React.ComponentProps<\"span\">) => (\n  <PaginationPrimitive.Ellipsis\n    data-slot=\"pagination-ellipsis\"\n    className={cn(\n      \"flex size-control items-center justify-center [&_svg:not([class*='size-'])]:size-4\",\n      className\n    )}\n    {...props}\n  >\n    <Icon name=\"more-horizontal\" />\n  </PaginationPrimitive.Ellipsis>\n);\n\n/** Router's link options for one page. */\ntype PaginationLinkOptions =\n  | Omit<AnyLinkTargetProps, \"children\">\n  | Omit<HrefTargetProps, \"children\">;\n\ntype PaginationControlsProps = PaginationOptions &\n  Omit<React.ComponentProps<\"ul\">, \"children\"> &\n  (\n    | {\n        /**\n         * Returns Router's link options for a page, for pages kept in the URL, so each page\n         * preloads before the click: `(page) => ({ to: \".\", search: { page } })`. Build typed\n         * options with Router's `linkOptions`.\n         */\n        linkOptions: (page: number) => PaginationLinkOptions;\n        onPageChange?: never;\n        onPageIntent?: never;\n      }\n    | {\n        linkOptions?: never;\n        /** Called with the chosen page, for pages kept in state. Renders buttons. */\n        onPageChange: (page: number) => void;\n        /**\n         * Called when the user is about to choose a page, before the click. Use it to fetch\n         * the page ahead of time.\n         */\n        onPageIntent?: (page: number) => void;\n      }\n  );\n\n/**\n * Previous, page, and next controls on the @erbium-ui/react pagination primitive, which lays out\n * the pages and owns the current page's and the steps' semantics. With `linkOptions` the controls\n * are links, for pages in the URL; with `onPageChange` they are buttons, for pages in state such\n * as a table's.\n */\nconst PaginationControls = ({\n  page,\n  pageCount,\n  siblingCount,\n  boundaryCount,\n  linkOptions,\n  onPageChange,\n  onPageIntent,\n  ...props\n}: PaginationControlsProps) => {\n  const renderTarget = (\n    direction?: \"previous\" | \"next\"\n  ): Exclude<PaginationTargetProps[\"render\"], React.ReactElement | undefined> =>\n    function renderPaginationTarget(targetProps, state) {\n      const target = state.intentPage;\n\n      const className =\n        direction === undefined\n          ? pageClassName(\"icon\", state.current)\n          : stepClassName(direction);\n\n      const children =\n        direction === undefined ? (\n          targetProps.children\n        ) : (\n          <StepLabel\n            direction={direction}\n            text={direction === \"previous\" ? \"Previous\" : \"Next\"}\n          />\n        );\n\n      const slot = direction ?? state.mode;\n\n      const styledProps = {\n        ...targetProps,\n        className,\n        \"data-slot\": `pagination-${slot}`,\n      };\n\n      if (state.mode === \"button\") {\n        const onIntent =\n          target === undefined || onPageIntent === undefined\n            ? undefined\n            : () => {\n                onPageIntent(target);\n              };\n\n        return (\n          <IntentButton {...styledProps} onIntent={onIntent}>\n            {children}\n          </IntentButton>\n        );\n      }\n\n      if (state.disabled || linkOptions === undefined) {\n        return <a {...styledProps}>{children}</a>;\n      }\n\n      return linkFromTarget({\n        ...styledProps,\n        ...linkOptions(state.page),\n        children,\n      });\n    };\n\n  return (\n    <PaginationPrimitive.Root\n      page={page}\n      pageCount={pageCount}\n      siblingCount={siblingCount}\n      boundaryCount={boundaryCount}\n      onPageChange={onPageChange}\n    >\n      <PaginationContent {...props}>\n        <PaginationItem>\n          <PaginationPrimitive.Previous render={renderTarget(\"previous\")} />\n        </PaginationItem>\n        <PaginationPrimitive.Items>\n          {(item) => (\n            <PaginationItem>\n              {item.type === \"ellipsis\" ? (\n                <PaginationEllipsis />\n              ) : (\n                <PaginationPrimitive.Page\n                  page={item.page}\n                  render={renderTarget()}\n                />\n              )}\n            </PaginationItem>\n          )}\n        </PaginationPrimitive.Items>\n        <PaginationItem>\n          <PaginationPrimitive.Next render={renderTarget(\"next\")} />\n        </PaginationItem>\n      </PaginationContent>\n    </PaginationPrimitive.Root>\n  );\n};\n\nexport {\n  Pagination,\n  PaginationButton,\n  PaginationContent,\n  PaginationControls,\n  PaginationEllipsis,\n  PaginationItem,\n  PaginationLink,\n  PaginationNext,\n  PaginationPrevious,\n};\n"
+        }
+      ]
+    },
+    {
+      "name": "particle-line",
+      "type": "registry:component",
+      "title": "Particle Line",
+      "description": "Erbium particle line component.",
+      "dependencies": ["@erbium-ui/react@^0.21.0"],
+      "registryDependencies": ["@erbium/utils"],
+      "files": [
+        {
+          "path": "src/charts/particle-line.tsx",
+          "target": "@components/charts/particle-line.tsx",
+          "type": "registry:component",
+          "content": "import { ParticleLine as Primitive } from \"@erbium-ui/react/chart\";\nimport type { ParticleLineProps } from \"@erbium-ui/react/chart\";\n\nimport { cn } from \"@/registry/erbium/lib/erbium-utils\";\n\nexport const ParticleLine = (props: ParticleLineProps) => (\n  <Primitive\n    {...props}\n    data-slot=\"particle-line\"\n    className={cn(\"erbium-chart\", props.className)}\n  />\n);\n\nexport type { ParticleLineProps } from \"@erbium-ui/react/chart\";\n"
         }
       ]
     },
@@ -2845,14 +3017,14 @@
       "type": "registry:component",
       "title": "Pie Chart",
       "description": "Erbium pie chart component.",
-      "dependencies": ["@tanstack/charts@^1.7.2"],
-      "registryDependencies": ["@erbium/chart"],
+      "dependencies": ["@erbium-ui/react@^0.21.0"],
+      "registryDependencies": ["@erbium/utils"],
       "files": [
         {
           "path": "src/charts/pie-chart.tsx",
           "target": "@components/charts/pie-chart.tsx",
           "type": "registry:component",
-          "content": "import { defineChart } from \"@tanstack/charts\";\nimport type { ChartValue } from \"@tanstack/charts\";\nimport { pie, polar, radialArc } from \"@tanstack/charts/polar\";\nimport * as React from \"react\";\n\nimport {\n  Chart,\n  ChartLegend,\n  ChartRoot,\n  chartColorScale,\n  chartTheme,\n  chartTooltip,\n  formatChartIndex,\n  formatChartNumber,\n  useChartSeries,\n} from \"@/registry/erbium/charts/chart\";\nimport type { ChartFrameProps, ChartSeries } from \"@/registry/erbium/charts/chart\";\n\ntype PieDatum<TIndex extends string, TValue extends string> = Record<\n  TIndex,\n  ChartValue\n> &\n  Record<TValue, number>;\n\ntype PieChartProps<\n  TIndex extends string,\n  TValue extends string,\n  TDatum extends PieDatum<TIndex, TValue>,\n> = ChartFrameProps & {\n  /** One row per slice. */\n  data: readonly TDatum[];\n  /** The field that names each slice, such as `\"browser\"`. */\n  index: TIndex;\n  /** The numeric field that sizes each slice. */\n  value: TValue;\n  /**\n   * Labels and colors by slice name. Defaults to the slices in data order,\n   * colored `--chart-1` to `--chart-6`.\n   */\n  series?: readonly ChartSeries[];\n  /** Cuts a hole in the middle. Defaults to on. */\n  donut?: boolean;\n  /** Content over the donut's hole, such as the total. */\n  center?: React.ReactNode;\n};\n\n/** One slice, with its fields resolved from the caller's row. */\ninterface Slice {\n  amount: number;\n  name: string;\n}\n\n/** Shows the parts of a whole, for up to five slices, as a pie or donut. */\nconst PieChart = <\n  const TIndex extends string,\n  const TValue extends string,\n  TDatum extends PieDatum<TIndex, TValue>,\n>({\n  data,\n  index,\n  value,\n  series,\n  donut = true,\n  center,\n  ariaLabel,\n  height = 240,\n  initialWidth,\n  className,\n  legend = true,\n  tooltip = true,\n  format,\n  locale,\n  emptyMessage,\n  hiddenSeries,\n  defaultHiddenSeries,\n  onHiddenSeriesChange,\n}: PieChartProps<TIndex, TValue, TDatum>) => {\n  const slices = React.useMemo(\n    () =>\n      data.map((datum): Slice => ({\n        amount: datum[value],\n        name: formatChartIndex(datum[index], locale),\n      })),\n    [data, index, locale, value]\n  );\n\n  const sliceSeries = React.useMemo(\n    () => series ?? slices.map((slice) => ({ key: slice.name })),\n    [series, slices]\n  );\n\n  const { all, hidden, toggle, visible } = useChartSeries(sliceSeries, {\n    defaultHiddenSeries,\n    hiddenSeries,\n    onHiddenSeriesChange,\n  });\n\n  const definition = React.useMemo(() => {\n    const labels = new Map(all.map((item) => [item.key, item.label]));\n    const shown = new Set(visible.map((item) => item.key));\n\n    const rows: (Slice & { label: string })[] = [];\n\n    for (const slice of slices) {\n      if (shown.has(slice.name)) {\n        rows.push({ ...slice, label: labels.get(slice.name) ?? slice.name });\n      }\n    }\n\n    return defineChart({\n      color: { scale: chartColorScale(all) },\n      focus: \"nearest\",\n      marks: [\n        polar({\n          inset: 4,\n          marks: [\n            radialArc(pie(rows, { gapAngle: 0.012, value: \"amount\" }), {\n              color: \"label\",\n              cornerRadius: 4,\n              innerRadius: donut ? ({ radius }) => radius * 0.62 : 0,\n              key: \"name\",\n            }),\n          ],\n          scales: { angle: null, radius: null },\n        }),\n      ],\n      scales: { x: null, y: null },\n      theme: chartTheme,\n      tooltip: tooltip\n        ? {\n            ...chartTooltip,\n            content: (points) => ({\n              rows: points.map((point) => ({\n                color: point.color,\n                label: point.datum.label,\n                value: formatChartNumber(point.datum.amount, format),\n              })),\n            }),\n          }\n        : false,\n    });\n  }, [all, donut, format, slices, tooltip, visible]);\n\n  return (\n    <ChartRoot\n      ariaLabel={ariaLabel}\n      className={className}\n      empty={data.length === 0}\n      emptyMessage={emptyMessage}\n      height={height}\n      legend={\n        legend ? (\n          <ChartLegend\n            series={all}\n            hiddenSeries={hidden}\n            onToggleSeries={toggle}\n          />\n        ) : null\n      }\n    >\n      <div className=\"relative\">\n        <Chart\n          ariaLabel={ariaLabel}\n          definition={definition}\n          height={height}\n          initialWidth={initialWidth}\n        />\n        {donut && center !== undefined ? (\n          <div\n            data-slot=\"chart-center\"\n            className=\"pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center\"\n          >\n            {center}\n          </div>\n        ) : null}\n      </div>\n    </ChartRoot>\n  );\n};\n\nexport { PieChart };\n\nexport type { PieChartProps };\n"
+          "content": "import { PieChart as Primitive } from \"@erbium-ui/react/chart\";\nimport type { PieChartProps } from \"@erbium-ui/react/chart\";\n\nimport { cn } from \"@/registry/erbium/lib/erbium-utils\";\n\nexport const PieChart = <I extends string, V extends string>(\n  props: PieChartProps<I, V>\n) => (\n  <Primitive\n    {...props}\n    data-slot=\"pie-chart\"\n    className={cn(\"erbium-chart\", props.className)}\n  />\n);\n\nexport type { PieChartProps } from \"@erbium-ui/react/chart\";\n"
         }
       ]
     },
@@ -2887,6 +3059,22 @@
       ]
     },
     {
+      "name": "profit-loss-line",
+      "type": "registry:component",
+      "title": "Profit Loss Line",
+      "description": "Erbium profit loss line component.",
+      "dependencies": ["@erbium-ui/react@^0.21.0"],
+      "registryDependencies": ["@erbium/utils"],
+      "files": [
+        {
+          "path": "src/charts/profit-loss-line.tsx",
+          "target": "@components/charts/profit-loss-line.tsx",
+          "type": "registry:component",
+          "content": "import { ProfitLossLine as Primitive } from \"@erbium-ui/react/chart\";\nimport type { CartesianProps } from \"@erbium-ui/react/chart\";\n\nimport { cn } from \"@/registry/erbium/lib/erbium-utils\";\n\nexport const ProfitLossLine = <I extends string, K extends string>(\n  props: CartesianProps<I, K>\n) => (\n  <Primitive\n    {...props}\n    data-slot=\"profit-loss-line\"\n    className={cn(\"erbium-chart\", props.className)}\n  />\n);\n\nexport type { CartesianProps } from \"@erbium-ui/react/chart\";\n"
+        }
+      ]
+    },
+    {
       "name": "progress",
       "type": "registry:ui",
       "title": "Progress",
@@ -2908,7 +3096,7 @@
       "title": "Qr Code",
       "description": "Erbium qr code component.",
       "dependencies": [
-        "@erbium-ui/react@^0.20.0",
+        "@erbium-ui/react@^0.21.0",
         "class-variance-authority@^0.7.1"
       ],
       "registryDependencies": [
@@ -2932,7 +3120,7 @@
       "description": "Erbium questionnaire component.",
       "dependencies": [
         "@base-ui/utils@^0.6.0",
-        "@erbium-ui/react@^0.20.0",
+        "@erbium-ui/react@^0.21.0",
         "@shadcn/react@^0.3.1",
         "@tanstack/react-form@^1.33.6"
       ],
@@ -2968,14 +3156,30 @@
       "type": "registry:component",
       "title": "Radar Chart",
       "description": "Erbium radar chart component.",
-      "dependencies": ["@tanstack/charts@^1.7.2", "d3-shape@^3.2.1"],
-      "registryDependencies": ["@erbium/chart"],
+      "dependencies": ["@erbium-ui/react@^0.21.0"],
+      "registryDependencies": ["@erbium/utils"],
       "files": [
         {
           "path": "src/charts/radar-chart.tsx",
           "target": "@components/charts/radar-chart.tsx",
           "type": "registry:component",
-          "content": "import { defineChart } from \"@tanstack/charts\";\nimport {\n  angleGrid,\n  polar,\n  radialArea,\n  radialDot,\n  radialGrid,\n  radialLine,\n} from \"@tanstack/charts/polar\";\nimport { scaleLinear } from \"@tanstack/charts/scales/linear\";\nimport { scalePoint } from \"@tanstack/charts/scales/point\";\nimport { curveLinearClosed } from \"d3-shape\";\nimport * as React from \"react\";\n\nimport {\n  Chart,\n  ChartLegend,\n  ChartRoot,\n  chartColorScale,\n  chartTheme,\n  chartTooltip,\n  foldChartSeries,\n  formatChartIndex,\n  formatChartNumber,\n  useChartSeries,\n} from \"@/registry/erbium/charts/chart\";\nimport type { ChartDatum, ChartFrameProps, ChartSeries } from \"@/registry/erbium/charts/chart\";\n\ntype RadarChartProps<\n  TIndex extends string,\n  TKey extends string,\n  TDatum extends ChartDatum<TIndex, TKey>,\n> = ChartFrameProps & {\n  /** One row per axis, with one numeric field per series. */\n  data: readonly TDatum[];\n  /** The field that names each axis, such as `\"skill\"`. */\n  index: TIndex;\n  /** The numeric fields to draw, in order. */\n  series: readonly ChartSeries<TKey>[];\n  /** The value at the outer ring. Defaults to the largest value. Keep it fixed when comparing charts. */\n  max?: number;\n  /** Rings between the center and `max`. Defaults to 4. */\n  rings?: number;\n  /** Marks each value with a dot. */\n  points?: boolean;\n};\n\n/** Compares a few series across five to eight shared axes. */\nconst RadarChart = <\n  const TIndex extends string,\n  const TKey extends string,\n  TDatum extends ChartDatum<TIndex, TKey>,\n>({\n  data,\n  index,\n  series,\n  max,\n  rings = 4,\n  points = false,\n  ariaLabel,\n  height = 280,\n  initialWidth,\n  className,\n  legend,\n  tooltip = true,\n  format,\n  locale,\n  emptyMessage,\n  hiddenSeries,\n  defaultHiddenSeries,\n  onHiddenSeriesChange,\n}: RadarChartProps<TIndex, TKey, TDatum>) => {\n  const { all, hidden, toggle, visible } = useChartSeries(series, {\n    defaultHiddenSeries,\n    hiddenSeries,\n    onHiddenSeriesChange,\n  });\n\n  const showLegend = legend ?? series.length > 1;\n\n  const definition = React.useMemo(() => {\n    const rows = foldChartSeries(data, index, visible).flatMap((row) =>\n      row.value === null ? [] : [{ ...row, value: row.value }]\n    );\n\n    const axes = data.map((datum) => formatChartIndex(datum[index], locale));\n    const outer = max ?? Math.max(1, ...rows.map((row) => row.value));\n\n    const ringValues = Array.from(\n      { length: rings },\n      (_, ring) => (outer * (ring + 1)) / rings\n    );\n\n    // Radial marks take d3 curve factories directly, unlike cartesian marks.\n    const profile = {\n      angle: (row: (typeof rows)[number]) =>\n        formatChartIndex(row.index, locale),\n      color: \"series\",\n      curve: curveLinearClosed,\n      radius: \"value\",\n      z: \"series\",\n    } as const;\n\n    return defineChart({\n      color: { scale: chartColorScale(all) },\n      focus: \"nearest\",\n      marks: [\n        polar({\n          guides: [\n            radialGrid({\n              format: (value) => formatChartNumber(Number(value), format),\n              // oxlint-disable-next-line anti-slop/no-shape-in-symbol-names -- `shape` is TanStack Charts' radialGrid option name; polygon rings follow the radar's straight edges.\n              shape: \"polygon\",\n              values: ringValues,\n            }),\n            angleGrid({ labelOffset: 12 }),\n          ],\n          marks: [\n            radialArea(rows, { ...profile, fillOpacity: 0.16 }),\n            radialLine(rows, { ...profile, strokeWidth: 2 }),\n            ...(points\n              ? [\n                  radialDot(rows, {\n                    angle: profile.angle,\n                    color: \"series\",\n                    r: 3,\n                    radius: \"value\",\n                  }),\n                ]\n              : []),\n          ],\n          radiusRatio: 0.78,\n          scales: {\n            angle: { scale: scalePoint().domain(axes), wrap: true },\n            radius: { scale: scaleLinear().domain([0, outer]) },\n          },\n        }),\n      ],\n      scales: { x: null, y: null },\n      theme: chartTheme,\n      tooltip: tooltip\n        ? {\n            ...chartTooltip,\n            content: (focused) => {\n              const [first] = focused;\n\n              return {\n                rows: focused.map((point) => ({\n                  color: point.color,\n                  label: point.datum.series,\n                  value: formatChartNumber(point.datum.value, format),\n                })),\n                title:\n                  first === undefined\n                    ? \"\"\n                    : formatChartIndex(first.datum.index, locale),\n              };\n            },\n          }\n        : false,\n    });\n  }, [all, data, format, index, locale, max, points, rings, tooltip, visible]);\n\n  return (\n    <ChartRoot\n      ariaLabel={ariaLabel}\n      className={className}\n      empty={data.length === 0}\n      emptyMessage={emptyMessage}\n      height={height}\n      legend={\n        showLegend ? (\n          <ChartLegend\n            series={all}\n            hiddenSeries={hidden}\n            onToggleSeries={toggle}\n          />\n        ) : null\n      }\n    >\n      <Chart\n        ariaLabel={ariaLabel}\n        definition={definition}\n        height={height}\n        initialWidth={initialWidth}\n      />\n    </ChartRoot>\n  );\n};\n\nexport { RadarChart };\n\nexport type { RadarChartProps };\n"
+          "content": "import { RadarChart as Primitive } from \"@erbium-ui/react/chart\";\nimport type { RadarChartProps } from \"@erbium-ui/react/chart\";\n\nimport { cn } from \"@/registry/erbium/lib/erbium-utils\";\n\nexport const RadarChart = <I extends string, K extends string>(\n  props: RadarChartProps<I, K>\n) => (\n  <Primitive\n    {...props}\n    data-slot=\"radar-chart\"\n    className={cn(\"erbium-chart\", props.className)}\n  />\n);\n\nexport type { RadarChartProps } from \"@erbium-ui/react/chart\";\n"
+        }
+      ]
+    },
+    {
+      "name": "radial-chart",
+      "type": "registry:component",
+      "title": "Radial Chart",
+      "description": "Erbium radial chart component.",
+      "dependencies": ["@erbium-ui/react@^0.21.0"],
+      "registryDependencies": ["@erbium/utils"],
+      "files": [
+        {
+          "path": "src/charts/radial-chart.tsx",
+          "target": "@components/charts/radial-chart.tsx",
+          "type": "registry:component",
+          "content": "import { RadialChart as Primitive } from \"@erbium-ui/react/chart\";\nimport type { RadialChartProps } from \"@erbium-ui/react/chart\";\n\nimport { cn } from \"@/registry/erbium/lib/erbium-utils\";\n\nexport const RadialChart = (props: RadialChartProps) => (\n  <Primitive\n    {...props}\n    data-slot=\"radial-chart\"\n    className={cn(\"erbium-chart\", props.className)}\n  />\n);\n\nexport type { RadialChartProps } from \"@erbium-ui/react/chart\";\n"
         }
       ]
     },
@@ -3022,7 +3226,7 @@
       "dependencies": [
         "@base-ui/react@^1.10.0",
         "@base-ui/utils@^0.6.0",
-        "@erbium-ui/react@^0.20.0"
+        "@erbium-ui/react@^0.21.0"
       ],
       "registryDependencies": [
         "@erbium/attachment",
@@ -3049,7 +3253,7 @@
       "type": "registry:ui",
       "title": "Relative Time",
       "description": "Erbium relative time component.",
-      "dependencies": ["@erbium-ui/react@^0.20.0"],
+      "dependencies": ["@erbium-ui/react@^0.21.0"],
       "registryDependencies": ["@erbium/popover", "@erbium/utils"],
       "files": [
         {
@@ -3098,18 +3302,50 @@
       ]
     },
     {
+      "name": "ring-chart",
+      "type": "registry:component",
+      "title": "Ring Chart",
+      "description": "Erbium ring chart component.",
+      "dependencies": ["@erbium-ui/react@^0.21.0"],
+      "registryDependencies": ["@erbium/utils"],
+      "files": [
+        {
+          "path": "src/charts/ring-chart.tsx",
+          "target": "@components/charts/ring-chart.tsx",
+          "type": "registry:component",
+          "content": "import { RingChart as Primitive } from \"@erbium-ui/react/chart\";\nimport type { RingChartProps } from \"@erbium-ui/react/chart\";\n\nimport { cn } from \"@/registry/erbium/lib/erbium-utils\";\n\nexport const RingChart = (props: RingChartProps) => (\n  <Primitive\n    {...props}\n    data-slot=\"ring-chart\"\n    className={cn(\"erbium-chart\", props.className)}\n  />\n);\n\nexport type { RingChartProps } from \"@erbium-ui/react/chart\";\n"
+        }
+      ]
+    },
+    {
+      "name": "sankey-chart",
+      "type": "registry:component",
+      "title": "Sankey Chart",
+      "description": "Erbium sankey chart component.",
+      "dependencies": ["@erbium-ui/react@^0.21.0"],
+      "registryDependencies": ["@erbium/utils"],
+      "files": [
+        {
+          "path": "src/charts/sankey-chart.tsx",
+          "target": "@components/charts/sankey-chart.tsx",
+          "type": "registry:component",
+          "content": "import { SankeyChart as Primitive } from \"@erbium-ui/react/chart\";\nimport type { SankeyChartProps } from \"@erbium-ui/react/chart\";\n\nimport { cn } from \"@/registry/erbium/lib/erbium-utils\";\n\nexport const SankeyChart = (props: SankeyChartProps) => (\n  <Primitive\n    {...props}\n    data-slot=\"sankey-chart\"\n    className={cn(\"erbium-chart\", props.className)}\n  />\n);\n\nexport type { SankeyChartProps } from \"@erbium-ui/react/chart\";\n"
+        }
+      ]
+    },
+    {
       "name": "scatter-chart",
       "type": "registry:component",
       "title": "Scatter Chart",
       "description": "Erbium scatter chart component.",
-      "dependencies": ["@tanstack/charts@^1.7.2"],
-      "registryDependencies": ["@erbium/chart"],
+      "dependencies": ["@erbium-ui/react@^0.21.0"],
+      "registryDependencies": ["@erbium/utils"],
       "files": [
         {
           "path": "src/charts/scatter-chart.tsx",
           "target": "@components/charts/scatter-chart.tsx",
           "type": "registry:component",
-          "content": "import { defineChart, dot } from \"@tanstack/charts\";\nimport type { ChartValue } from \"@tanstack/charts\";\nimport { scaleLinear } from \"@tanstack/charts/scales/linear\";\nimport * as React from \"react\";\n\nimport {\n  Chart,\n  ChartLegend,\n  ChartRoot,\n  chartColorScale,\n  chartTheme,\n  chartTooltip,\n  formatChartIndex,\n  formatChartNumber,\n  useChartSeries,\n} from \"@/registry/erbium/charts/chart\";\nimport type { ChartFormat, ChartFrameProps, ChartSeries } from \"@/registry/erbium/charts/chart\";\n\ntype ScatterDatum<\n  TX extends string,\n  TY extends string,\n  TGroup extends string,\n> = Record<TX | TY, number> & Record<TGroup, ChartValue>;\n\ntype ScatterChartProps<\n  TX extends string,\n  TY extends string,\n  TGroup extends string,\n  TDatum extends ScatterDatum<TX, TY, TGroup>,\n> = ChartFrameProps & {\n  /** One row per point. */\n  data: readonly TDatum[];\n  /** The numeric field on the x axis. */\n  x: TX;\n  /** The numeric field on the y axis. */\n  y: TY;\n  /** The field that groups points into colored series. */\n  group?: TGroup;\n  /** Labels and colors by group value. Defaults to the groups in data order. */\n  series?: readonly ChartSeries[];\n  /** Dot radius in pixels. Defaults to 4. */\n  radius?: number;\n  /** Formats x-axis values. `format` covers the y axis. */\n  xFormat?: ChartFormat;\n  /** Names the x axis. Defaults to the x field. */\n  xLabel?: string;\n  /** Names the y axis. Defaults to the y field. */\n  yLabel?: string;\n  /** Shows gridlines on both axes. Defaults to on. */\n  grid?: boolean;\n};\n\n/** One point, with its fields resolved from the caller's row. */\ninterface ScatterPoint {\n  group: string;\n  x: number;\n  y: number;\n}\n\n/** Shows the relationship between two measures, optionally grouped. */\nconst ScatterChart = <\n  const TX extends string,\n  const TY extends string,\n  const TGroup extends string = never,\n  TDatum extends ScatterDatum<TX, TY, TGroup> = ScatterDatum<TX, TY, TGroup>,\n>({\n  data,\n  x,\n  y,\n  group,\n  series,\n  radius = 4,\n  xFormat,\n  xLabel = x,\n  yLabel = y,\n  grid = true,\n  ariaLabel,\n  height = 240,\n  initialWidth,\n  className,\n  legend,\n  tooltip = true,\n  format,\n  locale,\n  emptyMessage,\n  hiddenSeries,\n  defaultHiddenSeries,\n  onHiddenSeriesChange,\n}: ScatterChartProps<TX, TY, TGroup, TDatum>) => {\n  const points = React.useMemo(\n    () =>\n      data.map((datum): ScatterPoint => ({\n        group:\n          group === undefined\n            ? ariaLabel\n            : formatChartIndex(datum[group], locale),\n        x: datum[x],\n        y: datum[y],\n      })),\n    [ariaLabel, data, group, locale, x, y]\n  );\n\n  const groups = React.useMemo(\n    () =>\n      series ??\n      [...new Set(points.map((point) => point.group))].map((key) => ({ key })),\n    [points, series]\n  );\n\n  const { all, hidden, toggle, visible } = useChartSeries(groups, {\n    defaultHiddenSeries,\n    hiddenSeries,\n    onHiddenSeriesChange,\n  });\n\n  const showLegend = legend ?? all.length > 1;\n\n  const definition = React.useMemo(() => {\n    const labels = new Map(all.map((item) => [item.key, item.label]));\n    const shown = new Set(visible.map((item) => item.key));\n\n    const rows: (ScatterPoint & { series: string })[] = [];\n\n    for (const point of points) {\n      if (shown.has(point.group)) {\n        rows.push({ ...point, series: labels.get(point.group) ?? point.group });\n      }\n    }\n\n    const axisFor = (label: string, valueFormat: ChartFormat | undefined) => ({\n      label,\n      ticks: {\n        format: (value: number) => formatChartNumber(value, valueFormat),\n      },\n    });\n\n    return defineChart({\n      color: { scale: chartColorScale(all) },\n      focus: \"nearest\",\n      marks: [\n        dot(rows, {\n          color: \"series\",\n          fillOpacity: 0.8,\n          r: radius,\n          x: \"x\",\n          y: \"y\",\n        }),\n      ],\n      scales: {\n        x: {\n          grid,\n          axis: axisFor(xLabel, xFormat),\n          nice: true,\n          scale: scaleLinear,\n        },\n        y: {\n          grid,\n          axis: axisFor(yLabel, format),\n          nice: true,\n          scale: scaleLinear,\n        },\n      },\n      theme: chartTheme,\n      tooltip: tooltip\n        ? {\n            ...chartTooltip,\n            content: ([point]) =>\n              point === undefined\n                ? { rows: [] }\n                : {\n                    color: point.color,\n                    rows: [\n                      {\n                        label: xLabel,\n                        value: formatChartNumber(point.datum.x, xFormat),\n                      },\n                      {\n                        label: yLabel,\n                        value: formatChartNumber(point.datum.y, format),\n                      },\n                    ],\n                    title: group === undefined ? \"\" : point.datum.series,\n                  },\n          }\n        : false,\n    });\n  }, [\n    all,\n    format,\n    grid,\n    group,\n    points,\n    radius,\n    tooltip,\n    visible,\n    xFormat,\n    xLabel,\n    yLabel,\n  ]);\n\n  return (\n    <ChartRoot\n      ariaLabel={ariaLabel}\n      className={className}\n      empty={data.length === 0}\n      emptyMessage={emptyMessage}\n      height={height}\n      legend={\n        showLegend ? (\n          <ChartLegend\n            series={all}\n            hiddenSeries={hidden}\n            onToggleSeries={toggle}\n          />\n        ) : null\n      }\n    >\n      <Chart\n        ariaLabel={ariaLabel}\n        definition={definition}\n        height={height}\n        initialWidth={initialWidth}\n      />\n    </ChartRoot>\n  );\n};\n\nexport { ScatterChart };\n\nexport type { ScatterChartProps };\n"
+          "content": "import { ScatterChart as Primitive } from \"@erbium-ui/react/chart\";\nimport type { ScatterChartProps } from \"@erbium-ui/react/chart\";\n\nimport { cn } from \"@/registry/erbium/lib/erbium-utils\";\n\nexport const ScatterChart = <\n  X extends string,\n  Y extends string,\n  G extends string,\n>(\n  props: ScatterChartProps<X, Y, G>\n) => (\n  <Primitive\n    {...props}\n    data-slot=\"scatter-chart\"\n    className={cn(\"erbium-chart\", props.className)}\n  />\n);\n\nexport type { ScatterChartProps } from \"@erbium-ui/react/chart\";\n"
         }
       ]
     },
@@ -3182,7 +3418,7 @@
       "type": "registry:ui",
       "title": "Segmented Control",
       "description": "Erbium segmented control component.",
-      "dependencies": ["@base-ui/react@^1.10.0", "@erbium-ui/react@^0.20.0"],
+      "dependencies": ["@base-ui/react@^1.10.0", "@erbium-ui/react@^0.21.0"],
       "registryDependencies": ["@erbium/utils"],
       "files": [
         {
@@ -3243,7 +3479,7 @@
       "type": "registry:ui",
       "title": "Selection Popover",
       "description": "Erbium selection popover component.",
-      "dependencies": ["@base-ui/react@^1.10.0", "@erbium-ui/react@^0.20.0"],
+      "dependencies": ["@base-ui/react@^1.10.0", "@erbium-ui/react@^0.21.0"],
       "registryDependencies": [
         "@erbium/menu-classes",
         "@erbium/popover-classes",
@@ -3313,7 +3549,7 @@
       "type": "registry:lib",
       "title": "Shake",
       "description": "Erbium shake lib.",
-      "dependencies": ["@erbium-ui/react@^0.20.0"],
+      "dependencies": ["@erbium-ui/react@^0.21.0"],
       "registryDependencies": ["@erbium/motion"],
       "files": [
         {
@@ -3427,7 +3663,7 @@
       "type": "registry:ui",
       "title": "Slider",
       "description": "Erbium slider component.",
-      "dependencies": ["@erbium-ui/react@^0.20.0"],
+      "dependencies": ["@erbium-ui/react@^0.21.0"],
       "registryDependencies": ["@erbium/skeleton-hints", "@erbium/utils"],
       "files": [
         {
@@ -3435,6 +3671,22 @@
           "target": "@ui/slider.tsx",
           "type": "registry:ui",
           "content": "import { Slider as SliderPrimitive, useSlider } from \"@erbium-ui/react/slider\";\nimport type {\n  SliderMark as SliderMarkInput,\n  SliderRootProps,\n  SliderValue,\n} from \"@erbium-ui/react/slider\";\nimport type * as React from \"react\";\n\nimport { skeletonBlock, skeletonIgnore } from \"@/registry/erbium/lib/skeleton-hints\";\nimport { cn } from \"@/registry/erbium/lib/erbium-utils\";\nimport type { CSSVariableStyle } from \"@/registry/erbium/lib/erbium-utils\";\n\n/** A tick on the track. A mark with a `label` also shows it beside the track. */\ntype SliderMark = SliderMarkInput<React.ReactNode>;\n\ntype SliderProps<Value extends SliderValue = SliderValue> =\n  SliderRootProps<Value>;\n\n/*\n * With edge alignment a thumb's centre stays half of `size-thumb` (0.375rem) inside each end, so\n * marks and labels are offset onto the same line: inset + position * (100% - 2 * inset).\n */\nconst markOffset: CSSVariableStyle = {\n  \"--slider-mark-offset\":\n    \"calc(0.375rem + var(--slider-mark-position) * (100% - 0.75rem))\",\n};\n\nconst markLineClassName = {\n  horizontal:\n    \"inset-s-(--slider-mark-offset) top-1/2 -translate-x-1/2 -translate-y-1/2 rtl:translate-x-1/2\",\n  vertical:\n    \"inset-s-1/2 bottom-(--slider-mark-offset) -translate-x-1/2 translate-y-1/2 rtl:translate-x-1/2\",\n};\n\nconst labelLineClassName = {\n  horizontal:\n    \"inset-s-(--slider-mark-offset) top-0 -translate-x-1/2 rtl:translate-x-1/2\",\n  vertical: \"inset-s-0 bottom-(--slider-mark-offset) translate-y-1/2\",\n};\n\n/** The labelled marks beside the track, in a row (or column) sized to the largest label. */\nconst SliderMarkLabels = () => {\n  const { marks, orientation } = useSlider();\n  const labelled = marks.filter((mark) => mark.label !== undefined);\n\n  if (labelled.length === 0) {\n    return null;\n  }\n\n  return (\n    <div\n      aria-hidden=\"true\"\n      data-slot=\"slider-mark-labels\"\n      className=\"relative text-caption text-muted-foreground tabular-nums select-none\"\n    >\n      {/* Invisible copies size the row (or column) to the largest label. */}\n      <div className=\"invisible grid *:col-start-1 *:row-start-1\">\n        {labelled.map((mark) => (\n          <span key={mark.value} className=\"whitespace-nowrap\">\n            {mark.label}\n          </span>\n        ))}\n      </div>\n      {labelled.map((mark) => (\n        <SliderPrimitive.MarkLabel\n          key={mark.value}\n          mark={mark}\n          data-slot=\"slider-mark-label\"\n          className={cn(\n            \"absolute whitespace-nowrap\",\n            labelLineClassName[orientation]\n          )}\n          style={markOffset}\n        />\n      ))}\n    </div>\n  );\n};\n\nconst Slider = <Value extends SliderValue = SliderValue>({\n  className,\n  orientation = \"horizontal\",\n  ...props\n}: SliderProps<Value>) => (\n  <SliderPrimitive.Root\n    className={cn(\n      \"w-full data-vertical:h-full data-vertical:w-auto\",\n      \"has-data-[slot=slider-mark-labels]:flex has-data-[slot=slider-mark-labels]:data-horizontal:flex-col has-data-[slot=slider-mark-labels]:data-horizontal:gap-tight has-data-[slot=slider-mark-labels]:data-vertical:gap-related\",\n      className\n    )}\n    data-slot=\"slider\"\n    orientation={orientation}\n    thumbAlignment=\"edge\"\n    {...props}\n  >\n    <SliderPrimitive.Control className=\"relative flex min-h-control w-full touch-none items-center select-none data-disabled:opacity-50 data-vertical:h-full data-vertical:min-h-40 data-vertical:w-auto data-vertical:flex-col\">\n      <SliderPrimitive.Track\n        data-slot=\"slider-track\"\n        {...skeletonBlock}\n        className=\"relative grow overflow-hidden rounded-full bg-muted select-none data-horizontal:h-track data-horizontal:w-full data-vertical:h-full data-vertical:w-track\"\n      >\n        <SliderPrimitive.Indicator\n          data-slot=\"slider-range\"\n          className=\"rounded-full bg-selection select-none data-horizontal:h-full data-vertical:w-full\"\n        />\n      </SliderPrimitive.Track>\n      <SliderPrimitive.Marks>\n        {(mark) => (\n          <SliderPrimitive.Mark\n            mark={mark}\n            data-slot=\"slider-mark\"\n            {...skeletonIgnore}\n            className={cn(\n              \"pointer-events-none absolute size-0.5 rounded-full bg-muted-foreground/60 data-in-range:bg-background/80\",\n              markLineClassName[orientation]\n            )}\n            style={markOffset}\n          />\n        )}\n      </SliderPrimitive.Marks>\n      <SliderPrimitive.Thumbs\n        data-slot=\"slider-thumb\"\n        className=\"touch-target relative block size-thumb shrink-0 rounded-full border border-ring bg-background ring-focus-halo-strong transition-field select-none after:absolute not-pointer-coarse:after:-inset-2 hover:ring-3 focus-visible:bg-ring/30 focus-visible:outline-hidden active:ring-3 data-disabled:pointer-events-none\"\n      />\n    </SliderPrimitive.Control>\n    <SliderMarkLabels />\n  </SliderPrimitive.Root>\n);\n\nexport { Slider };\n\nexport type { SliderMark, SliderProps };\n\nexport type { SliderScale, SliderScaleOption } from \"@erbium-ui/react/slider\";\n"
+        }
+      ]
+    },
+    {
+      "name": "sparkline",
+      "type": "registry:component",
+      "title": "Sparkline",
+      "description": "Erbium sparkline component.",
+      "dependencies": ["@erbium-ui/react@^0.21.0"],
+      "registryDependencies": ["@erbium/utils"],
+      "files": [
+        {
+          "path": "src/charts/sparkline.tsx",
+          "target": "@components/charts/sparkline.tsx",
+          "type": "registry:component",
+          "content": "import { Sparkline as Primitive } from \"@erbium-ui/react/chart\";\nimport type { SparklineProps } from \"@erbium-ui/react/chart\";\n\nimport { cn } from \"@/registry/erbium/lib/erbium-utils\";\n\nexport const Sparkline = (props: SparklineProps) => (\n  <Primitive\n    {...props}\n    data-slot=\"sparkline\"\n    className={cn(\"erbium-chart\", props.className)}\n  />\n);\n\nexport type { SparklineProps } from \"@erbium-ui/react/chart\";\n"
         }
       ]
     },
@@ -3513,7 +3765,7 @@
       "type": "registry:ui",
       "title": "Stepper",
       "description": "Erbium stepper component.",
-      "dependencies": ["@base-ui/utils@^0.6.0", "@erbium-ui/react@^0.20.0"],
+      "dependencies": ["@base-ui/utils@^0.6.0", "@erbium-ui/react@^0.21.0"],
       "registryDependencies": [
         "@erbium/animate-items",
         "@erbium/button",
@@ -3576,7 +3828,7 @@
       "title": "Streaming Response",
       "description": "Erbium streaming response block.",
       "dependencies": [
-        "@erbium-ui/react@^0.20.0",
+        "@erbium-ui/react@^0.21.0",
         "@pierre/highlights@^0.7.0",
         "@pierre/words@^0.3.0"
       ],
@@ -3632,6 +3884,7 @@
     {
       "dependencies": [
         "@erbium-ui/fonts@^0.1.1",
+        "@bklit/ui@^0.1.0-beta.1",
         "easing-gradients@^0.0.3",
         "shadcn@^4.24.1",
         "shadow-plugin@^2.1.1",
@@ -3668,7 +3921,7 @@
           "path": "src/styles/chart.css",
           "target": "~/src/styles/chart.css",
           "type": "registry:file",
-          "content": ".erbium-chart,\n.erbium-chart-tooltip {\n  /* TanStack Charts paints categorical series from these variables, so a\n     definition that sets no colors still uses Erbium's chart palette: the six\n     Vitesse accents, designed separately for light and dark. */\n  --ts-chart-1: var(--chart-1);\n  --ts-chart-2: var(--chart-2);\n  --ts-chart-3: var(--chart-3);\n  --ts-chart-4: var(--chart-4);\n  --ts-chart-5: var(--chart-5);\n  --ts-chart-6: var(--chart-6);\n  --ts-chart-focus-fill: var(--background);\n  --ts-chart-crosshair-marker-fill: var(--background);\n  --ts-chart-crosshair-label-halo: var(--background);\n\n  /* The tooltip card itself is drawn by `ChartTooltipBody` with the overlay\n     surface: TanStack Charts clears its own card styles for a custom body. */\n}\n"
+          "content": "@import \"@bklit/ui/tailwind.css\";\n\n.erbium-chart {\n  --chart-background: var(--background);\n  --chart-foreground: var(--foreground);\n  --chart-foreground-muted: var(--muted-foreground);\n  --chart-label: var(--muted-foreground);\n  --chart-grid: var(--border);\n  --chart-crosshair: var(--foreground);\n  --chart-positive: var(--chart-1);\n  --chart-negative: var(--destructive);\n  --chart-marker-background: var(--popover);\n  --chart-marker-border: var(--border);\n  --chart-marker-foreground: var(--popover-foreground);\n  --chart-tooltip-background: var(--popover);\n  --chart-tooltip-muted: var(--muted-foreground);\n  --chart-tooltip-foreground: var(--popover-foreground);\n  --chart-scale-mix: var(--background);\n\n  @apply m-0 flex min-w-0 flex-col gap-group text-metadata tabular-nums;\n}\n\n.erbium-chart [data-chart-legend] {\n  @apply flex flex-wrap items-center justify-center gap-1;\n}\n\n.erbium-chart [data-chart-legend] button {\n  @apply inline-flex items-center gap-2 rounded-md px-2 py-1 text-muted-foreground hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring;\n}\n\n.erbium-chart [data-chart-legend] button[aria-pressed=\"false\"] {\n  @apply line-through opacity-60;\n}\n\n.erbium-chart [data-chart-legend] span {\n  @apply size-2 rounded-full;\n\n  background-color: var(--chart-swatch);\n}\n\n.erbium-chart [data-chart-plot] {\n  @apply relative min-w-0;\n\n  height: var(--chart-height);\n}\n\n.erbium-chart [data-chart-plot] > :first-child {\n  @apply mx-auto size-full;\n}\n\n.erbium-chart output {\n  @apply flex items-center justify-center rounded-lg border border-dashed text-muted-foreground;\n}\n\n.erbium-chart [data-chart-values] {\n  @apply overflow-auto text-muted-foreground;\n}\n\n.erbium-chart [data-chart-values] summary {\n  @apply cursor-pointer;\n}\n\n.erbium-chart [data-chart-center] {\n  @apply flex flex-col items-center;\n}\n\n.erbium-chart [data-chart-matrix] {\n  @apply border-separate border-spacing-1 text-muted-foreground;\n}\n\n.erbium-chart [data-chart-matrix] td {\n  @apply rounded-sm text-center;\n\n  background-color: color-mix(\n    in oklab,\n    var(--chart-cell) var(--chart-strength),\n    transparent\n  );\n}\n\n.erbium-chart [data-chart-matrix] td:not(:hover) span {\n  @apply sr-only;\n}\n\n.erbium-chart [data-chart-tree] {\n  @apply flex flex-col gap-group;\n}\n\n.erbium-chart [data-chart-tree] svg {\n  @apply min-h-0 flex-1;\n}\n\n.erbium-chart [data-chart-tree] path {\n  stroke: var(--background);\n}\n"
         },
         {
           "path": "src/styles/editor.css",
@@ -3806,6 +4059,22 @@
       ]
     },
     {
+      "name": "sunburst-chart",
+      "type": "registry:component",
+      "title": "Sunburst Chart",
+      "description": "Erbium sunburst chart component.",
+      "dependencies": ["@erbium-ui/react@^0.21.0"],
+      "registryDependencies": ["@erbium/utils"],
+      "files": [
+        {
+          "path": "src/charts/sunburst-chart.tsx",
+          "target": "@components/charts/sunburst-chart.tsx",
+          "type": "registry:component",
+          "content": "import { SunburstChart as Primitive } from \"@erbium-ui/react/chart\";\nimport type { SunburstChartProps } from \"@erbium-ui/react/chart\";\n\nimport { cn } from \"@/registry/erbium/lib/erbium-utils\";\n\nexport const SunburstChart = (props: SunburstChartProps) => (\n  <Primitive\n    {...props}\n    data-slot=\"sunburst-chart\"\n    className={cn(\"erbium-chart\", props.className)}\n  />\n);\n\nexport type { SunburstChartProps } from \"@erbium-ui/react/chart\";\n"
+        }
+      ]
+    },
+    {
       "name": "surface-shadows",
       "type": "registry:lib",
       "title": "Surface Shadows",
@@ -3896,7 +4165,7 @@
       "description": "Erbium table of contents component.",
       "dependencies": [
         "@base-ui/react@^1.10.0",
-        "@erbium-ui/react@^0.20.0",
+        "@erbium-ui/react@^0.21.0",
         "motion@^15.0.3"
       ],
       "registryDependencies": [
@@ -4145,7 +4414,7 @@
       "type": "registry:block",
       "title": "Trace",
       "description": "Erbium trace block.",
-      "dependencies": ["@base-ui/utils@^0.6.0", "@erbium-ui/react@^0.20.0"],
+      "dependencies": ["@base-ui/utils@^0.6.0", "@erbium-ui/react@^0.21.0"],
       "registryDependencies": [
         "@erbium/animate-items",
         "@erbium/collapsible",
@@ -4178,11 +4447,27 @@
       ]
     },
     {
+      "name": "treemap-chart",
+      "type": "registry:component",
+      "title": "Treemap Chart",
+      "description": "Erbium treemap chart component.",
+      "dependencies": ["@erbium-ui/react@^0.21.0"],
+      "registryDependencies": ["@erbium/utils"],
+      "files": [
+        {
+          "path": "src/charts/treemap-chart.tsx",
+          "target": "@components/charts/treemap-chart.tsx",
+          "type": "registry:component",
+          "content": "import { TreemapChart as Primitive } from \"@erbium-ui/react/chart\";\nimport type { TreemapChartProps } from \"@erbium-ui/react/chart\";\n\nimport { cn } from \"@/registry/erbium/lib/erbium-utils\";\n\nexport const TreemapChart = (props: TreemapChartProps) => (\n  <Primitive\n    {...props}\n    data-slot=\"treemap-chart\"\n    className={cn(\"erbium-chart\", props.className)}\n  />\n);\n\nexport type { TreemapChartProps } from \"@erbium-ui/react/chart\";\n"
+        }
+      ]
+    },
+    {
       "name": "truncate",
       "type": "registry:ui",
       "title": "Truncate",
       "description": "Erbium truncate component.",
-      "dependencies": ["@erbium-ui/react@^0.20.0"],
+      "dependencies": ["@erbium-ui/react@^0.21.0"],
       "registryDependencies": ["@erbium/tooltip", "@erbium/utils"],
       "files": [
         {
@@ -4229,7 +4514,7 @@
       "title": "Use Composer Shortcut",
       "description": "Erbium use composer shortcut lib.",
       "dependencies": [
-        "@erbium-ui/react@^0.20.0",
+        "@erbium-ui/react@^0.21.0",
         "@tiptap/core@~3.35.3",
         "@tiptap/extension-highlight@~3.35.3",
         "@tiptap/extension-list@~3.35.3",
@@ -4338,7 +4623,7 @@
       "type": "registry:hook",
       "title": "Use Filters",
       "description": "Erbium use filters hook.",
-      "dependencies": ["@erbium-ui/react@^0.20.0"],
+      "dependencies": ["@erbium-ui/react@^0.21.0"],
       "registryDependencies": ["@erbium/filter-rules"],
       "files": [
         {
@@ -4384,7 +4669,7 @@
       "type": "registry:hook",
       "title": "Use Pagination",
       "description": "Erbium use pagination hook.",
-      "dependencies": ["@erbium-ui/react@^0.20.0"],
+      "dependencies": ["@erbium-ui/react@^0.21.0"],
       "files": [
         {
           "path": "src/hooks/use-pagination.ts",
@@ -4414,7 +4699,7 @@
       "type": "registry:hook",
       "title": "Use Reduced Motion",
       "description": "Erbium use reduced motion hook.",
-      "dependencies": ["@erbium-ui/react@^0.20.0"],
+      "dependencies": ["@erbium-ui/react@^0.21.0"],
       "files": [
         {
           "path": "src/hooks/use-reduced-motion.ts",
@@ -4508,7 +4793,7 @@
       "description": "Erbium video player block.",
       "dependencies": [
         "@erbium-ui/icons@^0.1.2",
-        "@erbium-ui/react@^0.20.0",
+        "@erbium-ui/react@^0.21.0",
         "@tanstack/react-hotkeys@^1.1.0",
         "@videojs/react@~10.10.0"
       ],
@@ -4530,6 +4815,38 @@
           "target": "@blocks/video-player.tsx",
           "type": "registry:block",
           "content": "import type { IconName } from \"@erbium-ui/icons\";\nimport {\n  useAudioTrackOptions,\n  useCaptionsOptions,\n  useCurrentChapter,\n  useLocale,\n  usePlaybackRateOptions,\n  useQualityOptions,\n  useSettingsLabel,\n  useVideoPlayer,\n  useVideoPlayerOverlay,\n  useVolumeLabel,\n  VideoPlayer as VideoPlayerPrimitive,\n  VideoPlayerShortcuts,\n} from \"@erbium-ui/react/video-player\";\nimport type {\n  ThumbnailImage,\n  VideoPlayerHotkeyId,\n  VideoPlayerRootProps,\n} from \"@erbium-ui/react/video-player\";\nimport { HlsVideo } from \"@erbium-ui/react/video-player/hls\";\nimport type { HlsVideoProps } from \"@erbium-ui/react/video-player/hls\";\nimport * as React from \"react\";\n\nimport { Button } from \"@/registry/erbium/ui/button.jsx\";\nimport {\n  Card,\n  CardContent,\n  CardDescription,\n  CardMedia,\n  CardTitle,\n} from \"@/registry/erbium/ui/card\";\nimport {\n  Cascader,\n  CascaderContent,\n  CascaderList,\n  CascaderTrigger,\n} from \"@/registry/erbium/ui/cascader\";\nimport type { CascaderNode } from \"@/registry/erbium/ui/cascader\";\nimport { useDirection } from \"@/registry/erbium/ui/direction\";\nimport { Icon } from \"@/registry/erbium/ui/icon.jsx\";\nimport { Popover, PopoverContent, PopoverTrigger } from \"@/registry/erbium/ui/popover.jsx\";\nimport { Spinner } from \"@/registry/erbium/ui/spinner\";\nimport { Tooltip, TooltipContent, TooltipTrigger } from \"@/registry/erbium/ui/tooltip\";\nimport { skeletonBlock } from \"@/registry/erbium/lib/skeleton-hints\";\nimport { cn } from \"@/registry/erbium/lib/erbium-utils\";\n\n/*\n * Erbium's video player: the @erbium-ui/react video player (Video.js 10) with our controls. The\n * primitive owns playback, tracks, sliders, shortcuts and gestures; this file decides the look.\n * The container is always dark, since its controls lie on the video.\n */\n\n/* The slider's thumb. Both of the player's sliders place it from the primitive's CSS variables. */\nconst thumbClassName =\n  \"absolute z-10 block size-thumb -translate-x-1/2 rounded-full border border-ring bg-background ring-focus-halo-strong transition-shadow select-none touch-target after:absolute not-pointer-coarse:after:-inset-2 hover:ring-3 focus-visible:bg-ring focus-visible:ring-3 focus-visible:outline-hidden active:ring-3\";\n\nconst sliderClassName =\n  \"relative flex cursor-pointer touch-none select-none data-disabled:pointer-events-none data-disabled:opacity-50\";\n\n/**\n * Where a popup of the player goes, and the language and direction it reads in. A portaled popup\n * does not inherit them from the elements around the player.\n */\nconst usePopup = (open = false) => {\n  const { popupProps, portalContainer } = useVideoPlayerOverlay(open);\n  const dir = useDirection();\n  const lang = useLocale();\n\n  return { portalContainer, popupProps: { ...popupProps, dir, lang } };\n};\n\n// Player and container\n\nconst VideoPlayer = (props: VideoPlayerRootProps) => (\n  <VideoPlayerPrimitive.Root {...props} />\n);\n\ntype VideoPlayerContainerProps = React.ComponentProps<\n  typeof VideoPlayerPrimitive.Container\n> & {\n  /** Keyboard shortcuts while focus is in the player. */\n  shortcuts?: boolean;\n  /** Click and tap to play or pause, double click or tap to seek and go fullscreen. */\n  gestures?: boolean;\n};\n\n/**\n * The player's box: what goes fullscreen and takes the keyboard. It is 16:9; set another\n * `aspect-*` class for other videos. Native captions move up while the controls show.\n */\nconst VideoPlayerContainer = ({\n  children,\n  className,\n  gestures = true,\n  shortcuts = true,\n  ...props\n}: VideoPlayerContainerProps) => (\n  <VideoPlayerPrimitive.Container\n    data-slot=\"video-player\"\n    {...skeletonBlock}\n    className={cn(\n      \"dark group/video-player @container/video-player relative isolate aspect-video w-full overflow-hidden rounded-xl bg-overlay-base text-foreground outline-none focus-visible:ring-(length:--control-ring-width) focus-visible:ring-ring data-controls-visible:[&_video::-webkit-media-text-track-container]:-translate-y-20 [&:fullscreen]:aspect-auto [&:fullscreen]:rounded-none\",\n      className\n    )}\n    {...props}\n  >\n    {children}\n    <VideoPlayerPrimitive.StatusAnnouncer className=\"sr-only\" />\n    {shortcuts ? <VideoPlayerPrimitive.Hotkeys /> : null}\n    {gestures ? <VideoPlayerPrimitive.Gestures /> : null}\n  </VideoPlayerPrimitive.Container>\n);\n\n/** A video file the browser plays itself, such as MP4 or WebM. Add `<track>` elements inside. */\nconst VideoPlayerVideo = ({\n  className,\n  ...props\n}: React.ComponentProps<typeof VideoPlayerPrimitive.Video>) => (\n  <VideoPlayerPrimitive.Video\n    data-slot=\"video-player-video\"\n    playsInline\n    preload=\"metadata\"\n    className={cn(\"size-full object-contain\", className)}\n    {...props}\n  />\n);\n\n/** An HLS stream (`.m3u8`), played by Video.js's streaming engine. Use it in place of `VideoPlayerVideo`. */\nconst VideoPlayerHlsVideo = ({ className, ...props }: HlsVideoProps) => (\n  <HlsVideo\n    data-slot=\"video-player-video\"\n    playsInline\n    preload=\"metadata\"\n    className={cn(\"size-full object-contain\", className)}\n    {...props}\n  />\n);\n\n// States\n\nconst VideoPlayerBuffering = ({\n  className,\n  ...props\n}: Omit<\n  React.ComponentProps<typeof VideoPlayerPrimitive.BufferingIndicator>,\n  \"className\" | \"children\"\n> & { className?: string }) => (\n  <VideoPlayerPrimitive.BufferingIndicator\n    data-slot=\"video-player-buffering\"\n    className={cn(\n      \"pointer-events-none absolute inset-0 hidden place-content-center data-visible:grid\",\n      className\n    )}\n    {...props}\n  >\n    <Spinner size=\"xl\" />\n  </VideoPlayerPrimitive.BufferingIndicator>\n);\n\n/*\n * Covers the video when playback fails: a short title and a button that dismisses it. Video.js's\n * longer explanation is left out.\n */\nconst VideoPlayerError = ({ className }: { className?: string }) => (\n  <VideoPlayerPrimitive.ErrorDialog.Root>\n    <VideoPlayerPrimitive.ErrorDialog.Popup\n      // Video.js points this at a description, and there is none.\n      aria-describedby={undefined}\n      data-slot=\"video-player-error\"\n      className={cn(\n        \"absolute inset-0 z-20 flex flex-col items-center justify-center gap-related bg-overlay-base/80 p-panel text-center outline-hidden\",\n        className\n      )}\n    >\n      <VideoPlayerPrimitive.ErrorDialog.Title className=\"text-title\" />\n      <VideoPlayerPrimitive.ErrorDialog.Close\n        render={<Button variant=\"secondary\" size=\"sm\" />}\n      />\n    </VideoPlayerPrimitive.ErrorDialog.Popup>\n  </VideoPlayerPrimitive.ErrorDialog.Root>\n);\n\n// Controls\n\n/** The controls over the bottom of the video. They hide while the video plays untouched. */\nconst VideoPlayerControls = ({\n  className,\n  ...props\n}: React.ComponentProps<\"div\">) => (\n  <VideoPlayerPrimitive.Controls.Root>\n    <VideoPlayerPrimitive.Controls.Content\n      data-slot=\"video-player-controls\"\n      className={cn(\n        \"absolute inset-x-0 bottom-0 z-10 flex flex-col px-2 pb-2 transition-opacity duration-200 not-data-visible:pointer-events-none not-data-visible:opacity-0 before:pointer-events-none before:absolute before:inset-x-0 before:-top-32 before:bottom-0 before:-z-10 before:media-scrim motion-reduce:transition-none\",\n        className\n      )}\n      {...props}\n    />\n  </VideoPlayerPrimitive.Controls.Root>\n);\n\n/*\n * What the timeline shows at the pointer: a card with the frame there as its media, over one line\n * with the chapter and the time. Without a frame, the card holds that line alone.\n */\nconst VideoPlayerPreviewCard = ({\n  thumbnails,\n}: {\n  thumbnails: ThumbnailImage[] | undefined;\n}) => {\n  // The timeline is left-to-right in every language; its card reads in the player's.\n  const dir = useDirection();\n\n  return (\n    <Card\n      dir={dir}\n      size=\"sm\"\n      className=\"w-max max-w-44 has-[>[data-slot=card-media][data-hidden]:first-child]:pt-(--card-spacing) data-[size=sm]:[--card-spacing:--spacing(2)] @max-sm/video-player:max-w-32\"\n    >\n      <VideoPlayerPrimitive.Slider.Thumbnail.Root\n        thumbnails={thumbnails}\n        render={<CardMedia />}\n        className=\"max-h-24 max-w-44 min-w-44 self-center data-hidden:hidden @max-sm/video-player:max-w-32 @max-sm/video-player:min-w-32\"\n      >\n        <VideoPlayerPrimitive.Slider.Thumbnail.Image />\n      </VideoPlayerPrimitive.Slider.Thumbnail.Root>\n      <CardContent className=\"flex items-baseline gap-related\">\n        <VideoPlayerPrimitive.TimeSlider.ChapterTitle\n          dir=\"auto\"\n          render={<CardTitle />}\n          className=\"line-clamp-1 min-w-0 flex-1 break-all group-data-[size=sm]/card:text-metadata group-data-[size=sm]/card:font-medium empty:hidden\"\n        />\n        <VideoPlayerPrimitive.TimeSlider.Value\n          type=\"pointer\"\n          render={<CardDescription />}\n          className=\"ms-auto text-metadata tabular-nums\"\n        />\n      </CardContent>\n    </Card>\n  );\n};\n\ntype VideoPlayerTimelineProps = Omit<\n  React.ComponentProps<typeof VideoPlayerPrimitive.TimeSlider.Root>,\n  \"className\" | \"children\"\n> & {\n  className?: string;\n  /**\n   * Preview images by time, shown while pointing at the timeline. A\n   * `<track kind=\"metadata\" label=\"thumbnails\">` works without this prop.\n   */\n  thumbnails?: ThumbnailImage[] | undefined;\n};\n\n/**\n * The seek slider: the buffered range, a segment per chapter, markers, and a preview with the\n * thumbnail, chapter and time under the pointer. Media time runs left to right in any language.\n */\nconst VideoPlayerTimeline = ({\n  className,\n  thumbnails,\n  ...props\n}: VideoPlayerTimelineProps) => (\n  <VideoPlayerPrimitive.TimeSlider.Root\n    data-slot=\"video-player-timeline\"\n    dir=\"ltr\"\n    className={cn(\n      \"group/timeline mx-1.5 min-h-control items-center\",\n      sliderClassName,\n      className\n    )}\n    {...props}\n  >\n    <VideoPlayerPrimitive.TimeSlider.Chapters\n      className=\"absolute inset-0\"\n      renderChapter={(chapterProps) => (\n        <div\n          {...chapterProps}\n          data-slot=\"video-player-chapter\"\n          className=\"group/chapter absolute inset-0 flex items-center [--chapter-gap-end:1px] [--chapter-gap-start:1px] first:[--chapter-gap-start:0px] last:[--chapter-gap-end:0px]\"\n        >\n          {/* Every layer spans the whole timeline, and the track shows its chapter's part. */}\n          <VideoPlayerPrimitive.TimeSlider.Track\n            data-slot=\"video-player-track\"\n            className=\"absolute inset-x-0 h-track bg-foreground/35 transition-transform duration-150 [clip-path:inset(0_calc(100%-var(--media-slider-chapter-end)+var(--chapter-gap-end))_0_calc(var(--media-slider-chapter-start)+var(--chapter-gap-start))_round_999px)] group-data-highlighted/chapter:scale-y-150 motion-reduce:transition-none\"\n          >\n            <VideoPlayerPrimitive.TimeSlider.Buffer className=\"absolute inset-y-0 left-0 w-(--media-slider-buffer) rounded-full bg-foreground/25\" />\n            <VideoPlayerPrimitive.TimeSlider.Fill\n              data-slot=\"video-player-range\"\n              className=\"absolute inset-y-0 left-0 w-(--media-slider-fill) rounded-full bg-selection group-data-dragging/timeline:w-(--media-slider-pointer)\"\n            />\n          </VideoPlayerPrimitive.TimeSlider.Track>\n        </div>\n      )}\n    />\n    <VideoPlayerPrimitive.Markers\n      className=\"pointer-events-none absolute inset-0\"\n      renderMarker={(markerProps) => (\n        <div\n          {...markerProps}\n          data-slot=\"video-player-marker\"\n          className=\"absolute top-1/2 left-(--media-slider-marker-start) h-track w-(--media-slider-marker-width) min-w-1 -translate-y-1/2 rounded-full bg-warning data-point:-translate-x-1/2\"\n        />\n      )}\n    />\n    <VideoPlayerPrimitive.TimeSlider.Thumb\n      data-slot=\"video-player-thumb\"\n      className={cn(\n        thumbClassName,\n        \"top-1/2 left-(--media-slider-fill) -translate-y-1/2 group-data-dragging/timeline:left-(--media-slider-pointer)\"\n      )}\n    />\n    <VideoPlayerPrimitive.TimeSlider.Preview\n      data-slot=\"video-player-preview\"\n      className=\"bottom-full z-20 mb-1 opacity-0 transition-opacity duration-150 data-pointing:opacity-100 motion-reduce:transition-none\"\n    >\n      <VideoPlayerPreviewCard thumbnails={thumbnails} />\n    </VideoPlayerPrimitive.TimeSlider.Preview>\n  </VideoPlayerPrimitive.TimeSlider.Root>\n);\n\n/** The row of controls under the timeline, in the order media controls keep in any language. */\nconst VideoPlayerControlBar = ({\n  className,\n  ...props\n}: React.ComponentProps<\"div\">) => (\n  <div\n    data-slot=\"video-player-control-bar\"\n    dir=\"ltr\"\n    className={cn(\"flex min-w-0 items-center gap-tight\", className)}\n    {...props}\n  />\n);\n\n/** Pushes the controls after it to the end of the bar. */\nconst VideoPlayerSpacer = () => <div aria-hidden=\"true\" className=\"flex-1\" />;\n\nconst noHotkeys: readonly VideoPlayerHotkeyId[] = [];\n\nconst playHotkeys = [\n  \"videoPlayer.togglePaused\",\n  \"videoPlayer.togglePausedAlt\",\n] as const;\n\nconst backHotkeys = [\n  \"videoPlayer.seekBackward\",\n  \"videoPlayer.seekBackwardAlt\",\n] as const;\n\nconst forwardHotkeys = [\n  \"videoPlayer.seekForward\",\n  \"videoPlayer.seekForwardAlt\",\n] as const;\n\nconst muteHotkeys = [\"videoPlayer.toggleMuted\"] as const;\nconst captionsHotkeys = [\"videoPlayer.toggleCaptions\"] as const;\nconst pictureInPictureHotkeys = [\"videoPlayer.togglePictureInPicture\"] as const;\nconst fullscreenHotkeys = [\"videoPlayer.toggleFullscreen\"] as const;\n\n/* The seek keys move ten seconds, so only a button that does the same carries them. */\nconst seekHotkeys = (seconds: number) => {\n  if (Math.abs(seconds) !== 10) {\n    return noHotkeys;\n  }\n\n  return seconds < 0 ? backHotkeys : forwardHotkeys;\n};\n\n/**\n * An icon button of the control bar, labelled by a tooltip. Give your own controls the same look\n * with it.\n */\nconst VideoPlayerButton = ({\n  \"aria-keyshortcuts\": ariaKeyShortcuts,\n  children,\n  className,\n  hotkeys = noHotkeys,\n  tooltip = true,\n  ...props\n}: Omit<React.ComponentProps<typeof Button>, \"className\"> & {\n  className?: string | undefined;\n  /** The player's shortcuts that do the same as this button, announced with it. */\n  hotkeys?: readonly VideoPlayerHotkeyId[];\n  /** Turn off for a button that opens a popup of its own on hover. */\n  tooltip?: boolean;\n}) => {\n  const { popupProps, portalContainer } = usePopup();\n\n  return (\n    <VideoPlayerShortcuts ids={hotkeys}>\n      {(shortcuts) => {\n        const buttonProps: React.ComponentProps<typeof Button> = {\n          variant: \"ghost\",\n          size: \"icon-lg\",\n          ...props,\n          className: cn(\n            \"hover:bg-foreground/20 data-hidden:hidden data-popup-open:bg-foreground/20\",\n            className\n          ),\n          \"aria-keyshortcuts\": ariaKeyShortcuts ?? shortcuts,\n        };\n\n        return tooltip ? (\n          <Tooltip>\n            <TooltipTrigger render={<Button {...buttonProps} />}>\n              {children}\n            </TooltipTrigger>\n            <TooltipContent container={portalContainer} {...popupProps}>\n              {props[\"aria-label\"]}\n            </TooltipContent>\n          </Tooltip>\n        ) : (\n          <Button {...buttonProps}>{children}</Button>\n        );\n      }}\n    </VideoPlayerShortcuts>\n  );\n};\n\n/** The class a caller gave one of Video.js's buttons. Their state callbacks are not used here. */\ntype ControlProps<TComponent extends React.ElementType> = Omit<\n  React.ComponentProps<TComponent>,\n  \"className\" | \"render\" | \"children\"\n> & { className?: string };\n\nconst playIcon = ({\n  ended,\n  paused,\n}: {\n  ended: boolean;\n  paused: boolean;\n}): IconName => {\n  if (ended) {\n    return \"rotate-ccw\";\n  }\n\n  return paused ? \"play\" : \"pause\";\n};\n\nconst VideoPlayerPlayButton = ({\n  className,\n  ...props\n}: ControlProps<typeof VideoPlayerPrimitive.PlayButton>) => (\n  <VideoPlayerPrimitive.PlayButton\n    render={(buttonProps, state) => (\n      <VideoPlayerButton\n        {...buttonProps}\n        data-slot=\"video-player-play\"\n        hotkeys={playHotkeys}\n        className={className}\n      >\n        <Icon name={playIcon(state)} />\n      </VideoPlayerButton>\n    )}\n    {...props}\n  />\n);\n\nconst seekIcon = (seconds: number): IconName => {\n  const tenSeconds = Math.abs(seconds) === 10;\n\n  if (seconds < 0) {\n    return tenSeconds ? \"go-backward-10-sec\" : \"rotate-ccw\";\n  }\n\n  return tenSeconds ? \"go-forward-10-sec\" : \"rotate-cw\";\n};\n\n/** Jumps by `seconds`; a negative number goes back. */\nconst VideoPlayerSeekButton = ({\n  className,\n  seconds = 10,\n  ...props\n}: ControlProps<typeof VideoPlayerPrimitive.SeekButton>) => (\n  <VideoPlayerPrimitive.SeekButton\n    seconds={seconds}\n    render={(buttonProps) => (\n      <VideoPlayerButton\n        {...buttonProps}\n        data-slot=\"video-player-seek\"\n        hotkeys={seekHotkeys(seconds)}\n        className={className}\n      >\n        <Icon name={seekIcon(seconds)} />\n      </VideoPlayerButton>\n    )}\n    {...props}\n  />\n);\n\nconst volumeIcon = ({\n  muted,\n  volumeLevel,\n}: {\n  muted: boolean;\n  volumeLevel: string;\n}): IconName => {\n  if (muted || volumeLevel === \"off\") {\n    return \"volume-off\";\n  }\n\n  return volumeLevel === \"low\" ? \"volume-low\" : \"volume-high\";\n};\n\nconst VideoPlayerMuteButton = ({\n  className,\n  ...props\n}: ControlProps<typeof VideoPlayerPrimitive.MuteButton>) => (\n  <VideoPlayerPrimitive.MuteButton\n    render={(buttonProps, state) => (\n      <VideoPlayerButton\n        {...buttonProps}\n        data-slot=\"video-player-mute\"\n        hotkeys={muteHotkeys}\n        className={className}\n      >\n        <Icon name={volumeIcon(state)} />\n      </VideoPlayerButton>\n    )}\n    {...props}\n  />\n);\n\n/**\n * The mute button, with an upright volume slider in a popup above it. The popup opens while the\n * pointer is on the button or after tabbing to it, and stays through a drag; pressing\n * the button only mutes. A touch screen gets the button alone, as does a device that sets volume\n * itself, such as an iPhone.\n */\nconst VideoPlayerVolume = ({\n  className,\n  ...props\n}: ControlProps<typeof VideoPlayerPrimitive.MuteButton>) => {\n  const label = useVolumeLabel();\n\n  const adjustable = useVideoPlayer(\n    (state) => state.volumeAvailability === \"available\"\n  );\n\n  const requestControlsLock = useVideoPlayer(\n    (state) => state.requestControlsLock\n  );\n\n  const { popupProps, portalContainer } = usePopup();\n  const [open, setOpen] = React.useState(false);\n  const dragging = React.useRef(false);\n  const popup = React.useRef<HTMLDivElement>(null);\n\n  // The controls stay while the popup is open. Unlike a menu's, it leaves the shortcuts working.\n  React.useEffect(\n    () => (open ? requestControlsLock() : undefined),\n    [open, requestControlsLock]\n  );\n\n  if (!adjustable) {\n    return <VideoPlayerMuteButton className={className} {...props} />;\n  }\n\n  return (\n    <Popover\n      open={open}\n      onOpenChange={(nextOpen, details) => {\n        if (\n          details.reason === \"trigger-press\" ||\n          (!nextOpen && dragging.current)\n        ) {\n          details.cancel();\n\n          return;\n        }\n\n        setOpen(nextOpen);\n      }}\n    >\n      <VideoPlayerPrimitive.MuteButton\n        render={(buttonProps, state) => (\n          <PopoverTrigger\n            {...buttonProps}\n            openOnHover\n            delay={0}\n            closeDelay={150}\n            // Tabbing onto the button opens the popup. Plain focus would also reopen it as\n            // Escape hands focus back.\n            onKeyUp={(event) => {\n              if (event.key === \"Tab\") {\n                setOpen(true);\n              }\n            }}\n            render={\n              <VideoPlayerButton\n                data-slot=\"video-player-mute\"\n                hotkeys={muteHotkeys}\n                className={className}\n                tooltip={false}\n              >\n                <Icon name={volumeIcon(state)} />\n              </VideoPlayerButton>\n            }\n          />\n        )}\n        {...props}\n      />\n      <PopoverContent\n        ref={popup}\n        data-slot=\"video-player-volume\"\n        aria-label={label}\n        side=\"top\"\n        initialFocus={false}\n        container={portalContainer}\n        className=\"w-auto items-center px-2 py-3\"\n        {...popupProps}\n      >\n        <VideoPlayerPrimitive.VolumeSlider.Root\n          orientation=\"vertical\"\n          data-slot=\"video-player-volume-slider\"\n          className={cn(sliderClassName, \"h-24 w-6 justify-center\")}\n          onDragStart={() => {\n            dragging.current = true;\n          }}\n          onDragEnd={() => {\n            dragging.current = false;\n\n            // The pointer left during the drag, so nothing else will close the popup.\n            if (popup.current?.matches(\":hover\") === false) {\n              setOpen(false);\n            }\n          }}\n        >\n          <VideoPlayerPrimitive.VolumeSlider.Track className=\"relative h-full w-track overflow-hidden rounded-full bg-foreground/35\">\n            <VideoPlayerPrimitive.VolumeSlider.Fill className=\"absolute inset-x-0 bottom-0 h-(--media-slider-fill) rounded-full bg-selection\" />\n          </VideoPlayerPrimitive.VolumeSlider.Track>\n          <VideoPlayerPrimitive.VolumeSlider.Thumb\n            className={cn(\n              thumbClassName,\n              \"bottom-(--media-slider-fill) left-1/2 translate-y-1/2\"\n            )}\n          />\n        </VideoPlayerPrimitive.VolumeSlider.Root>\n      </PopoverContent>\n    </Popover>\n  );\n};\n\n/** The playback position, and the duration in a wide enough player. */\nconst VideoPlayerTime = ({ className }: { className?: string }) => (\n  <VideoPlayerPrimitive.Time.Group\n    data-slot=\"video-player-time\"\n    className={cn(\n      \"flex items-center gap-tight px-1 text-metadata tabular-nums\",\n      className\n    )}\n  >\n    <VideoPlayerPrimitive.Time.Value type=\"current\" />\n    <VideoPlayerPrimitive.Time.Separator className=\"hidden text-muted-foreground @sm/video-player:inline\" />\n    <VideoPlayerPrimitive.Time.Value\n      type=\"duration\"\n      className=\"hidden text-muted-foreground @sm/video-player:inline\"\n    />\n  </VideoPlayerPrimitive.Time.Group>\n);\n\n/** The name of the chapter that is playing, in a wide enough player. */\nconst VideoPlayerChapterTitle = ({\n  className,\n  ...props\n}: React.ComponentProps<\"span\">) => {\n  const chapter = useCurrentChapter();\n\n  return chapter === \"\" ? null : (\n    <span\n      data-slot=\"video-player-chapter-title\"\n      dir=\"auto\"\n      className={cn(\n        \"hidden min-w-0 truncate px-1 text-metadata text-muted-foreground @lg/video-player:block\",\n        className\n      )}\n      {...props}\n    >\n      {chapter}\n    </span>\n  );\n};\n\n/** Shows or hides captions. It renders nothing for a video without them. */\nconst VideoPlayerCaptionsButton = ({\n  className,\n  ...props\n}: ControlProps<typeof VideoPlayerPrimitive.CaptionsButton>) => (\n  <VideoPlayerPrimitive.CaptionsButton\n    render={(buttonProps) => (\n      <VideoPlayerButton\n        {...buttonProps}\n        data-slot=\"video-player-captions\"\n        hotkeys={captionsHotkeys}\n        className={cn(\"data-active:bg-foreground/20\", className)}\n      >\n        <Icon name=\"closed-caption\" />\n      </VideoPlayerButton>\n    )}\n    {...props}\n  />\n);\n\nconst VideoPlayerPictureInPictureButton = ({\n  className,\n  ...props\n}: ControlProps<typeof VideoPlayerPrimitive.PiPButton>) => (\n  <VideoPlayerPrimitive.PiPButton\n    render={(buttonProps, state) => (\n      <VideoPlayerButton\n        {...buttonProps}\n        data-slot=\"video-player-picture-in-picture\"\n        hotkeys={pictureInPictureHotkeys}\n        className={className}\n      >\n        <Icon\n          name={state.pip ? \"picture-in-picture-exit\" : \"picture-in-picture-on\"}\n        />\n      </VideoPlayerButton>\n    )}\n    {...props}\n  />\n);\n\nconst VideoPlayerFullscreenButton = ({\n  className,\n  ...props\n}: ControlProps<typeof VideoPlayerPrimitive.FullscreenButton>) => (\n  <VideoPlayerPrimitive.FullscreenButton\n    render={(buttonProps, state) => (\n      <VideoPlayerButton\n        {...buttonProps}\n        data-slot=\"video-player-fullscreen\"\n        hotkeys={fullscreenHotkeys}\n        className={className}\n      >\n        <Icon name={state.fullscreen ? \"arrow-shrink-01\" : \"arrow-expand-01\"} />\n      </VideoPlayerButton>\n    )}\n    {...props}\n  />\n);\n\n// Settings\n\n/** The settings the video offers: each is a list to pick one value from. */\nconst useSettings = () => {\n  const captions = useCaptionsOptions();\n  const audio = useAudioTrackOptions();\n  const speed = usePlaybackRateOptions();\n  const quality = useQualityOptions();\n\n  return Object.entries({ audio, captions, quality, speed }).flatMap(\n    ([key, setting]) =>\n      setting === null || setting.hidden || setting.disabled\n        ? []\n        : [{ key, ...setting }]\n  );\n};\n\n/**\n * One menu for captions, audio track, speed and quality. Each opens in place and lists only what\n * the video offers.\n */\nconst VideoPlayerSettings = ({\n  className,\n  label,\n}: {\n  className?: string;\n  /** The button's name. Defaults to \"Settings\" in the player's language. */\n  label?: string;\n}) => {\n  const defaultLabel = useSettingsLabel();\n  const settings = useSettings();\n  const [open, setOpen] = React.useState(false);\n  const [level, setLevel] = React.useState<string[]>([]);\n  const { popupProps, portalContainer } = usePopup(open);\n\n  if (settings.length === 0) {\n    return null;\n  }\n\n  const items: CascaderNode[] = settings.map((setting) => ({\n    children: setting.options.map((option) => ({\n      disabled: option.disabled,\n      label: option.label,\n      value: `${setting.key}:${option.value}`,\n    })),\n    description: setting.selectedLabel,\n    label: setting.label,\n    value: setting.key,\n  }));\n\n  // Each setting has its own value, so the cascader holds the one of the open setting.\n  const current = settings.find((setting) => setting.key === level[0]);\n\n  return (\n    <Cascader\n      items={items}\n      open={open}\n      onOpenChange={setOpen}\n      level={level}\n      onLevelChange={setLevel}\n      revealSelected={false}\n      value={current === undefined ? null : `${current.key}:${current.value}`}\n      onValueChange={(value) => {\n        if (value !== null) {\n          current?.setValue(value.slice(current.key.length + 1));\n        }\n      }}\n    >\n      <CascaderTrigger\n        render={\n          <VideoPlayerButton\n            aria-label={label ?? defaultLabel}\n            className={className}\n          >\n            <Icon name=\"settings-01\" />\n          </VideoPlayerButton>\n        }\n      />\n      <CascaderContent\n        align=\"end\"\n        side=\"top\"\n        container={portalContainer}\n        className=\"w-56 **:data-[slot=cascader-branch-count]:hidden\"\n        {...popupProps}\n      >\n        <CascaderList />\n      </CascaderContent>\n    </Cascader>\n  );\n};\n\n// Layout\n\n/** Every part in its usual place: put it in a `VideoPlayerContainer` after the video. */\nconst VideoPlayerDefaultLayout = ({\n  thumbnails,\n}: Pick<VideoPlayerTimelineProps, \"thumbnails\">) => (\n  <>\n    <VideoPlayerBuffering />\n    <VideoPlayerError />\n    <VideoPlayerControls>\n      <VideoPlayerTimeline thumbnails={thumbnails} />\n      <VideoPlayerControlBar>\n        <VideoPlayerPlayButton />\n        <VideoPlayerSeekButton\n          seconds={-10}\n          className=\"hidden @md/video-player:inline-flex\"\n        />\n        <VideoPlayerSeekButton\n          seconds={10}\n          className=\"hidden @md/video-player:inline-flex\"\n        />\n        <VideoPlayerTime />\n        <VideoPlayerChapterTitle />\n        <VideoPlayerSpacer />\n        <VideoPlayerVolume />\n        <VideoPlayerCaptionsButton />\n        <VideoPlayerSettings />\n        <VideoPlayerPictureInPictureButton className=\"hidden @sm/video-player:inline-flex\" />\n        <VideoPlayerFullscreenButton />\n      </VideoPlayerControlBar>\n    </VideoPlayerControls>\n  </>\n);\n\nexport {\n  VideoPlayer,\n  VideoPlayerHlsVideo,\n  VideoPlayerBuffering,\n  VideoPlayerButton,\n  VideoPlayerCaptionsButton,\n  VideoPlayerChapterTitle,\n  VideoPlayerContainer,\n  VideoPlayerControlBar,\n  VideoPlayerControls,\n  VideoPlayerDefaultLayout,\n  VideoPlayerError,\n  VideoPlayerFullscreenButton,\n  VideoPlayerMuteButton,\n  VideoPlayerPictureInPictureButton,\n  VideoPlayerPlayButton,\n  VideoPlayerSeekButton,\n  VideoPlayerSettings,\n  VideoPlayerSpacer,\n  VideoPlayerTime,\n  VideoPlayerTimeline,\n  VideoPlayerVideo,\n  VideoPlayerVolume,\n};\n\nexport type { VideoPlayerContainerProps, VideoPlayerTimelineProps };\n\nexport {\n  I18nProvider as VideoPlayerI18nProvider,\n  useCurrentChapter,\n  useVideoPlayer,\n  useVideoPlayerHotkeyOptions,\n  useVideoPlayerOverlay,\n  videoPlayerHotkeys,\n} from \"@erbium-ui/react/video-player\";\n\nexport type {\n  ThumbnailImage,\n  VideoPlayerChapter,\n  VideoPlayerHotkeyId,\n  VideoPlayerMarker,\n} from \"@erbium-ui/react/video-player\";\n\nexport type { HlsVideoProps as VideoPlayerHlsVideoProps } from \"@erbium-ui/react/video-player/hls\";\n"
+        }
+      ]
+    },
+    {
+      "name": "violin-chart",
+      "type": "registry:component",
+      "title": "Violin Chart",
+      "description": "Erbium violin chart component.",
+      "dependencies": ["@erbium-ui/react@^0.21.0"],
+      "registryDependencies": ["@erbium/utils"],
+      "files": [
+        {
+          "path": "src/charts/violin-chart.tsx",
+          "target": "@components/charts/violin-chart.tsx",
+          "type": "registry:component",
+          "content": "import { ViolinChart as Primitive } from \"@erbium-ui/react/chart\";\nimport type { ViolinChartProps } from \"@erbium-ui/react/chart\";\n\nimport { cn } from \"@/registry/erbium/lib/erbium-utils\";\n\nexport const ViolinChart = (props: ViolinChartProps) => (\n  <Primitive\n    {...props}\n    data-slot=\"violin-chart\"\n    className={cn(\"erbium-chart\", props.className)}\n  />\n);\n\nexport type { ViolinChartProps } from \"@erbium-ui/react/chart\";\n"
+        }
+      ]
+    },
+    {
+      "name": "waterfall-chart",
+      "type": "registry:component",
+      "title": "Waterfall Chart",
+      "description": "Erbium waterfall chart component.",
+      "dependencies": ["@erbium-ui/react@^0.21.0"],
+      "registryDependencies": ["@erbium/utils"],
+      "files": [
+        {
+          "path": "src/charts/waterfall-chart.tsx",
+          "target": "@components/charts/waterfall-chart.tsx",
+          "type": "registry:component",
+          "content": "import { WaterfallChart as Primitive } from \"@erbium-ui/react/chart\";\nimport type { WaterfallChartProps } from \"@erbium-ui/react/chart\";\n\nimport { cn } from \"@/registry/erbium/lib/erbium-utils\";\n\nexport const WaterfallChart = (props: WaterfallChartProps) => (\n  <Primitive\n    {...props}\n    data-slot=\"waterfall-chart\"\n    className={cn(\"erbium-chart\", props.className)}\n  />\n);\n\nexport type { WaterfallChartProps } from \"@erbium-ui/react/chart\";\n"
         }
       ]
     },

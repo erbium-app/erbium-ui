@@ -1,0 +1,17 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "radial-chart",
+  "type": "registry:component",
+  "title": "Radial Chart",
+  "description": "Erbium radial chart component.",
+  "dependencies": ["@erbium-ui/react@^0.21.0"],
+  "registryDependencies": ["@erbium/utils"],
+  "files": [
+    {
+      "path": "src/charts/radial-chart.tsx",
+      "target": "@components/charts/radial-chart.tsx",
+      "type": "registry:component",
+      "content": "import { RadialChart as Primitive } from \"@erbium-ui/react/chart\";\nimport type { RadialChartProps } from \"@erbium-ui/react/chart\";\n\nimport { cn } from \"@/registry/erbium/lib/erbium-utils\";\n\nexport const RadialChart = (props: RadialChartProps) => (\n  <Primitive\n    {...props}\n    data-slot=\"radial-chart\"\n    className={cn(\"erbium-chart\", props.className)}\n  />\n);\n\nexport type { RadialChartProps } from \"@erbium-ui/react/chart\";\n"
+    }
+  ]
+}

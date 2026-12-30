@@ -1,0 +1,17 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "calendar-heatmap",
+  "type": "registry:component",
+  "title": "Calendar Heatmap",
+  "description": "Erbium calendar heatmap component.",
+  "dependencies": ["@erbium-ui/react@^0.21.0"],
+  "registryDependencies": ["@erbium/utils"],
+  "files": [
+    {
+      "path": "src/charts/calendar-heatmap.tsx",
+      "target": "@components/charts/calendar-heatmap.tsx",
+      "type": "registry:component",
+      "content": "import { CalendarHeatmap as Primitive } from \"@erbium-ui/react/chart\";\nimport type { CalendarHeatmapProps } from \"@erbium-ui/react/chart\";\n\nimport { cn } from \"@/registry/erbium/lib/erbium-utils\";\n\nexport const CalendarHeatmap = (props: CalendarHeatmapProps) => (\n  <Primitive\n    {...props}\n    data-slot=\"calendar-heatmap\"\n    className={cn(\"erbium-chart\", props.className)}\n  />\n);\n\nexport type { CalendarHeatmapProps } from \"@erbium-ui/react/chart\";\n"
+    }
+  ]
+}

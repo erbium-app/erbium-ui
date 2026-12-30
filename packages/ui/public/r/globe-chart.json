@@ -1,0 +1,17 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "globe-chart",
+  "type": "registry:component",
+  "title": "Globe Chart",
+  "description": "Erbium globe chart component.",
+  "dependencies": ["@erbium-ui/react@^0.21.0"],
+  "registryDependencies": ["@erbium/utils"],
+  "files": [
+    {
+      "path": "src/charts/globe-chart.tsx",
+      "target": "@components/charts/globe-chart.tsx",
+      "type": "registry:component",
+      "content": "import { GlobeChart as Primitive } from \"@erbium-ui/react/chart\";\nimport type { GlobeChartProps } from \"@erbium-ui/react/chart\";\n\nimport { cn } from \"@/registry/erbium/lib/erbium-utils\";\n\nexport const GlobeChart = (props: GlobeChartProps) => (\n  <Primitive\n    {...props}\n    data-slot=\"globe-chart\"\n    className={cn(\"erbium-chart\", props.className)}\n  />\n);\n\nexport type { GlobeChartProps } from \"@erbium-ui/react/chart\";\n"
+    }
+  ]
+}

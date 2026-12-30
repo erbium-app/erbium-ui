@@ -1,0 +1,17 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "funnel-chart",
+  "type": "registry:component",
+  "title": "Funnel Chart",
+  "description": "Erbium funnel chart component.",
+  "dependencies": ["@erbium-ui/react@^0.21.0"],
+  "registryDependencies": ["@erbium/utils"],
+  "files": [
+    {
+      "path": "src/charts/funnel-chart.tsx",
+      "target": "@components/charts/funnel-chart.tsx",
+      "type": "registry:component",
+      "content": "import { FunnelChart as Primitive } from \"@erbium-ui/react/chart\";\nimport type { FunnelChartProps } from \"@erbium-ui/react/chart\";\n\nimport { cn } from \"@/registry/erbium/lib/erbium-utils\";\n\nexport const FunnelChart = (props: FunnelChartProps) => (\n  <Primitive\n    {...props}\n    data-slot=\"funnel-chart\"\n    className={cn(\"erbium-chart\", props.className)}\n  />\n);\n\nexport type { FunnelChartProps } from \"@erbium-ui/react/chart\";\n"
+    }
+  ]
+}

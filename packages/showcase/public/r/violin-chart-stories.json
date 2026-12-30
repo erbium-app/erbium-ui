@@ -1,0 +1,55 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "violin-chart-stories",
+  "type": "registry:item",
+  "title": "Violin Chart stories",
+  "description": "All violin-chart variants as portable React CSF stories.",
+  "devDependencies": ["@storybook/react@^10.6.1"],
+  "registryDependencies": [
+    "@erbium/csp-provider",
+    "@erbium/skeleton",
+    "@erbium/styles",
+    "@erbium/toast",
+    "@erbium/tooltip",
+    "@erbium/utils",
+    "@erbium/violin-chart"
+  ],
+  "files": [
+    {
+      "content": "import { CSPProvider } from \"@/registry/erbium/ui/csp-provider\";\nimport { SkeletonProvider } from \"@/registry/erbium/ui/skeleton\";\nimport { Toaster } from \"@/registry/erbium/ui/toast\";\nimport { TooltipProvider } from \"@/registry/erbium/ui/tooltip\";\nimport { cn } from \"@/registry/erbium/lib/erbium-utils\";\nimport type { ReactNode } from \"react\";\n\nexport const ShowcaseProviders = ({\n  children,\n  toast = false,\n}: {\n  children?: ReactNode;\n  toast?: boolean;\n}) => (\n  <CSPProvider disableStyleElements>\n    <SkeletonProvider>\n      <TooltipProvider>\n        {children}\n        {toast && <Toaster />}\n      </TooltipProvider>\n    </SkeletonProvider>\n  </CSPProvider>\n);\n\n/**\n * The box an example renders in. Inline it is capped to the reading width; with `fill` (a\n * full-screen slide) it takes the whole panel, so an example sized from its container (`w-full`,\n * `h-full` with a minimum) grows with it, while one with a natural size stays centred.\n */\nexport const ShowcaseSurface = ({\n  children,\n  fill = false,\n}: {\n  children?: ReactNode;\n  fill?: boolean;\n}) => (\n  <div\n    data-slot=\"component-preview\"\n    className={cn(\n      \"relative isolate mx-auto flex w-full min-w-0 items-center justify-center gap-section p-5 font-sans text-foreground contain-layout sm:p-8 [&>.min-w-72.max-w-2xl]:flex [&>.min-w-72.max-w-2xl]:flex-col [&>.min-w-72.max-w-2xl]:items-center [&>.min-w-72.max-w-2xl]:justify-center\",\n      fill ? \"flex-1\" : \"min-h-64 max-w-3xl\"\n    )}\n  >\n    {children}\n  </div>\n);\n",
+      "path": "src/preview.tsx",
+      "target": "@components/showcase/preview.tsx",
+      "type": "registry:component"
+    },
+    {
+      "content": "import { ViolinChart } from \"@/registry/erbium/charts/violin-chart\";\n\nconst data = [\n  {\n    label: \"East\",\n    values: [10, 13, 14, 15, 16, 19, 20, 20, 22, 25, 32, 55],\n    comparison: [12, 23, 29, 30, 31, 34, 36],\n  },\n  {\n    label: \"West\",\n    values: [10, 18, 19, 21, 24, 32, 33, 35, 38, 39, 42],\n    comparison: [11, 13, 14, 16, 18, 20, 28],\n  },\n];\n\nexport default function ViolinChartBoxExample() {\n  return (\n    <div className=\"w-full p-4\">\n      <ViolinChart\n        ariaLabel=\"Delivery times by region\"\n        data={data}\n        variant=\"box\"\n      />\n    </div>\n  );\n}\n",
+      "path": "src/violin-chart/variants/box.tsx",
+      "target": "@components/showcase/violin-chart/variants/box.tsx",
+      "type": "registry:component"
+    },
+    {
+      "content": "import { ViolinChart } from \"@/registry/erbium/charts/violin-chart\";\n\nconst data = [\n  {\n    label: \"East\",\n    values: [10, 13, 14, 15, 16, 19, 20, 20, 22, 25, 32, 55],\n    comparison: [12, 23, 29, 30, 31, 34, 36],\n  },\n  {\n    label: \"West\",\n    values: [10, 18, 19, 21, 24, 32, 33, 35, 38, 39, 42],\n    comparison: [11, 13, 14, 16, 18, 20, 28],\n  },\n];\n\nexport default function ViolinChartHorizontalExample() {\n  return (\n    <div className=\"w-full p-4\">\n      <ViolinChart\n        ariaLabel=\"Delivery times by region\"\n        data={data}\n        orientation=\"horizontal\"\n      />\n    </div>\n  );\n}\n",
+      "path": "src/violin-chart/variants/horizontal.tsx",
+      "target": "@components/showcase/violin-chart/variants/horizontal.tsx",
+      "type": "registry:component"
+    },
+    {
+      "content": "import { ViolinChart } from \"@/registry/erbium/charts/violin-chart\";\n\nconst data = [\n  {\n    label: \"East\",\n    values: [10, 13, 14, 15, 16, 19, 20, 20, 22, 25, 32, 55],\n    comparison: [12, 23, 29, 30, 31, 34, 36],\n  },\n  {\n    label: \"West\",\n    values: [10, 18, 19, 21, 24, 32, 33, 35, 38, 39, 42],\n    comparison: [11, 13, 14, 16, 18, 20, 28],\n  },\n];\n\nexport default function ViolinChartRaincloudExample() {\n  return (\n    <div className=\"w-full p-4\">\n      <ViolinChart\n        ariaLabel=\"Delivery times by region\"\n        data={data}\n        variant=\"raincloud\"\n      />\n    </div>\n  );\n}\n",
+      "path": "src/violin-chart/variants/raincloud.tsx",
+      "target": "@components/showcase/violin-chart/variants/raincloud.tsx",
+      "type": "registry:component"
+    },
+    {
+      "content": "import { ViolinChart } from \"@/registry/erbium/charts/violin-chart\";\n\nconst data = [\n  {\n    label: \"East\",\n    values: [10, 13, 14, 15, 16, 19, 20, 20, 22, 25, 32, 55],\n    comparison: [12, 23, 29, 30, 31, 34, 36],\n  },\n  {\n    label: \"West\",\n    values: [10, 18, 19, 21, 24, 32, 33, 35, 38, 39, 42],\n    comparison: [11, 13, 14, 16, 18, 20, 28],\n  },\n];\n\nexport default function ViolinChartSplitExample() {\n  return (\n    <div className=\"w-full p-4\">\n      <ViolinChart ariaLabel=\"Delivery times by region\" data={data} />\n    </div>\n  );\n}\n",
+      "path": "src/violin-chart/variants/split.tsx",
+      "target": "@components/showcase/violin-chart/variants/split.tsx",
+      "type": "registry:component"
+    },
+    {
+      "content": "// Generated from the Erbium showcase catalog and shared Markdown.\nimport { ShowcaseProviders, ShowcaseSurface } from \"../preview\";\nimport { ViolinChart } from \"@/registry/erbium/charts/violin-chart\";\n\nimport type { Meta, StoryObj } from \"@storybook/react\";\n\nimport BoxExample from \"./variants/box\";\nimport HorizontalExample from \"./variants/horizontal\";\nimport RaincloudExample from \"./variants/raincloud\";\nimport SplitExample from \"./variants/split\";\n\n\nconst meta = {\n  component: ViolinChart,\n  parameters: {\n    docs: {\n      description: { component: \"## Usage\\n\\nPass samples in values and optional comparison samples for a split distribution. The center mark shows the median.\\n\\n```tsx\\nimport { ViolinChart } from \\\"@/registry/erbium/charts/violin-chart\\\";\\n\\n<ViolinChart ariaLabel=\\\"Delivery times by region\\\" data={data} />;\\n```\\n\\nSee [Chart](/docs/charts/chart) for shared conventions and [React Chart](/docs/react/chart) for the primitive.\" },\n    },\n    layout: \"centered\",\n  },\n  tags: [\"autodocs\"],\n} satisfies Meta<typeof ViolinChart>;\n\nexport default { ...meta, title: \"Charts/Violin Chart\",  decorators: [(Story, context) => <ShowcaseProviders toast={false && context.viewMode !== \"docs\"}><ShowcaseSurface><Story /></ShowcaseSurface></ShowcaseProviders>] } satisfies Meta;\n\nexport const Split: StoryObj = {\n  parameters: {\n    docs: {\n      description: { story: \"\" },\n      source: { code: \"import { ViolinChart } from \\\"@/registry/erbium/charts/violin-chart\\\";\\n\\nconst data = [\\n  {\\n    label: \\\"East\\\",\\n    values: [10, 13, 14, 15, 16, 19, 20, 20, 22, 25, 32, 55],\\n    comparison: [12, 23, 29, 30, 31, 34, 36],\\n  },\\n  {\\n    label: \\\"West\\\",\\n    values: [10, 18, 19, 21, 24, 32, 33, 35, 38, 39, 42],\\n    comparison: [11, 13, 14, 16, 18, 20, 28],\\n  },\\n];\\n\\nexport default function ViolinChartSplitExample() {\\n  return (\\n    <div className=\\\"w-full p-4\\\">\\n      <ViolinChart ariaLabel=\\\"Delivery times by region\\\" data={data} />\\n    </div>\\n  );\\n}\\n\" },\n    },\n  },\n  render: SplitExample,\n};\n\nexport const Raincloud: StoryObj = {\n  parameters: {\n    docs: {\n      description: { story: \"\" },\n      source: { code: \"import { ViolinChart } from \\\"@/registry/erbium/charts/violin-chart\\\";\\n\\nconst data = [\\n  {\\n    label: \\\"East\\\",\\n    values: [10, 13, 14, 15, 16, 19, 20, 20, 22, 25, 32, 55],\\n    comparison: [12, 23, 29, 30, 31, 34, 36],\\n  },\\n  {\\n    label: \\\"West\\\",\\n    values: [10, 18, 19, 21, 24, 32, 33, 35, 38, 39, 42],\\n    comparison: [11, 13, 14, 16, 18, 20, 28],\\n  },\\n];\\n\\nexport default function ViolinChartRaincloudExample() {\\n  return (\\n    <div className=\\\"w-full p-4\\\">\\n      <ViolinChart\\n        ariaLabel=\\\"Delivery times by region\\\"\\n        data={data}\\n        variant=\\\"raincloud\\\"\\n      />\\n    </div>\\n  );\\n}\\n\" },\n    },\n  },\n  render: RaincloudExample,\n};\n\nexport const Horizontal: StoryObj = {\n  parameters: {\n    docs: {\n      description: {\n        story: \"\",\n      },\n      source: { code: \"import { ViolinChart } from \\\"@/registry/erbium/charts/violin-chart\\\";\\n\\nconst data = [\\n  {\\n    label: \\\"East\\\",\\n    values: [10, 13, 14, 15, 16, 19, 20, 20, 22, 25, 32, 55],\\n    comparison: [12, 23, 29, 30, 31, 34, 36],\\n  },\\n  {\\n    label: \\\"West\\\",\\n    values: [10, 18, 19, 21, 24, 32, 33, 35, 38, 39, 42],\\n    comparison: [11, 13, 14, 16, 18, 20, 28],\\n  },\\n];\\n\\nexport default function ViolinChartHorizontalExample() {\\n  return (\\n    <div className=\\\"w-full p-4\\\">\\n      <ViolinChart\\n        ariaLabel=\\\"Delivery times by region\\\"\\n        data={data}\\n        orientation=\\\"horizontal\\\"\\n      />\\n    </div>\\n  );\\n}\\n\" },\n    },\n  },\n  render: HorizontalExample,\n};\n\nexport const Box: StoryObj = {\n  parameters: {\n    docs: {\n      description: { story: \"\" },\n      source: { code: \"import { ViolinChart } from \\\"@/registry/erbium/charts/violin-chart\\\";\\n\\nconst data = [\\n  {\\n    label: \\\"East\\\",\\n    values: [10, 13, 14, 15, 16, 19, 20, 20, 22, 25, 32, 55],\\n    comparison: [12, 23, 29, 30, 31, 34, 36],\\n  },\\n  {\\n    label: \\\"West\\\",\\n    values: [10, 18, 19, 21, 24, 32, 33, 35, 38, 39, 42],\\n    comparison: [11, 13, 14, 16, 18, 20, 28],\\n  },\\n];\\n\\nexport default function ViolinChartBoxExample() {\\n  return (\\n    <div className=\\\"w-full p-4\\\">\\n      <ViolinChart\\n        ariaLabel=\\\"Delivery times by region\\\"\\n        data={data}\\n        variant=\\\"box\\\"\\n      />\\n    </div>\\n  );\\n}\\n\" },\n    },\n  },\n  render: BoxExample,\n};\n",
+      "path": "src/violin-chart/violin-chart.stories.tsx",
+      "target": "@components/showcase/violin-chart/violin-chart.stories.tsx",
+      "type": "registry:file"
+    }
+  ]
+}

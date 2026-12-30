@@ -5,7 +5,9 @@
   "registryDependencies": [
     "@erbium-examples/bar-chart-playground",
     "@erbium-examples/bar-chart-stacked",
-    "@erbium-examples/bar-chart-horizontal"
+    "@erbium-examples/bar-chart-horizontal",
+    "@erbium-examples/bar-chart-squares",
+    "@erbium-examples/bar-chart-lollipop"
   ],
   "title": "Bar Chart examples",
   "type": "registry:item"

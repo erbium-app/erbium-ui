@@ -1,0 +1,16 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "gauge-chart-arc",
+  "type": "registry:component",
+  "title": "Gauge Chart: Arc",
+  "description": "",
+  "registryDependencies": ["@erbium/gauge-chart", "@erbium/styles"],
+  "files": [
+    {
+      "content": "import { GaugeChart } from \"@/registry/erbium/charts/gauge-chart\";\n\nexport default function GaugeChartArcExample() {\n  return (\n    <div className=\"w-full p-4\">\n      <GaugeChart ariaLabel=\"Storage utilization\" value={72} />\n    </div>\n  );\n}\n",
+      "path": "src/gauge-chart/variants/arc.tsx",
+      "target": "@components/showcase/gauge-chart/variants/arc.tsx",
+      "type": "registry:component"
+    }
+  ]
+}

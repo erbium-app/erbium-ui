@@ -1,0 +1,17 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "live-line-chart",
+  "type": "registry:component",
+  "title": "Live Line Chart",
+  "description": "Erbium live line chart component.",
+  "dependencies": ["@erbium-ui/react@^0.21.0"],
+  "registryDependencies": ["@erbium/utils"],
+  "files": [
+    {
+      "path": "src/charts/live-line-chart.tsx",
+      "target": "@components/charts/live-line-chart.tsx",
+      "type": "registry:component",
+      "content": "import { LiveLineChart as Primitive } from \"@erbium-ui/react/chart\";\nimport type { LiveLineChartProps } from \"@erbium-ui/react/chart\";\n\nimport { cn } from \"@/registry/erbium/lib/erbium-utils\";\n\nexport const LiveLineChart = (props: LiveLineChartProps) => (\n  <Primitive\n    {...props}\n    data-slot=\"live-line-chart\"\n    className={cn(\"erbium-chart\", props.className)}\n  />\n);\n\nexport type { LiveLineChartProps } from \"@erbium-ui/react/chart\";\n"
+    }
+  ]
+}

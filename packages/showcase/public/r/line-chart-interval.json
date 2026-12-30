@@ -1,0 +1,16 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "line-chart-interval",
+  "type": "registry:component",
+  "title": "Line Chart: Interval",
+  "description": "",
+  "registryDependencies": ["@erbium/line-chart", "@erbium/styles"],
+  "files": [
+    {
+      "content": "import { LineChart } from \"@/registry/erbium/charts/line-chart\";\n\nconst data = [\n  { month: \"Jan\", sales: 52, goal: 60, low: 45, high: 72 },\n  { month: \"Feb\", sales: 78, goal: 65, low: 64, high: 84 },\n  { month: \"Mar\", sales: 62, goal: 70, low: 52, high: 78 },\n  { month: \"Apr\", sales: 86, goal: 75, low: 70, high: 96 },\n  { month: \"May\", sales: 90, goal: 80, low: 79, high: 105 },\n];\n\nexport default function LineChartIntervalExample() {\n  return (\n    <div className=\"w-full p-4\">\n      <LineChart\n        ariaLabel=\"Monthly orders\"\n        data={data}\n        index=\"month\"\n        series={[{ key: \"sales\", label: \"Orders\" }]}\n        band={{ lower: \"low\", upper: \"high\" }}\n        background=\"dots\"\n      />\n    </div>\n  );\n}\n",
+      "path": "src/line-chart/variants/interval.tsx",
+      "target": "@components/showcase/line-chart/variants/interval.tsx",
+      "type": "registry:component"
+    }
+  ]
+}

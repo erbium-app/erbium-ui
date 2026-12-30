@@ -1,0 +1,49 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "sparkline-stories",
+  "type": "registry:item",
+  "title": "Sparkline stories",
+  "description": "All sparkline variants as portable React CSF stories.",
+  "devDependencies": ["@storybook/react@^10.6.1"],
+  "registryDependencies": [
+    "@erbium/csp-provider",
+    "@erbium/skeleton",
+    "@erbium/sparkline",
+    "@erbium/styles",
+    "@erbium/toast",
+    "@erbium/tooltip",
+    "@erbium/utils"
+  ],
+  "files": [
+    {
+      "content": "import { CSPProvider } from \"@/registry/erbium/ui/csp-provider\";\nimport { SkeletonProvider } from \"@/registry/erbium/ui/skeleton\";\nimport { Toaster } from \"@/registry/erbium/ui/toast\";\nimport { TooltipProvider } from \"@/registry/erbium/ui/tooltip\";\nimport { cn } from \"@/registry/erbium/lib/erbium-utils\";\nimport type { ReactNode } from \"react\";\n\nexport const ShowcaseProviders = ({\n  children,\n  toast = false,\n}: {\n  children?: ReactNode;\n  toast?: boolean;\n}) => (\n  <CSPProvider disableStyleElements>\n    <SkeletonProvider>\n      <TooltipProvider>\n        {children}\n        {toast && <Toaster />}\n      </TooltipProvider>\n    </SkeletonProvider>\n  </CSPProvider>\n);\n\n/**\n * The box an example renders in. Inline it is capped to the reading width; with `fill` (a\n * full-screen slide) it takes the whole panel, so an example sized from its container (`w-full`,\n * `h-full` with a minimum) grows with it, while one with a natural size stays centred.\n */\nexport const ShowcaseSurface = ({\n  children,\n  fill = false,\n}: {\n  children?: ReactNode;\n  fill?: boolean;\n}) => (\n  <div\n    data-slot=\"component-preview\"\n    className={cn(\n      \"relative isolate mx-auto flex w-full min-w-0 items-center justify-center gap-section p-5 font-sans text-foreground contain-layout sm:p-8 [&>.min-w-72.max-w-2xl]:flex [&>.min-w-72.max-w-2xl]:flex-col [&>.min-w-72.max-w-2xl]:items-center [&>.min-w-72.max-w-2xl]:justify-center\",\n      fill ? \"flex-1\" : \"min-h-64 max-w-3xl\"\n    )}\n  >\n    {children}\n  </div>\n);\n",
+      "path": "src/preview.tsx",
+      "target": "@components/showcase/preview.tsx",
+      "type": "registry:component"
+    },
+    {
+      "content": "// Generated from the Erbium showcase catalog and shared Markdown.\nimport { ShowcaseProviders, ShowcaseSurface } from \"../preview\";\nimport { Sparkline } from \"@/registry/erbium/charts/sparkline\";\n\nimport type { Meta, StoryObj } from \"@storybook/react\";\n\nimport AreaExample from \"./variants/area\";\nimport BarExample from \"./variants/bar\";\nimport LineExample from \"./variants/line\";\n\n\nconst meta = {\n  component: Sparkline,\n  parameters: {\n    docs: { description: { component: \"## Usage\\n\\nPass a sequence of values in chronological order for an inline comparison.\\n\\n```tsx\\nimport { Sparkline } from \\\"@/registry/erbium/charts/sparkline\\\";\\n\\n<Sparkline ariaLabel=\\\"Daily requests\\\" data={data} />;\\n```\\n\\nSee [Chart](/docs/charts/chart) for shared conventions and [React Chart](/docs/react/chart) for the primitive.\" } },\n    layout: \"centered\",\n  },\n  tags: [\"autodocs\"],\n} satisfies Meta<typeof Sparkline>;\n\nexport default { ...meta, title: \"Charts/Sparkline\",  decorators: [(Story, context) => <ShowcaseProviders toast={false && context.viewMode !== \"docs\"}><ShowcaseSurface><Story /></ShowcaseSurface></ShowcaseProviders>] } satisfies Meta;\n\nexport const Line: StoryObj = {\n  parameters: {\n    docs: {\n      description: { story: \"\" },\n      source: { code: \"import { Sparkline } from \\\"@/registry/erbium/charts/sparkline\\\";\\n\\nconst data = [20, 16, 19, 29, 22, 21, 14, 25, 24, 35, 30, 41, 38, 34, 46];\\n\\nexport default function SparklineLineExample() {\\n  return (\\n    <div className=\\\"w-full p-4\\\">\\n      <Sparkline ariaLabel=\\\"Daily requests\\\" data={data} />\\n    </div>\\n  );\\n}\\n\" },\n    },\n  },\n  render: LineExample,\n};\n\nexport const Area: StoryObj = {\n  parameters: {\n    docs: {\n      description: { story: \"\" },\n      source: { code: \"import { Sparkline } from \\\"@/registry/erbium/charts/sparkline\\\";\\n\\nconst data = [20, 16, 19, 29, 22, 21, 14, 25, 24, 35, 30, 41, 38, 34, 46];\\n\\nexport default function SparklineAreaExample() {\\n  return (\\n    <div className=\\\"w-full p-4\\\">\\n      <Sparkline ariaLabel=\\\"Daily requests\\\" data={data} variant=\\\"area\\\" />\\n    </div>\\n  );\\n}\\n\" },\n    },\n  },\n  render: AreaExample,\n};\n\nexport const Bar: StoryObj = {\n  parameters: {\n    docs: {\n      description: { story: \"\" },\n      source: { code: \"import { Sparkline } from \\\"@/registry/erbium/charts/sparkline\\\";\\n\\nconst data = [20, 16, 19, 29, 22, 21, 14, 25, 24, 35, 30, 41, 38, 34, 46];\\n\\nexport default function SparklineBarExample() {\\n  return (\\n    <div className=\\\"w-full p-4\\\">\\n      <Sparkline ariaLabel=\\\"Daily requests\\\" data={data} variant=\\\"bar\\\" />\\n    </div>\\n  );\\n}\\n\" },\n    },\n  },\n  render: BarExample,\n};\n",
+      "path": "src/sparkline/sparkline.stories.tsx",
+      "target": "@components/showcase/sparkline/sparkline.stories.tsx",
+      "type": "registry:file"
+    },
+    {
+      "content": "import { Sparkline } from \"@/registry/erbium/charts/sparkline\";\n\nconst data = [20, 16, 19, 29, 22, 21, 14, 25, 24, 35, 30, 41, 38, 34, 46];\n\nexport default function SparklineAreaExample() {\n  return (\n    <div className=\"w-full p-4\">\n      <Sparkline ariaLabel=\"Daily requests\" data={data} variant=\"area\" />\n    </div>\n  );\n}\n",
+      "path": "src/sparkline/variants/area.tsx",
+      "target": "@components/showcase/sparkline/variants/area.tsx",
+      "type": "registry:component"
+    },
+    {
+      "content": "import { Sparkline } from \"@/registry/erbium/charts/sparkline\";\n\nconst data = [20, 16, 19, 29, 22, 21, 14, 25, 24, 35, 30, 41, 38, 34, 46];\n\nexport default function SparklineBarExample() {\n  return (\n    <div className=\"w-full p-4\">\n      <Sparkline ariaLabel=\"Daily requests\" data={data} variant=\"bar\" />\n    </div>\n  );\n}\n",
+      "path": "src/sparkline/variants/bar.tsx",
+      "target": "@components/showcase/sparkline/variants/bar.tsx",
+      "type": "registry:component"
+    },
+    {
+      "content": "import { Sparkline } from \"@/registry/erbium/charts/sparkline\";\n\nconst data = [20, 16, 19, 29, 22, 21, 14, 25, 24, 35, 30, 41, 38, 34, 46];\n\nexport default function SparklineLineExample() {\n  return (\n    <div className=\"w-full p-4\">\n      <Sparkline ariaLabel=\"Daily requests\" data={data} />\n    </div>\n  );\n}\n",
+      "path": "src/sparkline/variants/line.tsx",
+      "target": "@components/showcase/sparkline/variants/line.tsx",
+      "type": "registry:component"
+    }
+  ]
+}

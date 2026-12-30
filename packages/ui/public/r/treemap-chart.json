@@ -1,0 +1,17 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "treemap-chart",
+  "type": "registry:component",
+  "title": "Treemap Chart",
+  "description": "Erbium treemap chart component.",
+  "dependencies": ["@erbium-ui/react@^0.21.0"],
+  "registryDependencies": ["@erbium/utils"],
+  "files": [
+    {
+      "path": "src/charts/treemap-chart.tsx",
+      "target": "@components/charts/treemap-chart.tsx",
+      "type": "registry:component",
+      "content": "import { TreemapChart as Primitive } from \"@erbium-ui/react/chart\";\nimport type { TreemapChartProps } from \"@erbium-ui/react/chart\";\n\nimport { cn } from \"@/registry/erbium/lib/erbium-utils\";\n\nexport const TreemapChart = (props: TreemapChartProps) => (\n  <Primitive\n    {...props}\n    data-slot=\"treemap-chart\"\n    className={cn(\"erbium-chart\", props.className)}\n  />\n);\n\nexport type { TreemapChartProps } from \"@erbium-ui/react/chart\";\n"
+    }
+  ]
+}

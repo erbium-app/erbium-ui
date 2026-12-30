@@ -1,0 +1,16 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "sparkline-area",
+  "type": "registry:component",
+  "title": "Sparkline: Area",
+  "description": "",
+  "registryDependencies": ["@erbium/sparkline", "@erbium/styles"],
+  "files": [
+    {
+      "content": "import { Sparkline } from \"@/registry/erbium/charts/sparkline\";\n\nconst data = [20, 16, 19, 29, 22, 21, 14, 25, 24, 35, 30, 41, 38, 34, 46];\n\nexport default function SparklineAreaExample() {\n  return (\n    <div className=\"w-full p-4\">\n      <Sparkline ariaLabel=\"Daily requests\" data={data} variant=\"area\" />\n    </div>\n  );\n}\n",
+      "path": "src/sparkline/variants/area.tsx",
+      "target": "@components/showcase/sparkline/variants/area.tsx",
+      "type": "registry:component"
+    }
+  ]
+}

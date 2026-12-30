@@ -1,0 +1,16 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "ring-chart-default",
+  "type": "registry:component",
+  "title": "Ring Chart: Default",
+  "description": "",
+  "registryDependencies": ["@erbium/ring-chart", "@erbium/styles"],
+  "files": [
+    {
+      "content": "import { RingChart } from \"@/registry/erbium/charts/ring-chart\";\n\nconst data = [\n  { label: \"Design\", value: 42, maxValue: 50 },\n  { label: \"Build\", value: 31, maxValue: 50 },\n  { label: \"Review\", value: 17, maxValue: 50 },\n];\n\nexport default function RingChartDefaultExample() {\n  return (\n    <div className=\"w-full p-4\">\n      <RingChart ariaLabel=\"Team goals\" data={data} />\n    </div>\n  );\n}\n",
+      "path": "src/ring-chart/variants/default.tsx",
+      "target": "@components/showcase/ring-chart/variants/default.tsx",
+      "type": "registry:component"
+    }
+  ]
+}

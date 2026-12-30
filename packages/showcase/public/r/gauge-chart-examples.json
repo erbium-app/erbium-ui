@@ -1,0 +1,11 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "description": "All gauge-chart examples.",
+  "name": "gauge-chart-examples",
+  "registryDependencies": [
+    "@erbium-examples/gauge-chart-arc",
+    "@erbium-examples/gauge-chart-linear"
+  ],
+  "title": "Gauge Chart examples",
+  "type": "registry:item"
+}

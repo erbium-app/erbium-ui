@@ -693,6 +693,20 @@
           "src/bar-chart/examples/data.ts"
         ],
         "title": "Horizontal"
+      },
+      {
+        "exportName": "Squares",
+        "slug": "squares",
+        "source": "src/bar-chart/variants/squares.tsx",
+        "usage": ["src/bar-chart/variants/squares.tsx"],
+        "title": "Squares"
+      },
+      {
+        "exportName": "Lollipop",
+        "slug": "lollipop",
+        "source": "src/bar-chart/variants/lollipop.tsx",
+        "usage": ["src/bar-chart/variants/lollipop.tsx"],
+        "title": "Lollipop"
       }
     ]
   },
@@ -747,6 +761,26 @@
         "source": "src/border-beam/variants/tones.tsx",
         "usage": ["src/border-beam/examples/border-beam-tones.tsx"],
         "title": "Tones"
+      }
+    ]
+  },
+  {
+    "name": "box-plot-chart",
+    "title": "Charts/Box Plot Chart",
+    "variants": [
+      {
+        "exportName": "Default",
+        "slug": "default",
+        "source": "src/box-plot-chart/variants/default.tsx",
+        "usage": ["src/box-plot-chart/variants/default.tsx"],
+        "title": "Default"
+      },
+      {
+        "exportName": "Horizontal",
+        "slug": "horizontal",
+        "source": "src/box-plot-chart/variants/horizontal.tsx",
+        "usage": ["src/box-plot-chart/variants/horizontal.tsx"],
+        "title": "Horizontal"
       }
     ]
   },
@@ -1278,6 +1312,32 @@
     ]
   },
   {
+    "name": "calendar-heatmap",
+    "title": "Charts/Calendar Heatmap",
+    "variants": [
+      {
+        "exportName": "Default",
+        "slug": "default",
+        "source": "src/calendar-heatmap/variants/default.tsx",
+        "usage": ["src/calendar-heatmap/variants/default.tsx"],
+        "title": "Default"
+      }
+    ]
+  },
+  {
+    "name": "candlestick-chart",
+    "title": "Charts/Candlestick Chart",
+    "variants": [
+      {
+        "exportName": "Default",
+        "slug": "default",
+        "source": "src/candlestick-chart/variants/default.tsx",
+        "usage": ["src/candlestick-chart/variants/default.tsx"],
+        "title": "Default"
+      }
+    ]
+  },
+  {
     "name": "card",
     "title": "Components/Card",
     "variants": [
@@ -1618,6 +1678,19 @@
     ]
   },
   {
+    "name": "choropleth-chart",
+    "title": "Charts/Choropleth Chart",
+    "variants": [
+      {
+        "exportName": "Default",
+        "slug": "default",
+        "source": "src/choropleth-chart/variants/default.tsx",
+        "usage": ["src/choropleth-chart/variants/default.tsx"],
+        "title": "Default"
+      }
+    ]
+  },
+  {
     "name": "code-block",
     "title": "Blocks/Code Block",
     "variants": [
@@ -1932,6 +2005,19 @@
         "source": "src/command/variants/async-results.tsx",
         "usage": ["src/command/variants/async-results.tsx", "src/loading.tsx"],
         "title": "Async results"
+      }
+    ]
+  },
+  {
+    "name": "composed-chart",
+    "title": "Charts/Composed Chart",
+    "variants": [
+      {
+        "exportName": "Default",
+        "slug": "default",
+        "source": "src/composed-chart/variants/default.tsx",
+        "usage": ["src/composed-chart/variants/default.tsx"],
+        "title": "Default"
       }
     ]
   },
@@ -3240,6 +3326,65 @@
     ]
   },
   {
+    "name": "funnel-chart",
+    "title": "Charts/Funnel Chart",
+    "variants": [
+      {
+        "exportName": "Default",
+        "slug": "default",
+        "source": "src/funnel-chart/variants/default.tsx",
+        "usage": ["src/funnel-chart/variants/default.tsx"],
+        "title": "Default"
+      }
+    ]
+  },
+  {
+    "name": "gantt-chart",
+    "title": "Charts/Gantt Chart",
+    "variants": [
+      {
+        "exportName": "Default",
+        "slug": "default",
+        "source": "src/gantt-chart/variants/default.tsx",
+        "usage": ["src/gantt-chart/variants/default.tsx"],
+        "title": "Default"
+      }
+    ]
+  },
+  {
+    "name": "gauge-chart",
+    "title": "Charts/Gauge Chart",
+    "variants": [
+      {
+        "exportName": "Arc",
+        "slug": "arc",
+        "source": "src/gauge-chart/variants/arc.tsx",
+        "usage": ["src/gauge-chart/variants/arc.tsx"],
+        "title": "Arc"
+      },
+      {
+        "exportName": "Linear",
+        "slug": "linear",
+        "source": "src/gauge-chart/variants/linear.tsx",
+        "usage": ["src/gauge-chart/variants/linear.tsx"],
+        "title": "Linear"
+      }
+    ]
+  },
+  {
+    "name": "globe-chart",
+    "title": "Charts/Globe Chart",
+    "variants": [
+      {
+        "exportName": "Default",
+        "slug": "default",
+        "source": "src/globe-chart/variants/default.tsx",
+        "usage": ["src/globe-chart/variants/default.tsx"],
+        "title": "Default"
+      }
+    ]
+  },
+  {
     "name": "heatmap-chart",
     "title": "Charts/Heatmap",
     "variants": [
@@ -3764,6 +3909,27 @@
         "source": "src/line-chart/variants/time.tsx",
         "usage": ["src/line-chart/variants/time.tsx"],
         "title": "Time"
+      },
+      {
+        "exportName": "Interval",
+        "slug": "interval",
+        "source": "src/line-chart/variants/interval.tsx",
+        "usage": ["src/line-chart/variants/interval.tsx"],
+        "title": "Interval"
+      },
+      {
+        "exportName": "Trend",
+        "slug": "trend",
+        "source": "src/line-chart/variants/trend.tsx",
+        "usage": ["src/line-chart/variants/trend.tsx"],
+        "title": "Trend"
+      },
+      {
+        "exportName": "Glow",
+        "slug": "glow",
+        "source": "src/line-chart/variants/glow.tsx",
+        "usage": ["src/line-chart/variants/glow.tsx"],
+        "title": "Glow"
       }
     ]
   },
@@ -3777,6 +3943,19 @@
         "source": "src/link/variants/overview.tsx",
         "usage": ["src/link/examples/link-demo.tsx"],
         "title": "Overview"
+      }
+    ]
+  },
+  {
+    "name": "live-line-chart",
+    "title": "Charts/Live Line Chart",
+    "variants": [
+      {
+        "exportName": "Default",
+        "slug": "default",
+        "source": "src/live-line-chart/variants/default.tsx",
+        "usage": ["src/live-line-chart/variants/default.tsx"],
+        "title": "Default"
       }
     ]
   },
@@ -4477,6 +4656,33 @@
     ]
   },
   {
+    "name": "particle-line",
+    "title": "Charts/Particle Line",
+    "variants": [
+      {
+        "exportName": "Assemble",
+        "slug": "assemble",
+        "source": "src/particle-line/variants/assemble.tsx",
+        "usage": ["src/particle-line/variants/assemble.tsx"],
+        "title": "Assemble"
+      },
+      {
+        "exportName": "Comet",
+        "slug": "comet",
+        "source": "src/particle-line/variants/comet.tsx",
+        "usage": ["src/particle-line/variants/comet.tsx"],
+        "title": "Comet"
+      },
+      {
+        "exportName": "Stardust",
+        "slug": "stardust",
+        "source": "src/particle-line/variants/stardust.tsx",
+        "usage": ["src/particle-line/variants/stardust.tsx"],
+        "title": "Stardust"
+      }
+    ]
+  },
+  {
     "name": "password-input",
     "title": "Components/Password Input",
     "variants": [
@@ -4607,6 +4813,19 @@
         "source": "src/popover/variants/with-form.tsx",
         "usage": ["src/popover/examples/popover-form.tsx"],
         "title": "With Form"
+      }
+    ]
+  },
+  {
+    "name": "profit-loss-line",
+    "title": "Charts/Profit/Loss Line",
+    "variants": [
+      {
+        "exportName": "Default",
+        "slug": "default",
+        "source": "src/profit-loss-line/variants/default.tsx",
+        "usage": ["src/profit-loss-line/variants/default.tsx"],
+        "title": "Default"
       }
     ]
   },
@@ -4919,6 +5138,47 @@
     ]
   },
   {
+    "name": "radial-chart",
+    "title": "Charts/Radial Chart",
+    "variants": [
+      {
+        "exportName": "Bars",
+        "slug": "bars",
+        "source": "src/radial-chart/variants/bars.tsx",
+        "usage": ["src/radial-chart/variants/bars.tsx"],
+        "title": "Bars"
+      },
+      {
+        "exportName": "Dots",
+        "slug": "dots",
+        "source": "src/radial-chart/variants/dots.tsx",
+        "usage": ["src/radial-chart/variants/dots.tsx"],
+        "title": "Dots"
+      },
+      {
+        "exportName": "Rings",
+        "slug": "rings",
+        "source": "src/radial-chart/variants/rings.tsx",
+        "usage": ["src/radial-chart/variants/rings.tsx"],
+        "title": "Rings"
+      },
+      {
+        "exportName": "Line",
+        "slug": "line",
+        "source": "src/radial-chart/variants/line.tsx",
+        "usage": ["src/radial-chart/variants/line.tsx"],
+        "title": "Line"
+      },
+      {
+        "exportName": "Area",
+        "slug": "area",
+        "source": "src/radial-chart/variants/area.tsx",
+        "usage": ["src/radial-chart/variants/area.tsx"],
+        "title": "Area"
+      }
+    ]
+  },
+  {
     "name": "radio-group",
     "title": "Components/Radio Group",
     "variants": [
@@ -5194,6 +5454,32 @@
         "source": "src/rich-text-editor/variants/read-only.tsx",
         "usage": ["src/rich-text-editor/variants/read-only.tsx"],
         "title": "Read Only"
+      }
+    ]
+  },
+  {
+    "name": "ring-chart",
+    "title": "Charts/Ring Chart",
+    "variants": [
+      {
+        "exportName": "Default",
+        "slug": "default",
+        "source": "src/ring-chart/variants/default.tsx",
+        "usage": ["src/ring-chart/variants/default.tsx"],
+        "title": "Default"
+      }
+    ]
+  },
+  {
+    "name": "sankey-chart",
+    "title": "Charts/Sankey Chart",
+    "variants": [
+      {
+        "exportName": "Default",
+        "slug": "default",
+        "source": "src/sankey-chart/variants/default.tsx",
+        "usage": ["src/sankey-chart/variants/default.tsx"],
+        "title": "Default"
       }
     ]
   },
@@ -5868,6 +6154,33 @@
     ]
   },
   {
+    "name": "sparkline",
+    "title": "Charts/Sparkline",
+    "variants": [
+      {
+        "exportName": "Line",
+        "slug": "line",
+        "source": "src/sparkline/variants/line.tsx",
+        "usage": ["src/sparkline/variants/line.tsx"],
+        "title": "Line"
+      },
+      {
+        "exportName": "Area",
+        "slug": "area",
+        "source": "src/sparkline/variants/area.tsx",
+        "usage": ["src/sparkline/variants/area.tsx"],
+        "title": "Area"
+      },
+      {
+        "exportName": "Bar",
+        "slug": "bar",
+        "source": "src/sparkline/variants/bar.tsx",
+        "usage": ["src/sparkline/variants/bar.tsx"],
+        "title": "Bar"
+      }
+    ]
+  },
+  {
     "name": "spinner",
     "title": "Components/Spinner",
     "variants": [
@@ -6197,6 +6510,19 @@
         "source": "src/sub-item/variants/search-results.tsx",
         "usage": ["src/sub-item/variants/search-results.tsx"],
         "title": "Search Results"
+      }
+    ]
+  },
+  {
+    "name": "sunburst-chart",
+    "title": "Charts/Sunburst Chart",
+    "variants": [
+      {
+        "exportName": "Default",
+        "slug": "default",
+        "source": "src/sunburst-chart/variants/default.tsx",
+        "usage": ["src/sunburst-chart/variants/default.tsx"],
+        "title": "Default"
       }
     ]
   },
@@ -7003,6 +7329,33 @@
     ]
   },
   {
+    "name": "treemap-chart",
+    "title": "Charts/Treemap Chart",
+    "variants": [
+      {
+        "exportName": "Squared",
+        "slug": "squared",
+        "source": "src/treemap-chart/variants/squared.tsx",
+        "usage": ["src/treemap-chart/variants/squared.tsx"],
+        "title": "Squared"
+      },
+      {
+        "exportName": "Convex",
+        "slug": "convex",
+        "source": "src/treemap-chart/variants/convex.tsx",
+        "usage": ["src/treemap-chart/variants/convex.tsx"],
+        "title": "Convex"
+      },
+      {
+        "exportName": "Bubbles",
+        "slug": "bubbles",
+        "source": "src/treemap-chart/variants/bubbles.tsx",
+        "usage": ["src/treemap-chart/variants/bubbles.tsx"],
+        "title": "Bubbles"
+      }
+    ]
+  },
+  {
     "name": "truncate",
     "title": "Components/Truncate",
     "variants": [
@@ -7303,6 +7656,53 @@
           "src/video-player/examples/sources.ts"
         ],
         "title": "Right to left"
+      }
+    ]
+  },
+  {
+    "name": "violin-chart",
+    "title": "Charts/Violin Chart",
+    "variants": [
+      {
+        "exportName": "Split",
+        "slug": "split",
+        "source": "src/violin-chart/variants/split.tsx",
+        "usage": ["src/violin-chart/variants/split.tsx"],
+        "title": "Split"
+      },
+      {
+        "exportName": "Raincloud",
+        "slug": "raincloud",
+        "source": "src/violin-chart/variants/raincloud.tsx",
+        "usage": ["src/violin-chart/variants/raincloud.tsx"],
+        "title": "Raincloud"
+      },
+      {
+        "exportName": "Horizontal",
+        "slug": "horizontal",
+        "source": "src/violin-chart/variants/horizontal.tsx",
+        "usage": ["src/violin-chart/variants/horizontal.tsx"],
+        "title": "Horizontal"
+      },
+      {
+        "exportName": "Box",
+        "slug": "box",
+        "source": "src/violin-chart/variants/box.tsx",
+        "usage": ["src/violin-chart/variants/box.tsx"],
+        "title": "Box"
+      }
+    ]
+  },
+  {
+    "name": "waterfall-chart",
+    "title": "Charts/Waterfall Chart",
+    "variants": [
+      {
+        "exportName": "Default",
+        "slug": "default",
+        "source": "src/waterfall-chart/variants/default.tsx",
+        "usage": ["src/waterfall-chart/variants/default.tsx"],
+        "title": "Default"
       }
     ]
   },

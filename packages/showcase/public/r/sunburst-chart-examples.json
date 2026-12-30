@@ -1,0 +1,8 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "description": "All sunburst-chart examples.",
+  "name": "sunburst-chart-examples",
+  "registryDependencies": ["@erbium-examples/sunburst-chart-default"],
+  "title": "Sunburst Chart examples",
+  "type": "registry:item"
+}

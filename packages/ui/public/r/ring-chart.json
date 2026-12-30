@@ -1,0 +1,17 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "ring-chart",
+  "type": "registry:component",
+  "title": "Ring Chart",
+  "description": "Erbium ring chart component.",
+  "dependencies": ["@erbium-ui/react@^0.21.0"],
+  "registryDependencies": ["@erbium/utils"],
+  "files": [
+    {
+      "path": "src/charts/ring-chart.tsx",
+      "target": "@components/charts/ring-chart.tsx",
+      "type": "registry:component",
+      "content": "import { RingChart as Primitive } from \"@erbium-ui/react/chart\";\nimport type { RingChartProps } from \"@erbium-ui/react/chart\";\n\nimport { cn } from \"@/registry/erbium/lib/erbium-utils\";\n\nexport const RingChart = (props: RingChartProps) => (\n  <Primitive\n    {...props}\n    data-slot=\"ring-chart\"\n    className={cn(\"erbium-chart\", props.className)}\n  />\n);\n\nexport type { RingChartProps } from \"@erbium-ui/react/chart\";\n"
+    }
+  ]
+}

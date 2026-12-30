@@ -1,0 +1,16 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "radial-chart-line",
+  "type": "registry:component",
+  "title": "Radial Chart: Line",
+  "description": "",
+  "registryDependencies": ["@erbium/radial-chart", "@erbium/styles"],
+  "files": [
+    {
+      "content": "import { RadialChart } from \"@/registry/erbium/charts/radial-chart\";\n\nconst data = Array.from({ length: 24 }, (_, i) => ({\n  hour: String(i),\n  count: 25 + Math.round(18 * Math.cos(i / 4)),\n}));\n\nexport default function RadialChartLineExample() {\n  return (\n    <div className=\"w-full p-4\">\n      <RadialChart\n        ariaLabel=\"Hourly requests\"\n        data={data}\n        index=\"hour\"\n        series={[{ key: \"count\", label: \"Requests\" }]}\n        variant=\"line\"\n        scrubber\n      />\n    </div>\n  );\n}\n",
+      "path": "src/radial-chart/variants/line.tsx",
+      "target": "@components/showcase/radial-chart/variants/line.tsx",
+      "type": "registry:component"
+    }
+  ]
+}

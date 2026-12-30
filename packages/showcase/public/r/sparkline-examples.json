@@ -1,0 +1,12 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "description": "All sparkline examples.",
+  "name": "sparkline-examples",
+  "registryDependencies": [
+    "@erbium-examples/sparkline-line",
+    "@erbium-examples/sparkline-area",
+    "@erbium-examples/sparkline-bar"
+  ],
+  "title": "Sparkline examples",
+  "type": "registry:item"
+}

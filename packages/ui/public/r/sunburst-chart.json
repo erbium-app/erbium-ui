@@ -1,0 +1,17 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "sunburst-chart",
+  "type": "registry:component",
+  "title": "Sunburst Chart",
+  "description": "Erbium sunburst chart component.",
+  "dependencies": ["@erbium-ui/react@^0.21.0"],
+  "registryDependencies": ["@erbium/utils"],
+  "files": [
+    {
+      "path": "src/charts/sunburst-chart.tsx",
+      "target": "@components/charts/sunburst-chart.tsx",
+      "type": "registry:component",
+      "content": "import { SunburstChart as Primitive } from \"@erbium-ui/react/chart\";\nimport type { SunburstChartProps } from \"@erbium-ui/react/chart\";\n\nimport { cn } from \"@/registry/erbium/lib/erbium-utils\";\n\nexport const SunburstChart = (props: SunburstChartProps) => (\n  <Primitive\n    {...props}\n    data-slot=\"sunburst-chart\"\n    className={cn(\"erbium-chart\", props.className)}\n  />\n);\n\nexport type { SunburstChartProps } from \"@erbium-ui/react/chart\";\n"
+    }
+  ]
+}

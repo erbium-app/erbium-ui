@@ -1,0 +1,49 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "treemap-chart-stories",
+  "type": "registry:item",
+  "title": "Treemap Chart stories",
+  "description": "All treemap-chart variants as portable React CSF stories.",
+  "devDependencies": ["@storybook/react@^10.6.1"],
+  "registryDependencies": [
+    "@erbium/csp-provider",
+    "@erbium/skeleton",
+    "@erbium/styles",
+    "@erbium/toast",
+    "@erbium/tooltip",
+    "@erbium/treemap-chart",
+    "@erbium/utils"
+  ],
+  "files": [
+    {
+      "content": "import { CSPProvider } from \"@/registry/erbium/ui/csp-provider\";\nimport { SkeletonProvider } from \"@/registry/erbium/ui/skeleton\";\nimport { Toaster } from \"@/registry/erbium/ui/toast\";\nimport { TooltipProvider } from \"@/registry/erbium/ui/tooltip\";\nimport { cn } from \"@/registry/erbium/lib/erbium-utils\";\nimport type { ReactNode } from \"react\";\n\nexport const ShowcaseProviders = ({\n  children,\n  toast = false,\n}: {\n  children?: ReactNode;\n  toast?: boolean;\n}) => (\n  <CSPProvider disableStyleElements>\n    <SkeletonProvider>\n      <TooltipProvider>\n        {children}\n        {toast && <Toaster />}\n      </TooltipProvider>\n    </SkeletonProvider>\n  </CSPProvider>\n);\n\n/**\n * The box an example renders in. Inline it is capped to the reading width; with `fill` (a\n * full-screen slide) it takes the whole panel, so an example sized from its container (`w-full`,\n * `h-full` with a minimum) grows with it, while one with a natural size stays centred.\n */\nexport const ShowcaseSurface = ({\n  children,\n  fill = false,\n}: {\n  children?: ReactNode;\n  fill?: boolean;\n}) => (\n  <div\n    data-slot=\"component-preview\"\n    className={cn(\n      \"relative isolate mx-auto flex w-full min-w-0 items-center justify-center gap-section p-5 font-sans text-foreground contain-layout sm:p-8 [&>.min-w-72.max-w-2xl]:flex [&>.min-w-72.max-w-2xl]:flex-col [&>.min-w-72.max-w-2xl]:items-center [&>.min-w-72.max-w-2xl]:justify-center\",\n      fill ? \"flex-1\" : \"min-h-64 max-w-3xl\"\n    )}\n  >\n    {children}\n  </div>\n);\n",
+      "path": "src/preview.tsx",
+      "target": "@components/showcase/preview.tsx",
+      "type": "registry:component"
+    },
+    {
+      "content": "// Generated from the Erbium showcase catalog and shared Markdown.\nimport { ShowcaseProviders, ShowcaseSurface } from \"../preview\";\nimport { TreemapChart } from \"@/registry/erbium/charts/treemap-chart\";\n\nimport type { Meta, StoryObj } from \"@storybook/react\";\n\nimport BubblesExample from \"./variants/bubbles\";\nimport ConvexExample from \"./variants/convex\";\nimport SquaredExample from \"./variants/squared\";\n\n\nconst meta = {\n  component: TreemapChart,\n  parameters: {\n    docs: {\n      description: { component: \"## Usage\\n\\nGive each branch a name and children. Leaf values determine area. Select a group below the plot to explore its contents.\\n\\n```tsx\\nimport { TreemapChart } from \\\"@/registry/erbium/charts/treemap-chart\\\";\\n\\n<TreemapChart ariaLabel=\\\"Storage by folder\\\" data={data} />;\\n```\\n\\nSee [Chart](/docs/charts/chart) for shared conventions and [React Chart](/docs/react/chart) for the primitive.\" },\n    },\n    layout: \"centered\",\n  },\n  tags: [\"autodocs\"],\n} satisfies Meta<typeof TreemapChart>;\n\nexport default { ...meta, title: \"Charts/Treemap Chart\",  decorators: [(Story, context) => <ShowcaseProviders toast={false && context.viewMode !== \"docs\"}><ShowcaseSurface><Story /></ShowcaseSurface></ShowcaseProviders>] } satisfies Meta;\n\nexport const Squared: StoryObj = {\n  parameters: {\n    docs: {\n      description: { story: \"\" },\n      source: { code: \"import { TreemapChart } from \\\"@/registry/erbium/charts/treemap-chart\\\";\\n\\nconst data = {\\n  name: \\\"Storage\\\",\\n  children: [\\n    {\\n      name: \\\"Photos\\\",\\n      children: [\\n        { name: \\\"Raw\\\", value: 30 },\\n        { name: \\\"Exports\\\", value: 15 },\\n      ],\\n    },\\n    { name: \\\"Video\\\", value: 28 },\\n    { name: \\\"Projects\\\", value: 18 },\\n    { name: \\\"Audio\\\", value: 9 },\\n  ],\\n};\\n\\nexport default function TreemapChartSquaredExample() {\\n  return (\\n    <div className=\\\"w-full p-4\\\">\\n      <TreemapChart ariaLabel=\\\"Storage by folder\\\" data={data} />\\n    </div>\\n  );\\n}\\n\" },\n    },\n  },\n  render: SquaredExample,\n};\n\nexport const Convex: StoryObj = {\n  parameters: {\n    docs: {\n      description: { story: \"\" },\n      source: { code: \"import { TreemapChart } from \\\"@/registry/erbium/charts/treemap-chart\\\";\\n\\nconst data = {\\n  name: \\\"Storage\\\",\\n  children: [\\n    {\\n      name: \\\"Photos\\\",\\n      children: [\\n        { name: \\\"Raw\\\", value: 30 },\\n        { name: \\\"Exports\\\", value: 15 },\\n      ],\\n    },\\n    { name: \\\"Video\\\", value: 28 },\\n    { name: \\\"Projects\\\", value: 18 },\\n    { name: \\\"Audio\\\", value: 9 },\\n  ],\\n};\\n\\nexport default function TreemapChartConvexExample() {\\n  return (\\n    <div className=\\\"w-full p-4\\\">\\n      <TreemapChart ariaLabel=\\\"Storage by folder\\\" data={data} layout=\\\"convex\\\" />\\n    </div>\\n  );\\n}\\n\" },\n    },\n  },\n  render: ConvexExample,\n};\n\nexport const Bubbles: StoryObj = {\n  parameters: {\n    docs: {\n      description: { story: \"\" },\n      source: { code: \"import { TreemapChart } from \\\"@/registry/erbium/charts/treemap-chart\\\";\\n\\nconst data = {\\n  name: \\\"Storage\\\",\\n  children: [\\n    {\\n      name: \\\"Photos\\\",\\n      children: [\\n        { name: \\\"Raw\\\", value: 30 },\\n        { name: \\\"Exports\\\", value: 15 },\\n      ],\\n    },\\n    { name: \\\"Video\\\", value: 28 },\\n    { name: \\\"Projects\\\", value: 18 },\\n    { name: \\\"Audio\\\", value: 9 },\\n  ],\\n};\\n\\nexport default function TreemapChartBubblesExample() {\\n  return (\\n    <div className=\\\"w-full p-4\\\">\\n      <TreemapChart\\n        ariaLabel=\\\"Storage by folder\\\"\\n        data={data}\\n        layout=\\\"bubbles\\\"\\n        contours\\n      />\\n    </div>\\n  );\\n}\\n\" },\n    },\n  },\n  render: BubblesExample,\n};\n",
+      "path": "src/treemap-chart/treemap-chart.stories.tsx",
+      "target": "@components/showcase/treemap-chart/treemap-chart.stories.tsx",
+      "type": "registry:file"
+    },
+    {
+      "content": "import { TreemapChart } from \"@/registry/erbium/charts/treemap-chart\";\n\nconst data = {\n  name: \"Storage\",\n  children: [\n    {\n      name: \"Photos\",\n      children: [\n        { name: \"Raw\", value: 30 },\n        { name: \"Exports\", value: 15 },\n      ],\n    },\n    { name: \"Video\", value: 28 },\n    { name: \"Projects\", value: 18 },\n    { name: \"Audio\", value: 9 },\n  ],\n};\n\nexport default function TreemapChartBubblesExample() {\n  return (\n    <div className=\"w-full p-4\">\n      <TreemapChart\n        ariaLabel=\"Storage by folder\"\n        data={data}\n        layout=\"bubbles\"\n        contours\n      />\n    </div>\n  );\n}\n",
+      "path": "src/treemap-chart/variants/bubbles.tsx",
+      "target": "@components/showcase/treemap-chart/variants/bubbles.tsx",
+      "type": "registry:component"
+    },
+    {
+      "content": "import { TreemapChart } from \"@/registry/erbium/charts/treemap-chart\";\n\nconst data = {\n  name: \"Storage\",\n  children: [\n    {\n      name: \"Photos\",\n      children: [\n        { name: \"Raw\", value: 30 },\n        { name: \"Exports\", value: 15 },\n      ],\n    },\n    { name: \"Video\", value: 28 },\n    { name: \"Projects\", value: 18 },\n    { name: \"Audio\", value: 9 },\n  ],\n};\n\nexport default function TreemapChartConvexExample() {\n  return (\n    <div className=\"w-full p-4\">\n      <TreemapChart ariaLabel=\"Storage by folder\" data={data} layout=\"convex\" />\n    </div>\n  );\n}\n",
+      "path": "src/treemap-chart/variants/convex.tsx",
+      "target": "@components/showcase/treemap-chart/variants/convex.tsx",
+      "type": "registry:component"
+    },
+    {
+      "content": "import { TreemapChart } from \"@/registry/erbium/charts/treemap-chart\";\n\nconst data = {\n  name: \"Storage\",\n  children: [\n    {\n      name: \"Photos\",\n      children: [\n        { name: \"Raw\", value: 30 },\n        { name: \"Exports\", value: 15 },\n      ],\n    },\n    { name: \"Video\", value: 28 },\n    { name: \"Projects\", value: 18 },\n    { name: \"Audio\", value: 9 },\n  ],\n};\n\nexport default function TreemapChartSquaredExample() {\n  return (\n    <div className=\"w-full p-4\">\n      <TreemapChart ariaLabel=\"Storage by folder\" data={data} />\n    </div>\n  );\n}\n",
+      "path": "src/treemap-chart/variants/squared.tsx",
+      "target": "@components/showcase/treemap-chart/variants/squared.tsx",
+      "type": "registry:component"
+    }
+  ]
+}

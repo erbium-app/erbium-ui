@@ -1,0 +1,16 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "treemap-chart-bubbles",
+  "type": "registry:component",
+  "title": "Treemap Chart: Bubbles",
+  "description": "",
+  "registryDependencies": ["@erbium/styles", "@erbium/treemap-chart"],
+  "files": [
+    {
+      "content": "import { TreemapChart } from \"@/registry/erbium/charts/treemap-chart\";\n\nconst data = {\n  name: \"Storage\",\n  children: [\n    {\n      name: \"Photos\",\n      children: [\n        { name: \"Raw\", value: 30 },\n        { name: \"Exports\", value: 15 },\n      ],\n    },\n    { name: \"Video\", value: 28 },\n    { name: \"Projects\", value: 18 },\n    { name: \"Audio\", value: 9 },\n  ],\n};\n\nexport default function TreemapChartBubblesExample() {\n  return (\n    <div className=\"w-full p-4\">\n      <TreemapChart\n        ariaLabel=\"Storage by folder\"\n        data={data}\n        layout=\"bubbles\"\n        contours\n      />\n    </div>\n  );\n}\n",
+      "path": "src/treemap-chart/variants/bubbles.tsx",
+      "target": "@components/showcase/treemap-chart/variants/bubbles.tsx",
+      "type": "registry:component"
+    }
+  ]
+}

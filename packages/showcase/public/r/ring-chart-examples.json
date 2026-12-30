@@ -1,0 +1,8 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "description": "All ring-chart examples.",
+  "name": "ring-chart-examples",
+  "registryDependencies": ["@erbium-examples/ring-chart-default"],
+  "title": "Ring Chart examples",
+  "type": "registry:item"
+}

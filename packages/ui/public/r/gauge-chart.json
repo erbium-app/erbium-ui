@@ -1,0 +1,17 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "gauge-chart",
+  "type": "registry:component",
+  "title": "Gauge Chart",
+  "description": "Erbium gauge chart component.",
+  "dependencies": ["@erbium-ui/react@^0.21.0"],
+  "registryDependencies": ["@erbium/utils"],
+  "files": [
+    {
+      "path": "src/charts/gauge-chart.tsx",
+      "target": "@components/charts/gauge-chart.tsx",
+      "type": "registry:component",
+      "content": "import { GaugeChart as Primitive } from \"@erbium-ui/react/chart\";\nimport type { GaugeChartProps } from \"@erbium-ui/react/chart\";\n\nimport { cn } from \"@/registry/erbium/lib/erbium-utils\";\n\nexport const GaugeChart = (props: GaugeChartProps) => (\n  <Primitive\n    {...props}\n    data-slot=\"gauge-chart\"\n    className={cn(\"erbium-chart\", props.className)}\n  />\n);\n\nexport type { GaugeChartProps } from \"@erbium-ui/react/chart\";\n"
+    }
+  ]
+}

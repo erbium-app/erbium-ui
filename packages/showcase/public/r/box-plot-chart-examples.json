@@ -1,0 +1,11 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "description": "All box-plot-chart examples.",
+  "name": "box-plot-chart-examples",
+  "registryDependencies": [
+    "@erbium-examples/box-plot-chart-default",
+    "@erbium-examples/box-plot-chart-horizontal"
+  ],
+  "title": "Box Plot Chart examples",
+  "type": "registry:item"
+}

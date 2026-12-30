@@ -1,0 +1,17 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "choropleth-chart",
+  "type": "registry:component",
+  "title": "Choropleth Chart",
+  "description": "Erbium choropleth chart component.",
+  "dependencies": ["@erbium-ui/react@^0.21.0"],
+  "registryDependencies": ["@erbium/utils"],
+  "files": [
+    {
+      "path": "src/charts/choropleth-chart.tsx",
+      "target": "@components/charts/choropleth-chart.tsx",
+      "type": "registry:component",
+      "content": "import { ChoroplethChart as Primitive } from \"@erbium-ui/react/chart\";\nimport type { ChoroplethChartProps } from \"@erbium-ui/react/chart\";\n\nimport { cn } from \"@/registry/erbium/lib/erbium-utils\";\n\nexport const ChoroplethChart = (props: ChoroplethChartProps) => (\n  <Primitive\n    {...props}\n    data-slot=\"choropleth-chart\"\n    className={cn(\"erbium-chart\", props.className)}\n  />\n);\n\nexport type { ChoroplethChartProps } from \"@erbium-ui/react/chart\";\n"
+    }
+  ]
+}

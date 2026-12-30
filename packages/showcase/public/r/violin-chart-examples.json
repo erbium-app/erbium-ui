@@ -1,0 +1,13 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "description": "All violin-chart examples.",
+  "name": "violin-chart-examples",
+  "registryDependencies": [
+    "@erbium-examples/violin-chart-split",
+    "@erbium-examples/violin-chart-raincloud",
+    "@erbium-examples/violin-chart-horizontal",
+    "@erbium-examples/violin-chart-box"
+  ],
+  "title": "Violin Chart examples",
+  "type": "registry:item"
+}

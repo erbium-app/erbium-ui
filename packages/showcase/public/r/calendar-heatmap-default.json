@@ -1,0 +1,16 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "calendar-heatmap-default",
+  "type": "registry:component",
+  "title": "Calendar Heatmap: Default",
+  "description": "",
+  "registryDependencies": ["@erbium/calendar-heatmap", "@erbium/styles"],
+  "files": [
+    {
+      "content": "import { CalendarHeatmap } from \"@/registry/erbium/charts/calendar-heatmap\";\n\nconst data = Array.from({ length: 364 }, (_, i) => ({\n  date: new Date(Date.UTC(2026, 0, 4 + i)),\n  value: (i * 17 + (i % 11)) % 23,\n}));\n\nexport default function CalendarHeatmapDefaultExample() {\n  return (\n    <div className=\"w-full p-4\">\n      <CalendarHeatmap ariaLabel=\"Contributions by date\" data={data} />\n    </div>\n  );\n}\n",
+      "path": "src/calendar-heatmap/variants/default.tsx",
+      "target": "@components/showcase/calendar-heatmap/variants/default.tsx",
+      "type": "registry:component"
+    }
+  ]
+}

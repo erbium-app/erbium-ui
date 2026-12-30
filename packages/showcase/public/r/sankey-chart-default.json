@@ -1,0 +1,16 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "sankey-chart-default",
+  "type": "registry:component",
+  "title": "Sankey Chart: Default",
+  "description": "",
+  "registryDependencies": ["@erbium/sankey-chart", "@erbium/styles"],
+  "files": [
+    {
+      "content": "import { SankeyChart } from \"@/registry/erbium/charts/sankey-chart\";\n\nconst data = {\n  nodes: [\n    { name: \"Online\" },\n    { name: \"Retail\" },\n    { name: \"Revenue\" },\n    { name: \"Costs\" },\n    { name: \"Profit\" },\n  ],\n  links: [\n    { source: 0, target: 2, value: 72 },\n    { source: 1, target: 2, value: 28 },\n    { source: 2, target: 3, value: 62 },\n    { source: 2, target: 4, value: 38 },\n  ],\n};\n\nexport default function SankeyChartDefaultExample() {\n  return (\n    <div className=\"w-full p-4\">\n      <SankeyChart ariaLabel=\"Allocation of operating income\" data={data} />\n    </div>\n  );\n}\n",
+      "path": "src/sankey-chart/variants/default.tsx",
+      "target": "@components/showcase/sankey-chart/variants/default.tsx",
+      "type": "registry:component"
+    }
+  ]
+}

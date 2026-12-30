@@ -1151,7 +1151,6 @@
       "type": "registry:block",
       "title": "Area Chart: Playground",
       "description": "",
-      "dependencies": ["@tanstack/charts@1.7.2"],
       "registryDependencies": [
         "@erbium/area-chart",
         "@erbium/chart",
@@ -1175,7 +1174,6 @@
       "type": "registry:block",
       "title": "Area Chart: Stacked",
       "description": "Stacked areas keep the total on the top edge and give each series a layer of its own thickness.",
-      "dependencies": ["@tanstack/charts@1.7.2"],
       "registryDependencies": [
         "@erbium/area-chart",
         "@erbium/chart",
@@ -1199,7 +1197,6 @@
       "type": "registry:item",
       "title": "Area Chart stories",
       "description": "All area-chart variants as portable React CSF stories.",
-      "dependencies": ["@tanstack/charts@1.7.2"],
       "devDependencies": ["@storybook/react@^10.6.1"],
       "registryDependencies": [
         "@erbium/area-chart",
@@ -2952,7 +2949,9 @@
       "registryDependencies": [
         "@erbium-examples/bar-chart-playground",
         "@erbium-examples/bar-chart-stacked",
-        "@erbium-examples/bar-chart-horizontal"
+        "@erbium-examples/bar-chart-horizontal",
+        "@erbium-examples/bar-chart-squares",
+        "@erbium-examples/bar-chart-lollipop"
       ],
       "title": "Bar Chart examples",
       "type": "registry:item"
@@ -2962,7 +2961,6 @@
       "type": "registry:block",
       "title": "Bar Chart: Horizontal",
       "description": "Horizontal bars list categories down the side, which leaves room for longer names. A single series hides the legend by default.",
-      "dependencies": ["@tanstack/charts@1.7.2"],
       "registryDependencies": [
         "@erbium/bar-chart",
         "@erbium/chart",
@@ -2982,11 +2980,24 @@
       ]
     },
     {
+      "name": "bar-chart-lollipop",
+      "type": "registry:component",
+      "title": "Bar Chart: Lollipop",
+      "description": "",
+      "registryDependencies": ["@erbium/bar-chart", "@erbium/styles"],
+      "files": [
+        {
+          "path": "src/bar-chart/variants/lollipop.tsx",
+          "target": "@components/showcase/bar-chart/variants/lollipop.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
       "name": "bar-chart-playground",
       "type": "registry:block",
       "title": "Bar Chart: Playground",
       "description": "",
-      "dependencies": ["@tanstack/charts@1.7.2"],
       "registryDependencies": [
         "@erbium/bar-chart",
         "@erbium/chart",
@@ -3006,11 +3017,24 @@
       ]
     },
     {
+      "name": "bar-chart-squares",
+      "type": "registry:component",
+      "title": "Bar Chart: Squares",
+      "description": "",
+      "registryDependencies": ["@erbium/bar-chart", "@erbium/styles"],
+      "files": [
+        {
+          "path": "src/bar-chart/variants/squares.tsx",
+          "target": "@components/showcase/bar-chart/variants/squares.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
       "name": "bar-chart-stacked",
       "type": "registry:block",
       "title": "Bar Chart: Stacked",
       "description": "Stacked bars show each month's total and how desktop and mobile divide it. Only the outer end of each stack is rounded.",
-      "dependencies": ["@tanstack/charts@1.7.2"],
       "registryDependencies": [
         "@erbium/bar-chart",
         "@erbium/chart",
@@ -3034,7 +3058,6 @@
       "type": "registry:item",
       "title": "Bar Chart stories",
       "description": "All bar-chart variants as portable React CSF stories.",
-      "dependencies": ["@tanstack/charts@1.7.2"],
       "devDependencies": ["@storybook/react@^10.6.1"],
       "registryDependencies": [
         "@erbium/bar-chart",
@@ -3063,8 +3086,18 @@
           "type": "registry:component"
         },
         {
+          "path": "src/bar-chart/variants/lollipop.tsx",
+          "target": "@components/showcase/bar-chart/variants/lollipop.tsx",
+          "type": "registry:component"
+        },
+        {
           "path": "src/bar-chart/variants/playground.tsx",
           "target": "@components/showcase/bar-chart/variants/playground.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/bar-chart/variants/squares.tsx",
+          "target": "@components/showcase/bar-chart/variants/squares.tsx",
           "type": "registry:component"
         },
         {
@@ -3325,6 +3358,82 @@
         {
           "path": "src/border-beam/variants/tones.tsx",
           "target": "@components/showcase/border-beam/variants/tones.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "box-plot-chart-default",
+      "type": "registry:component",
+      "title": "Box Plot Chart: Default",
+      "description": "",
+      "registryDependencies": ["@erbium/box-plot-chart", "@erbium/styles"],
+      "files": [
+        {
+          "path": "src/box-plot-chart/variants/default.tsx",
+          "target": "@components/showcase/box-plot-chart/variants/default.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "description": "All box-plot-chart examples.",
+      "name": "box-plot-chart-examples",
+      "registryDependencies": [
+        "@erbium-examples/box-plot-chart-default",
+        "@erbium-examples/box-plot-chart-horizontal"
+      ],
+      "title": "Box Plot Chart examples",
+      "type": "registry:item"
+    },
+    {
+      "name": "box-plot-chart-horizontal",
+      "type": "registry:component",
+      "title": "Box Plot Chart: Horizontal",
+      "description": "",
+      "registryDependencies": ["@erbium/box-plot-chart", "@erbium/styles"],
+      "files": [
+        {
+          "path": "src/box-plot-chart/variants/horizontal.tsx",
+          "target": "@components/showcase/box-plot-chart/variants/horizontal.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "box-plot-chart-stories",
+      "type": "registry:item",
+      "title": "Box Plot Chart stories",
+      "description": "All box-plot-chart variants as portable React CSF stories.",
+      "devDependencies": ["@storybook/react@^10.6.1"],
+      "registryDependencies": [
+        "@erbium/box-plot-chart",
+        "@erbium/csp-provider",
+        "@erbium/skeleton",
+        "@erbium/styles",
+        "@erbium/toast",
+        "@erbium/tooltip",
+        "@erbium/utils"
+      ],
+      "files": [
+        {
+          "path": "src/box-plot-chart/box-plot-chart.stories.tsx",
+          "target": "@components/showcase/box-plot-chart/box-plot-chart.stories.tsx",
+          "type": "registry:file"
+        },
+        {
+          "path": "src/box-plot-chart/variants/default.tsx",
+          "target": "@components/showcase/box-plot-chart/variants/default.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/box-plot-chart/variants/horizontal.tsx",
+          "target": "@components/showcase/box-plot-chart/variants/horizontal.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/preview.tsx",
+          "target": "@components/showcase/preview.tsx",
           "type": "registry:component"
         }
       ]
@@ -5569,6 +5678,60 @@
       "type": "registry:item"
     },
     {
+      "name": "calendar-heatmap-default",
+      "type": "registry:component",
+      "title": "Calendar Heatmap: Default",
+      "description": "",
+      "registryDependencies": ["@erbium/calendar-heatmap", "@erbium/styles"],
+      "files": [
+        {
+          "path": "src/calendar-heatmap/variants/default.tsx",
+          "target": "@components/showcase/calendar-heatmap/variants/default.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "description": "All calendar-heatmap examples.",
+      "name": "calendar-heatmap-examples",
+      "registryDependencies": ["@erbium-examples/calendar-heatmap-default"],
+      "title": "Calendar Heatmap examples",
+      "type": "registry:item"
+    },
+    {
+      "name": "calendar-heatmap-stories",
+      "type": "registry:item",
+      "title": "Calendar Heatmap stories",
+      "description": "All calendar-heatmap variants as portable React CSF stories.",
+      "devDependencies": ["@storybook/react@^10.6.1"],
+      "registryDependencies": [
+        "@erbium/calendar-heatmap",
+        "@erbium/csp-provider",
+        "@erbium/skeleton",
+        "@erbium/styles",
+        "@erbium/toast",
+        "@erbium/tooltip",
+        "@erbium/utils"
+      ],
+      "files": [
+        {
+          "path": "src/calendar-heatmap/calendar-heatmap.stories.tsx",
+          "target": "@components/showcase/calendar-heatmap/calendar-heatmap.stories.tsx",
+          "type": "registry:file"
+        },
+        {
+          "path": "src/calendar-heatmap/variants/default.tsx",
+          "target": "@components/showcase/calendar-heatmap/variants/default.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/preview.tsx",
+          "target": "@components/showcase/preview.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
       "name": "calendar-month-and-year-selector",
       "type": "registry:block",
       "title": "Calendar: Month And Year Selector",
@@ -5958,6 +6121,60 @@
         {
           "path": "src/calendar/variants/week-numbers.tsx",
           "target": "@components/showcase/calendar/variants/week-numbers.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "candlestick-chart-default",
+      "type": "registry:component",
+      "title": "Candlestick Chart: Default",
+      "description": "",
+      "registryDependencies": ["@erbium/candlestick-chart", "@erbium/styles"],
+      "files": [
+        {
+          "path": "src/candlestick-chart/variants/default.tsx",
+          "target": "@components/showcase/candlestick-chart/variants/default.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "description": "All candlestick-chart examples.",
+      "name": "candlestick-chart-examples",
+      "registryDependencies": ["@erbium-examples/candlestick-chart-default"],
+      "title": "Candlestick Chart examples",
+      "type": "registry:item"
+    },
+    {
+      "name": "candlestick-chart-stories",
+      "type": "registry:item",
+      "title": "Candlestick Chart stories",
+      "description": "All candlestick-chart variants as portable React CSF stories.",
+      "devDependencies": ["@storybook/react@^10.6.1"],
+      "registryDependencies": [
+        "@erbium/candlestick-chart",
+        "@erbium/csp-provider",
+        "@erbium/skeleton",
+        "@erbium/styles",
+        "@erbium/toast",
+        "@erbium/tooltip",
+        "@erbium/utils"
+      ],
+      "files": [
+        {
+          "path": "src/candlestick-chart/candlestick-chart.stories.tsx",
+          "target": "@components/showcase/candlestick-chart/candlestick-chart.stories.tsx",
+          "type": "registry:file"
+        },
+        {
+          "path": "src/candlestick-chart/variants/default.tsx",
+          "target": "@components/showcase/candlestick-chart/variants/default.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/preview.tsx",
+          "target": "@components/showcase/preview.tsx",
           "type": "registry:component"
         }
       ]
@@ -6856,9 +7073,8 @@
       "name": "chart-composition",
       "type": "registry:component",
       "title": "Chart: Composition",
-      "description": "A custom definition rendered with `Chart`: monthly revenue bars with a dashed target line. `chartTheme` and `chartTooltip` give it the same colors and tooltip as the chart types, and `ChartLegend` explains both marks.\n\n```tsx\nimport {\n  Chart,\n  ChartLegend,\n  chartTheme,\n  chartTooltip,\n  resolveChartSeries,\n} from \"@erbium/ui/charts/chart\";\nimport { barY, defineChart, ruleY } from \"@tanstack/charts\";\n\nconst definition = defineChart({\n  marks: [\n    barY(revenue, { x: \"month\", y: \"revenue\", fill: \"var(--chart-1)\" }),\n    ruleY([target]),\n  ],\n  scales,\n  theme: chartTheme,\n  tooltip: chartTooltip,\n});\n```",
-      "dependencies": ["@tanstack/charts@1.7.2"],
-      "registryDependencies": ["@erbium/chart", "@erbium/styles"],
+      "description": "Use a bar for monthly revenue and a line for its target. Both marks share the same scale, tooltip and legend.",
+      "registryDependencies": ["@erbium/composed-chart", "@erbium/styles"],
       "files": [
         {
           "path": "src/chart/variants/composition.tsx",
@@ -6882,7 +7098,6 @@
       "type": "registry:block",
       "title": "Chart: Overview",
       "description": "Each chart type with its default settings.",
-      "dependencies": ["@tanstack/charts@1.7.2"],
       "registryDependencies": [
         "@erbium/area-chart",
         "@erbium/bar-chart",
@@ -6909,12 +7124,12 @@
       "type": "registry:item",
       "title": "Chart stories",
       "description": "All chart variants as portable React CSF stories.",
-      "dependencies": ["@tanstack/charts@1.7.2"],
       "devDependencies": ["@storybook/react@^10.6.1"],
       "registryDependencies": [
         "@erbium/area-chart",
         "@erbium/bar-chart",
         "@erbium/chart",
+        "@erbium/composed-chart",
         "@erbium/csp-provider",
         "@erbium/line-chart",
         "@erbium/pie-chart",
@@ -7550,6 +7765,60 @@
         {
           "path": "src/chip/variants/sizes.tsx",
           "target": "@components/showcase/chip/variants/sizes.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/preview.tsx",
+          "target": "@components/showcase/preview.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "choropleth-chart-default",
+      "type": "registry:component",
+      "title": "Choropleth Chart: Default",
+      "description": "",
+      "registryDependencies": ["@erbium/choropleth-chart", "@erbium/styles"],
+      "files": [
+        {
+          "path": "src/choropleth-chart/variants/default.tsx",
+          "target": "@components/showcase/choropleth-chart/variants/default.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "description": "All choropleth-chart examples.",
+      "name": "choropleth-chart-examples",
+      "registryDependencies": ["@erbium-examples/choropleth-chart-default"],
+      "title": "Choropleth Chart examples",
+      "type": "registry:item"
+    },
+    {
+      "name": "choropleth-chart-stories",
+      "type": "registry:item",
+      "title": "Choropleth Chart stories",
+      "description": "All choropleth-chart variants as portable React CSF stories.",
+      "devDependencies": ["@storybook/react@^10.6.1"],
+      "registryDependencies": [
+        "@erbium/choropleth-chart",
+        "@erbium/csp-provider",
+        "@erbium/skeleton",
+        "@erbium/styles",
+        "@erbium/toast",
+        "@erbium/tooltip",
+        "@erbium/utils"
+      ],
+      "files": [
+        {
+          "path": "src/choropleth-chart/choropleth-chart.stories.tsx",
+          "target": "@components/showcase/choropleth-chart/choropleth-chart.stories.tsx",
+          "type": "registry:file"
+        },
+        {
+          "path": "src/choropleth-chart/variants/default.tsx",
+          "target": "@components/showcase/choropleth-chart/variants/default.tsx",
           "type": "registry:component"
         },
         {
@@ -8426,7 +8695,7 @@
       "type": "registry:item",
       "title": "Combobox stories",
       "description": "All combobox variants as portable React CSF stories.",
-      "dependencies": ["@erbium-ui/react@^0.20.0"],
+      "dependencies": ["@erbium-ui/react@^0.21.0"],
       "devDependencies": ["@storybook/react@^10.6.1"],
       "registryDependencies": [
         "@erbium/chip",
@@ -8606,7 +8875,7 @@
       "type": "registry:component",
       "title": "Combobox: Tag delimiters",
       "description": "`delimiters` lists what ends a tag as it is typed. Here a space, a comma, or a semicolon finishes a topic, and a pasted list splits on them and on line breaks and tabs, so a column copied from a spreadsheet becomes one tag per cell.\n\n`normalize` turns each candidate into its tag before it is checked. This one drops a leading `#` and lowercases, so `#React` and `react` are the same topic and the second is refused as a duplicate.",
-      "dependencies": ["@erbium-ui/react@^0.20.0"],
+      "dependencies": ["@erbium-ui/react@^0.21.0"],
       "registryDependencies": [
         "@erbium/chip",
         "@erbium/combobox",
@@ -8626,7 +8895,7 @@
       "type": "registry:component",
       "title": "Combobox: Tag duplicates",
       "description": "`allowDuplicates` keeps a tag that is already there, for ordered lists such as pipeline steps. Key repeated chips by their occurrence rather than their index, so removing one keeps the others in place.\n\n`blurBehavior=\"commit\"` adds the unfinished text when focus leaves the field. The default, `keep`, leaves it in the input, and `discard` clears it.",
-      "dependencies": ["@erbium-ui/react@^0.20.0"],
+      "dependencies": ["@erbium-ui/react@^0.21.0"],
       "registryDependencies": [
         "@erbium/chip",
         "@erbium/combobox",
@@ -8646,7 +8915,7 @@
       "type": "registry:component",
       "title": "Combobox: Tag suggestions",
       "description": "Give the combobox `items` and popup parts to suggest existing labels. With `autoHighlight`, Enter picks the first match; when nothing matches, Enter adds the typed text as a new label, and `ComboboxEmpty` says so.\n\nLeave chosen tags out of `items`. A multiple combobox deselects a chosen item that is picked again, so a typed duplicate that matched its own suggestion would remove the tag. Without it in the list, the duplicate is refused and the field shakes.",
-      "dependencies": ["@erbium-ui/react@^0.20.0"],
+      "dependencies": ["@erbium-ui/react@^0.21.0"],
       "registryDependencies": [
         "@erbium/chip",
         "@erbium/combobox",
@@ -8666,7 +8935,7 @@
       "type": "registry:component",
       "title": "Combobox: Tag validation",
       "description": "`validate` accepts or refuses each normalized tag, and `max` caps the count. A refused address stays in the input so it can be fixed, the field shakes, and the live region says why. Pass `onReject` to react to a refusal as well. The placeholder hides once the invites are full, and the description counts them.",
-      "dependencies": ["@erbium-ui/react@^0.20.0"],
+      "dependencies": ["@erbium-ui/react@^0.21.0"],
       "registryDependencies": [
         "@erbium/chip",
         "@erbium/combobox",
@@ -8686,7 +8955,7 @@
       "type": "registry:component",
       "title": "Combobox: Tags",
       "description": "Pair a multiple combobox with [`useTagCreation`](/docs/react/tag-creation) to type tags instead of picking them. Spread `rootProps` on `Combobox` and `inputProps` on `ComboboxChipsInput`, and pass `rejected` to `ComboboxChips` so the field shakes whenever a tag is refused, such as a duplicate, one past `max`, or one `validate` rejects. Enter or a comma turns the typed text into a chip, and pasting a comma or line-separated list adds one chip per item. The combobox keeps the chips: arrow keys move between them, and Backspace in an empty input removes the last one.\n\nRender `tags.announcement` in a polite live region, so screen readers hear what was added, removed, or refused.",
-      "dependencies": ["@erbium-ui/react@^0.20.0"],
+      "dependencies": ["@erbium-ui/react@^0.21.0"],
       "registryDependencies": [
         "@erbium/chip",
         "@erbium/combobox",
@@ -8986,11 +9255,65 @@
       ]
     },
     {
+      "name": "composed-chart-default",
+      "type": "registry:component",
+      "title": "Composed Chart: Default",
+      "description": "",
+      "registryDependencies": ["@erbium/composed-chart", "@erbium/styles"],
+      "files": [
+        {
+          "path": "src/composed-chart/variants/default.tsx",
+          "target": "@components/showcase/composed-chart/variants/default.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "description": "All composed-chart examples.",
+      "name": "composed-chart-examples",
+      "registryDependencies": ["@erbium-examples/composed-chart-default"],
+      "title": "Composed Chart examples",
+      "type": "registry:item"
+    },
+    {
+      "name": "composed-chart-stories",
+      "type": "registry:item",
+      "title": "Composed Chart stories",
+      "description": "All composed-chart variants as portable React CSF stories.",
+      "devDependencies": ["@storybook/react@^10.6.1"],
+      "registryDependencies": [
+        "@erbium/composed-chart",
+        "@erbium/csp-provider",
+        "@erbium/skeleton",
+        "@erbium/styles",
+        "@erbium/toast",
+        "@erbium/tooltip",
+        "@erbium/utils"
+      ],
+      "files": [
+        {
+          "path": "src/composed-chart/composed-chart.stories.tsx",
+          "target": "@components/showcase/composed-chart/composed-chart.stories.tsx",
+          "type": "registry:file"
+        },
+        {
+          "path": "src/composed-chart/variants/default.tsx",
+          "target": "@components/showcase/composed-chart/variants/default.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/preview.tsx",
+          "target": "@components/showcase/preview.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
       "name": "composer-agent",
       "type": "registry:block",
       "title": "Composer: Agent",
       "description": "Attach a file or drop it into the draft. Open the [Context Meter](/docs/blocks/context-meter) to inspect the sample conversation’s token usage. Submit a task, and the button becomes Stop until the simulated agent is done. This one has no queue, so the next task waits in the box.",
-      "dependencies": ["@erbium-ui/react@^0.20.0"],
+      "dependencies": ["@erbium-ui/react@^0.21.0"],
       "registryDependencies": [
         "@erbium/composer",
         "@erbium/context-meter",
@@ -9033,7 +9356,7 @@
       "type": "registry:block",
       "title": "Composer: Follow-ups",
       "description": "Send a prompt, then keep writing. Enter queues the next one, and Mod+Enter steers the running reply with it. In an empty box, Arrow Up takes the last queued prompt back, or the last one sent when none is queued. Control+S on a Mac, or Alt+S elsewhere, stashes the draft and brings it back. Stop, or Escape, holds the line until you resume it.",
-      "dependencies": ["@erbium-ui/react@^0.20.0"],
+      "dependencies": ["@erbium-ui/react@^0.21.0"],
       "registryDependencies": ["@erbium/composer", "@erbium/styles"],
       "files": [
         {
@@ -9061,7 +9384,7 @@
       "dependencies": [
         "@base-ui/react@^1.10.0",
         "@erbium-ui/icons@^0.1.2",
-        "@erbium-ui/react@^0.20.0"
+        "@erbium-ui/react@^0.21.0"
       ],
       "registryDependencies": [
         "@erbium/badge",
@@ -9102,7 +9425,7 @@
       "type": "registry:block",
       "title": "Composer: Overview",
       "description": "Open **+** to attach files, choose a command or mention **Brief.md**. You can also drop files, paste a long passage as a file, or press Tab to accept the suggested prompt. Open the ring to inspect sample context usage.\n\nSend a prompt and write another while the simulated reply runs. Queue it, steer the reply, or stop and resume. Stash a draft with Control+S on a Mac or Alt+S elsewhere. Choose **Commands → Review agent requests** to try an approval and a question without losing your draft. Uploads and replies are simulated locally.",
-      "dependencies": ["@erbium-ui/react@^0.20.0"],
+      "dependencies": ["@erbium-ui/react@^0.21.0"],
       "registryDependencies": [
         "@erbium/approval",
         "@erbium/button",
@@ -9138,7 +9461,7 @@
       "type": "registry:block",
       "title": "Composer: Session",
       "description": "Choose **Ask for something**. Allow or reject the command, then answer the question. Your draft returns after both answers.",
-      "dependencies": ["@erbium-ui/react@^0.20.0"],
+      "dependencies": ["@erbium-ui/react@^0.21.0"],
       "registryDependencies": [
         "@erbium/approval",
         "@erbium/button",
@@ -9181,7 +9504,7 @@
       "dependencies": [
         "@base-ui/react@^1.10.0",
         "@erbium-ui/icons@^0.1.2",
-        "@erbium-ui/react@^0.20.0"
+        "@erbium-ui/react@^0.21.0"
       ],
       "devDependencies": ["@storybook/react@^10.6.1"],
       "registryDependencies": [
@@ -9273,7 +9596,7 @@
       "type": "registry:block",
       "title": "Composer: Submit button",
       "description": "Pick what the session is doing, then write something or empty the box. The one button follows both: it sends, queues, stops or resumes. While a written draft makes it Queue, Stop shows beside it. Stop with something queued, and the empty box offers to resume the queue. Hover the button to read what it does, or what it waits for.",
-      "dependencies": ["@base-ui/react@^1.10.0", "@erbium-ui/react@^0.20.0"],
+      "dependencies": ["@base-ui/react@^1.10.0", "@erbium-ui/react@^0.21.0"],
       "registryDependencies": [
         "@erbium/composer",
         "@erbium/segmented-control",
@@ -10300,7 +10623,7 @@
       "type": "registry:block",
       "title": "Cropper: Avatar editor",
       "description": "A picked file opens in a dialog, and the cropped image becomes the avatar. `className=\"contents\"` on `Cropper` keeps the dialog's own layout while the footer button reads the cropper through `useCropper()`. The button shows progress while the promise from its click runs.",
-      "dependencies": ["@erbium-ui/react@^0.20.0"],
+      "dependencies": ["@erbium-ui/react@^0.21.0"],
       "registryDependencies": [
         "@erbium/avatar",
         "@erbium/button",
@@ -10405,7 +10728,7 @@
       "type": "registry:item",
       "title": "Cropper stories",
       "description": "All cropper variants as portable React CSF stories.",
-      "dependencies": ["@erbium-ui/react@^0.20.0"],
+      "dependencies": ["@erbium-ui/react@^0.21.0"],
       "devDependencies": ["@storybook/react@^10.6.1"],
       "registryDependencies": [
         "@erbium/avatar",
@@ -10480,7 +10803,7 @@
       "type": "registry:block",
       "title": "Cropper: Crop and upload",
       "description": "The [Dropzone](/docs/blocks/dropzone) takes the file, the dialog crops it to 3:1, and the upload store sends the result, with progress, retry and remove on its attachment.",
-      "dependencies": ["@erbium-ui/react@^0.20.0"],
+      "dependencies": ["@erbium-ui/react@^0.21.0"],
       "registryDependencies": [
         "@erbium/button",
         "@erbium/cropper",
@@ -12409,7 +12732,7 @@
       "type": "registry:block",
       "title": "Dropzone: Composer",
       "description": "Drag images anywhere on the page: the composer shows its overlay and attaches them in one Undo step. Type `@` to mention an attachment, and hover the mention to see its progress or preview. Remove a card and press Undo to bring it back and resume its upload.",
-      "dependencies": ["@erbium-ui/react@^0.20.0"],
+      "dependencies": ["@erbium-ui/react@^0.21.0"],
       "registryDependencies": ["@erbium/composer", "@erbium/styles"],
       "files": [
         {
@@ -12429,7 +12752,7 @@
       "type": "registry:block",
       "title": "Dropzone: Dialog",
       "description": "A dialog with its own page dropzone takes files dropped anywhere while it is open. Close it, and the composer takes page drops again.",
-      "dependencies": ["@erbium-ui/react@^0.20.0"],
+      "dependencies": ["@erbium-ui/react@^0.21.0"],
       "registryDependencies": [
         "@erbium/button",
         "@erbium/dialog",
@@ -12465,7 +12788,7 @@
       "type": "registry:block",
       "title": "Dropzone: Overview",
       "description": "A dashed area with its text centered. Drop files on it, or click it to choose files. Each accepted file uploads as an attachment card, and files that break the rules are listed below the area.",
-      "dependencies": ["@erbium-ui/react@^0.20.0"],
+      "dependencies": ["@erbium-ui/react@^0.21.0"],
       "registryDependencies": ["@erbium/dropzone", "@erbium/styles"],
       "files": [
         {
@@ -12485,7 +12808,7 @@
       "type": "registry:item",
       "title": "Dropzone stories",
       "description": "All dropzone variants as portable React CSF stories.",
-      "dependencies": ["@erbium-ui/react@^0.20.0"],
+      "dependencies": ["@erbium-ui/react@^0.21.0"],
       "devDependencies": ["@storybook/react@^10.6.1"],
       "registryDependencies": [
         "@erbium/button",
@@ -12634,7 +12957,7 @@
       "type": "registry:component",
       "title": "Block Menu: Overview",
       "description": "Hover a block to show its grip. Drag the grip to move the block, or click it to duplicate, move, or delete the block.",
-      "dependencies": ["@erbium-ui/react@^0.20.0"],
+      "dependencies": ["@erbium-ui/react@^0.21.0"],
       "registryDependencies": [
         "@erbium/editor",
         "@erbium/editor-block-menu",
@@ -12654,7 +12977,7 @@
       "type": "registry:component",
       "title": "Block Menu: Searchable",
       "description": "Click a grip, then type to filter the actions. Arrow keys move the highlight and Enter applies the action to the block. Closing the menu clears the query.",
-      "dependencies": ["@erbium-ui/react@^0.20.0"],
+      "dependencies": ["@erbium-ui/react@^0.21.0"],
       "registryDependencies": [
         "@erbium/editor",
         "@erbium/editor-block-menu",
@@ -12674,7 +12997,7 @@
       "type": "registry:item",
       "title": "Block Menu stories",
       "description": "All editor-block-menu variants as portable React CSF stories.",
-      "dependencies": ["@erbium-ui/react@^0.20.0"],
+      "dependencies": ["@erbium-ui/react@^0.21.0"],
       "devDependencies": ["@storybook/react@^10.6.1"],
       "registryDependencies": [
         "@erbium/csp-provider",
@@ -12725,7 +13048,7 @@
       "type": "registry:component",
       "title": "Link: Overview",
       "description": "Select text and press the link button, or place the caret in the existing link to edit or remove it. Try a bare host such as `erbium.dev`.",
-      "dependencies": ["@erbium-ui/react@^0.20.0"],
+      "dependencies": ["@erbium-ui/react@^0.21.0"],
       "registryDependencies": [
         "@erbium/button",
         "@erbium/editor",
@@ -12768,7 +13091,7 @@
       "type": "registry:item",
       "title": "Link stories",
       "description": "All editor-link variants as portable React CSF stories.",
-      "dependencies": ["@erbium-ui/react@^0.20.0"],
+      "dependencies": ["@erbium-ui/react@^0.21.0"],
       "devDependencies": ["@storybook/react@^10.6.1"],
       "registryDependencies": [
         "@erbium/button",
@@ -12813,7 +13136,7 @@
       "type": "registry:block",
       "title": "Selection Popover: Ask AI",
       "description": "Select the sentence and choose **Ask AI**, then type **make**. Use ↑ and ↓ to choose a match and Enter to run it. Try **Change tone** for nested options. Enter sends a custom prompt when nothing matches. This example uses local sample replies. Custom prompts use the longer reply by default.",
-      "dependencies": ["@base-ui/react@^1.10.0", "@erbium-ui/react@^0.20.0"],
+      "dependencies": ["@base-ui/react@^1.10.0", "@erbium-ui/react@^0.21.0"],
       "registryDependencies": [
         "@erbium/button",
         "@erbium/editor",
@@ -12847,7 +13170,7 @@
       "type": "registry:component",
       "title": "Selection Popover: Comment",
       "description": "Select a phrase, choose **Comment**, and type a note. **Post** adds the note with its quote below the editor. **Cancel** or Escape returns to the selected passage. The example keeps comments in memory and leaves the document unchanged.",
-      "dependencies": ["@erbium-ui/react@^0.20.0"],
+      "dependencies": ["@erbium-ui/react@^0.21.0"],
       "registryDependencies": [
         "@erbium/editor",
         "@erbium/editor-selection-popover",
@@ -12880,7 +13203,7 @@
       "type": "registry:component",
       "title": "Selection Popover: Overview",
       "description": "Select a word to show the toolbar. It hides again when the selection collapses.",
-      "dependencies": ["@erbium-ui/react@^0.20.0"],
+      "dependencies": ["@erbium-ui/react@^0.21.0"],
       "registryDependencies": [
         "@erbium/editor",
         "@erbium/editor-selection-popover",
@@ -12901,7 +13224,7 @@
       "type": "registry:item",
       "title": "Selection Popover stories",
       "description": "All editor-selection-popover variants as portable React CSF stories.",
-      "dependencies": ["@base-ui/react@^1.10.0", "@erbium-ui/react@^0.20.0"],
+      "dependencies": ["@base-ui/react@^1.10.0", "@erbium-ui/react@^0.21.0"],
       "devDependencies": ["@storybook/react@^10.6.1"],
       "registryDependencies": [
         "@erbium/button",
@@ -12972,7 +13295,7 @@
       "type": "registry:component",
       "title": "Slash Menu: Item Hints",
       "description": "Pass children to `EditorSlashMenuItem` to add content beside the label. Here each item shows the Markdown shortcut that inserts the same block.",
-      "dependencies": ["@erbium-ui/react@^0.20.0"],
+      "dependencies": ["@erbium-ui/react@^0.21.0"],
       "registryDependencies": [
         "@erbium/editor",
         "@erbium/editor-slash-menu",
@@ -12992,7 +13315,7 @@
       "type": "registry:component",
       "title": "Slash Menu: Overview",
       "description": "Type `/` on the empty line, then a word such as `list` or `h2`. Press Enter to insert the highlighted block.",
-      "dependencies": ["@erbium-ui/react@^0.20.0"],
+      "dependencies": ["@erbium-ui/react@^0.21.0"],
       "registryDependencies": [
         "@erbium/editor",
         "@erbium/editor-slash-menu",
@@ -13011,7 +13334,7 @@
       "type": "registry:item",
       "title": "Slash Menu stories",
       "description": "All editor-slash-menu variants as portable React CSF stories.",
-      "dependencies": ["@erbium-ui/react@^0.20.0"],
+      "dependencies": ["@erbium-ui/react@^0.21.0"],
       "devDependencies": ["@storybook/react@^10.6.1"],
       "registryDependencies": [
         "@erbium/csp-provider",
@@ -14811,6 +15134,244 @@
         {
           "path": "src/lib/email-validation.ts",
           "target": "@components/showcase/lib/email-validation.ts",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "funnel-chart-default",
+      "type": "registry:component",
+      "title": "Funnel Chart: Default",
+      "description": "",
+      "registryDependencies": ["@erbium/funnel-chart", "@erbium/styles"],
+      "files": [
+        {
+          "path": "src/funnel-chart/variants/default.tsx",
+          "target": "@components/showcase/funnel-chart/variants/default.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "description": "All funnel-chart examples.",
+      "name": "funnel-chart-examples",
+      "registryDependencies": ["@erbium-examples/funnel-chart-default"],
+      "title": "Funnel Chart examples",
+      "type": "registry:item"
+    },
+    {
+      "name": "funnel-chart-stories",
+      "type": "registry:item",
+      "title": "Funnel Chart stories",
+      "description": "All funnel-chart variants as portable React CSF stories.",
+      "devDependencies": ["@storybook/react@^10.6.1"],
+      "registryDependencies": [
+        "@erbium/csp-provider",
+        "@erbium/funnel-chart",
+        "@erbium/skeleton",
+        "@erbium/styles",
+        "@erbium/toast",
+        "@erbium/tooltip",
+        "@erbium/utils"
+      ],
+      "files": [
+        {
+          "path": "src/funnel-chart/funnel-chart.stories.tsx",
+          "target": "@components/showcase/funnel-chart/funnel-chart.stories.tsx",
+          "type": "registry:file"
+        },
+        {
+          "path": "src/funnel-chart/variants/default.tsx",
+          "target": "@components/showcase/funnel-chart/variants/default.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/preview.tsx",
+          "target": "@components/showcase/preview.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "gantt-chart-default",
+      "type": "registry:component",
+      "title": "Gantt Chart: Default",
+      "description": "",
+      "registryDependencies": ["@erbium/gantt-chart", "@erbium/styles"],
+      "files": [
+        {
+          "path": "src/gantt-chart/variants/default.tsx",
+          "target": "@components/showcase/gantt-chart/variants/default.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "description": "All gantt-chart examples.",
+      "name": "gantt-chart-examples",
+      "registryDependencies": ["@erbium-examples/gantt-chart-default"],
+      "title": "Gantt Chart examples",
+      "type": "registry:item"
+    },
+    {
+      "name": "gantt-chart-stories",
+      "type": "registry:item",
+      "title": "Gantt Chart stories",
+      "description": "All gantt-chart variants as portable React CSF stories.",
+      "devDependencies": ["@storybook/react@^10.6.1"],
+      "registryDependencies": [
+        "@erbium/csp-provider",
+        "@erbium/gantt-chart",
+        "@erbium/skeleton",
+        "@erbium/styles",
+        "@erbium/toast",
+        "@erbium/tooltip",
+        "@erbium/utils"
+      ],
+      "files": [
+        {
+          "path": "src/gantt-chart/gantt-chart.stories.tsx",
+          "target": "@components/showcase/gantt-chart/gantt-chart.stories.tsx",
+          "type": "registry:file"
+        },
+        {
+          "path": "src/gantt-chart/variants/default.tsx",
+          "target": "@components/showcase/gantt-chart/variants/default.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/preview.tsx",
+          "target": "@components/showcase/preview.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "gauge-chart-arc",
+      "type": "registry:component",
+      "title": "Gauge Chart: Arc",
+      "description": "",
+      "registryDependencies": ["@erbium/gauge-chart", "@erbium/styles"],
+      "files": [
+        {
+          "path": "src/gauge-chart/variants/arc.tsx",
+          "target": "@components/showcase/gauge-chart/variants/arc.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "description": "All gauge-chart examples.",
+      "name": "gauge-chart-examples",
+      "registryDependencies": [
+        "@erbium-examples/gauge-chart-arc",
+        "@erbium-examples/gauge-chart-linear"
+      ],
+      "title": "Gauge Chart examples",
+      "type": "registry:item"
+    },
+    {
+      "name": "gauge-chart-linear",
+      "type": "registry:component",
+      "title": "Gauge Chart: Linear",
+      "description": "",
+      "registryDependencies": ["@erbium/gauge-chart", "@erbium/styles"],
+      "files": [
+        {
+          "path": "src/gauge-chart/variants/linear.tsx",
+          "target": "@components/showcase/gauge-chart/variants/linear.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "gauge-chart-stories",
+      "type": "registry:item",
+      "title": "Gauge Chart stories",
+      "description": "All gauge-chart variants as portable React CSF stories.",
+      "devDependencies": ["@storybook/react@^10.6.1"],
+      "registryDependencies": [
+        "@erbium/csp-provider",
+        "@erbium/gauge-chart",
+        "@erbium/skeleton",
+        "@erbium/styles",
+        "@erbium/toast",
+        "@erbium/tooltip",
+        "@erbium/utils"
+      ],
+      "files": [
+        {
+          "path": "src/gauge-chart/gauge-chart.stories.tsx",
+          "target": "@components/showcase/gauge-chart/gauge-chart.stories.tsx",
+          "type": "registry:file"
+        },
+        {
+          "path": "src/gauge-chart/variants/arc.tsx",
+          "target": "@components/showcase/gauge-chart/variants/arc.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/gauge-chart/variants/linear.tsx",
+          "target": "@components/showcase/gauge-chart/variants/linear.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/preview.tsx",
+          "target": "@components/showcase/preview.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "globe-chart-default",
+      "type": "registry:component",
+      "title": "Globe Chart: Default",
+      "description": "",
+      "registryDependencies": ["@erbium/globe-chart", "@erbium/styles"],
+      "files": [
+        {
+          "path": "src/globe-chart/variants/default.tsx",
+          "target": "@components/showcase/globe-chart/variants/default.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "description": "All globe-chart examples.",
+      "name": "globe-chart-examples",
+      "registryDependencies": ["@erbium-examples/globe-chart-default"],
+      "title": "Globe Chart examples",
+      "type": "registry:item"
+    },
+    {
+      "name": "globe-chart-stories",
+      "type": "registry:item",
+      "title": "Globe Chart stories",
+      "description": "All globe-chart variants as portable React CSF stories.",
+      "devDependencies": ["@storybook/react@^10.6.1"],
+      "registryDependencies": [
+        "@erbium/csp-provider",
+        "@erbium/globe-chart",
+        "@erbium/skeleton",
+        "@erbium/styles",
+        "@erbium/toast",
+        "@erbium/tooltip",
+        "@erbium/utils"
+      ],
+      "files": [
+        {
+          "path": "src/globe-chart/globe-chart.stories.tsx",
+          "target": "@components/showcase/globe-chart/globe-chart.stories.tsx",
+          "type": "registry:file"
+        },
+        {
+          "path": "src/globe-chart/variants/default.tsx",
+          "target": "@components/showcase/globe-chart/variants/default.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/preview.tsx",
+          "target": "@components/showcase/preview.tsx",
           "type": "registry:component"
         }
       ]
@@ -17173,7 +17734,7 @@
       "type": "registry:component",
       "title": "Lightbox: With composer",
       "description": "Open an image. The prompt box moves under it with the image attached, keeping the draft. Paging attaches the next image, and closing moves the box back without it.",
-      "dependencies": ["@erbium-ui/react@^0.20.0"],
+      "dependencies": ["@erbium-ui/react@^0.21.0"],
       "registryDependencies": [
         "@erbium/composer",
         "@erbium/lightbox",
@@ -17217,7 +17778,7 @@
       "type": "registry:item",
       "title": "Lightbox stories",
       "description": "All lightbox variants as portable React CSF stories.",
-      "dependencies": ["@erbium-ui/react@^0.20.0"],
+      "dependencies": ["@erbium-ui/react@^0.21.0"],
       "devDependencies": ["@storybook/react@^10.6.1"],
       "registryDependencies": [
         "@erbium/composer",
@@ -17258,17 +17819,47 @@
       "name": "line-chart-examples",
       "registryDependencies": [
         "@erbium-examples/line-chart-playground",
-        "@erbium-examples/line-chart-time"
+        "@erbium-examples/line-chart-time",
+        "@erbium-examples/line-chart-interval",
+        "@erbium-examples/line-chart-trend",
+        "@erbium-examples/line-chart-glow"
       ],
       "title": "Line Chart examples",
       "type": "registry:item"
+    },
+    {
+      "name": "line-chart-glow",
+      "type": "registry:component",
+      "title": "Line Chart: Glow",
+      "description": "",
+      "registryDependencies": ["@erbium/line-chart", "@erbium/styles"],
+      "files": [
+        {
+          "path": "src/line-chart/variants/glow.tsx",
+          "target": "@components/showcase/line-chart/variants/glow.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "line-chart-interval",
+      "type": "registry:component",
+      "title": "Line Chart: Interval",
+      "description": "",
+      "registryDependencies": ["@erbium/line-chart", "@erbium/styles"],
+      "files": [
+        {
+          "path": "src/line-chart/variants/interval.tsx",
+          "target": "@components/showcase/line-chart/variants/interval.tsx",
+          "type": "registry:component"
+        }
+      ]
     },
     {
       "name": "line-chart-playground",
       "type": "registry:block",
       "title": "Line Chart: Playground",
       "description": "",
-      "dependencies": ["@tanstack/charts@1.7.2"],
       "registryDependencies": [
         "@erbium/chart",
         "@erbium/line-chart",
@@ -17292,7 +17883,6 @@
       "type": "registry:item",
       "title": "Line Chart stories",
       "description": "All line-chart variants as portable React CSF stories.",
-      "dependencies": ["@tanstack/charts@1.7.2"],
       "devDependencies": ["@storybook/react@^10.6.1"],
       "registryDependencies": [
         "@erbium/chart",
@@ -17316,6 +17906,16 @@
           "type": "registry:file"
         },
         {
+          "path": "src/line-chart/variants/glow.tsx",
+          "target": "@components/showcase/line-chart/variants/glow.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/line-chart/variants/interval.tsx",
+          "target": "@components/showcase/line-chart/variants/interval.tsx",
+          "type": "registry:component"
+        },
+        {
           "path": "src/line-chart/variants/playground.tsx",
           "target": "@components/showcase/line-chart/variants/playground.tsx",
           "type": "registry:component"
@@ -17323,6 +17923,11 @@
         {
           "path": "src/line-chart/variants/time.tsx",
           "target": "@components/showcase/line-chart/variants/time.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/line-chart/variants/trend.tsx",
+          "target": "@components/showcase/line-chart/variants/trend.tsx",
           "type": "registry:component"
         },
         {
@@ -17342,6 +17947,20 @@
         {
           "path": "src/line-chart/variants/time.tsx",
           "target": "@components/showcase/line-chart/variants/time.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "line-chart-trend",
+      "type": "registry:component",
+      "title": "Line Chart: Trend",
+      "description": "",
+      "registryDependencies": ["@erbium/line-chart", "@erbium/styles"],
+      "files": [
+        {
+          "path": "src/line-chart/variants/trend.tsx",
+          "target": "@components/showcase/line-chart/variants/trend.tsx",
           "type": "registry:component"
         }
       ]
@@ -17436,6 +18055,60 @@
         {
           "path": "src/link/variants/overview.tsx",
           "target": "@components/showcase/link/variants/overview.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/preview.tsx",
+          "target": "@components/showcase/preview.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "live-line-chart-default",
+      "type": "registry:component",
+      "title": "Live Line Chart: Default",
+      "description": "",
+      "registryDependencies": ["@erbium/live-line-chart", "@erbium/styles"],
+      "files": [
+        {
+          "path": "src/live-line-chart/variants/default.tsx",
+          "target": "@components/showcase/live-line-chart/variants/default.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "description": "All live-line-chart examples.",
+      "name": "live-line-chart-examples",
+      "registryDependencies": ["@erbium-examples/live-line-chart-default"],
+      "title": "Live Line Chart examples",
+      "type": "registry:item"
+    },
+    {
+      "name": "live-line-chart-stories",
+      "type": "registry:item",
+      "title": "Live Line Chart stories",
+      "description": "All live-line-chart variants as portable React CSF stories.",
+      "devDependencies": ["@storybook/react@^10.6.1"],
+      "registryDependencies": [
+        "@erbium/csp-provider",
+        "@erbium/live-line-chart",
+        "@erbium/skeleton",
+        "@erbium/styles",
+        "@erbium/toast",
+        "@erbium/tooltip",
+        "@erbium/utils"
+      ],
+      "files": [
+        {
+          "path": "src/live-line-chart/live-line-chart.stories.tsx",
+          "target": "@components/showcase/live-line-chart/live-line-chart.stories.tsx",
+          "type": "registry:file"
+        },
+        {
+          "path": "src/live-line-chart/variants/default.tsx",
+          "target": "@components/showcase/live-line-chart/variants/default.tsx",
           "type": "registry:component"
         },
         {
@@ -19339,7 +20012,7 @@
       "type": "registry:item",
       "title": "Message Scroller stories",
       "description": "All message-scroller variants as portable React CSF stories.",
-      "dependencies": ["@erbium-ui/react@^0.20.0"],
+      "dependencies": ["@erbium-ui/react@^0.21.0"],
       "devDependencies": ["@storybook/react@^10.6.1"],
       "registryDependencies": [
         "@erbium/bubble",
@@ -19418,7 +20091,7 @@
       "type": "registry:block",
       "title": "Message Scroller: Streaming Reply",
       "description": "Ask to send a prompt. It is held near the top while the reply streams below it, and the view follows the reply once it fills the view. Scroll up to stop following, or back down to follow again. Each reply is a [Streaming Response](/docs/blocks/streaming-response).",
-      "dependencies": ["@erbium-ui/react@^0.20.0"],
+      "dependencies": ["@erbium-ui/react@^0.21.0"],
       "registryDependencies": [
         "@erbium/bubble",
         "@erbium/button",
@@ -20703,6 +21376,102 @@
       ]
     },
     {
+      "name": "particle-line-assemble",
+      "type": "registry:component",
+      "title": "Particle Line: Assemble",
+      "description": "",
+      "registryDependencies": ["@erbium/particle-line", "@erbium/styles"],
+      "files": [
+        {
+          "path": "src/particle-line/variants/assemble.tsx",
+          "target": "@components/showcase/particle-line/variants/assemble.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "particle-line-comet",
+      "type": "registry:component",
+      "title": "Particle Line: Comet",
+      "description": "",
+      "registryDependencies": ["@erbium/particle-line", "@erbium/styles"],
+      "files": [
+        {
+          "path": "src/particle-line/variants/comet.tsx",
+          "target": "@components/showcase/particle-line/variants/comet.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "description": "All particle-line examples.",
+      "name": "particle-line-examples",
+      "registryDependencies": [
+        "@erbium-examples/particle-line-assemble",
+        "@erbium-examples/particle-line-comet",
+        "@erbium-examples/particle-line-stardust"
+      ],
+      "title": "Particle Line examples",
+      "type": "registry:item"
+    },
+    {
+      "name": "particle-line-stardust",
+      "type": "registry:component",
+      "title": "Particle Line: Stardust",
+      "description": "",
+      "registryDependencies": ["@erbium/particle-line", "@erbium/styles"],
+      "files": [
+        {
+          "path": "src/particle-line/variants/stardust.tsx",
+          "target": "@components/showcase/particle-line/variants/stardust.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "particle-line-stories",
+      "type": "registry:item",
+      "title": "Particle Line stories",
+      "description": "All particle-line variants as portable React CSF stories.",
+      "devDependencies": ["@storybook/react@^10.6.1"],
+      "registryDependencies": [
+        "@erbium/csp-provider",
+        "@erbium/particle-line",
+        "@erbium/skeleton",
+        "@erbium/styles",
+        "@erbium/toast",
+        "@erbium/tooltip",
+        "@erbium/utils"
+      ],
+      "files": [
+        {
+          "path": "src/particle-line/particle-line.stories.tsx",
+          "target": "@components/showcase/particle-line/particle-line.stories.tsx",
+          "type": "registry:file"
+        },
+        {
+          "path": "src/particle-line/variants/assemble.tsx",
+          "target": "@components/showcase/particle-line/variants/assemble.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/particle-line/variants/comet.tsx",
+          "target": "@components/showcase/particle-line/variants/comet.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/particle-line/variants/stardust.tsx",
+          "target": "@components/showcase/particle-line/variants/stardust.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/preview.tsx",
+          "target": "@components/showcase/preview.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
       "name": "password-input-controlled",
       "type": "registry:block",
       "title": "Password Input: Controlled",
@@ -21388,6 +22157,60 @@
         {
           "path": "src/popover/variants/with-form.tsx",
           "target": "@components/showcase/popover/variants/with-form.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "profit-loss-line-default",
+      "type": "registry:component",
+      "title": "Loss Line: Default",
+      "description": "",
+      "registryDependencies": ["@erbium/profit-loss-line", "@erbium/styles"],
+      "files": [
+        {
+          "path": "src/profit-loss-line/variants/default.tsx",
+          "target": "@components/showcase/profit-loss-line/variants/default.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "description": "All profit-loss-line examples.",
+      "name": "profit-loss-line-examples",
+      "registryDependencies": ["@erbium-examples/profit-loss-line-default"],
+      "title": "Loss Line examples",
+      "type": "registry:item"
+    },
+    {
+      "name": "profit-loss-line-stories",
+      "type": "registry:item",
+      "title": "Loss Line stories",
+      "description": "All profit-loss-line variants as portable React CSF stories.",
+      "devDependencies": ["@storybook/react@^10.6.1"],
+      "registryDependencies": [
+        "@erbium/csp-provider",
+        "@erbium/profit-loss-line",
+        "@erbium/skeleton",
+        "@erbium/styles",
+        "@erbium/toast",
+        "@erbium/tooltip",
+        "@erbium/utils"
+      ],
+      "files": [
+        {
+          "path": "src/preview.tsx",
+          "target": "@components/showcase/preview.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/profit-loss-line/profit-loss-line.stories.tsx",
+          "target": "@components/showcase/profit-loss-line/profit-loss-line.stories.tsx",
+          "type": "registry:file"
+        },
+        {
+          "path": "src/profit-loss-line/variants/default.tsx",
+          "target": "@components/showcase/profit-loss-line/variants/default.tsx",
           "type": "registry:component"
         }
       ]
@@ -22730,6 +23553,142 @@
       ]
     },
     {
+      "name": "radial-chart-area",
+      "type": "registry:component",
+      "title": "Radial Chart: Area",
+      "description": "",
+      "registryDependencies": ["@erbium/radial-chart", "@erbium/styles"],
+      "files": [
+        {
+          "path": "src/radial-chart/variants/area.tsx",
+          "target": "@components/showcase/radial-chart/variants/area.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "radial-chart-bars",
+      "type": "registry:component",
+      "title": "Radial Chart: Bars",
+      "description": "",
+      "registryDependencies": ["@erbium/radial-chart", "@erbium/styles"],
+      "files": [
+        {
+          "path": "src/radial-chart/variants/bars.tsx",
+          "target": "@components/showcase/radial-chart/variants/bars.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "radial-chart-dots",
+      "type": "registry:component",
+      "title": "Radial Chart: Dots",
+      "description": "",
+      "registryDependencies": ["@erbium/radial-chart", "@erbium/styles"],
+      "files": [
+        {
+          "path": "src/radial-chart/variants/dots.tsx",
+          "target": "@components/showcase/radial-chart/variants/dots.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "description": "All radial-chart examples.",
+      "name": "radial-chart-examples",
+      "registryDependencies": [
+        "@erbium-examples/radial-chart-bars",
+        "@erbium-examples/radial-chart-dots",
+        "@erbium-examples/radial-chart-rings",
+        "@erbium-examples/radial-chart-line",
+        "@erbium-examples/radial-chart-area"
+      ],
+      "title": "Radial Chart examples",
+      "type": "registry:item"
+    },
+    {
+      "name": "radial-chart-line",
+      "type": "registry:component",
+      "title": "Radial Chart: Line",
+      "description": "",
+      "registryDependencies": ["@erbium/radial-chart", "@erbium/styles"],
+      "files": [
+        {
+          "path": "src/radial-chart/variants/line.tsx",
+          "target": "@components/showcase/radial-chart/variants/line.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "radial-chart-rings",
+      "type": "registry:component",
+      "title": "Radial Chart: Rings",
+      "description": "",
+      "registryDependencies": ["@erbium/radial-chart", "@erbium/styles"],
+      "files": [
+        {
+          "path": "src/radial-chart/variants/rings.tsx",
+          "target": "@components/showcase/radial-chart/variants/rings.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "radial-chart-stories",
+      "type": "registry:item",
+      "title": "Radial Chart stories",
+      "description": "All radial-chart variants as portable React CSF stories.",
+      "devDependencies": ["@storybook/react@^10.6.1"],
+      "registryDependencies": [
+        "@erbium/csp-provider",
+        "@erbium/radial-chart",
+        "@erbium/skeleton",
+        "@erbium/styles",
+        "@erbium/toast",
+        "@erbium/tooltip",
+        "@erbium/utils"
+      ],
+      "files": [
+        {
+          "path": "src/preview.tsx",
+          "target": "@components/showcase/preview.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/radial-chart/radial-chart.stories.tsx",
+          "target": "@components/showcase/radial-chart/radial-chart.stories.tsx",
+          "type": "registry:file"
+        },
+        {
+          "path": "src/radial-chart/variants/area.tsx",
+          "target": "@components/showcase/radial-chart/variants/area.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/radial-chart/variants/bars.tsx",
+          "target": "@components/showcase/radial-chart/variants/bars.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/radial-chart/variants/dots.tsx",
+          "target": "@components/showcase/radial-chart/variants/dots.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/radial-chart/variants/line.tsx",
+          "target": "@components/showcase/radial-chart/variants/line.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/radial-chart/variants/rings.tsx",
+          "target": "@components/showcase/radial-chart/variants/rings.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
       "name": "radio-group-choice-card",
       "type": "registry:block",
       "title": "Radio Group: Choice Card",
@@ -23123,7 +24082,7 @@
       "type": "registry:block",
       "title": "Reference Preview: Composer",
       "description": "Type `@` to choose an attached image or one from an earlier message. The inline thumbnail keeps each reference identifiable even when names match. Hover for a quick look or activate a chip to open the image in the lightbox. Remove a thumbnail from the strip and Undo to restore it and its mentions.",
-      "dependencies": ["@erbium-ui/react@^0.20.0"],
+      "dependencies": ["@erbium-ui/react@^0.21.0"],
       "registryDependencies": [
         "@erbium/editor",
         "@erbium/editor-reference",
@@ -23160,7 +24119,7 @@
       "type": "registry:block",
       "title": "Reference Preview: Message",
       "description": "The captured draft in a sent message, rendered by a read-only editor. Tab reaches each mention, and focus shows its quick look.",
-      "dependencies": ["@erbium-ui/react@^0.20.0"],
+      "dependencies": ["@erbium-ui/react@^0.21.0"],
       "registryDependencies": [
         "@erbium/attachment",
         "@erbium/bubble",
@@ -23207,7 +24166,7 @@
       "type": "registry:item",
       "title": "Reference Preview stories",
       "description": "All reference-preview variants as portable React CSF stories.",
-      "dependencies": ["@erbium-ui/react@^0.20.0"],
+      "dependencies": ["@erbium-ui/react@^0.21.0"],
       "devDependencies": ["@storybook/react@^10.6.1"],
       "registryDependencies": [
         "@erbium/attachment",
@@ -23400,7 +24359,7 @@
       "type": "registry:block",
       "title": "Relative Time: Languages",
       "description": "`locale` picks the words, digits, plurals and direction.",
-      "dependencies": ["@erbium-ui/react@^0.20.0"],
+      "dependencies": ["@erbium-ui/react@^0.21.0"],
       "registryDependencies": ["@erbium/relative-time", "@erbium/styles"],
       "files": [
         {
@@ -23514,7 +24473,7 @@
       "type": "registry:item",
       "title": "Relative Time stories",
       "description": "All relative-time variants as portable React CSF stories.",
-      "dependencies": ["@erbium-ui/react@^0.20.0"],
+      "dependencies": ["@erbium-ui/react@^0.21.0"],
       "devDependencies": ["@storybook/react@^10.6.1"],
       "registryDependencies": [
         "@erbium/badge",
@@ -23651,7 +24610,7 @@
       "type": "registry:component",
       "title": "requests",
       "description": "Erbium requests example.",
-      "dependencies": ["@erbium-ui/react@^0.20.0"],
+      "dependencies": ["@erbium-ui/react@^0.21.0"],
       "registryDependencies": [
         "@erbium/approval",
         "@erbium/button",
@@ -23840,7 +24799,7 @@
       "type": "registry:component",
       "title": "Rich Text Editor: Overview",
       "description": "The toolbar groups the text styles and separates them from inline code. Select text and press a button, or use the usual shortcuts, such as Cmd+B. The to-do item uses Erbium's Checkbox.",
-      "dependencies": ["@erbium-ui/react@^0.20.0"],
+      "dependencies": ["@erbium-ui/react@^0.21.0"],
       "registryDependencies": [
         "@erbium/editor",
         "@erbium/icon",
@@ -23874,7 +24833,7 @@
       "type": "registry:item",
       "title": "Rich Text Editor stories",
       "description": "All rich-text-editor variants as portable React CSF stories.",
-      "dependencies": ["@erbium-ui/react@^0.20.0"],
+      "dependencies": ["@erbium-ui/react@^0.21.0"],
       "devDependencies": ["@storybook/react@^10.6.1"],
       "registryDependencies": [
         "@erbium/csp-provider",
@@ -23906,6 +24865,114 @@
         {
           "path": "src/rich-text-editor/variants/read-only.tsx",
           "target": "@components/showcase/rich-text-editor/variants/read-only.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "ring-chart-default",
+      "type": "registry:component",
+      "title": "Ring Chart: Default",
+      "description": "",
+      "registryDependencies": ["@erbium/ring-chart", "@erbium/styles"],
+      "files": [
+        {
+          "path": "src/ring-chart/variants/default.tsx",
+          "target": "@components/showcase/ring-chart/variants/default.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "description": "All ring-chart examples.",
+      "name": "ring-chart-examples",
+      "registryDependencies": ["@erbium-examples/ring-chart-default"],
+      "title": "Ring Chart examples",
+      "type": "registry:item"
+    },
+    {
+      "name": "ring-chart-stories",
+      "type": "registry:item",
+      "title": "Ring Chart stories",
+      "description": "All ring-chart variants as portable React CSF stories.",
+      "devDependencies": ["@storybook/react@^10.6.1"],
+      "registryDependencies": [
+        "@erbium/csp-provider",
+        "@erbium/ring-chart",
+        "@erbium/skeleton",
+        "@erbium/styles",
+        "@erbium/toast",
+        "@erbium/tooltip",
+        "@erbium/utils"
+      ],
+      "files": [
+        {
+          "path": "src/preview.tsx",
+          "target": "@components/showcase/preview.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/ring-chart/ring-chart.stories.tsx",
+          "target": "@components/showcase/ring-chart/ring-chart.stories.tsx",
+          "type": "registry:file"
+        },
+        {
+          "path": "src/ring-chart/variants/default.tsx",
+          "target": "@components/showcase/ring-chart/variants/default.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "sankey-chart-default",
+      "type": "registry:component",
+      "title": "Sankey Chart: Default",
+      "description": "",
+      "registryDependencies": ["@erbium/sankey-chart", "@erbium/styles"],
+      "files": [
+        {
+          "path": "src/sankey-chart/variants/default.tsx",
+          "target": "@components/showcase/sankey-chart/variants/default.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "description": "All sankey-chart examples.",
+      "name": "sankey-chart-examples",
+      "registryDependencies": ["@erbium-examples/sankey-chart-default"],
+      "title": "Sankey Chart examples",
+      "type": "registry:item"
+    },
+    {
+      "name": "sankey-chart-stories",
+      "type": "registry:item",
+      "title": "Sankey Chart stories",
+      "description": "All sankey-chart variants as portable React CSF stories.",
+      "devDependencies": ["@storybook/react@^10.6.1"],
+      "registryDependencies": [
+        "@erbium/csp-provider",
+        "@erbium/sankey-chart",
+        "@erbium/skeleton",
+        "@erbium/styles",
+        "@erbium/toast",
+        "@erbium/tooltip",
+        "@erbium/utils"
+      ],
+      "files": [
+        {
+          "path": "src/preview.tsx",
+          "target": "@components/showcase/preview.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/sankey-chart/sankey-chart.stories.tsx",
+          "target": "@components/showcase/sankey-chart/sankey-chart.stories.tsx",
+          "type": "registry:file"
+        },
+        {
+          "path": "src/sankey-chart/variants/default.tsx",
+          "target": "@components/showcase/sankey-chart/variants/default.tsx",
           "type": "registry:component"
         }
       ]
@@ -24834,7 +25901,7 @@
       "type": "registry:component",
       "title": "Selection Popover: Overview",
       "description": "Select a few words in the reply. Press Ask to open the panel below the reply; the selection stays highlighted while you type, and Escape returns to the toolbar.",
-      "dependencies": ["@base-ui/react@^1.10.0", "@erbium-ui/react@^0.20.0"],
+      "dependencies": ["@base-ui/react@^1.10.0", "@erbium-ui/react@^0.21.0"],
       "registryDependencies": [
         "@erbium/icon",
         "@erbium/menu-search-classes",
@@ -24854,7 +25921,7 @@
       "type": "registry:item",
       "title": "Selection Popover stories",
       "description": "All selection-popover variants as portable React CSF stories.",
-      "dependencies": ["@base-ui/react@^1.10.0", "@erbium-ui/react@^0.20.0"],
+      "dependencies": ["@base-ui/react@^1.10.0", "@erbium-ui/react@^0.21.0"],
       "devDependencies": ["@storybook/react@^10.6.1"],
       "registryDependencies": [
         "@erbium/csp-provider",
@@ -26926,6 +27993,102 @@
       ]
     },
     {
+      "name": "sparkline-area",
+      "type": "registry:component",
+      "title": "Sparkline: Area",
+      "description": "",
+      "registryDependencies": ["@erbium/sparkline", "@erbium/styles"],
+      "files": [
+        {
+          "path": "src/sparkline/variants/area.tsx",
+          "target": "@components/showcase/sparkline/variants/area.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "sparkline-bar",
+      "type": "registry:component",
+      "title": "Sparkline: Bar",
+      "description": "",
+      "registryDependencies": ["@erbium/sparkline", "@erbium/styles"],
+      "files": [
+        {
+          "path": "src/sparkline/variants/bar.tsx",
+          "target": "@components/showcase/sparkline/variants/bar.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "description": "All sparkline examples.",
+      "name": "sparkline-examples",
+      "registryDependencies": [
+        "@erbium-examples/sparkline-line",
+        "@erbium-examples/sparkline-area",
+        "@erbium-examples/sparkline-bar"
+      ],
+      "title": "Sparkline examples",
+      "type": "registry:item"
+    },
+    {
+      "name": "sparkline-line",
+      "type": "registry:component",
+      "title": "Sparkline: Line",
+      "description": "",
+      "registryDependencies": ["@erbium/sparkline", "@erbium/styles"],
+      "files": [
+        {
+          "path": "src/sparkline/variants/line.tsx",
+          "target": "@components/showcase/sparkline/variants/line.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "sparkline-stories",
+      "type": "registry:item",
+      "title": "Sparkline stories",
+      "description": "All sparkline variants as portable React CSF stories.",
+      "devDependencies": ["@storybook/react@^10.6.1"],
+      "registryDependencies": [
+        "@erbium/csp-provider",
+        "@erbium/skeleton",
+        "@erbium/sparkline",
+        "@erbium/styles",
+        "@erbium/toast",
+        "@erbium/tooltip",
+        "@erbium/utils"
+      ],
+      "files": [
+        {
+          "path": "src/preview.tsx",
+          "target": "@components/showcase/preview.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/sparkline/sparkline.stories.tsx",
+          "target": "@components/showcase/sparkline/sparkline.stories.tsx",
+          "type": "registry:file"
+        },
+        {
+          "path": "src/sparkline/variants/area.tsx",
+          "target": "@components/showcase/sparkline/variants/area.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/sparkline/variants/bar.tsx",
+          "target": "@components/showcase/sparkline/variants/bar.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/sparkline/variants/line.tsx",
+          "target": "@components/showcase/sparkline/variants/line.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
       "name": "spinner-badge",
       "type": "registry:block",
       "title": "Spinner: Badge",
@@ -27630,7 +28793,7 @@
       "type": "registry:component",
       "title": "Stepper: Headless",
       "description": "The `@erbium-ui/react/stepper` parts render no styles. Their state is in `data-status`, `data-invalid`, `data-optional` and `aria-disabled`, so plain CSS styles them.",
-      "dependencies": ["@erbium-ui/react@^0.20.0"],
+      "dependencies": ["@erbium-ui/react@^0.21.0"],
       "registryDependencies": ["@erbium/styles"],
       "files": [
         {
@@ -27673,7 +28836,7 @@
       "type": "registry:item",
       "title": "Stepper stories",
       "description": "All stepper variants as portable React CSF stories.",
-      "dependencies": ["@erbium-ui/react@^0.20.0", "effect@4.2.3"],
+      "dependencies": ["@erbium-ui/react@^0.21.0", "effect@4.2.3"],
       "devDependencies": ["@storybook/react@^10.6.1"],
       "registryDependencies": [
         "@erbium/button",
@@ -27835,7 +28998,7 @@
       "type": "registry:component",
       "title": "Steps: Overview",
       "description": "Each step holds a title and whatever it needs, such as a command or a code block.",
-      "dependencies": ["@erbium-ui/react@^0.20.0"],
+      "dependencies": ["@erbium-ui/react@^0.21.0"],
       "registryDependencies": [
         "@erbium/code-block",
         "@erbium/steps",
@@ -27868,7 +29031,7 @@
       "type": "registry:item",
       "title": "Steps stories",
       "description": "All steps variants as portable React CSF stories.",
-      "dependencies": ["@erbium-ui/react@^0.20.0"],
+      "dependencies": ["@erbium-ui/react@^0.21.0"],
       "devDependencies": ["@storybook/react@^10.6.1"],
       "registryDependencies": [
         "@erbium/code-block",
@@ -27919,7 +29082,7 @@
       "type": "registry:block",
       "title": "Streaming Response: Actions",
       "description": "`StreamingResponseActions` appears only once the response has finished. While text can still arrive it holds its place, invisible and out of reach, so nothing moves when the response ends. It reads the status from the surrounding `StreamingResponse`; for the actions on a message in a chat, pass the same status to [`MessageActions`](/docs/components/message).",
-      "dependencies": ["@erbium-ui/react@^0.20.0"],
+      "dependencies": ["@erbium-ui/react@^0.21.0"],
       "registryDependencies": [
         "@erbium/button",
         "@erbium/copy-button",
@@ -27950,7 +29113,7 @@
       "type": "registry:block",
       "title": "Streaming Response: Custom UI",
       "description": "An `island-deployment` fence mounts a card once the fence closes.",
-      "dependencies": ["@erbium-ui/react@^0.20.0"],
+      "dependencies": ["@erbium-ui/react@^0.21.0"],
       "registryDependencies": [
         "@erbium/button",
         "@erbium/card",
@@ -27993,7 +29156,7 @@
       "type": "registry:block",
       "title": "Streaming Response: Markdown",
       "description": "Headings, lists, task lists, quotes, callouts, code, diffs, tables, footnotes and, with `math`, formulas.",
-      "dependencies": ["@erbium-ui/react@^0.20.0"],
+      "dependencies": ["@erbium-ui/react@^0.21.0"],
       "registryDependencies": ["@erbium/streaming-response", "@erbium/styles"],
       "files": [
         {
@@ -28013,7 +29176,7 @@
       "type": "registry:block",
       "title": "Streaming Response: Overview",
       "description": "Stop the reply at any point and the text that arrived stays.",
-      "dependencies": ["@erbium-ui/react@^0.20.0"],
+      "dependencies": ["@erbium-ui/react@^0.21.0"],
       "registryDependencies": [
         "@erbium/button",
         "@erbium/streaming-response",
@@ -28042,7 +29205,7 @@
       "type": "registry:block",
       "title": "Streaming Response: States",
       "description": "A working turn shows Working until text arrives. Person and child waits show Needs an answer and Waiting for children. A stopped or failed turn keeps its preview and marks unfinished rows Incomplete. If the outcome is uncertain, refresh history before sending again. A failed tool alone does not end a turn.",
-      "dependencies": ["@erbium-ui/react@^0.20.0"],
+      "dependencies": ["@erbium-ui/react@^0.21.0"],
       "registryDependencies": ["@erbium/streaming-response", "@erbium/styles"],
       "files": [
         {
@@ -28062,7 +29225,7 @@
       "type": "registry:item",
       "title": "Streaming Response stories",
       "description": "All streaming-response variants as portable React CSF stories.",
-      "dependencies": ["@erbium-ui/react@^0.20.0"],
+      "dependencies": ["@erbium-ui/react@^0.21.0"],
       "devDependencies": ["@storybook/react@^10.6.1"],
       "registryDependencies": [
         "@erbium/button",
@@ -28234,6 +29397,60 @@
         {
           "path": "src/sub-item/variants/search-results.tsx",
           "target": "@components/showcase/sub-item/variants/search-results.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "sunburst-chart-default",
+      "type": "registry:component",
+      "title": "Sunburst Chart: Default",
+      "description": "",
+      "registryDependencies": ["@erbium/styles", "@erbium/sunburst-chart"],
+      "files": [
+        {
+          "path": "src/sunburst-chart/variants/default.tsx",
+          "target": "@components/showcase/sunburst-chart/variants/default.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "description": "All sunburst-chart examples.",
+      "name": "sunburst-chart-examples",
+      "registryDependencies": ["@erbium-examples/sunburst-chart-default"],
+      "title": "Sunburst Chart examples",
+      "type": "registry:item"
+    },
+    {
+      "name": "sunburst-chart-stories",
+      "type": "registry:item",
+      "title": "Sunburst Chart stories",
+      "description": "All sunburst-chart variants as portable React CSF stories.",
+      "devDependencies": ["@storybook/react@^10.6.1"],
+      "registryDependencies": [
+        "@erbium/csp-provider",
+        "@erbium/skeleton",
+        "@erbium/styles",
+        "@erbium/sunburst-chart",
+        "@erbium/toast",
+        "@erbium/tooltip",
+        "@erbium/utils"
+      ],
+      "files": [
+        {
+          "path": "src/preview.tsx",
+          "target": "@components/showcase/preview.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/sunburst-chart/sunburst-chart.stories.tsx",
+          "target": "@components/showcase/sunburst-chart/sunburst-chart.stories.tsx",
+          "type": "registry:file"
+        },
+        {
+          "path": "src/sunburst-chart/variants/default.tsx",
+          "target": "@components/showcase/sunburst-chart/variants/default.tsx",
           "type": "registry:component"
         }
       ]
@@ -29090,7 +30307,7 @@
       "type": "registry:item",
       "title": "Table of Contents stories",
       "description": "All table-of-contents variants as portable React CSF stories.",
-      "dependencies": ["@erbium-ui/react@^0.20.0"],
+      "dependencies": ["@erbium-ui/react@^0.21.0"],
       "devDependencies": ["@storybook/react@^10.6.1"],
       "registryDependencies": [
         "@erbium/bubble",
@@ -29168,7 +30385,7 @@
       "type": "registry:block",
       "title": "Table of Contents: Streaming Chat",
       "description": "Select **Stream reply** to start a simulated assistant response. The outline follows headings as they arrive, and an entry keeps its link while its text grows. Scroll the transcript or pick a section while the reply is still arriving.\n\n`useHeadingsSource` takes a ref to the rendered response. The transcript that scrolls it is found automatically.",
-      "dependencies": ["@erbium-ui/react@^0.20.0"],
+      "dependencies": ["@erbium-ui/react@^0.21.0"],
       "registryDependencies": [
         "@erbium/bubble",
         "@erbium/button",
@@ -31628,7 +32845,7 @@
       "type": "registry:component",
       "title": "Trace: Overview",
       "description": "Each step is a row while it runs and a row that opens once it ends. The thinking row opens while it streams and closes when it is done, unless the reader toggled it.",
-      "dependencies": ["@erbium-ui/react@^0.20.0"],
+      "dependencies": ["@erbium-ui/react@^0.21.0"],
       "registryDependencies": [
         "@erbium/message",
         "@erbium/styles",
@@ -31724,7 +32941,7 @@
       "type": "registry:item",
       "title": "Trace stories",
       "description": "All trace variants as portable React CSF stories.",
-      "dependencies": ["@erbium-ui/react@^0.20.0"],
+      "dependencies": ["@erbium-ui/react@^0.21.0"],
       "devDependencies": ["@storybook/react@^10.6.1"],
       "registryDependencies": [
         "@erbium/badge",
@@ -31872,7 +33089,7 @@
       "type": "registry:block",
       "title": "Trace: Tool Calls",
       "description": "Each command starts as a running row. Expand a settled tool to read its output.",
-      "dependencies": ["@erbium-ui/react@^0.20.0"],
+      "dependencies": ["@erbium-ui/react@^0.21.0"],
       "registryDependencies": [
         "@erbium/button",
         "@erbium/styles",
@@ -31907,6 +33124,102 @@
         {
           "path": "src/trace/variants/turn.tsx",
           "target": "@components/showcase/trace/variants/turn.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "treemap-chart-bubbles",
+      "type": "registry:component",
+      "title": "Treemap Chart: Bubbles",
+      "description": "",
+      "registryDependencies": ["@erbium/styles", "@erbium/treemap-chart"],
+      "files": [
+        {
+          "path": "src/treemap-chart/variants/bubbles.tsx",
+          "target": "@components/showcase/treemap-chart/variants/bubbles.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "treemap-chart-convex",
+      "type": "registry:component",
+      "title": "Treemap Chart: Convex",
+      "description": "",
+      "registryDependencies": ["@erbium/styles", "@erbium/treemap-chart"],
+      "files": [
+        {
+          "path": "src/treemap-chart/variants/convex.tsx",
+          "target": "@components/showcase/treemap-chart/variants/convex.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "description": "All treemap-chart examples.",
+      "name": "treemap-chart-examples",
+      "registryDependencies": [
+        "@erbium-examples/treemap-chart-squared",
+        "@erbium-examples/treemap-chart-convex",
+        "@erbium-examples/treemap-chart-bubbles"
+      ],
+      "title": "Treemap Chart examples",
+      "type": "registry:item"
+    },
+    {
+      "name": "treemap-chart-squared",
+      "type": "registry:component",
+      "title": "Treemap Chart: Squared",
+      "description": "",
+      "registryDependencies": ["@erbium/styles", "@erbium/treemap-chart"],
+      "files": [
+        {
+          "path": "src/treemap-chart/variants/squared.tsx",
+          "target": "@components/showcase/treemap-chart/variants/squared.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "treemap-chart-stories",
+      "type": "registry:item",
+      "title": "Treemap Chart stories",
+      "description": "All treemap-chart variants as portable React CSF stories.",
+      "devDependencies": ["@storybook/react@^10.6.1"],
+      "registryDependencies": [
+        "@erbium/csp-provider",
+        "@erbium/skeleton",
+        "@erbium/styles",
+        "@erbium/toast",
+        "@erbium/tooltip",
+        "@erbium/treemap-chart",
+        "@erbium/utils"
+      ],
+      "files": [
+        {
+          "path": "src/preview.tsx",
+          "target": "@components/showcase/preview.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/treemap-chart/treemap-chart.stories.tsx",
+          "target": "@components/showcase/treemap-chart/treemap-chart.stories.tsx",
+          "type": "registry:file"
+        },
+        {
+          "path": "src/treemap-chart/variants/bubbles.tsx",
+          "target": "@components/showcase/treemap-chart/variants/bubbles.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/treemap-chart/variants/convex.tsx",
+          "target": "@components/showcase/treemap-chart/variants/convex.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/treemap-chart/variants/squared.tsx",
+          "target": "@components/showcase/treemap-chart/variants/squared.tsx",
           "type": "registry:component"
         }
       ]
@@ -33426,6 +34739,176 @@
         {
           "path": "src/video-player/video-player.stories.tsx",
           "target": "@components/showcase/video-player/video-player.stories.tsx",
+          "type": "registry:file"
+        }
+      ]
+    },
+    {
+      "name": "violin-chart-box",
+      "type": "registry:component",
+      "title": "Violin Chart: Box",
+      "description": "",
+      "registryDependencies": ["@erbium/styles", "@erbium/violin-chart"],
+      "files": [
+        {
+          "path": "src/violin-chart/variants/box.tsx",
+          "target": "@components/showcase/violin-chart/variants/box.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "description": "All violin-chart examples.",
+      "name": "violin-chart-examples",
+      "registryDependencies": [
+        "@erbium-examples/violin-chart-split",
+        "@erbium-examples/violin-chart-raincloud",
+        "@erbium-examples/violin-chart-horizontal",
+        "@erbium-examples/violin-chart-box"
+      ],
+      "title": "Violin Chart examples",
+      "type": "registry:item"
+    },
+    {
+      "name": "violin-chart-horizontal",
+      "type": "registry:component",
+      "title": "Violin Chart: Horizontal",
+      "description": "",
+      "registryDependencies": ["@erbium/styles", "@erbium/violin-chart"],
+      "files": [
+        {
+          "path": "src/violin-chart/variants/horizontal.tsx",
+          "target": "@components/showcase/violin-chart/variants/horizontal.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "violin-chart-raincloud",
+      "type": "registry:component",
+      "title": "Violin Chart: Raincloud",
+      "description": "",
+      "registryDependencies": ["@erbium/styles", "@erbium/violin-chart"],
+      "files": [
+        {
+          "path": "src/violin-chart/variants/raincloud.tsx",
+          "target": "@components/showcase/violin-chart/variants/raincloud.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "violin-chart-split",
+      "type": "registry:component",
+      "title": "Violin Chart: Split",
+      "description": "",
+      "registryDependencies": ["@erbium/styles", "@erbium/violin-chart"],
+      "files": [
+        {
+          "path": "src/violin-chart/variants/split.tsx",
+          "target": "@components/showcase/violin-chart/variants/split.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "violin-chart-stories",
+      "type": "registry:item",
+      "title": "Violin Chart stories",
+      "description": "All violin-chart variants as portable React CSF stories.",
+      "devDependencies": ["@storybook/react@^10.6.1"],
+      "registryDependencies": [
+        "@erbium/csp-provider",
+        "@erbium/skeleton",
+        "@erbium/styles",
+        "@erbium/toast",
+        "@erbium/tooltip",
+        "@erbium/utils",
+        "@erbium/violin-chart"
+      ],
+      "files": [
+        {
+          "path": "src/preview.tsx",
+          "target": "@components/showcase/preview.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/violin-chart/variants/box.tsx",
+          "target": "@components/showcase/violin-chart/variants/box.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/violin-chart/variants/horizontal.tsx",
+          "target": "@components/showcase/violin-chart/variants/horizontal.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/violin-chart/variants/raincloud.tsx",
+          "target": "@components/showcase/violin-chart/variants/raincloud.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/violin-chart/variants/split.tsx",
+          "target": "@components/showcase/violin-chart/variants/split.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/violin-chart/violin-chart.stories.tsx",
+          "target": "@components/showcase/violin-chart/violin-chart.stories.tsx",
+          "type": "registry:file"
+        }
+      ]
+    },
+    {
+      "name": "waterfall-chart-default",
+      "type": "registry:component",
+      "title": "Waterfall Chart: Default",
+      "description": "",
+      "registryDependencies": ["@erbium/styles", "@erbium/waterfall-chart"],
+      "files": [
+        {
+          "path": "src/waterfall-chart/variants/default.tsx",
+          "target": "@components/showcase/waterfall-chart/variants/default.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "description": "All waterfall-chart examples.",
+      "name": "waterfall-chart-examples",
+      "registryDependencies": ["@erbium-examples/waterfall-chart-default"],
+      "title": "Waterfall Chart examples",
+      "type": "registry:item"
+    },
+    {
+      "name": "waterfall-chart-stories",
+      "type": "registry:item",
+      "title": "Waterfall Chart stories",
+      "description": "All waterfall-chart variants as portable React CSF stories.",
+      "devDependencies": ["@storybook/react@^10.6.1"],
+      "registryDependencies": [
+        "@erbium/csp-provider",
+        "@erbium/skeleton",
+        "@erbium/styles",
+        "@erbium/toast",
+        "@erbium/tooltip",
+        "@erbium/utils",
+        "@erbium/waterfall-chart"
+      ],
+      "files": [
+        {
+          "path": "src/preview.tsx",
+          "target": "@components/showcase/preview.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/waterfall-chart/variants/default.tsx",
+          "target": "@components/showcase/waterfall-chart/variants/default.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/waterfall-chart/waterfall-chart.stories.tsx",
+          "target": "@components/showcase/waterfall-chart/waterfall-chart.stories.tsx",
           "type": "registry:file"
         }
       ]

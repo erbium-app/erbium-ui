@@ -1,0 +1,14 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "description": "All radial-chart examples.",
+  "name": "radial-chart-examples",
+  "registryDependencies": [
+    "@erbium-examples/radial-chart-bars",
+    "@erbium-examples/radial-chart-dots",
+    "@erbium-examples/radial-chart-rings",
+    "@erbium-examples/radial-chart-line",
+    "@erbium-examples/radial-chart-area"
+  ],
+  "title": "Radial Chart examples",
+  "type": "registry:item"
+}

@@ -1,0 +1,17 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "particle-line",
+  "type": "registry:component",
+  "title": "Particle Line",
+  "description": "Erbium particle line component.",
+  "dependencies": ["@erbium-ui/react@^0.21.0"],
+  "registryDependencies": ["@erbium/utils"],
+  "files": [
+    {
+      "path": "src/charts/particle-line.tsx",
+      "target": "@components/charts/particle-line.tsx",
+      "type": "registry:component",
+      "content": "import { ParticleLine as Primitive } from \"@erbium-ui/react/chart\";\nimport type { ParticleLineProps } from \"@erbium-ui/react/chart\";\n\nimport { cn } from \"@/registry/erbium/lib/erbium-utils\";\n\nexport const ParticleLine = (props: ParticleLineProps) => (\n  <Primitive\n    {...props}\n    data-slot=\"particle-line\"\n    className={cn(\"erbium-chart\", props.className)}\n  />\n);\n\nexport type { ParticleLineProps } from \"@erbium-ui/react/chart\";\n"
+    }
+  ]
+}

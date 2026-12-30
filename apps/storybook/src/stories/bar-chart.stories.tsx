@@ -8,3 +8,7 @@ export const Playground = { ...showcases.Playground, name: "Playground" };
 export const Stacked = { ...showcases.Stacked, name: "Stacked" };
 
 export const Horizontal = { ...showcases.Horizontal, name: "Horizontal" };
+
+export const Squares = { ...showcases.Squares, name: "Squares" };
+
+export const Lollipop = { ...showcases.Lollipop, name: "Lollipop" };

@@ -1,0 +1,8 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "description": "All candlestick-chart examples.",
+  "name": "candlestick-chart-examples",
+  "registryDependencies": ["@erbium-examples/candlestick-chart-default"],
+  "title": "Candlestick Chart examples",
+  "type": "registry:item"
+}
