@@ -79,7 +79,6 @@ OpenCode (`/Volumes/AlirezaDev/Codes/Chat/opencode`, `packages/app/src/composer`
 
 ## 1. Never lose what was typed
 
-- [ ] **A1. Isolate draft storage.** Follow the [draft recovery checks](./26-composer.md#persistence-and-navigation). Verify switching accounts and workspaces, including a new chat without a URL.
 - [ ] **A2. A first send survives a reload.** Reloading between Send and the run starting must leave either the chat or the draft. Done when a test covers both sides of that gap without sending twice.
 
 ## 2. Show state while things load

@@ -22,7 +22,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 
 import { useSessionChat } from "@/chat/client";
 import { generatedImage, resolveFile } from "@/chat/tools";
-import { newChatDraft, useDraft } from "@/components/chat-drafts";
+import { useDraft } from "@/components/chat-drafts";
 import { settleChat, startChat } from "@/components/chat-list";
 import { queueOf } from "@/components/chat-queue";
 import { useStash } from "@/components/chat-stash";
@@ -77,7 +77,8 @@ interface ChatSurfaceProps {
   workspaceSlug: string;
   draft: boolean;
   autoFocus?: boolean;
-  draftKey?: string;
+  draftKey: string;
+  sessionKey: string;
   onSend: () => void;
 }
 
@@ -100,13 +101,14 @@ const ChatSurface = ({
   workspaceSlug,
   draft,
   autoFocus = true,
-  draftKey = threadId,
+  draftKey,
+  sessionKey,
   onSend,
   ...chat
 }: ChatSurfaceProps & ReturnType<typeof useSessionChat>) => {
   const router = useRouter();
-  const queue = useMemo(() => queueOf(threadId), [threadId]);
-  const stash = useStash(threadId, draftKey);
+  const queue = useMemo(() => queueOf(sessionKey), [sessionKey]);
+  const stash = useStash(sessionKey, draftKey);
   const mounted = useRef(true);
   useEffect(() => {
     mounted.current = true;
@@ -312,7 +314,13 @@ const useThreadId = (chatId: string | undefined, workspaceSlug: string) => {
   return { threadId: chatId ?? draft.id, markSent };
 };
 
-const ChatLayout = () => {
+const ChatLayout = ({
+  userId,
+  workspaceId,
+}: {
+  userId: string;
+  workspaceId: string;
+}) => {
   const params = useParams({ strict: false });
 
   const chatId = Schema.is(Schema.String)(params.chatId)
@@ -324,15 +332,21 @@ const ChatLayout = () => {
     : "";
 
   const { threadId, markSent } = useThreadId(chatId, workspaceSlug);
+  const sessionKey = JSON.stringify([userId, workspaceId, threadId]);
 
   return (
     <>
       <ChatHost
-        key={threadId}
+        key={sessionKey}
+        sessionKey={sessionKey}
         threadId={threadId}
         workspaceSlug={workspaceSlug}
         draft={chatId === undefined}
-        draftKey={chatId ?? newChatDraft}
+        draftKey={
+          chatId === undefined
+            ? JSON.stringify([userId, workspaceId, null])
+            : sessionKey
+        }
         onSend={markSent}
       />
       <Outlet />

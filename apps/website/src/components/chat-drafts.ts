@@ -13,9 +13,6 @@ import { useLayoutEffect, useRef } from "react";
 
 const prefix = "erbium-chat-draft:";
 
-/** The draft of a chat that has no URL yet, shared by every visit to the new chat page. */
-export const newChatDraft = "new";
-
 const markerLifetime = 24 * 60 * 60 * 1000;
 
 const Entry = Schema.fromJsonString(
@@ -65,11 +62,23 @@ const writeDraft = (chat: string, draft: ComposerDraft | null, at: number) => {
 
 /** Follows a draft whose chat got its URL, unless that chat already has one of its own. */
 const moveDraft = (from: string, to: string) => {
-  const draft = readDraft(from);
+  try {
+    const source = readEntry(prefix + from);
+    const draft = readComposerDraft(source?.draft);
 
-  if (draft) {
-    writeDraft(to, draft, Date.now());
-    writeDraft(from, null, Date.now());
+    if (!source || !draft) {
+      return;
+    }
+
+    // Keep the original edit time so newer destination edits and deletion markers win.
+    writeDraft(to, draft, source.at);
+    const destination = readEntry(prefix + to);
+
+    if (destination && destination.at >= source.at) {
+      writeDraft(from, null, Date.now());
+    }
+  } catch {
+    // Keep the original when storage cannot be read.
   }
 };
 

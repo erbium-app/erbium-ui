@@ -33,7 +33,7 @@ const runs: TestRun[] = [];
 let steered: Steering[] = [];
 let failNextSend = false;
 
-const open = (path = "/w/atlas") => {
+const open = (path = "/w/atlas", userId = "alice", workspaceId = "atlas") => {
   const root = createRootRoute();
 
   const workspace = createRoute({
@@ -45,7 +45,7 @@ const open = (path = "/w/atlas") => {
   const layout = createRoute({
     getParentRoute: () => workspace,
     id: "_chat",
-    component: ChatLayout,
+    component: () => <ChatLayout userId={userId} workspaceId={workspaceId} />,
   });
 
   const router = createRouter({
@@ -476,7 +476,9 @@ describe(ChatLayout, () => {
     await type("A long thought");
     stashKey();
 
-    expect(localStorage.getItem("erbium-chat-stash:new")).not.toBeNull();
+    expect(
+      localStorage.getItem('erbium-chat-stash:["alice","atlas",null]')
+    ).not.toBeNull();
 
     await send("First");
     runs[0]?.reply("Done.");
@@ -484,7 +486,9 @@ describe(ChatLayout, () => {
       expect(router.state.location.pathname).toContain("/w/atlas/chats/");
     });
     await waitFor(() => {
-      expect(localStorage.getItem("erbium-chat-stash:new")).toBeNull();
+      expect(
+        localStorage.getItem('erbium-chat-stash:["alice","atlas",null]')
+      ).toBeNull();
     });
 
     expect(written()).toBe("A long thought");
@@ -496,9 +500,9 @@ describe(ChatLayout, () => {
     stashKey();
 
     expect(written()).toBe("");
-    expect(localStorage.getItem("erbium-chat-stash:stash")).toContain(
-      "A long thought"
-    );
+    expect(
+      localStorage.getItem('erbium-chat-stash:["alice","atlas","stash"]')
+    ).toContain("A long thought");
 
     await goTo(router, "other");
     stashKey();
@@ -510,6 +514,37 @@ describe(ChatLayout, () => {
     runs[0]?.reply("Done.");
     await waitFor(() => {
       expect(written()).toBe("A long thought");
+    });
+  });
+
+  it("isolates new prompts by account and workspace and ignores legacy drafts", async () => {
+    open();
+    await type("Private draft");
+    cleanup();
+
+    const saved = localStorage.getItem(
+      'erbium-chat-draft:["alice","atlas",null]'
+    );
+
+    expect(saved).toContain("Private draft");
+
+    localStorage.setItem("erbium-chat-draft:new", saved ?? "");
+
+    open("/w/atlas", "alice", "other");
+    await screen.findByRole("textbox", { name: "Prompt" });
+
+    expect(written()).toBe("");
+
+    cleanup();
+    open("/w/atlas", "bob", "atlas");
+    await screen.findByRole("textbox", { name: "Prompt" });
+
+    expect(written()).toBe("");
+
+    cleanup();
+    open();
+    await waitFor(() => {
+      expect(written()).toBe("Private draft");
     });
   });
 
@@ -578,14 +613,14 @@ describe(ChatLayout, () => {
 
     expect(
       viewer.contains(screen.getByRole("textbox", { name: "Prompt" }))
-    ).toBeTruthy();
+    ).toBe(true);
 
     const morphing = document.querySelectorAll("[data-lightbox-companion]");
 
     expect(morphing).toHaveLength(1);
     expect(
       morphing[0]?.contains(screen.getByRole("textbox", { name: "Prompt" }))
-    ).toBeTruthy();
+    ).toBe(true);
     expect(viewer.querySelector('[data-slot="border-beam"]')).toBeNull();
 
     fireEvent.keyDown(viewer, { key: "Escape" });
