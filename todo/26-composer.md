@@ -258,10 +258,9 @@ Resolve application defaults, saved user preferences and per-surface overrides i
 
 ### Queue and history
 
-The [model example](../packages/showcase/src/composer/variants/model.tsx) captures per-prompt settings, displays them in the queue and restores them on Edit with an empty input. The [website](../apps/website/src/components/chat-surface.tsx) binds settings to the session. Its queued follow-ups share that target.
+The [model example](../packages/showcase/src/composer/variants/model.tsx) captures per-prompt settings, displays them in the queue and restores them on Edit. The stash returns the displaced draft with its original choices after the edit is queued. The [website](../apps/website/src/components/chat-surface.tsx) binds settings to the session. Its queued follow-ups share that target.
 
 - [ ] Add [drag reorder](./22-drag-and-drop.md#composer-interactions) alongside keys and buttons. Preserve the unsent draft and cancel cleanly without activating file intake.
-- [ ] Give a draft set aside its settings back. Only its text and files are held, so editing a queued prompt with `onEdit` leaves that prompt's settings on the draft that returns.
 
 ### Questions and permissions
 

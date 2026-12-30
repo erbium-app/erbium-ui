@@ -4,7 +4,7 @@
   "type": "registry:block",
   "title": "Streaming Response: Overview",
   "description": "Stop the reply at any point and the text that arrived stays.",
-  "dependencies": ["@erbium-ui/react@^0.22.0"],
+  "dependencies": ["@erbium-ui/react@^0.23.0"],
   "registryDependencies": [
     "@erbium/button",
     "@erbium/streaming-response",

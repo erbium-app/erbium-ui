@@ -4,7 +4,7 @@
   "type": "registry:component",
   "title": "Selection Popover: Comment",
   "description": "Select a phrase, choose **Comment**, and type a note. The [compact composer](/docs/blocks/composer#compact-replies) grows as you type. Shift+Enter adds a line. Enter or **Post** adds the note with its quote below the editor. **Cancel** or Escape returns to the selected passage. The example checks the selection again before posting. It keeps comments in memory and leaves the document unchanged.",
-  "dependencies": ["@erbium-ui/react@^0.22.0"],
+  "dependencies": ["@erbium-ui/react@^0.23.0"],
   "registryDependencies": [
     "@erbium/composer",
     "@erbium/editor",

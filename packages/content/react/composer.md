@@ -204,6 +204,8 @@ const { stashed, toggle } = useComposerStash(stash);
 - The draft comes back by itself once the next one is sent. Call the hook once per composer.
 - Keep one stash per chat, outside the component. `read` runs once in the browser, and `write` receives `{ draft, uploads }` or `null` after a change. Store `draft`, and give back an empty `uploads`: a file whose upload is gone reads as its name.
 
+When the previous draft returns to the editor, the stash calls `write(next, "restore")`. This includes a swap and the automatic return after an accepted send. A plain `write(null)` discards the stash. Hosts with per-draft settings can save the outgoing choices alongside `next` and apply the previous choices only on restore. Keep session-wide settings with the session.
+
 Both moves are one `exchange(next)` from `useComposerActions()`: it takes the draft out, puts `next` or nothing in, and returns `{ held }`, the draft it took out or `null`. It returns `null` and changes nothing when the draft cannot be taken out. A draft put in this way, or with `load`, starts its own Undo history, so Undo never brings back text that is held elsewhere.
 
 ## Requests

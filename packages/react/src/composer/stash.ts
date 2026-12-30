@@ -23,14 +23,14 @@ interface ComposerStash {
   getSnapshot: () => ComposerHeldDraft | null;
   subscribe: (listener: () => void) => () => void;
   /** Sets a draft aside in place of the one before, or empties the stash with `null`. */
-  set: (held: ComposerHeldDraft | null) => void;
+  set: (held: ComposerHeldDraft | null, reason?: "restore") => void;
 }
 
 interface ComposerStashOptions {
   /** The stored draft. Read once, when the first part subscribes, so never on the server. */
   read?: () => ComposerHeldDraft | null;
-  /** Called after each change. */
-  write?: (held: ComposerHeldDraft | null) => void;
+  /** A restore means the previous draft went back into the editor, including a swap. */
+  write?: ComposerStash["set"];
 }
 
 /**
@@ -60,11 +60,11 @@ const createComposerStash = ({
         listeners.delete(listener);
       };
     },
-    set(next) {
+    set(next, ...reason) {
       // What is set before the first read is newer than what is stored.
       hydrated = true;
       held = next;
-      write?.(held);
+      write?.(held, ...reason);
 
       for (const listener of listeners) {
         listener();

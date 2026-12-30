@@ -142,11 +142,26 @@ describe("composer model example", () => {
     write("Second");
     await click("Queue");
     await button("Edit");
+    fireEvent.click(screen.getByRole("combobox", { name: "Model" }));
+    fireEvent.click(
+      await screen.findByRole("option", { name: /GPT-5.2 Mini/u })
+    );
     write("Keep this draft");
     await click("Edit");
 
-    expect(screen.getByRole("textbox").textContent).toBe("Keep this draft");
-    expect(screen.getByText("Second")).toBeDefined();
+    expect(screen.getByRole("textbox").textContent).toBe("Second");
+    expect(screen.getByRole("combobox", { name: "Model" }).textContent).toBe(
+      "GPT-5.2"
+    );
+
+    await click("Queue");
+    await waitFor(() => {
+      expect(screen.getByRole("textbox").textContent).toBe("Keep this draft");
+    });
+
+    expect(screen.getByRole("combobox", { name: "Model" }).textContent).toBe(
+      "GPT-5.2 Mini"
+    );
   });
 
   it("restores the queued model and effort when editing an empty draft", async () => {

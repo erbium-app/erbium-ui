@@ -1,8 +1,9 @@
 import {
   createComposerQueue,
+  createComposerStash,
   useComposerSession,
 } from "@erbium-ui/react/composer";
-import type { ComposerMessage } from "@erbium-ui/react/composer";
+import type { ComposerMessage, ComposerStash } from "@erbium-ui/react/composer";
 import { Composer } from "@erbium/ui/blocks/composer";
 import { ContextMeter } from "@erbium/ui/blocks/context-meter";
 import { useMemo, useState } from "react";
@@ -67,6 +68,30 @@ export default function ComposerModelExample() {
     [model, effort]
   );
 
+  const stored = useMemo(() => createComposerStash(), []);
+  const [held, setHeld] = useState<typeof data>();
+
+  const restore = (saved: typeof data | undefined) => {
+    const previous = models.find((item) => item.value === saved?.model);
+
+    if (previous) {
+      setModel(previous);
+      setEffort(saved?.effort ?? "default");
+    }
+  };
+
+  const stash: ComposerStash = {
+    ...stored,
+    set(next, reason) {
+      if (reason === "restore") {
+        restore(held);
+      }
+
+      setHeld(next ? data : undefined);
+      stored.set(next, reason);
+    },
+  };
+
   const queue = useMemo(
     () => createComposerQueue<ComposerMessage<typeof data | undefined>>(),
     []
@@ -104,15 +129,12 @@ export default function ComposerModelExample() {
           detail={({ data: saved }) =>
             [saved?.model, saved?.effort].filter(Boolean).join(" · ")
           }
+          stash={stash}
           onEdit={({ data: saved }) => {
-            const previous = models.find((item) => item.value === saved?.model);
-
-            if (previous) {
-              setModel(previous);
-              setEffort(saved?.effort ?? "default");
-            }
+            restore(saved);
           }}
         />
+        <Composer.Stash stash={stash} />
         <Composer.Frame>
           <Composer.DropOverlay />
           <Composer.Status />

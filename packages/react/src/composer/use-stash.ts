@@ -41,7 +41,11 @@ const useComposerStash = (
       return false;
     }
 
-    stash.set(exchanged.held);
+    if (kept) {
+      stash.set(exchanged.held, "restore");
+    } else {
+      stash.set(exchanged.held);
+    }
 
     return true;
   });
@@ -56,7 +60,7 @@ const useComposerStash = (
     const kept = stash.getSnapshot();
 
     if (kept && load(kept.draft, kept.uploads)) {
-      stash.set(null);
+      stash.set(null, "restore");
     }
   });
 

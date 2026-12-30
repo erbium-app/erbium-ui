@@ -77,7 +77,8 @@ const Keys = ({ stash }: { stash: ComposerStash }) => {
 };
 
 const setup = async (text: string) => {
-  const stash = createComposerStash();
+  const write = vi.fn<ComposerStash["set"]>();
+  const stash = createComposerStash({ write });
   const intents: string[] = [];
 
   render(
@@ -96,7 +97,7 @@ const setup = async (text: string) => {
 
   const box = await screen.findByRole("textbox");
 
-  return { stash, intents, box };
+  return { stash, intents, box, write };
 };
 
 const press = (key: string, options: KeyboardEventInit = {}) => {
@@ -106,6 +107,24 @@ const press = (key: string, options: KeyboardEventInit = {}) => {
 };
 
 describe(useComposerStash, () => {
+  it("reports restores separately from storing or discarding a draft", async () => {
+    const { stash, write } = await setup("First");
+    press("F2");
+
+    expect(write).toHaveBeenLastCalledWith(stash.getSnapshot());
+
+    press("F2");
+
+    expect(write).toHaveBeenLastCalledWith(null, "restore");
+
+    press("F2");
+    act(() => {
+      stash.set(null);
+    });
+
+    expect(write).toHaveBeenLastCalledWith(null);
+  });
+
   it("sets the draft aside and brings it back with the same key", async () => {
     const { stash, box } = await setup("Refactor the router");
     press("F2");
