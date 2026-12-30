@@ -26,3 +26,16 @@ For interval data, set a bar's `baseKey` to the lower bound. Use `variant="glass
 ## Installing a chart
 
 Install the chart item and Erbium styles together. The chart item imports its primitive from `@erbium-ui/react/chart`. The styles include the matching Bklit stylesheet, so no additional chart CSS import is needed.
+
+## Find a chart
+
+| Question | Examples |
+| --- | --- |
+| How has a measure changed? | [Line](/docs/charts/line-chart), [area](/docs/charts/area-chart), [live line](/docs/charts/live-line-chart), [sparkline](/docs/charts/sparkline), [particle line](/docs/charts/particle-line) |
+| How do categories or targets compare? | [Bar](/docs/charts/bar-chart), [composed](/docs/charts/composed-chart), [radar](/docs/charts/radar-chart), [gauge](/docs/charts/gauge-chart), [ring](/docs/charts/ring-chart) |
+| What is the distribution? | [Scatter](/docs/charts/scatter-chart), [box plot](/docs/charts/box-plot-chart), [violin](/docs/charts/violin-chart), [heatmap](/docs/charts/heatmap-chart) |
+| Which periods repeat? | [Calendar heatmap](/docs/charts/calendar-heatmap), [radial](/docs/charts/radial-chart) |
+| What contributed to a change? | [Waterfall](/docs/charts/waterfall-chart), [profit/loss](/docs/charts/profit-loss-line), [candlestick](/docs/charts/candlestick-chart) |
+| How is a total divided? | [Pie](/docs/charts/pie-chart), [treemap](/docs/charts/treemap-chart), [sunburst](/docs/charts/sunburst-chart) |
+| How does work move through stages? | [Funnel](/docs/charts/funnel-chart), [Sankey](/docs/charts/sankey-chart), [Gantt](/docs/charts/gantt-chart) |
+| Where is activity concentrated? | [Choropleth](/docs/charts/choropleth-chart), [globe](/docs/charts/globe-chart) |
