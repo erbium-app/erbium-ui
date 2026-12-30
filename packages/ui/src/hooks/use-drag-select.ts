@@ -5,17 +5,34 @@ import type { MouseEvent, PointerEvent } from "react";
 const INTERACTIVE =
   'a, button:not([data-slot="checkbox"]), input, select, textarea, [contenteditable]';
 
-interface DragSelectOptions {
+/** The items a drag spans, both ends included, and whether it selects or clears them. */
+interface DragSelectRange {
+  start: number;
+  end: number;
+  selected: boolean;
+}
+
+interface DragSelectOptions<TSelection> {
+  /**
+   * A selector for the part of an item a drag may start on, such as its checkbox. Left out, it
+   * starts anywhere on the item. Once started, it follows the pointer over whole items.
+   */
+  handle?: string;
   /** Returns the index and selected state of the item under the pointer, or `null` when it is not selectable. */
   resolve: (
     target: Element,
     container: HTMLElement
   ) => { index: number; selected: boolean } | null;
-  /** Applies `selected` to every selectable item from `start` to `end`, inclusive. */
+  /** Reads the selection as a drag starts, for `selectRange` to build on. */
+  getSelection: (container: HTMLElement) => TSelection;
+  /**
+   * Shows the drag: `initial`, with every selectable item of the range selected or cleared. The
+   * range runs from where the drag started to the pointer, so an item the drag backs out of
+   * returns to how it was.
+   */
   selectRange: (
-    start: number,
-    end: number,
-    selected: boolean,
+    range: DragSelectRange,
+    initial: TSelection,
     container: HTMLElement
   ) => void;
 }
@@ -28,10 +45,17 @@ const preventTextSelection = (event: Event) => {
  * Press on an item and drag across its siblings to select or clear them in one gesture.
  * Spread the returned handlers on the element that contains the items.
  */
-export const useDragSelect = ({ resolve, selectRange }: DragSelectOptions) => {
+export const useDragSelect = <TSelection>({
+  handle,
+  resolve,
+  getSelection,
+  selectRange,
+}: DragSelectOptions<TSelection>) => {
   const drag = useRef<{
+    anchor: number;
     index: number;
     selected: boolean;
+    initial: TSelection;
     controller: AbortController;
   } | null>(null);
 
@@ -59,7 +83,10 @@ export const useDragSelect = ({ resolve, selectRange }: DragSelectOptions) => {
         return;
       }
 
-      if (target.closest(INTERACTIVE)) {
+      if (
+        target.closest(INTERACTIVE) ||
+        (handle !== undefined && target.closest(handle) === null)
+      ) {
         return;
       }
 
@@ -76,7 +103,9 @@ export const useDragSelect = ({ resolve, selectRange }: DragSelectOptions) => {
       const { signal } = controller;
       drag.current = {
         controller,
+        anchor: item.index,
         index: item.index,
+        initial: getSelection(event.currentTarget),
         selected: !item.selected,
       };
 
@@ -117,9 +146,12 @@ export const useDragSelect = ({ resolve, selectRange }: DragSelectOptions) => {
       // Let clicks that `selectRange` dispatches through.
       suppressClick.current = false;
       selectRange(
-        Math.min(current.index, item.index),
-        Math.max(current.index, item.index),
-        current.selected,
+        {
+          end: Math.max(current.anchor, item.index),
+          selected: current.selected,
+          start: Math.min(current.anchor, item.index),
+        },
+        current.initial,
         event.currentTarget
       );
       current.index = item.index;
@@ -128,3 +160,5 @@ export const useDragSelect = ({ resolve, selectRange }: DragSelectOptions) => {
     },
   };
 };
+
+export type { DragSelectOptions, DragSelectRange };

@@ -1,8 +1,19 @@
-import { useDebouncedCallback } from "@tanstack/react-pacer/debouncer";
+import {
+  useDataTableState,
+  useDataTableUpkeep,
+} from "@erbium-ui/react/data-table";
+import type {
+  DataTableQueryChange,
+  DataTableRequestState,
+  DataTableStateOptions,
+} from "@erbium-ui/react/data-table";
 import { useNavigate, useSearch } from "@tanstack/react-router";
 import {
   columnFacetingFeature,
   columnFilteringFeature,
+  columnOrderingFeature,
+  columnPinningFeature,
+  columnResizingFeature,
   columnSizingFeature,
   columnVisibilityFeature,
   createFacetedMinMaxValues,
@@ -13,7 +24,6 @@ import {
   createSortedRowModel,
   createTableHook,
   filterFn_includesString,
-  functionalUpdate,
   globalFilteringFeature,
   metaHelper,
   rowPaginationFeature,
@@ -25,14 +35,10 @@ import {
   sortFn_text,
   tableFeatures,
 } from "@tanstack/react-table";
-import type {
-  ColumnFiltersState,
-  RowData,
-  TableOptions,
-  Updater,
-} from "@tanstack/react-table";
+import type { RowData, TableOptions } from "@tanstack/react-table";
 import * as React from "react";
 
+import { useDirection } from "#components/direction";
 import { Truncate } from "#components/truncate";
 import {
   parseDataTableSearch,
@@ -42,7 +48,7 @@ import type {
   DataTableQuery,
   DataTableSearchConfig,
 } from "#lib/data-table-search";
-import { filterFn_rule, isFilterRule, isRuleEmpty } from "#lib/filter-rules";
+import { filterFn_rule } from "#lib/filter-rules";
 import type { FilterColumnMeta } from "#lib/filter-rules";
 import type { SearchParams } from "#lib/filter-search";
 
@@ -58,6 +64,9 @@ interface DataTableColumnMeta extends FilterColumnMeta {
 const dataTableFeatures = tableFeatures({
   columnFacetingFeature,
   columnFilteringFeature,
+  columnOrderingFeature,
+  columnPinningFeature,
+  columnResizingFeature,
   columnSizingFeature,
   columnVisibilityFeature,
   globalFilteringFeature,
@@ -93,10 +102,14 @@ const hasRowId = <TRow>(row: TRow): row is TRow & { id: string | number } => {
 const {
   createAppColumnHelper: createDataTableColumnHelper,
   useAppTable,
-  useTableContext: useDataTableContext,
+  useTableContext,
 } = createTableHook({
   // The page changes only when the query does, so a refetch keeps the reader on their page.
   autoResetPageIndex: false,
+  // Resizing and pinning are for tables that ask for them; a column can still be pinned in
+  // `initialState`.
+  enableColumnPinning: false,
+  enableColumnResizing: false,
   // A column that renders its plain value cuts it off to fit; a `cell` of its own decides for
   // itself. Sizes are TanStack's: 150px unless the column sets `size`.
   defaultColumn: {
@@ -108,6 +121,7 @@ const {
         String(info.renderValue() ?? "")
       ),
     filterFn: filterFn_rule,
+    minSize: 40,
   },
   features: dataTableFeatures,
   // Rows with an `id` keep their selection across pages and refetches.
@@ -115,23 +129,6 @@ const {
     hasRowId(row) ? String(row.id) : String(index),
   globalFilterFn: filterFn_includesString,
 });
-
-/** Changes a query, as React's state setter does with a function. */
-type DataTableQueryChange = (
-  update: (query: DataTableQuery) => DataTableQuery
-) => void;
-
-/**
- * A table's query in React state. Lift it out of the table when the query must be known before
- * the rows, as a server table's request is: give the pair to `useDataTable`.
- */
-const useDataTableQuery = (config: DataTableSearchConfig) => {
-  const [query, setQuery] = React.useState(() =>
-    parseDataTableSearch({}, config)
-  );
-
-  return [query, setQuery] as const;
-};
 
 // The router types search by the routes an app registers; the table reads whichever route it is on.
 const readSearch = (search: SearchParams) => search;
@@ -195,6 +192,7 @@ const useDataTableSearchParams = (
 
 type DataTableOptions<TData extends RowData> = Omit<
   TableOptions<DataTableFeatures, TData>,
+  | "data"
   | "features"
   | "manualFiltering"
   | "manualPagination"
@@ -203,149 +201,125 @@ type DataTableOptions<TData extends RowData> = Omit<
   | "onGlobalFilterChange"
   | "onPaginationChange"
   | "onSortingChange"
+  | "pageCount"
+  | "rowCount"
 > &
-  Omit<DataTableSearchConfig, "columns"> & {
-    /**
-     * How many rows the server holds. Give it when the server searches, filters, sorts and pages:
-     * the table then shows the rows it is given as the current page.
-     */
-    rowCount?: number;
-    /** The query, from `useDataTableQuery` or `useDataTableSearchParams`. Left out, the table keeps its own. */
-    query?: DataTableQuery;
-    onQueryChange?: DataTableQueryChange;
+  Omit<DataTableStateOptions<TData>, "columns"> & {
+    /** Adds moves to the column menus, so readers can order the columns. */
+    enableColumnMoving?: boolean;
   };
 
-/** The rules that constrain rows: every filter except rules still waiting for a value. */
-const committedRules = (filters: ColumnFiltersState) =>
-  filters.filter(({ value }) => !isFilterRule(value) || !isRuleEmpty(value));
-
-const sameValue = <TValue>(a: TValue, b: TValue) =>
-  a === b || JSON.stringify(a) === JSON.stringify(b);
-
-/**
- * A data table. It owns its search, filters, sort and page unless given a `query`. Search, filter
- * and sort changes return to the first page.
- *
- * Leave out `rowCount` to search, filter, sort and page the rows in the browser; give it when a
- * server answers the query and `data` is the current page.
- */
-const useDataTable = <TData extends RowData>({
-  query: givenQuery,
-  onQueryChange,
-  rowCount,
-  state,
-  defaultPageSize,
-  defaultSorting,
-  // Only the URL reads the prefix; it is taken here so one config can be spread into both hooks.
-  prefix: _prefix,
-  ...options
-}: DataTableOptions<TData>) => {
-  const [ownQuery, setOwnQuery] = useDataTableQuery({
-    columns: options.columns,
-    defaultPageSize,
-    defaultSorting,
-  });
-
-  const query = givenQuery ?? ownQuery;
-  const setQuery = onQueryChange ?? setOwnQuery;
-  const server = rowCount !== undefined;
-
-  const change =
-    <TKey extends keyof DataTableQuery>(key: TKey) =>
-    (updater: Updater<DataTableQuery[TKey]>) => {
-      setQuery((last) => {
-        // A reset to TanStack's blank state (`resetGlobalFilter(true)`) gives `undefined`, which
-        // the types do not admit, so it becomes this table's blank value.
-        const updated: DataTableQuery[TKey] | undefined = functionalUpdate(
-          updater,
-          last[key]
-        );
-
-        const value =
-          updated ??
-          parseDataTableSearch(
-            {},
-            { columns: options.columns, defaultPageSize, defaultSorting }
-          )[key];
-
-        if (sameValue(value, last[key])) {
-          return last;
-        }
-
-        const next = { ...last, [key]: value };
-
-        return key === "pagination"
-          ? next
-          : { ...next, pagination: { ...next.pagination, pageIndex: 0 } };
-      });
-    };
-
-  /*
-   * The filters on screen run ahead of the query. A rule without values is a chip the reader is
-   * still filling in, so it never reaches the query, and a server table commits the rest after a
-   * pause, so typing or picking several options asks for rows once. The draft holds while the
-   * query is the one it started from or the one it committed; Back or a link replaces it.
-   */
-  const [draft, setDraft] = React.useState<{
-    filters: ColumnFiltersState;
-    from: ColumnFiltersState;
-  }>();
-
-  const columnFilters =
-    draft !== undefined &&
-    (sameValue(draft.from, query.columnFilters) ||
-      sameValue(committedRules(draft.filters), query.columnFilters))
-      ? draft.filters
-      : query.columnFilters;
-
-  const commitFilters = change("columnFilters");
-  const commitFiltersLater = useDebouncedCallback(commitFilters, { wait: 300 });
-
-  const changeColumnFilters = (updater: Updater<ColumnFiltersState>) => {
-    const filters = functionalUpdate(updater, columnFilters);
-    const committed = committedRules(filters);
-
-    setDraft({ filters, from: query.columnFilters });
-
-    if (server) {
-      commitFiltersLater(committed);
-    } else {
-      commitFilters(committed);
-    }
-  };
-
-  return useAppTable<TData>({
-    ...options,
-    manualFiltering: server,
-    manualPagination: server,
-    manualSorting: server,
-    onColumnFiltersChange: changeColumnFilters,
-    onGlobalFilterChange: change("globalFilter"),
-    onPaginationChange: change("pagination"),
-    onSortingChange: change("sorting"),
-    rowCount,
-    state: { ...state, ...query, columnFilters },
-  });
-};
+/** What a data table knows beyond TanStack's table. */
+interface DataTableExtras {
+  /** The state of the request behind the rows. */
+  request: DataTableRequestState;
+  canMoveColumns: boolean;
+}
 
 /** A table built by `useDataTable`. */
 type DataTableInstance<TData extends RowData = RowData> = ReturnType<
   typeof useAppTable<TData>
->;
+> &
+  DataTableExtras;
+
+/**
+ * A data table: TanStack's table with every feature registered, over one query. The same table
+ * draws as a table or as a list. It owns its search, filters, sort and page unless given a
+ * `query`. Search, filter and sort changes return to the first page.
+ *
+ * In the browser it searches, filters, sorts and pages the rows it is given. Set
+ * `mode: "server"` when a server answers the query and `data` is the current page.
+ */
+const useDataTable = <TData extends RowData>({
+  data,
+  sampleData,
+  mode,
+  rowCount,
+  paginated,
+  isFetching,
+  error,
+  onRetry,
+  query,
+  onQueryChange,
+  defaultPageSize,
+  defaultSorting,
+  // Only the URL reads the prefix; it is taken here so one config can be spread into both hooks.
+  prefix: _prefix,
+  enableColumnMoving = false,
+  state,
+  ...options
+}: DataTableOptions<TData>): DataTableInstance<TData> => {
+  const direction = useDirection();
+
+  const tableState = useDataTableState<TData>({
+    columns: options.columns,
+    data,
+    defaultPageSize,
+    defaultSorting,
+    error,
+    isFetching,
+    mode,
+    onQueryChange,
+    onRetry,
+    paginated,
+    query,
+    rowCount,
+    sampleData,
+  });
+
+  const { request, tableOptions } = tableState;
+
+  const table = useAppTable<TData>({
+    columnResizeDirection: direction,
+    columnResizeMode: "onChange",
+    ...options,
+    ...tableOptions,
+    state: { ...state, ...tableOptions.state },
+  });
+
+  useDataTableUpkeep(table, tableState);
+
+  return React.useMemo(
+    () => Object.assign(table, { canMoveColumns: enableColumnMoving, request }),
+    [table, enableColumnMoving, request]
+  );
+};
+
+const isDataTable = <TData extends RowData>(
+  table: ReturnType<typeof useAppTable<TData>>
+): table is DataTableInstance<TData> => "request" in table;
+
+/** The table of the `DataTable` around a part. */
+const useDataTableContext = <
+  TData extends RowData = RowData,
+>(): DataTableInstance<TData> => {
+  const table = useTableContext<TData>();
+
+  if (!isDataTable(table)) {
+    throw new Error("Data table parts need a table built by `useDataTable`.");
+  }
+
+  return table;
+};
 
 export {
   createDataTableColumnHelper,
   dataTableFeatures,
   useDataTable,
   useDataTableContext,
-  useDataTableQuery,
   useDataTableSearchParams,
 };
+
+export { useDataTableQuery } from "@erbium-ui/react/data-table";
+
+export type {
+  DataTableQueryChange,
+  DataTableRequestState,
+} from "@erbium-ui/react/data-table";
 
 export type {
   DataTableColumnMeta,
   DataTableFeatures,
   DataTableInstance,
   DataTableOptions,
-  DataTableQueryChange,
 };

@@ -16,13 +16,6 @@ import {
   TableHeader,
   TableRow,
 } from "@erbium/ui/components/table";
-import { cn } from "@erbium/ui/lib/utils";
-import {
-  createColumnHelper,
-  metaHelper,
-  tableFeatures,
-  useTable,
-} from "@tanstack/react-table";
 
 interface Product {
   id: string;
@@ -41,90 +34,48 @@ const currency = new Intl.NumberFormat("en-US", {
   style: "currency",
 });
 
-const features = tableFeatures({
-  columnMeta: metaHelper<{ alignment?: "end"; narrow?: boolean }>(),
-});
-
-const columnHelper = createColumnHelper<typeof features, Product>();
-
-const columns = columnHelper.columns([
-  columnHelper.accessor("name", {
-    cell: (info) => <span className="font-medium">{info.getValue()}</span>,
-    header: "Product",
-  }),
-  columnHelper.accessor("price", {
-    cell: (info) => currency.format(info.getValue()),
-    header: "Price",
-  }),
-  // Display columns have no accessor; they render UI for each row.
-  columnHelper.display({
-    cell: ({ row }) => (
-      <Menu>
-        <MenuTrigger render={<Button variant="ghost" size="icon" />}>
-          <Icon name="more-horizontal" />
-          <span className="sr-only">Open menu for {row.original.name}</span>
-        </MenuTrigger>
-        <MenuContent align="end">
-          <MenuList>
-            <MenuItem>Edit</MenuItem>
-            <MenuItem>Duplicate</MenuItem>
-            <MenuSeparator />
-            <MenuItem variant="error">Delete</MenuItem>
-          </MenuList>
-        </MenuContent>
-      </Menu>
-    ),
-    header: "Actions",
-    id: "actions",
-    meta: { alignment: "end" },
-  }),
-]);
-
 export default function TableActionsExample() {
-  const table = useTable({
-    columns,
-    features,
-    data: products,
-    getRowId: (row) => row.id,
-  });
-
   return (
     <Table>
       <TableHeader>
-        {table.getHeaderGroups().map((headerGroup) => (
-          <TableRow key={headerGroup.id}>
-            {headerGroup.headers.map((header) => (
-              <TableHead
-                className={cn(
-                  header.column.columnDef.meta?.alignment === "end" &&
-                    "text-end tabular-nums",
-                  header.column.columnDef.meta?.narrow === true && "w-25"
-                )}
-                key={header.id}
-              >
-                {header.isPlaceholder ? null : (
-                  <table.FlexRender header={header} />
-                )}
-              </TableHead>
-            ))}
-          </TableRow>
-        ))}
+        <TableRow>
+          <TableHead>Product</TableHead>
+          <TableHead className="text-end">Price</TableHead>
+          <TableHead className="w-12">
+            <span className="sr-only">Actions</span>
+          </TableHead>
+        </TableRow>
       </TableHeader>
       <TableBody>
-        {table.getRowModel().rows.map((row) => (
-          <TableRow key={row.id}>
-            {row.getAllCells().map((cell) => (
-              <TableCell
-                className={cn(
-                  cell.column.columnDef.meta?.alignment === "end" &&
-                    "text-end tabular-nums",
-                  cell.column.columnDef.meta?.narrow === true && "w-25"
-                )}
-                key={cell.id}
-              >
-                <table.FlexRender cell={cell} />
-              </TableCell>
-            ))}
+        {products.map((product) => (
+          <TableRow key={product.id}>
+            <TableCell className="font-medium">{product.name}</TableCell>
+            <TableCell className="text-end tabular-nums">
+              {currency.format(product.price)}
+            </TableCell>
+            <TableCell>
+              <Menu>
+                <MenuTrigger
+                  render={
+                    <Button
+                      variant="ghost"
+                      size="icon-sm"
+                      aria-label={`Open menu for ${product.name}`}
+                    />
+                  }
+                >
+                  <Icon name="more-horizontal" aria-hidden="true" />
+                </MenuTrigger>
+                <MenuContent align="end">
+                  <MenuList>
+                    <MenuItem>Edit</MenuItem>
+                    <MenuItem>Duplicate</MenuItem>
+                    <MenuSeparator />
+                    <MenuItem variant="error">Delete</MenuItem>
+                  </MenuList>
+                </MenuContent>
+              </Menu>
+            </TableCell>
           </TableRow>
         ))}
       </TableBody>

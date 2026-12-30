@@ -8,13 +8,6 @@ import {
   TableHeader,
   TableRow,
 } from "@erbium/ui/components/table";
-import { cn } from "@erbium/ui/lib/utils";
-import {
-  createColumnHelper,
-  metaHelper,
-  tableFeatures,
-  useTable,
-} from "@tanstack/react-table";
 
 interface Invoice {
   invoice: string;
@@ -55,103 +48,41 @@ const currency = new Intl.NumberFormat("ar", {
   style: "currency",
 });
 
-interface ColumnMeta {
-  alignment?: "end";
-  narrow?: boolean;
-}
+const total = invoices.reduce((sum, { totalAmount }) => sum + totalAmount, 0);
 
-const features = tableFeatures({
-  columnMeta: metaHelper<ColumnMeta>(),
-});
-
-const endAligned = "text-end tabular-nums";
-
-const columnHelper = createColumnHelper<typeof features, Invoice>();
-
-// Logical classes (`text-end`) follow the reading direction, so the same
-// columns lay out correctly in both LTR and RTL.
-const columns = columnHelper.columns([
-  columnHelper.accessor("invoice", {
-    cell: (info) => <span className="font-medium">{info.getValue()}</span>,
-    footer: "المجموع",
-    header: "الفاتورة",
-    meta: { narrow: true },
-  }),
-  columnHelper.accessor("paymentStatus", { header: "الحالة" }),
-  columnHelper.accessor("paymentMethod", { header: "الطريقة" }),
-  columnHelper.accessor("totalAmount", {
-    cell: (info) => currency.format(info.getValue()),
-    footer: ({ table }) =>
-      currency.format(
-        table
-          .getRowModel()
-          .rows.reduce((sum, row) => sum + row.original.totalAmount, 0)
-      ),
-    header: "المبلغ",
-    meta: { alignment: "end" },
-  }),
-]);
-
+// Logical classes (`text-end`) follow the reading direction, so the same markup lays out
+// correctly in both LTR and RTL.
 export default function TableRtlExample() {
-  const table = useTable({ columns, features, data: invoices });
-
   return (
     <Table dir="rtl">
       <TableCaption>قائمة بفواتيرك الأخيرة.</TableCaption>
       <TableHeader>
-        {table.getHeaderGroups().map((headerGroup) => (
-          <TableRow key={headerGroup.id}>
-            {headerGroup.headers.map((header) => (
-              <TableHead
-                className={cn(
-                  header.column.columnDef.meta?.alignment === "end" &&
-                    endAligned,
-                  header.column.columnDef.meta?.narrow === true && "w-25"
-                )}
-                key={header.id}
-              >
-                {header.isPlaceholder ? null : (
-                  <table.FlexRender header={header} />
-                )}
-              </TableHead>
-            ))}
-          </TableRow>
-        ))}
+        <TableRow>
+          <TableHead>الفاتورة</TableHead>
+          <TableHead>الحالة</TableHead>
+          <TableHead>الطريقة</TableHead>
+          <TableHead className="text-end">المبلغ</TableHead>
+        </TableRow>
       </TableHeader>
       <TableBody>
-        {table.getRowModel().rows.map((row) => (
-          <TableRow key={row.id}>
-            {row.getAllCells().map((cell) => (
-              <TableCell
-                className={cn(
-                  cell.column.columnDef.meta?.alignment === "end" && endAligned,
-                  cell.column.columnDef.meta?.narrow === true && "w-25"
-                )}
-                key={cell.id}
-              >
-                <table.FlexRender cell={cell} />
-              </TableCell>
-            ))}
+        {invoices.map((invoice) => (
+          <TableRow key={invoice.invoice}>
+            <TableCell className="font-medium">{invoice.invoice}</TableCell>
+            <TableCell>{invoice.paymentStatus}</TableCell>
+            <TableCell>{invoice.paymentMethod}</TableCell>
+            <TableCell className="text-end tabular-nums">
+              {currency.format(invoice.totalAmount)}
+            </TableCell>
           </TableRow>
         ))}
       </TableBody>
       <TableFooter>
-        {table.getFooterGroups().map((footerGroup) => (
-          <TableRow key={footerGroup.id}>
-            {footerGroup.headers.map((footer) => (
-              <TableCell
-                className={cn(
-                  footer.column.columnDef.meta?.alignment === "end" &&
-                    endAligned,
-                  footer.column.columnDef.meta?.narrow === true && "w-25"
-                )}
-                key={footer.id}
-              >
-                <table.FlexRender footer={footer} />
-              </TableCell>
-            ))}
-          </TableRow>
-        ))}
+        <TableRow>
+          <TableCell colSpan={3}>المجموع</TableCell>
+          <TableCell className="text-end tabular-nums">
+            {currency.format(total)}
+          </TableCell>
+        </TableRow>
       </TableFooter>
     </Table>
   );

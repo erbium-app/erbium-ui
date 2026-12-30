@@ -3,4 +3,4 @@ title: "Row Selection"
 story: RowSelection
 ---
 
-Register `rowSelectionFeature` and add a display column of checkboxes. Click a row checkbox or drag across rows to select or clear a range. Selected `TableRow` elements use `data-state=selected`, and the header checkbox reflects partial or full selection.
+A [data table](/docs/blocks/data-table) with a selection column and no toolbar or pages. Click a checkbox, hold Shift for a range, or drag from one checkbox over the rows. In a table of your own, mark selected rows with `data-state="selected"`.

@@ -192,7 +192,7 @@ const columnWidths = ({ header, rows }: TableNode) =>
       )
     );
 
-    return { width: Math.min(240, Math.max(72, longest * letterWidth + 24)) };
+    return { width: Math.min(240, Math.max(72, longest * letterWidth + 32)) };
   });
 
 const alignClassNames = { center: "text-center", right: "text-end" };

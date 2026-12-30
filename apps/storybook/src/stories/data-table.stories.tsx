@@ -9,6 +9,10 @@ export const Overview = { ...showcases.Overview, name: "Overview" };
 
 export const Client = { ...showcases.Client, name: "Rows in the browser" };
 
+export const List = { ...showcases.List, name: "List" };
+
+export const Columns = { ...showcases.Columns, name: "Columns" };
+
 export const Router = { ...showcases.Router, name: "URL state" };
 
 export const EmptyState = { ...showcases.EmptyState, name: "Empty" };

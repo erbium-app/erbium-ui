@@ -1260,15 +1260,12 @@
       "type": "registry:block",
       "title": "Data Table",
       "description": "Erbium data table block.",
-      "dependencies": [
-        "@tanstack/react-pacer@^0.25.0",
-        "@tanstack/react-table@^9.3.8"
-      ],
+      "dependencies": ["@base-ui/utils@^0.6.0", "@tanstack/react-table@^9.3.8"],
       "registryDependencies": [
         "@erbium/button",
-        "@erbium/checkbox",
+        "@erbium/data-table-columns",
+        "@erbium/data-table-rows",
         "@erbium/data-table-search",
-        "@erbium/empty",
         "@erbium/filters",
         "@erbium/icon",
         "@erbium/input-group",
@@ -1276,7 +1273,6 @@
         "@erbium/pagination",
         "@erbium/select",
         "@erbium/separator",
-        "@erbium/skeleton",
         "@erbium/skeleton-hints",
         "@erbium/table",
         "@erbium/use-data-table",
@@ -1293,17 +1289,108 @@
       ]
     },
     {
+      "name": "data-table-columns",
+      "type": "registry:block",
+      "title": "Data Table Columns",
+      "description": "Erbium data table columns block.",
+      "dependencies": ["@tanstack/react-table@^9.3.8"],
+      "registryDependencies": [
+        "@erbium/button",
+        "@erbium/data-table-rows",
+        "@erbium/direction",
+        "@erbium/icon",
+        "@erbium/menu",
+        "@erbium/use-data-table"
+      ],
+      "files": [
+        {
+          "path": "src/blocks/data-table-columns.tsx",
+          "target": "@blocks/data-table-columns.tsx",
+          "type": "registry:block"
+        }
+      ]
+    },
+    {
+      "name": "data-table-list",
+      "type": "registry:block",
+      "title": "Data Table List",
+      "description": "Erbium data table list block.",
+      "dependencies": ["@tanstack/react-table@^9.3.8"],
+      "registryDependencies": [
+        "@erbium/data-table-rows",
+        "@erbium/item",
+        "@erbium/use-data-table",
+        "@erbium/use-search-highlight"
+      ],
+      "files": [
+        {
+          "path": "src/blocks/data-table-list.tsx",
+          "target": "@blocks/data-table-list.tsx",
+          "type": "registry:block"
+        }
+      ]
+    },
+    {
+      "name": "data-table-rows",
+      "type": "registry:block",
+      "title": "Data Table Rows",
+      "description": "Erbium data table rows block.",
+      "dependencies": ["@tanstack/react-table@^9.3.8"],
+      "registryDependencies": [
+        "@erbium/alert",
+        "@erbium/button",
+        "@erbium/checkbox",
+        "@erbium/empty",
+        "@erbium/menu",
+        "@erbium/skeleton",
+        "@erbium/use-data-table",
+        "@erbium/use-drag-select",
+        "@erbium/utils"
+      ],
+      "files": [
+        {
+          "path": "src/blocks/data-table-rows.tsx",
+          "target": "@blocks/data-table-rows.tsx",
+          "type": "registry:block"
+        }
+      ]
+    },
+    {
       "name": "data-table-search",
       "type": "registry:lib",
       "title": "Data Table Search",
       "description": "Erbium data table search lib.",
-      "dependencies": ["@tanstack/react-table@^9.3.8"],
-      "registryDependencies": ["@erbium/filter-search"],
+      "dependencies": ["@erbium-ui/react@^0.21.0"],
       "files": [
         {
           "path": "src/lib/data-table-search.ts",
           "target": "@lib/data-table-search.ts",
           "type": "registry:lib"
+        }
+      ]
+    },
+    {
+      "name": "data-table-sort",
+      "type": "registry:block",
+      "title": "Data Table Sort",
+      "description": "Erbium data table sort block.",
+      "registryDependencies": [
+        "@erbium/animate-items",
+        "@erbium/badge",
+        "@erbium/button",
+        "@erbium/data-table-rows",
+        "@erbium/icon",
+        "@erbium/menu",
+        "@erbium/popover",
+        "@erbium/select",
+        "@erbium/use-data-table",
+        "@erbium/utils"
+      ],
+      "files": [
+        {
+          "path": "src/blocks/data-table-sort.tsx",
+          "target": "@blocks/data-table-sort.tsx",
+          "type": "registry:block"
         }
       ]
     },
@@ -2336,7 +2423,6 @@
       "description": "Erbium item component.",
       "dependencies": [
         "@base-ui/react@^1.10.0",
-        "@base-ui/utils@^0.6.0",
         "class-variance-authority@^0.7.1"
       ],
       "registryDependencies": [
@@ -3786,6 +3872,11 @@
           "type": "registry:file"
         },
         {
+          "path": "src/styles/table.css",
+          "target": "~/src/styles/table.css",
+          "type": "registry:file"
+        },
+        {
           "path": "src/styles/theme.css",
           "target": "~/src/styles/theme.css",
           "type": "registry:file"
@@ -3907,7 +3998,6 @@
       "type": "registry:ui",
       "title": "Table",
       "description": "Erbium table component.",
-      "dependencies": ["@tanstack/react-table@^9.3.8"],
       "registryDependencies": [
         "@erbium/scroll-area",
         "@erbium/table-classes",
@@ -4323,12 +4413,13 @@
       "title": "Use Data Table",
       "description": "Erbium use data table hook.",
       "dependencies": [
-        "@tanstack/react-pacer@^0.25.0",
+        "@erbium-ui/react@^0.21.0",
         "@tanstack/react-router@^1.172.1",
         "@tanstack/react-table@^9.3.8"
       ],
       "registryDependencies": [
         "@erbium/data-table-search",
+        "@erbium/direction",
         "@erbium/filter-rules",
         "@erbium/filter-search",
         "@erbium/truncate"
@@ -4337,6 +4428,21 @@
         {
           "path": "src/hooks/use-data-table.ts",
           "target": "@hooks/use-data-table.ts",
+          "type": "registry:hook"
+        }
+      ]
+    },
+    {
+      "name": "use-data-table-layout",
+      "type": "registry:hook",
+      "title": "Use Data Table Layout",
+      "description": "Erbium use data table layout hook.",
+      "dependencies": ["@base-ui/utils@^0.6.0", "effect@^4.2.3"],
+      "registryDependencies": ["@erbium/use-data-table"],
+      "files": [
+        {
+          "path": "src/hooks/use-data-table-layout.ts",
+          "target": "@hooks/use-data-table-layout.ts",
           "type": "registry:hook"
         }
       ]

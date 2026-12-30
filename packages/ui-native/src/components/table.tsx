@@ -86,7 +86,7 @@ const TableHead = ({ children, className, ...props }: TableSectionProps) => (
     {...props}
     {...scoped(
       cn(
-        "min-h-row flex-row items-center px-related text-control text-foreground",
+        "flex-row items-center px-3 py-2.5 text-control text-muted-foreground",
         className
       ),
       children
@@ -99,7 +99,7 @@ const TableCell = ({ children, className, ...props }: TableSectionProps) => (
     {...props}
     {...scoped(
       cn(
-        "min-h-row flex-row items-center gap-related px-related py-tight text-caption",
+        "flex-row items-center gap-related px-3 py-2.5 text-caption",
         className
       ),
       children

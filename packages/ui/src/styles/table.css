@@ -1,0 +1,54 @@
+/*
+ * Table cells that stay in view while the rest scrolls under them. Such a cell paints the surface
+ * the table sits on, then the tint and the rule of its row over it, since the row's own are behind
+ * the cell. `--surface-container-face` is the face of the panel or dialog around the table.
+ */
+@utility table-cell-raised {
+  position: sticky;
+  background-color: var(
+    --surface-container-face,
+    var(--surface-canvas)
+  ) !important;
+
+  &::before {
+    @apply carve-bottom;
+
+    position: absolute;
+    z-index: -1;
+    border-radius: inherit;
+    content: "";
+    inset: 0;
+    pointer-events: none;
+  }
+
+  tr:hover > &::before {
+    background-color: var(--accent);
+  }
+
+  tr[data-state="selected"] > &::before {
+    background-color: var(--accent-selected);
+  }
+
+  tbody > tr:last-child > &::before {
+    background-image: none;
+  }
+}
+
+/* A column pinned to an inline edge. The cell sets its own offset. */
+@utility table-cell-pinned {
+  @apply table-cell-raised;
+
+  z-index: 1;
+}
+
+/* A header cell that stays above the rows of a table with a bounded height. */
+@utility table-head-sticky {
+  @apply table-cell-raised;
+
+  z-index: 2;
+  top: 0;
+
+  &[data-pinned] {
+    z-index: 3;
+  }
+}

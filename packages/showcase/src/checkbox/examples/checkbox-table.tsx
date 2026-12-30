@@ -1,20 +1,13 @@
-import { Checkbox } from "@erbium/ui/components/checkbox";
 import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@erbium/ui/components/table";
-import { useDragSelect } from "@erbium/ui/hooks/use-drag-select";
+  DataTable,
+  DataTableContent,
+  dataTableSelectColumn,
+  DataTableSelectRow,
+} from "@erbium/ui/blocks/data-table";
 import {
-  createColumnHelper,
-  metaHelper,
-  rowSelectionFeature,
-  tableFeatures,
-  useTable,
-} from "@tanstack/react-table";
+  createDataTableColumnHelper,
+  useDataTable,
+} from "@erbium/ui/hooks/use-data-table";
 
 interface User {
   id: string;
@@ -50,121 +43,36 @@ const tableData: User[] = [
   },
 ];
 
-const features = tableFeatures({
-  columnMeta: metaHelper<{ selection?: boolean }>(),
-  rowSelectionFeature,
-});
-
-const columnHelper = createColumnHelper<typeof features, User>();
+const columnHelper = createDataTableColumnHelper<User>();
 
 const columns = columnHelper.columns([
-  columnHelper.display({
+  // Selects with Shift and by dragging too. The label names the row to screen readers.
+  dataTableSelectColumn<User>({
     cell: ({ row }) => (
-      <Checkbox
-        aria-label={`Select ${row.original.name}`}
-        checked={row.getIsSelected()}
-        disabled={!row.getCanSelect()}
-        onCheckedChange={(checked) => {
-          row.toggleSelected(checked);
-        }}
-      />
+      <DataTableSelectRow row={row} label={`Select ${row.original.name}`} />
     ),
-    header: ({ table }) => (
-      <Checkbox
-        aria-label="Select all rows"
-        checked={table.getIsAllRowsSelected()}
-        // v9's getIsSomeRowsSelected() is also true when every row is selected.
-        indeterminate={
-          table.getIsSomeRowsSelected() && !table.getIsAllRowsSelected()
-        }
-        onCheckedChange={(checked) => {
-          table.toggleAllRowsSelected(checked);
-        }}
-      />
-    ),
-    id: "select",
-    meta: { selection: true },
   }),
   columnHelper.accessor("name", {
     cell: (info) => <span className="font-medium">{info.getValue()}</span>,
     header: "Name",
   }),
-  columnHelper.accessor("email", { header: "Email" }),
-  columnHelper.accessor("role", { header: "Role" }),
+  columnHelper.accessor("email", { header: "Email", size: 220 }),
+  columnHelper.accessor("role", { header: "Role", size: 96 }),
 ]);
 
 export default function CheckboxInTableExample() {
-  const table = useTable({
+  const table = useDataTable({
     columns,
-    features,
     data: tableData,
-    getRowId: (row) => row.id,
+    enableHiding: false,
+    enableSorting: false,
     initialState: { rowSelection: { "1": true } },
-  });
-
-  const { rows } = table.getRowModel();
-
-  const dragSelect = useDragSelect({
-    resolve(target) {
-      const index = target.closest("tr")?.sectionRowIndex ?? -1;
-      const row = rows[index];
-
-      return row?.getCanSelect()
-        ? { index, selected: row.getIsSelected() }
-        : null;
-    },
-    selectRange(start, end, selected) {
-      for (const row of rows.slice(start, end + 1)) {
-        if (row.getCanSelect()) {
-          row.toggleSelected(selected);
-        }
-      }
-    },
+    paginated: false,
   });
 
   return (
-    <Table>
-      <TableHeader>
-        {table.getHeaderGroups().map((headerGroup) => (
-          <TableRow key={headerGroup.id}>
-            {headerGroup.headers.map((header) => (
-              <TableHead
-                className={
-                  header.column.columnDef.meta?.selection === true
-                    ? "w-8"
-                    : undefined
-                }
-                key={header.id}
-              >
-                {header.isPlaceholder ? null : (
-                  <table.FlexRender header={header} />
-                )}
-              </TableHead>
-            ))}
-          </TableRow>
-        ))}
-      </TableHeader>
-      <TableBody {...dragSelect}>
-        {rows.map((row) => (
-          <TableRow
-            data-state={row.getIsSelected() ? "selected" : undefined}
-            key={row.id}
-          >
-            {row.getAllCells().map((cell) => (
-              <TableCell
-                className={
-                  cell.column.columnDef.meta?.selection === true
-                    ? "w-8"
-                    : undefined
-                }
-                key={cell.id}
-              >
-                <table.FlexRender cell={cell} />
-              </TableCell>
-            ))}
-          </TableRow>
-        ))}
-      </TableBody>
-    </Table>
+    <DataTable table={table}>
+      <DataTableContent />
+    </DataTable>
   );
 }

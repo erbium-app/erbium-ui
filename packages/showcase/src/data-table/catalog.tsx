@@ -8,10 +8,14 @@ import type { Meta, StoryObj } from "#types";
 
 import ClientExample from "./variants/client";
 import ClientSource from "./variants/client.tsx?raw";
+import ColumnsExample from "./variants/columns";
+import ColumnsSource from "./variants/columns.tsx?raw";
 import EmptyStateExample from "./variants/empty";
 import EmptyStateSource from "./variants/empty.tsx?raw";
 import ErrorStateExample from "./variants/error";
 import ErrorStateSource from "./variants/error.tsx?raw";
+import ListExample from "./variants/list";
+import ListSource from "./variants/list.tsx?raw";
 import OverviewExample from "./variants/overview";
 import OverviewSource from "./variants/overview.tsx?raw";
 import PlaygroundExample, {
@@ -71,6 +75,26 @@ export const Client: Story = {
     },
   },
   render: ClientExample,
+};
+
+export const List: Story = {
+  parameters: {
+    docs: {
+      description: { story: variantDocumentation(componentName, "list") },
+      source: { code: ListSource },
+    },
+  },
+  render: ListExample,
+};
+
+export const Columns: Story = {
+  parameters: {
+    docs: {
+      description: { story: variantDocumentation(componentName, "columns") },
+      source: { code: ColumnsSource },
+    },
+  },
+  render: ColumnsExample,
 };
 
 export const Router: Story = {

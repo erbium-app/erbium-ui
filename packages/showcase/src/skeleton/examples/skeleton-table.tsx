@@ -25,7 +25,7 @@ const columns = columnHelper.columns([
 ]);
 
 /**
- * The table is built from sample rows until the first response, so its skeleton has real rows. The
+ * The table draws its sample rows until the first response, so its skeleton has real rows. The
  * header is known, so it stays readable throughout, and column widths never come from the content,
  * so the sample rows cannot size the columns differently from the members that replace them.
  */
@@ -35,16 +35,19 @@ export default function SkeletonTableExample({
   latency,
 }: { latency?: number } = defaultProps) {
   const request = useSimulatedFetch(members, { latency });
-  const table = useDataTable({ columns, data: request.data ?? sampleMembers });
+
+  const table = useDataTable({
+    columns,
+    data: request.data,
+    isFetching: request.loading,
+    paginated: false,
+    sampleData: sampleMembers,
+  });
 
   return (
     <div className="flex w-full max-w-lg flex-col items-center gap-group">
       <DataTable table={table} className="w-full">
-        <DataTableContent
-          loading={request.loading}
-          id="skeleton-members-table"
-          label="Loading members"
-        />
+        <DataTableContent id="skeleton-members-table" label="Loading members" />
       </DataTable>
     </div>
   );

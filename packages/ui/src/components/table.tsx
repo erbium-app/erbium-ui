@@ -6,15 +6,18 @@ import { cn } from "#lib/utils";
 import { ScrollArea } from "./scroll-area";
 
 /**
- * A table that scrolls sideways inside the shared scroll area. `containerProps.className` styles
+ * A table that scrolls sideways inside the shared scroll area. Give `viewportClassName` a height,
+ * such as `max-h-96`, to scroll its rows too. `containerProps.className` styles
  * the outer frame (margins, sizing); the other `containerProps` land on the scrolling viewport,
  * which is the element to label and make focusable.
  */
 const Table = ({
   className,
   containerProps,
+  viewportClassName,
   ...props
 }: React.ComponentProps<"table"> & {
+  viewportClassName?: string;
   containerProps?: React.ComponentProps<"div">;
 }) => {
   const { className: containerClassName, ...viewportProps } =
@@ -24,7 +27,8 @@ const Table = ({
     <ScrollArea
       data-slot="table-container"
       className={cn("w-full", containerClassName)}
-      orientation="horizontal"
+      orientation={viewportClassName === undefined ? "horizontal" : "both"}
+      viewportClassName={viewportClassName}
       fade="horizontal"
       viewportRender={<div data-slot="table-viewport" {...viewportProps} />}
     >
@@ -112,6 +116,3 @@ export {
   TableCell,
   TableCaption,
 };
-
-/** TanStack Table's headless hook used with the Erbium Table primitives. */
-export { useTable } from "@tanstack/react-table";

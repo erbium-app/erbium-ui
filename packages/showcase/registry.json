@@ -7491,20 +7491,19 @@
       "type": "registry:item",
       "title": "Checkbox stories",
       "description": "All checkbox variants as portable React CSF stories.",
-      "dependencies": ["@tanstack/react-table@9.3.8"],
       "devDependencies": ["@storybook/react@^10.6.1"],
       "registryDependencies": [
         "@erbium/checkbox",
         "@erbium/code-block",
         "@erbium/csp-provider",
+        "@erbium/data-table",
         "@erbium/field",
         "@erbium/form",
         "@erbium/skeleton",
         "@erbium/styles",
-        "@erbium/table",
         "@erbium/toast",
         "@erbium/tooltip",
-        "@erbium/use-drag-select",
+        "@erbium/use-data-table",
         "@erbium/utils"
       ],
       "files": [
@@ -7645,12 +7644,10 @@
       "type": "registry:block",
       "title": "Checkbox: Table",
       "description": "Click a checkbox to toggle one row, or drag across rows to select or clear a range. The header checkbox reflects partial selection and selects all rows.",
-      "dependencies": ["@tanstack/react-table@9.3.8"],
       "registryDependencies": [
-        "@erbium/checkbox",
+        "@erbium/data-table",
         "@erbium/styles",
-        "@erbium/table",
-        "@erbium/use-drag-select"
+        "@erbium/use-data-table"
       ],
       "files": [
         {
@@ -10951,6 +10948,7 @@
         "@erbium/button",
         "@erbium/data-table",
         "@erbium/data-table-search",
+        "@erbium/data-table-sort",
         "@erbium/filter-rules",
         "@erbium/styles",
         "@erbium/truncate",
@@ -10975,6 +10973,41 @@
       ]
     },
     {
+      "name": "data-table-columns",
+      "type": "registry:block",
+      "title": "Data Table: Columns",
+      "description": "Drag the edge of a header to resize a column, or focus the edge and use the arrow keys. The header menus move, pin and hide columns. The first columns are pinned, the header stays in view as the rows scroll, and this browser remembers the layout until you reset it from View.",
+      "registryDependencies": [
+        "@erbium/badge",
+        "@erbium/button",
+        "@erbium/data-table",
+        "@erbium/data-table-search",
+        "@erbium/data-table-sort",
+        "@erbium/filter-rules",
+        "@erbium/styles",
+        "@erbium/truncate",
+        "@erbium/use-data-table",
+        "@erbium/use-data-table-layout"
+      ],
+      "files": [
+        {
+          "path": "src/data-table/helpers.tsx",
+          "target": "@components/showcase/data-table/helpers.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/data-table/variants/columns.tsx",
+          "target": "@components/showcase/data-table/variants/columns.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/loading.tsx",
+          "target": "@components/showcase/loading.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
       "name": "data-table-empty",
       "type": "registry:block",
       "title": "Data Table: Empty",
@@ -10984,6 +11017,7 @@
         "@erbium/button",
         "@erbium/data-table",
         "@erbium/data-table-search",
+        "@erbium/data-table-sort",
         "@erbium/filter-rules",
         "@erbium/styles",
         "@erbium/truncate",
@@ -11011,12 +11045,13 @@
       "name": "data-table-error",
       "type": "registry:block",
       "title": "Data Table: Error",
-      "description": "A failed request replaces the table with an error alert carrying the error's message. Reload to try again.",
+      "description": "A failed request shows the error's message and a button that calls `onRetry`. Before the first rows it takes the table's place; after them it sits above the rows, which stay on screen.",
       "registryDependencies": [
         "@erbium/badge",
         "@erbium/button",
         "@erbium/data-table",
         "@erbium/data-table-search",
+        "@erbium/data-table-sort",
         "@erbium/filter-rules",
         "@erbium/styles",
         "@erbium/truncate",
@@ -11047,6 +11082,8 @@
         "@erbium-examples/data-table-playground",
         "@erbium-examples/data-table-overview",
         "@erbium-examples/data-table-client",
+        "@erbium-examples/data-table-list",
+        "@erbium-examples/data-table-columns",
         "@erbium-examples/data-table-router",
         "@erbium-examples/data-table-empty",
         "@erbium-examples/data-table-error",
@@ -11056,15 +11093,45 @@
       "type": "registry:item"
     },
     {
+      "name": "data-table-list",
+      "type": "registry:block",
+      "title": "Data Table: List",
+      "description": "The same table drawn as a list with `DataTableList`. Search, filters, sorting, pages and selection work as they do around a table, and the columns only say what can be searched, filtered and sorted.",
+      "registryDependencies": [
+        "@erbium/badge",
+        "@erbium/button",
+        "@erbium/data-table",
+        "@erbium/data-table-list",
+        "@erbium/data-table-sort",
+        "@erbium/filter-rules",
+        "@erbium/item",
+        "@erbium/styles",
+        "@erbium/use-data-table"
+      ],
+      "files": [
+        {
+          "path": "src/data-table/variants/list.tsx",
+          "target": "@components/showcase/data-table/variants/list.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/filters/data.ts",
+          "target": "@components/showcase/filters/data.ts",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
       "name": "data-table-overview",
       "type": "registry:block",
       "title": "Data Table: Overview",
-      "description": "A server table. Search, filter, sort from a column header, hide columns, select rows and change pages. The example server answers every query after a delay. The first load is drawn from sample rows, and every later query draws its skeleton over the rows on screen.",
+      "description": "A server table. Search, filter, sort by one column from its header or by several from Sort, hide columns, select rows and change pages. The example server answers every query after a delay. The first load is drawn from sample rows, and later queries dim the rows on screen until the next ones arrive.",
       "registryDependencies": [
         "@erbium/badge",
         "@erbium/button",
         "@erbium/data-table",
         "@erbium/data-table-search",
+        "@erbium/data-table-sort",
         "@erbium/filter-rules",
         "@erbium/styles",
         "@erbium/truncate",
@@ -11098,6 +11165,7 @@
         "@erbium/button",
         "@erbium/data-table",
         "@erbium/data-table-search",
+        "@erbium/data-table-sort",
         "@erbium/filter-rules",
         "@erbium/styles",
         "@erbium/truncate",
@@ -11132,6 +11200,7 @@
         "@erbium/button",
         "@erbium/data-table",
         "@erbium/data-table-search",
+        "@erbium/data-table-sort",
         "@erbium/filter-rules",
         "@erbium/input-group",
         "@erbium/link",
@@ -11167,6 +11236,7 @@
         "@erbium/button",
         "@erbium/data-table",
         "@erbium/data-table-search",
+        "@erbium/data-table-sort",
         "@erbium/direction",
         "@erbium/filter-rules",
         "@erbium/styles",
@@ -11203,10 +11273,13 @@
         "@erbium/button",
         "@erbium/csp-provider",
         "@erbium/data-table",
+        "@erbium/data-table-list",
         "@erbium/data-table-search",
+        "@erbium/data-table-sort",
         "@erbium/direction",
         "@erbium/filter-rules",
         "@erbium/input-group",
+        "@erbium/item",
         "@erbium/link",
         "@erbium/skeleton",
         "@erbium/styles",
@@ -11214,6 +11287,7 @@
         "@erbium/tooltip",
         "@erbium/truncate",
         "@erbium/use-data-table",
+        "@erbium/use-data-table-layout",
         "@erbium/utils"
       ],
       "files": [
@@ -11233,6 +11307,11 @@
           "type": "registry:component"
         },
         {
+          "path": "src/data-table/variants/columns.tsx",
+          "target": "@components/showcase/data-table/variants/columns.tsx",
+          "type": "registry:component"
+        },
+        {
           "path": "src/data-table/variants/empty.tsx",
           "target": "@components/showcase/data-table/variants/empty.tsx",
           "type": "registry:component"
@@ -11240,6 +11319,11 @@
         {
           "path": "src/data-table/variants/error.tsx",
           "target": "@components/showcase/data-table/variants/error.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/data-table/variants/list.tsx",
+          "target": "@components/showcase/data-table/variants/list.tsx",
           "type": "registry:component"
         },
         {
@@ -11260,6 +11344,11 @@
         {
           "path": "src/data-table/variants/rtl.tsx",
           "target": "@components/showcase/data-table/variants/rtl.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/filters/data.ts",
+          "target": "@components/showcase/filters/data.ts",
           "type": "registry:component"
         },
         {
@@ -21262,10 +21351,7 @@
       "type": "registry:item",
       "title": "Pagination stories",
       "description": "All pagination variants as portable React CSF stories.",
-      "dependencies": [
-        "@tanstack/react-router@^1.172.1",
-        "@tanstack/react-table@9.3.8"
-      ],
+      "dependencies": ["@tanstack/react-router@^1.172.1"],
       "devDependencies": ["@storybook/react@^10.6.1"],
       "registryDependencies": [
         "@erbium/csp-provider",
@@ -21354,7 +21440,6 @@
       "type": "registry:block",
       "title": "Pagination: Table",
       "description": "Pages kept in state, for a table that fetches each page from the server. `onPageChange` moves the table to the page, and `onPageIntent` requests it before the click. A cache shared by both, such as TanStack Query's or an atom family's, lets the click reuse the request.",
-      "dependencies": ["@tanstack/react-table@9.3.8"],
       "registryDependencies": [
         "@erbium/field",
         "@erbium/pagination",
@@ -27550,7 +27635,7 @@
       "name": "skeleton-table",
       "type": "registry:block",
       "title": "Skeleton: Table",
-      "description": "A [data table](/docs/blocks/data-table) built from sample rows until the first response. The header is known, so it stays readable throughout.",
+      "description": "A [data table](/docs/blocks/data-table) that draws its `sampleData` until the first response. The header is known, so it stays readable throughout.",
       "registryDependencies": [
         "@erbium/badge",
         "@erbium/data-table",
@@ -30111,15 +30196,13 @@
       "name": "table-actions",
       "type": "registry:block",
       "title": "Table: Actions",
-      "description": "A display column (`columnHelper.display`) renders a `<Menu />` of actions for each row.",
-      "dependencies": ["@tanstack/react-table@9.3.8"],
+      "description": "A `<Menu />` of actions for each row, under a header only screen readers read.",
       "registryDependencies": [
         "@erbium/button",
         "@erbium/icon",
         "@erbium/menu",
         "@erbium/styles",
-        "@erbium/table",
-        "@erbium/utils"
+        "@erbium/table"
       ],
       "files": [
         {
@@ -30139,12 +30222,7 @@
       "type": "registry:component",
       "title": "table demo",
       "description": "Erbium table demo example.",
-      "dependencies": ["@tanstack/react-table@9.3.8"],
-      "registryDependencies": [
-        "@erbium/styles",
-        "@erbium/table",
-        "@erbium/utils"
-      ],
+      "registryDependencies": ["@erbium/styles", "@erbium/table"],
       "files": [
         {
           "path": "src/table/examples/table-demo.tsx",
@@ -30171,13 +30249,8 @@
       "name": "table-footer",
       "type": "registry:block",
       "title": "Table: Footer",
-      "description": "Define `footer` on a column and render `getFooterGroups()` inside `<TableFooter />`. The total is computed from the row model, so it stays correct as rows change.",
-      "dependencies": ["@tanstack/react-table@9.3.8"],
-      "registryDependencies": [
-        "@erbium/styles",
-        "@erbium/table",
-        "@erbium/utils"
-      ],
+      "description": "A total in `<TableFooter />`, computed from the same rows as the body.",
+      "registryDependencies": ["@erbium/styles", "@erbium/table"],
       "files": [
         {
           "path": "src/table/examples/table-footer.tsx",
@@ -30418,12 +30491,7 @@
       "type": "registry:block",
       "title": "Table: Overview",
       "description": "",
-      "dependencies": ["@tanstack/react-table@9.3.8"],
-      "registryDependencies": [
-        "@erbium/styles",
-        "@erbium/table",
-        "@erbium/utils"
-      ],
+      "registryDependencies": ["@erbium/styles", "@erbium/table"],
       "files": [
         {
           "path": "src/table/examples/table-demo.tsx",
@@ -30442,7 +30510,6 @@
       "type": "registry:block",
       "title": "Table: Playground",
       "description": "",
-      "dependencies": ["@tanstack/react-table@9.3.8"],
       "registryDependencies": ["@erbium/styles", "@erbium/table"],
       "files": [
         {
@@ -30461,13 +30528,11 @@
       "name": "table-row-selection",
       "type": "registry:block",
       "title": "Table: Row Selection",
-      "description": "Register `rowSelectionFeature` and add a display column of checkboxes. Click a row checkbox or drag across rows to select or clear a range. Selected `TableRow` elements use `data-state=selected`, and the header checkbox reflects partial or full selection.",
-      "dependencies": ["@tanstack/react-table@9.3.8"],
+      "description": "A [data table](/docs/blocks/data-table) with a selection column and no toolbar or pages. Click a checkbox, hold Shift for a range, or drag from one checkbox over the rows. In a table of your own, mark selected rows with `data-state=\"selected\"`.",
       "registryDependencies": [
-        "@erbium/checkbox",
+        "@erbium/data-table",
         "@erbium/styles",
-        "@erbium/table",
-        "@erbium/use-drag-select"
+        "@erbium/use-data-table"
       ],
       "files": [
         {
@@ -30487,12 +30552,7 @@
       "type": "registry:block",
       "title": "Table: RTL",
       "description": "Set `dir=\"rtl\"` on the table. Columns use logical classes such as `text-end`, so alignment follows the reading direction.",
-      "dependencies": ["@tanstack/react-table@9.3.8"],
-      "registryDependencies": [
-        "@erbium/styles",
-        "@erbium/table",
-        "@erbium/utils"
-      ],
+      "registryDependencies": ["@erbium/styles", "@erbium/table"],
       "files": [
         {
           "path": "src/table/examples/table-rtl.tsx",
@@ -30511,12 +30571,11 @@
       "type": "registry:item",
       "title": "Table stories",
       "description": "All table variants as portable React CSF stories.",
-      "dependencies": ["@tanstack/react-table@9.3.8"],
       "devDependencies": ["@storybook/react@^10.6.1"],
       "registryDependencies": [
         "@erbium/button",
-        "@erbium/checkbox",
         "@erbium/csp-provider",
+        "@erbium/data-table",
         "@erbium/icon",
         "@erbium/menu",
         "@erbium/skeleton",
@@ -30524,7 +30583,7 @@
         "@erbium/table",
         "@erbium/toast",
         "@erbium/tooltip",
-        "@erbium/use-drag-select",
+        "@erbium/use-data-table",
         "@erbium/utils"
       ],
       "files": [

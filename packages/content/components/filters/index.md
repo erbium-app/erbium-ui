@@ -15,7 +15,7 @@ The styled Filters API has three parts:
 
 ### Tables
 
-In a [data table](/docs/blocks/data-table), filters need no setup: set `meta.filter` on a column and render `DataTableFilters` or `DataTableFacets`. The rest of this section is for tables built with `useTable` directly.
+In a [data table](/docs/blocks/data-table), filters need no setup: set `meta.filter` on a column and render `DataTableFilters` or `DataTableFacets`, around a table or a [list](/docs/blocks/data-table#lists). The rest of this section is for tables built with `useTable` directly.
 
 Mark a column filterable with `filterColumn`, which sets both its `filterFn` and its `meta.filter` config. Register the column filtering feature and, for option counts and number ranges, the faceting feature. Control `columnFilters` in the component that calls `useTable`.
 
@@ -53,7 +53,7 @@ const filters = useTableFilters(table);
 <FilterBar filters={filters} />;
 ```
 
-For a server-filtered table, set `manualFiltering: true`, leave out `filteredRowModel`, and send `columnFilters` with the request. The table holds one page, so pass counts from the server with `useTableFilters(table, { counts })` and list `options` in each option field's config.
+For a server-filtered table, set `manualFiltering: true`, leave out `filteredRowModel`, and send `columnFilters` with the request. The table holds one page, so its filters show no counts or ranges derived from it; pass counts from the server with `useTableFilters(table, { counts })` and list `options` in each option field's config.
 
 ### Lists
 

@@ -47,7 +47,7 @@ const useSimulatedFetch = <T,>(
       setSettled(
         fail
           ? {
-              error: new Error("The server did not respond. Try again."),
+              error: new Error("The server did not respond."),
               id: request.id,
               value,
             }

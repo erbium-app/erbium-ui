@@ -89,6 +89,7 @@ export default function UseDragSelectExample() {
   const idPrefix = useId();
 
   const dragSelect = useDragSelect({
+    getSelection: () => selected,
     resolve(target, container) {
       const index = [...container.children].findIndex((item) =>
         item.contains(target)
@@ -98,16 +99,14 @@ export default function UseDragSelectExample() {
         ? null
         : { index, selected: selected.includes(projects[index].id) };
     },
-    selectRange(start, end, checked) {
+    selectRange({ start, end, selected: checked }, initial) {
       const range = new Set<string>(
         projects.slice(start, end + 1).map(({ id }) => id)
       );
 
-      setSelected((current) => {
-        const others = current.filter((id) => !range.has(id));
+      const others = initial.filter((id) => !range.has(id));
 
-        return checked ? [...others, ...range] : others;
-      });
+      setSelected(checked ? [...others, ...range] : others);
     },
   });
 
@@ -117,7 +116,7 @@ export default function UseDragSelectExample() {
         <span>Name</span>
         <span>Issues</span>
       </div>
-      <ItemGroup {...dragSelect}>
+      <ItemGroup render={<ul />} {...dragSelect}>
         {projects.map((project) => {
           const checkboxId = `${idPrefix}-${project.id}`;
 

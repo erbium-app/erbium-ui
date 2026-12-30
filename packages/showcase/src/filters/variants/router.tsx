@@ -102,6 +102,7 @@ const Tasks = (): ReactElement => {
     query,
     data: tasks,
     onQueryChange: setQuery,
+    paginated: false,
   });
 
   return (
@@ -109,7 +110,7 @@ const Tasks = (): ReactElement => {
       <DataTableToolbar>
         <DataTableFilters />
       </DataTableToolbar>
-      <DataTableContent />
+      <DataTableContent viewportClassName="max-h-96" />
     </DataTable>
   );
 };

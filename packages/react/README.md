@@ -1,6 +1,6 @@
 # @erbium-ui/react
 
-Unstyled, accessible React primitives for components that hold real behavior: carousels, cascading selects, image croppers, filter builders, inline editing, chat transcript scrolling, pagination, QR codes, relative times, segmented controls, selection popovers, sliders, multi-step flows, streamed replies, typed tags, truncated text and video players. Each primitive is a set of parts in the style of [Base UI](https://base-ui.com): you render the parts, style them with `className`, and read their state from `data-*` attributes.
+Unstyled, accessible React primitives for components that hold real behavior: carousels, cascading selects, image croppers, data tables, filter builders, inline editing, chat transcript scrolling, pagination, QR codes, relative times, segmented controls, selection popovers, sliders, multi-step flows, streamed replies, typed tags, truncated text and video players. Each primitive is a set of parts in the style of [Base UI](https://base-ui.com): you render the parts, style them with `className`, and read their state from `data-*` attributes.
 
 Erbium UI's styled components are built on these primitives. Use this package directly when you want the behavior with your own design.
 
@@ -24,6 +24,7 @@ Import components, hooks, types and helpers from the same feature path. For exam
 | `@erbium-ui/react/carousel` | `Carousel` and hooks | Keys, targets and autoplay timing |
 | `@erbium-ui/react/cascader` | `Cascader` | — |
 | `@erbium-ui/react/cropper` | `Cropper`, `SelectionCropper` and `useCropper` | Crop export |
+| `@erbium-ui/react/data-table` | `useDataTableState`, `useDataTableQuery` and `useDataTableUpkeep` | Query and URL helpers |
 | `@erbium-ui/react/dropzone` | `Dropzone` and hooks | `checkFiles` |
 | `@erbium-ui/react/editable` | `Editable` | — |
 | `@erbium-ui/react/editor` | Editor parts and hooks | Command helpers |
@@ -178,6 +179,24 @@ export const PlacePicker = () => (
 Pass `multiple` to pick any number of leaves. Node `data` carries whatever your design renders with a node, such as an icon or a description, and is typed through `Cascader.Rows`.
 
 The full API reference, keyboard map and data attributes are on the [documentation site](https://ui.erbium.app/docs/react).
+
+## Data Table
+
+The state behind a table or list that is searched, filtered, sorted and paged, in the browser or by a server. It returns options for TanStack Table v9 and renders nothing.
+
+```tsx
+import {
+  useDataTableState,
+  useDataTableUpkeep,
+} from "@erbium-ui/react/data-table";
+import { useTable } from "@tanstack/react-table";
+
+const state = useDataTableState({ columns, data: tasks });
+const table = useTable({ features, columns, ...state.tableOptions });
+useDataTableUpkeep(table, state);
+```
+
+Set `mode: "server"` when a server answers the query. Typing then shows at once and reaches the query after a pause, and `state.request.status` tells a first load from a later one.
 
 ## Filters
 

@@ -284,10 +284,6 @@
   );
 }
 
-@utility h-row {
-  height: var(--control-height);
-}
-
 @utility size-control-xs {
   width: var(--control-height-embedded);
   height: var(--control-height-embedded);

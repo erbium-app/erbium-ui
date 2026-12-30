@@ -5,11 +5,12 @@ import {
   DataTableFilters,
   DataTablePagination,
   DataTableSearch,
-  DataTableSelectAll,
+  dataTableSelectColumn,
   DataTableSelectRow,
   DataTableToolbar,
   DataTableViewOptions,
 } from "@erbium/ui/blocks/data-table";
+import { DataTableSort } from "@erbium/ui/blocks/data-table-sort";
 import { Badge } from "@erbium/ui/components/badge";
 import { Button } from "@erbium/ui/components/button";
 import { Truncate } from "@erbium/ui/components/truncate";
@@ -95,12 +96,10 @@ const currency = new Intl.NumberFormat("en-US", {
 const columnHelper = createDataTableColumnHelper<Invoice>();
 
 const columns = columnHelper.columns([
-  columnHelper.display({
-    cell: DataTableSelectRow,
-    enableHiding: false,
-    header: DataTableSelectAll,
-    id: "select",
-    size: 40,
+  dataTableSelectColumn<Invoice>({
+    cell: ({ row }) => (
+      <DataTableSelectRow row={row} label={`Select ${row.original.id}`} />
+    ),
   }),
   columnHelper.accessor("id", {
     cell: (info) => (
@@ -268,10 +267,15 @@ const InvoicesTable = ({
   const table = useDataTable({
     columns,
     query,
-    data: request.data?.rows ?? samples,
+    data: request.data?.rows,
     defaultPageSize: pageSize,
+    error: request.error,
+    isFetching: request.loading,
+    mode: "server",
     onQueryChange: setQuery,
+    onRetry: request.refetch,
     rowCount: request.data?.total ?? 0,
+    sampleData: samples,
   });
 
   return (
@@ -279,14 +283,10 @@ const InvoicesTable = ({
       <DataTableToolbar>
         <DataTableSearch placeholder="Search invoices" />
         <DataTableFilters />
+        <DataTableSort />
         <DataTableViewOptions />
       </DataTableToolbar>
-      <DataTableContent
-        loading={request.loading}
-        error={request.error}
-        id="data-table-invoices"
-        label="Loading invoices"
-      />
+      <DataTableContent id="data-table-invoices" label="Loading invoices" />
       <DataTablePagination pageSizes={[pageSize, 20, 50]} />
       <DataTableActionBar>
         <Button variant="ghost" size="sm">

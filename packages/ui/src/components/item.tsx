@@ -1,6 +1,5 @@
 import { mergeProps } from "@base-ui/react/merge-props";
 import { useRender } from "@base-ui/react/use-render";
-import { useMergedRefs } from "@base-ui/utils/useMergedRefs";
 import { cva } from "class-variance-authority";
 import type { VariantProps } from "class-variance-authority";
 import * as React from "react";
@@ -31,16 +30,19 @@ const ItemGroup = ({
   className,
   variant = "default",
   ref,
+  render,
   ...props
-}: React.ComponentProps<"div"> & VariantProps<typeof itemGroupVariants>) => (
-  <div
-    ref={useMergedRefs(ref, animateItems)}
-    data-slot="item-group"
-    data-variant={variant}
-    className={cn(itemGroupVariants({ className, variant }))}
-    {...props}
-  />
-);
+}: useRender.ComponentProps<"div"> & VariantProps<typeof itemGroupVariants>) =>
+  useRender({
+    render,
+    defaultTagName: "div",
+    props: mergeProps<"div">(
+      { className: cn(itemGroupVariants({ className, variant })) },
+      props
+    ),
+    ref: [ref ?? null, animateItems],
+    state: { variant, slot: "item-group" },
+  });
 
 const ItemSeparator = ({
   className,

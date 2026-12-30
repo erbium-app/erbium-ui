@@ -74,6 +74,7 @@ Use logical inline spacing for RTL. Preserve alignment between labels, fields, c
 
 - Search headers in command, combobox search, and the docs search dialog use a 40px desktop minimum with 8px vertical padding. Narrow and coarse-pointer layouts use at least 48px; rows grow further when their actions or editable text need more room. Search triggers remain ordinary controls.
 - Menu rows use `row-size`: 28px, or 36px on a coarse pointer, with their own inset.
+- Table cells and heads have 12px side padding and 10px above and below, so a row with one line of text is about 42px tall. Rows grow with the controls and lines they hold.
 - Segmented controls include their outer inset in the height budget. Their inner segments occupy the remaining space rather than adding another full control height.
 - Checkbox and radio glyphs are 14px; their labels and surrounding rows provide interaction space.
 - Sliders, meters, and progress indicators share 4px tracks. The slider's 12px thumb sits within a larger interaction plane.

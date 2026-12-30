@@ -1,36 +1,32 @@
 # 17 — Data table and data grid
 
-Reviewed 2026-11-18. The data table is `useDataTable` (`packages/ui/src/hooks/use-data-table.ts`), the URL codec (`packages/ui/src/lib/data-table-search.ts`) and the parts in `packages/ui/src/blocks/data-table.tsx`, on TanStack Table v9. The earlier `@erbium/data-table` package in elavie (`packages/ui/data-table`) is the reference for the gaps below; take its behavior, not its API.
+Reviewed 2026-12-30. The state and URL codec are headless in `packages/react/src/data-table`. `useDataTable` (`packages/ui/src/hooks/use-data-table.ts`) puts them on TanStack Table v9, and the parts are the `data-table*` files in `packages/ui/src/blocks`: `data-table-rows` is what the table and the list share. The earlier `@erbium/data-table` package in elavie (`packages/ui/data-table`) is the reference for the gaps below; take its behavior, not its API.
 
 ## Verify
 
-- [ ] Click through in the docs or Storybook: row click (the Client story) ignores the checkbox and selected text; two tables with different `prefix` values on one route keep separate params; selected rows lose their tint while the skeleton shows and regain it on reveal.
+- [ ] Click through in the docs or Storybook: row click (the Client story) ignores the checkbox and selected text; two tables with different `prefix` values on one route keep separate params; selected rows keep their tint while the next page loads.
 - [ ] Check the header checkbox and the action bar during a refetch with rows selected on another page.
 
 ## Server tables
 
-- [ ] Cursor pagination. Many APIs return only `nextCursor`, so the table cannot require `rowCount`. Support an unknown total: Previous and Next without page numbers, a cursor stack kept in the query (and the URL) so Back works, and a reset to the first page when the search, filters or sort change. elavie's `useCursorPager` and `DataPagination` in `apps/admin/web` show the behavior.
+- [ ] Cursor pagination. A table without `rowCount` already steps Previous and Next. Left: a cursor stack kept in the query (and the URL) so Back works, and a reset to the first page when the search, filters or sort change. elavie's `useCursorPager` and `DataPagination` in `apps/admin/web` show the behavior.
 - [ ] A loading state for the pagination and toolbar during a refetch, if testing shows the controls need one (they stay readable now).
 
 ## Columns
 
-- [ ] Column resizing: `columnResizingFeature`, a handle per header (pointer and arrow keys, double-click resets), and sizes that keep the fixed layout's flush first load.
-- [ ] Column pinning with logical sides (`start`, `end`), sticky cells offset with `inset-inline-*` so RTL works, and an edge shadow on the last pinned column.
-- [ ] Column ordering from the view menu, with keyboard reordering.
-- [ ] Persist column visibility, sizes, order and pinning per table (by its `id`), separately from the shareable query. Decide where: browser storage for a viewer's preferences, or an app callback.
-- [ ] A one-line selection column (for example `columnHelper.select()`), replacing the five-line `display` column, without a cycle between the hook and the block.
+- [ ] Look at pinned and sticky cells on every surface (page, panel, dialog), in both themes and in RTL: they paint the surface behind them (`packages/ui/src/styles/table.css`).
+- [ ] Dragging headers to order columns, if the menu is not enough.
+- [ ] Column layouts kept by an app instead of the browser, such as per account. `useDataTableLayout` writes to browser storage only.
 
 ## Rows
 
 - [ ] Row virtualization with TanStack Virtual for long client tables, keeping the skeleton and the fixed column widths.
 - [ ] Infinite rows: load the next page as the reader nears the end, for feeds where pages do not fit.
-- [ ] Escape clears the selection while focus is in the table or the action bar.
 - [ ] Decide whether rows that open (`onRowClick`) need a visible affordance or focus beyond the link in a cell.
 
 ## Analysis
 
 - [ ] Grouping with aggregated cells and expandable groups (`columnGroupingFeature`, `rowAggregationFeature`, `rowExpandingFeature`), as a separate feature set so plain tables stay small.
-- [ ] A sort menu for multi-column sorts with priority. Headers sort one column; the URL already holds several.
 
 ## Filters
 

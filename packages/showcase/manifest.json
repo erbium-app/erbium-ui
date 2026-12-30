@@ -2443,6 +2443,24 @@
         "title": "Rows in the browser"
       },
       {
+        "exportName": "List",
+        "slug": "list",
+        "source": "src/data-table/variants/list.tsx",
+        "usage": ["src/data-table/variants/list.tsx", "src/filters/data.ts"],
+        "title": "List"
+      },
+      {
+        "exportName": "Columns",
+        "slug": "columns",
+        "source": "src/data-table/variants/columns.tsx",
+        "usage": [
+          "src/data-table/variants/columns.tsx",
+          "src/data-table/helpers.tsx",
+          "src/loading.tsx"
+        ],
+        "title": "Columns"
+      },
+      {
         "exportName": "Router",
         "slug": "router",
         "source": "src/data-table/variants/router.tsx",

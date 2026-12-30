@@ -7,7 +7,7 @@ Erbium is growing from a set of primitives into a focused system for building da
 
 ## Working with data
 
-The [data table](/docs/blocks/data-table) on [TanStack Table](https://tanstack.com/table/latest) already searches, filters, sorts, selects and pages rows in the browser or on a server, and keeps its query in the URL. Next come cursor pagination, column resizing, pinning and ordering, grouping, and [TanStack Virtual](https://tanstack.com/virtual/latest) for large datasets.
+The [data table](/docs/blocks/data-table) on [TanStack Table](https://tanstack.com/table/latest) already searches, filters, sorts, selects and pages rows in the browser or on a server, draws them as a table or a list, and keeps its query in the URL. Columns can be resized, pinned, moved and remembered. Next come cursor pagination, grouping, and [TanStack Virtual](https://tanstack.com/virtual/latest) for large datasets.
 
 Editable data grids extend that direction with cell editing, range selection, clipboard operations, and undo/redo. Table behavior and editing will remain composable, with applications owning fetching and persistence.
 

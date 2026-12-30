@@ -78,7 +78,7 @@ const { value, onValueChange } = useFilterSearch({
 });
 ```
 
-`useListFilters` and `useTableFilters` count options and number ranges under the other active filters. For TanStack Table v9, register `columnFilteringFeature` and the faceting feature and row-model factories you need. The adapter subscribes to `columnFilters` even when the table owner selects a different state slice. To control the rules, pass `value` and `onValueChange` to `useListFilters`, or supply the table’s `state.columnFilters` and `onColumnFiltersChange`.
+`useListFilters` and `useTableFilters` count options and number ranges under the other active filters. For TanStack Table v9, register `columnFilteringFeature` and the faceting feature and row-model factories you need. A table with `manualFiltering` holds one page of a server's rows, so counts and ranges are not derived from it; pass `counts` instead. The adapter subscribes to `columnFilters` even when the table owner selects a different state slice. To control the rules, pass `value` and `onValueChange` to `useListFilters`, or supply the table’s `state.columnFilters` and `onColumnFiltersChange`.
 
 ## Pickers
 

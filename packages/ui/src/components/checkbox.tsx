@@ -43,6 +43,9 @@ const isEditable = (checkbox: HTMLElement) =>
   !Object.hasOwn(checkbox.dataset, "disabled") &&
   !Object.hasOwn(checkbox.dataset, "readonly");
 
+const isChecked = (checkbox: HTMLElement) =>
+  Object.hasOwn(checkbox.dataset, "checked");
+
 // The row under the pointer is its closest ancestor holding exactly one checkbox,
 // so labels, `Field`s, and plain wrappers all work as rows.
 const checkboxAt = (target: Element, group: HTMLElement) => {
@@ -71,6 +74,7 @@ const CheckboxGroup = ({
   ...props
 }: CheckboxGroupPrimitive.Props) => {
   const dragSelect = useDragSelect({
+    getSelection: (group) => checkboxesIn(group).map(isChecked),
     resolve(target, group) {
       const checkbox = checkboxAt(target, group);
 
@@ -80,15 +84,15 @@ const CheckboxGroup = ({
 
       return {
         index: checkboxesIn(group).indexOf(checkbox),
-        selected: Object.hasOwn(checkbox.dataset, "checked"),
+        selected: isChecked(checkbox),
       };
     },
-    selectRange(start, end, selected, group) {
-      for (const checkbox of checkboxesIn(group).slice(start, end + 1)) {
-        if (
-          isEditable(checkbox) &&
-          Object.hasOwn(checkbox.dataset, "checked") !== selected
-        ) {
+    selectRange({ start, end, selected }, initial, group) {
+      for (const [index, checkbox] of checkboxesIn(group).entries()) {
+        const inRange = index >= start && index <= end;
+        const next = inRange ? selected : initial[index];
+
+        if (isEditable(checkbox) && isChecked(checkbox) !== next) {
           // A real click keeps Base UI's value, form state, and callbacks in charge. Flush each one
           // because a group with a `parent` checkbox computes the next value from the last render.
           flushSync(() => {

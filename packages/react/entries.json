@@ -21,6 +21,7 @@
     "carousel/index": "carousel/client",
     "composer/index": "composer/client",
     "cropper/index": "cropper/client",
+    "data-table/index": "data-table/client",
     "dropzone/index": "dropzone/client",
     "editor/index": "editor/client",
     "filters/index": "filters/client",

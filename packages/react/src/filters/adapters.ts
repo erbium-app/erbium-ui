@@ -50,14 +50,15 @@ interface ColumnFiltersAtom {
 /** The parts of a table the adapter reads and changes. */
 interface FilterableTable {
   atoms: { columnFilters?: ColumnFiltersAtom };
+  options?: { manualFiltering?: boolean };
   getAllLeafColumns: () => FilterableColumn[];
   setColumnFilters: (updater: FilterStateUpdate) => void;
 }
 
 interface TableFiltersOptions {
   /**
-   * Option counts by column id. Pass them when the server filters the rows: the table holds one
-   * page, so counts it derives would describe that page rather than every row.
+   * Option counts by column id, for a table whose server filters the rows. It holds one page, so
+   * counts and ranges are not derived from it: a field without counts here shows none.
    */
   counts?: Partial<Record<string, Map<string, number>>>;
 }
@@ -93,6 +94,9 @@ const useTableFilters = <
   const getSnapshot = React.useCallback(() => atom?.get() ?? noFilters, [atom]);
   const state = React.useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
 
+  // One page says nothing about the counts and range of every row.
+  const holdsEveryRow = table.options?.manualFiltering !== true;
+
   const sources = table
     .getAllLeafColumns()
     .flatMap((column): FilterSource<TExtra, TOptionExtra>[] => {
@@ -107,17 +111,20 @@ const useTableFilters = <
 
       const config = meta.filter;
       const serverCounts = counts?.[column.id];
+      const derivesFacets = holdsEveryRow || config.options === undefined;
+
+      const derivedFacets = derivesFacets
+        ? column.getFacetedUniqueValues?.()
+        : undefined;
 
       return [
         {
           config,
           facets:
-            serverCounts === undefined
-              ? column.getFacetedUniqueValues?.()
-              : new Map(serverCounts),
+            serverCounts === undefined ? derivedFacets : new Map(serverCounts),
           id: column.id,
           range:
-            config.type === "number"
+            config.type === "number" && holdsEveryRow
               ? column.getFacetedMinMaxValues?.()
               : undefined,
         },

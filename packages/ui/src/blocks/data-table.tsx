@@ -1,22 +1,9 @@
-import { useDebouncedCallback } from "@tanstack/react-pacer/debouncer";
-import { FlexRender, Subscribe } from "@tanstack/react-table";
-import type {
-  CellContext,
-  HeaderContext,
-  Row,
-  RowData,
-} from "@tanstack/react-table";
+import { useStableCallback } from "@base-ui/utils/useStableCallback";
+import { FlexRender } from "@tanstack/react-table";
+import type { RowData } from "@tanstack/react-table";
 import * as React from "react";
 
 import { Button } from "#components/button";
-import { Checkbox } from "#components/checkbox";
-import {
-  Empty,
-  EmptyContent,
-  EmptyDescription,
-  EmptyHeader,
-  EmptyTitle,
-} from "#components/empty";
 import { Icon } from "#components/icon";
 import {
   InputGroup,
@@ -35,7 +22,15 @@ import {
   MenuSeparator,
   MenuTrigger,
 } from "#components/menu";
-import { Pagination, PaginationControls } from "#components/pagination";
+import {
+  Pagination,
+  PaginationButton,
+  PaginationContent,
+  PaginationControls,
+  PaginationItem,
+  PaginationNext,
+  PaginationPrevious,
+} from "#components/pagination";
 import {
   Select,
   SelectContent,
@@ -44,7 +39,6 @@ import {
   SelectValue,
 } from "#components/select";
 import { Separator } from "#components/separator";
-import { Skeleton } from "#components/skeleton";
 import {
   Table,
   TableBody,
@@ -54,16 +48,37 @@ import {
   TableRow,
 } from "#components/table";
 import { useDataTableContext } from "#hooks/use-data-table";
-import type {
-  DataTableFeatures,
-  DataTableInstance,
-} from "#hooks/use-data-table";
+import type { DataTableInstance } from "#hooks/use-data-table";
 import { useTableFilters } from "#hooks/use-filters";
 import { useSearchHighlight } from "#hooks/use-search-highlight";
 import { dataTablePageSizes } from "#lib/data-table-search";
 import { skeletonKnown } from "#lib/skeleton-hints";
 import { cn } from "#lib/utils";
 
+import {
+  ColumnResizeHandle,
+  DataTableColumnHeader,
+  drawnColumns,
+  hasSizes,
+  isDataColumn,
+} from "./data-table-columns";
+import type { DataTableHeader } from "./data-table-columns";
+import {
+  columnLabel,
+  DataTableEmpty,
+  DataTableSettingsContext,
+  DataTableView,
+  RowSelected,
+  useDataTableSettings,
+  useRowDragSelect,
+  useRowOpening,
+} from "./data-table-rows";
+import type {
+  DataTableColumn,
+  DataTableRow,
+  DataTableSettings,
+  DataTableViewProps,
+} from "./data-table-rows";
 import { FilterBar, FilterFacets } from "./filters";
 
 /*
@@ -76,27 +91,14 @@ import { FilterBar, FilterFacets } from "./filters";
  *       <DataTableFilters />
  *       <DataTableViewOptions />
  *     </DataTableToolbar>
- *     <DataTableContent loading={query.isFetching} />
+ *     <DataTableContent />
  *     <DataTablePagination />
  *     <DataTableActionBar>…</DataTableActionBar>
  *   </DataTable>
+ *
+ * `DataTableList` takes the place of `DataTableContent` where the rows read better as a list, and
+ * `DataTableSort` sorts a table without headers to click.
  */
-
-type Column = ReturnType<DataTableInstance["getAllLeafColumns"]>[number];
-
-type Header = ReturnType<DataTableInstance["getFlatHeaders"]>[number];
-
-const isText = <TValue,>(value: TValue): value is TValue & string =>
-  typeof value === "string";
-
-/** A column's name in menus: its `meta.label`, its string header, or its id. */
-const columnLabel = (column: Column) => {
-  const { header, meta } = column.columnDef;
-
-  return (
-    meta?.label ?? meta?.filter?.label ?? (isText(header) ? header : column.id)
-  );
-};
 
 interface DataTableProps<
   TData extends RowData,
@@ -107,72 +109,66 @@ interface DataTableProps<
    * (a checkbox, a menu, a link) are left to that control. Rows are not focusable, so also render
    * a link to the row in one of its cells for keyboards and for opening it in a new tab.
    */
-  onRowClick?: (row: Row<DataTableFeatures, TData>) => void;
+  onRowClick?: (row: DataTableRow<TData>) => void;
   /** Where the table's menus portal, such as a fullscreen element. Defaults to the body. */
-  container?: PortalContainer;
+  container?: DataTableSettings["container"];
 }
 
-type PortalContainer = React.ComponentProps<typeof MenuContent>["container"];
-
-/** The table's `container`, for the parts that open menus. */
-const ContainerContext = React.createContext<PortalContainer>(undefined);
-
-/** Opens a row by id, when the table's rows can be opened. */
-const RowClickContext = React.createContext<
-  ((rowId: string) => void) | undefined
->(undefined);
-
-/** The rows on screen are being replaced, so their selection is not shown. */
-const LoadingContext = React.createContext(false);
-
-const interactive =
-  "a, button, input, label, select, textarea, [contenteditable], [role=button], [role=checkbox], [role=menuitem], [role=switch]";
-
-/** A click on the row itself: not on a control inside it, nor in a menu it opened, nor a text selection. */
-const isRowClick = ({
-  target,
+/** Whether a key was pressed in the table itself: in a menu it is the menu's, and in a field the field's. */
+const isTableKey = ({
   currentTarget,
-}: React.MouseEvent<HTMLElement>) => {
-  if (!(target instanceof Element) || !currentTarget.contains(target)) {
-    return false;
-  }
-
-  const control = target.closest(interactive);
-
-  return (
-    (control === null || !currentTarget.contains(control)) &&
-    globalThis.getSelection()?.type !== "Range"
-  );
-};
+  target,
+}: React.KeyboardEvent<HTMLElement>) =>
+  target instanceof Element &&
+  currentTarget.contains(target) &&
+  target.closest("input, textarea, [contenteditable]") === null;
 
 /** Provides the table to its parts, which read it from context. */
 const DataTable = <TData extends RowData>({
   table,
   onRowClick,
+  onKeyDown,
   className,
   container,
   ...props
 }: DataTableProps<TData>) => {
-  const openRowById = React.useCallback(
-    (rowId: string) => {
-      onRowClick?.(table.getRow(rowId, true));
-    },
-    [onRowClick, table]
-  );
+  // The table is new on every render, and rows only render when their own content changes.
+  const openRow = useStableCallback((rowId: string) => {
+    onRowClick?.(table.getRow(rowId, true));
+  });
 
-  const openRow = onRowClick === undefined ? undefined : openRowById;
+  const canOpen = onRowClick !== undefined;
+
+  const clearOnEscape = (event: React.KeyboardEvent<HTMLDivElement>) => {
+    onKeyDown?.(event);
+
+    if (event.key !== "Escape" || event.defaultPrevented) {
+      return;
+    }
+
+    if (isTableKey(event) && table.getSelectedRowIds().length > 0) {
+      // One press does one thing: a dialog around the table stays open.
+      event.stopPropagation();
+      table.resetRowSelection(true);
+    }
+  };
+
+  const settings = React.useMemo(
+    () => ({ container, openRow: canOpen ? openRow : undefined }),
+    [canOpen, container, openRow]
+  );
 
   return (
     <table.AppTable>
-      <ContainerContext value={container}>
-        <RowClickContext value={openRow}>
-          <div
-            data-slot="data-table"
-            className={cn("flex w-full min-w-0 flex-col gap-group", className)}
-            {...props}
-          />
-        </RowClickContext>
-      </ContainerContext>
+      <DataTableSettingsContext value={settings}>
+        {/* oxlint-disable-next-line jsx-a11y/no-static-element-interactions -- it only hears Escape bubble up from the controls inside; there is nothing here to operate. */}
+        <div
+          data-slot="data-table"
+          className={cn("flex w-full min-w-0 flex-col gap-group", className)}
+          onKeyDown={clearOnEscape}
+          {...props}
+        />
+      </DataTableSettingsContext>
     </table.AppTable>
   );
 };
@@ -201,27 +197,7 @@ const DataTableSearch = ({
   className?: string;
 }) => {
   const table = useDataTableContext();
-  const value = String(table.state.globalFilter ?? "");
-  const [draft, setDraft] = React.useState(value);
-  const [seen, setSeen] = React.useState(value);
-
-  // The search changed elsewhere, such as Back or a cleared filter: show it.
-  if (value !== seen) {
-    setSeen(value);
-    setDraft(value);
-  }
-
-  const commit = useDebouncedCallback(
-    (next: string) => {
-      table.setGlobalFilter(next);
-    },
-    { wait: table.options.manualFiltering === true ? 300 : 0 }
-  );
-
-  const change = (next: string) => {
-    setDraft(next);
-    commit(next);
-  };
+  const value = String(table.state.globalFilter);
 
   return (
     <InputGroup
@@ -235,18 +211,18 @@ const DataTableSearch = ({
         type="search"
         aria-label={placeholder}
         placeholder={placeholder}
-        value={draft}
+        value={value}
         onChange={(event) => {
-          change(event.target.value);
+          table.setGlobalFilter(event.target.value);
         }}
       />
-      {draft === "" ? null : (
+      {value === "" ? null : (
         <InputGroupAddon align="inline-end">
           <InputGroupButton
             size="icon-xs"
             aria-label="Clear search"
             onClick={() => {
-              change("");
+              table.setGlobalFilter("");
             }}
           >
             <Icon name="x" aria-hidden="true" />
@@ -262,8 +238,8 @@ interface DataTableFiltersProps extends Omit<
   "children"
 > {
   /**
-   * Option counts by column id, for a server table: it holds one page, so counts it derives would
-   * describe that page rather than every row.
+   * Option counts by column id, for a server table: it holds one page, so it cannot count every
+   * row itself.
    */
   counts?: Partial<Record<string, Map<string, number>>>;
 }
@@ -271,7 +247,7 @@ interface DataTableFiltersProps extends Omit<
 /** Filter chips for the columns with a `meta.filter` config: an add-filter menu, then a chip per rule. */
 const DataTableFilters = ({ counts, ...props }: DataTableFiltersProps) => {
   const filters = useTableFilters(useDataTableContext(), { counts });
-  const container = React.use(ContainerContext);
+  const { container } = useDataTableSettings();
 
   return <FilterBar filters={filters} container={container} {...props} />;
 };
@@ -283,7 +259,7 @@ const DataTableFacets = ({
   ...props
 }: DataTableFiltersProps & { fields?: string[] }) => {
   const filters = useTableFilters(useDataTableContext(), { counts });
-  const container = React.use(ContainerContext);
+  const { container } = useDataTableSettings();
 
   return (
     <FilterFacets
@@ -295,14 +271,19 @@ const DataTableFacets = ({
   );
 };
 
-/** Shows and hides columns. Lists every data column that can be hidden. */
+/** Shows and hides columns, and undoes what the reader moved, pinned and resized. */
 const DataTableViewOptions = ({ className }: { className?: string }) => {
   const table = useDataTableContext();
-  const container = React.use(ContainerContext);
+  const { container } = useDataTableSettings();
 
   const columns = table
     .getAllLeafColumns()
-    .filter((column) => column.accessorFn !== undefined && column.getCanHide());
+    .filter((column) => isDataColumn(column) && column.getCanHide());
+
+  const canArrange =
+    table.canMoveColumns ||
+    table.options.enableColumnPinning === true ||
+    table.options.enableColumnResizing === true;
 
   return (
     <Menu>
@@ -334,6 +315,22 @@ const DataTableViewOptions = ({ className }: { className?: string }) => {
               </MenuCheckboxItem>
             ))}
           </MenuGroup>
+          {canArrange ? (
+            <>
+              <MenuSeparator />
+              <MenuItem
+                onClick={() => {
+                  table.resetColumnOrder();
+                  table.resetColumnPinning();
+                  table.resetColumnSizing();
+                  table.resetColumnVisibility();
+                }}
+              >
+                <Icon name="rotate-ccw" aria-hidden="true" />
+                Reset columns
+              </MenuItem>
+            </>
+          ) : null}
         </MenuList>
       </MenuContent>
     </Menu>
@@ -342,258 +339,333 @@ const DataTableViewOptions = ({ className }: { className?: string }) => {
 
 const ariaSort = { asc: "ascending", desc: "descending" } as const;
 
-/**
- * A header cell's content. A column that can be sorted or hidden opens a menu with those actions;
- * the current sort shows as an arrow.
- */
-const DataTableColumnHeader = ({ header }: { header: Header }) => {
-  const { column } = header;
-  const canSort = column.getCanSort();
-  const canHide = column.accessorFn !== undefined && column.getCanHide();
-  const sorted = column.getIsSorted();
-  const content = <FlexRender header={header} />;
-  const container = React.use(ContainerContext);
+type TableStyle = React.CSSProperties & Partial<Record<`--${string}`, string>>;
 
-  if (!canSort && !canHide) {
-    return content;
+/** Where a pinned column rests, from the offset the table sets for its place in the row. */
+const pinnedStyle = (
+  column: DataTableColumn,
+  index: number
+): React.CSSProperties | undefined => {
+  const pinned = column.getIsPinned();
+
+  if (pinned === false) {
+    return undefined;
   }
 
-  return (
-    <Menu>
-      <MenuTrigger
-        render={
-          <Button variant="ghost" size="xs" className="-mx-2 font-medium" />
-        }
-      >
-        {content}
-        {sorted === false ? null : (
-          <Icon
-            name={sorted === "asc" ? "chevron-up" : "chevron-down"}
-            aria-hidden="true"
-            data-icon="inline-end"
-          />
-        )}
-      </MenuTrigger>
-      <MenuContent
-        align={column.columnDef.meta?.align === "end" ? "end" : "start"}
-        container={container}
-      >
-        {canSort ? (
-          <MenuGroup>
-            <MenuItem
-              onClick={() => {
-                column.toggleSorting(false);
-              }}
-            >
-              <Icon name="chevron-up" aria-hidden="true" />
-              Sort ascending
-            </MenuItem>
-            <MenuItem
-              onClick={() => {
-                column.toggleSorting(true);
-              }}
-            >
-              <Icon name="chevron-down" aria-hidden="true" />
-              Sort descending
-            </MenuItem>
-            {sorted === false ? null : (
-              <MenuItem
-                onClick={() => {
-                  column.clearSorting();
-                }}
-              >
-                <Icon name="x" aria-hidden="true" />
-                Clear sort
-              </MenuItem>
-            )}
-          </MenuGroup>
-        ) : null}
-        {canSort && canHide ? <MenuSeparator /> : null}
-        {canHide ? (
-          <MenuItem
-            onClick={() => {
-              column.toggleVisibility(false);
-            }}
-          >
-            <Icon name="eye-off" aria-hidden="true" />
-            Hide column
-          </MenuItem>
-        ) : null}
-      </MenuContent>
-    </Menu>
-  );
+  const offset = `var(--column-${index})`;
+
+  return pinned === "start"
+    ? { insetInlineStart: offset }
+    : { insetInlineEnd: offset };
 };
 
-/** The empty state: offers to clear the search and filters when they hide every row. */
-const DataTableEmpty = () => {
-  const table = useDataTableContext();
+/** The offsets of the pinned columns, by their place in the row. */
+const pinnedOffsets = (columns: DataTableColumn[]) =>
+  Object.fromEntries(
+    columns.flatMap((column, index) => {
+      const pinned = column.getIsPinned();
 
-  const filtered =
-    table.state.columnFilters.length > 0 || table.state.globalFilter !== "";
+      if (pinned === false) {
+        return [];
+      }
 
-  return (
-    <Empty className="border-0">
-      <EmptyHeader>
-        <EmptyTitle>{filtered ? "No matching rows" : "No rows yet"}</EmptyTitle>
-        <EmptyDescription>
-          {filtered
-            ? "Change the search or filters."
-            : "Rows appear here once they are added."}
-        </EmptyDescription>
-      </EmptyHeader>
-      {filtered ? (
-        <EmptyContent>
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => {
-              table.resetColumnFilters(true);
-              table.resetGlobalFilter(true);
-            }}
-          >
-            Clear filters
-          </Button>
-        </EmptyContent>
-      ) : null}
-    </Empty>
+      const offset =
+        pinned === "start" ? column.getStart("start") : column.getAfter("end");
+
+      return [[`--column-${index}`, `${offset}px`]];
+    })
   );
-};
 
-interface DataTableContentProps extends React.ComponentProps<"table"> {
-  /**
-   * The rows are loading. Their skeleton is measured from the rows the table holds: the rows on
-   * screen during a refetch, or sample rows (give the table sample data) for the first load. The
-   * header is known, so it stays readable.
-   */
-  loading?: boolean;
-  /** Remembers the table's shape across visits under this key, so a reload draws it exactly. */
-  id?: string;
-  /** Read to screen readers while the rows load. */
-  label?: string;
-  /** Shown in place of the table when the rows could not load. */
-  error?: React.ReactNode | Error;
-  /** Shown in the body when there are no rows. Defaults to `DataTableEmpty`. */
-  empty?: React.ReactNode;
+/** What a column gives each of its cells, in the header and the body. */
+const columnProps = (column: DataTableColumn, index: number) => ({
+  "data-align": column.columnDef.meta?.align,
+  "data-pinned": column.getIsPinned() === false ? undefined : "",
+  style: pinnedStyle(column, index),
+});
+
+const HeaderRow = ({
+  headers,
+  sticky,
+}: {
+  headers: DataTableHeader[];
+  sticky: boolean;
+}) => (
+  <TableRow>
+    {headers.map((header, index) => {
+      const sorted = header.column.getIsSorted();
+
+      return (
+        <TableHead
+          key={header.id}
+          colSpan={header.colSpan}
+          aria-sort={sorted === false ? undefined : ariaSort[sorted]}
+          data-sticky={sticky ? "" : undefined}
+          className="relative data-pinned:table-cell-pinned data-sticky:table-head-sticky data-[align=end]:text-end"
+          {...columnProps(header.column, index)}
+        >
+          {header.isPlaceholder ? null : (
+            <div className="flex items-center in-data-[align=end]:justify-end">
+              <DataTableColumnHeader header={header} />
+            </div>
+          )}
+          {header.column.getCanResize() && header.subHeaders.length === 0 ? (
+            <ColumnResizeHandle header={header} />
+          ) : null}
+        </TableHead>
+      );
+    })}
+  </TableRow>
+);
+
+interface BodyRowProps {
+  row: DataTableRow;
+  index: number;
+  /** The row's cells, a new list only when the columns change. */
+  cells: ReturnType<DataTableRow["getVisibleCells"]>;
+  /** The column whose cells name the row. */
+  headerColumnId: string | undefined;
 }
 
 /**
- * The table itself, sized by TanStack's column sizing: each column takes its `size`, shares any
+ * A row renders when its data, its columns or its own selection change, and at no other time, so
+ * selecting one row of a hundred renders one. A cell that reads anything else subscribes to it.
+ */
+const BodyRow = React.memo(
+  ({ row, index, cells, headerColumnId }: BodyRowProps) => {
+    const opening = useRowOpening(row.id);
+
+    return (
+      <RowSelected row={row}>
+        {(selected) => (
+          <TableRow
+            data-row-index={index}
+            data-state={selected ? "selected" : undefined}
+            {...opening}
+          >
+            {cells.map((cell, cellIndex) =>
+              cell.column.id === headerColumnId ? (
+                <TableHead
+                  key={cell.id}
+                  scope="row"
+                  data-slot="table-cell"
+                  className="font-normal text-foreground data-pinned:table-cell-pinned data-[align=end]:text-end"
+                  {...columnProps(cell.column, cellIndex)}
+                >
+                  <FlexRender cell={cell} />
+                </TableHead>
+              ) : (
+                <TableCell
+                  key={cell.id}
+                  className="data-pinned:table-cell-pinned data-[align=end]:text-end"
+                  {...columnProps(cell.column, cellIndex)}
+                >
+                  <FlexRender cell={cell} />
+                </TableCell>
+              )
+            )}
+          </TableRow>
+        )}
+      </RowSelected>
+    );
+  }
+);
+
+BodyRow.displayName = "DataTableRow";
+
+/** Rows to measure a skeleton from when the table has no sample rows. */
+const PlaceholderRows = ({ columns }: { columns: DataTableColumn[] }) => {
+  const { pageSize } = useDataTableContext().state.pagination;
+
+  return Array.from({ length: Math.min(pageSize, 10) }, (_, index) => (
+    <TableRow key={index}>
+      {columns.map((column) => (
+        <TableCell key={column.id}>
+          {isDataColumn(column) ? "Loading" : null}
+        </TableCell>
+      ))}
+    </TableRow>
+  ));
+};
+
+interface DataTableContentProps
+  extends Omit<React.ComponentProps<"table">, "id">, DataTableViewProps {
+  /** Shown in the body when there are no rows. Defaults to `DataTableEmpty`. */
+  empty?: React.ReactNode;
+  /**
+   * Bounds the height of the table, such as `max-h-96`, so the rows scroll under a header that
+   * stays in view.
+   */
+  viewportClassName?: string;
+}
+
+/**
+ * The rows as a table, sized by TanStack's column sizing: each column takes its `size`, shares any
  * room left over, and a container narrower than their total scrolls sideways. Widths never come
  * from the content, so sample rows cannot size the columns differently from the rows that
  * replace them.
  */
 const DataTableContent = ({
-  loading = false,
   id,
-  label = "Loading rows",
-  error,
+  label,
   empty,
   className,
+  viewportClassName,
   style,
   ...props
 }: DataTableContentProps) => {
   const table = useDataTableContext();
-  const openRow = React.use(RowClickContext);
-  const columns = table.getVisibleLeafColumns();
+  const columns = drawnColumns(table);
   const { rows } = table.getRowModel();
+  const loading = table.request.status === "loading";
+  const headerColumnId = columns.find(isDataColumn)?.id;
+  const dragSelect = useRowDragSelect();
+  const totalSize = table.getTotalSize();
+
+  const tableStyle: TableStyle = {
+    // oxlint-disable-next-line shadcn/no-inline-styles -- the offsets of pinned columns, as custom properties: they come from the column sizes.
+    ...pinnedOffsets(columns),
+    minWidth: totalSize,
+    // Once a column is resized every one keeps its own width, rather than a share of the room.
+    width: hasSizes(table) ? totalSize : undefined,
+    ...style,
+  };
 
   return (
-    <Skeleton loading={loading} id={id} label={label} error={error}>
-      <LoadingContext value={loading}>
-        <Table
-          className={cn("table-fixed", className)}
-          style={{ minWidth: table.getTotalSize(), ...style }}
-          {...props}
+    <DataTableView id={id} label={label}>
+      <Table
+        className={cn("table-fixed", className)}
+        style={tableStyle}
+        viewportClassName={viewportClassName}
+        {...props}
+      >
+        <colgroup>
+          {columns.map((column) => (
+            <col key={column.id} style={{ width: column.getSize() }} />
+          ))}
+        </colgroup>
+        <TableHeader {...skeletonKnown}>
+          {table.getHeaderGroups().map((headerGroup) => (
+            <HeaderRow
+              key={headerGroup.id}
+              headers={headerGroup.headers}
+              sticky={viewportClassName !== undefined}
+            />
+          ))}
+        </TableHeader>
+        <TableBody
+          ref={useSearchHighlight(String(table.state.globalFilter), {
+            phrase: true,
+            within: "tbody > tr > *",
+          })}
+          {...dragSelect}
         >
-          <colgroup>
-            {columns.map((column) => (
-              <col key={column.id} style={{ width: column.getSize() }} />
-            ))}
-          </colgroup>
-          <TableHeader {...skeletonKnown}>
-            {table.getHeaderGroups().map((headerGroup) => (
-              <TableRow key={headerGroup.id}>
-                {headerGroup.headers.map((header) => {
-                  const sorted = header.column.getIsSorted();
+          {rows.map((row, index) => (
+            <BodyRow
+              key={row.id}
+              row={row}
+              index={index}
+              cells={row.getVisibleCells()}
+              headerColumnId={headerColumnId}
+            />
+          ))}
+          {rows.length === 0 && loading ? (
+            <PlaceholderRows columns={columns} />
+          ) : null}
+          {rows.length === 0 && !loading ? (
+            <TableRow className="hover:bg-transparent">
+              <TableCell
+                colSpan={columns.length}
+                className="p-0 whitespace-normal"
+              >
+                {empty ?? <DataTableEmpty />}
+              </TableCell>
+            </TableRow>
+          ) : null}
+        </TableBody>
+      </Table>
+    </DataTableView>
+  );
+};
 
-                  return (
-                    <TableHead
-                      key={header.id}
-                      colSpan={header.colSpan}
-                      aria-sort={
-                        sorted === false ? undefined : ariaSort[sorted]
-                      }
-                      data-align={header.column.columnDef.meta?.align}
-                      className="data-[align=end]:text-end"
-                    >
-                      {header.isPlaceholder ? null : (
-                        <div className="flex items-center in-data-[align=end]:justify-end">
-                          <DataTableColumnHeader header={header} />
-                        </div>
-                      )}
-                    </TableHead>
-                  );
-                })}
-              </TableRow>
-            ))}
-          </TableHeader>
-          <TableBody
-            ref={useSearchHighlight(String(table.state.globalFilter ?? ""), {
-              phrase: true,
-              within: "td",
-            })}
-          >
-            {rows.length === 0 && !loading ? (
-              <TableRow className="hover:bg-transparent">
-                <TableCell
-                  colSpan={columns.length}
-                  className="p-0 whitespace-normal"
-                >
-                  {empty ?? <DataTableEmpty />}
-                </TableCell>
-              </TableRow>
-            ) : (
-              rows.map((row) => (
-                <TableRow
-                  key={row.id}
-                  // The selected tint is a cell background, which the skeleton would draw as a
-                  // block over the row, so loading rows show plain; it returns with the rows.
-                  data-state={
-                    !loading && row.getIsSelected() ? "selected" : undefined
-                  }
-                  className={cn(openRow !== undefined && "cursor-pointer")}
-                  onClick={
-                    openRow === undefined
-                      ? undefined
-                      : (event) => {
-                          if (isRowClick(event)) {
-                            openRow(row.id);
-                          }
-                        }
-                  }
-                >
-                  {row.getVisibleCells().map((cell) => (
-                    <TableCell
-                      key={cell.id}
-                      data-align={cell.column.columnDef.meta?.align}
-                      className="data-[align=end]:text-end"
-                    >
-                      <FlexRender cell={cell} />
-                    </TableCell>
-                  ))}
-                </TableRow>
-              ))
-            )}
-          </TableBody>
-        </Table>
-      </LoadingContext>
-    </Skeleton>
+/** Whether the table knows how many rows match: a server may leave the total out. */
+const isCounted = (table: DataTableInstance) =>
+  table.options.manualFiltering !== true ||
+  table.options.rowCount !== undefined ||
+  !table.request.isPaginated;
+
+/** How many rows there are or are selected, in words. */
+const describeRows = (table: DataTableInstance) => {
+  const selected = table.getSelectedRowIds().length;
+
+  const count = table.getRowCount();
+
+  if (!table.request.hasData) {
+    return "";
+  }
+
+  if (selected > 0) {
+    return isCounted(table)
+      ? `${selected.toLocaleString()} of ${count.toLocaleString()} selected`
+      : `${selected.toLocaleString()} selected`;
+  }
+
+  if (!isCounted(table)) {
+    return `Page ${(table.state.pagination.pageIndex + 1).toLocaleString()}`;
+  }
+
+  return `${count.toLocaleString()} ${count === 1 ? "row" : "rows"}`;
+};
+
+/** Page controls: numbered when the total is known, and only a step each way otherwise. */
+const PageControls = () => {
+  const table = useDataTableContext();
+  const page = table.state.pagination.pageIndex + 1;
+
+  if (isCounted(table)) {
+    return (
+      <PaginationControls
+        page={page}
+        pageCount={Math.max(table.getPageCount(), 1)}
+        onPageChange={(next) => {
+          table.setPageIndex(next - 1);
+        }}
+      />
+    );
+  }
+
+  return (
+    <PaginationContent>
+      <PaginationItem>
+        <PaginationPrevious
+          disabled={!table.getCanPreviousPage()}
+          render={
+            <PaginationButton
+              onClick={() => {
+                table.previousPage();
+              }}
+            />
+          }
+        />
+      </PaginationItem>
+      <PaginationItem>
+        <PaginationNext
+          disabled={!table.getCanNextPage()}
+          render={
+            <PaginationButton
+              onClick={() => {
+                table.nextPage();
+              }}
+            />
+          }
+        />
+      </PaginationItem>
+    </PaginationContent>
   );
 };
 
 /**
  * The row count, the page size and the page controls. Counts selected rows while any are
- * selected.
+ * selected, and is only the count when the table is not paginated.
  */
 const DataTablePagination = ({
   pageSizes = dataTablePageSizes,
@@ -601,16 +673,12 @@ const DataTablePagination = ({
   ...props
 }: React.ComponentProps<"div"> & { pageSizes?: readonly number[] }) => {
   const table = useDataTableContext();
-  const container = React.use(ContainerContext);
-  const { pageIndex, pageSize } = table.state.pagination;
-  const rowCount = table.getRowCount();
-  const selected = table.getSelectedRowIds().length;
+  const { container } = useDataTableSettings();
+  const { pageSize } = table.state.pagination;
 
   const sizes = pageSizes.includes(pageSize)
     ? pageSizes
     : [pageSize, ...pageSizes];
-
-  const rowLabel = rowCount === 1 ? "row" : "rows";
 
   return (
     <div
@@ -622,44 +690,38 @@ const DataTablePagination = ({
       {...props}
     >
       <span aria-live="polite" className="tabular-nums">
-        {selected > 0
-          ? `${selected.toLocaleString()} of ${rowCount.toLocaleString()} selected`
-          : `${rowCount.toLocaleString()} ${rowLabel}`}
+        {describeRows(table)}
       </span>
-      <div className="flex flex-wrap items-center gap-related">
-        <Select
-          value={pageSize}
-          items={sizes.map((size) => ({
-            label: `${size} per page`,
-            value: size,
-          }))}
-          onValueChange={(size) => {
-            if (size !== null) {
-              table.setPageSize(size);
-            }
-          }}
-        >
-          <SelectTrigger size="sm" aria-label="Rows per page">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent container={container}>
-            {sizes.map((size) => (
-              <SelectItem key={size} value={size}>
-                {size} per page
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-        <Pagination className="mx-0 w-auto">
-          <PaginationControls
-            page={pageIndex + 1}
-            pageCount={Math.max(table.getPageCount(), 1)}
-            onPageChange={(page) => {
-              table.setPageIndex(page - 1);
+      {table.request.isPaginated ? (
+        <div className="flex flex-wrap items-center gap-related">
+          <Select
+            value={pageSize}
+            items={sizes.map((size) => ({
+              label: `${size} per page`,
+              value: size,
+            }))}
+            onValueChange={(size) => {
+              if (size !== null) {
+                table.setPageSize(size);
+              }
             }}
-          />
-        </Pagination>
-      </div>
+          >
+            <SelectTrigger size="sm" aria-label="Rows per page">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent container={container}>
+              {sizes.map((size) => (
+                <SelectItem key={size} value={size}>
+                  {size} per page
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          <Pagination className="mx-0 w-auto">
+            <PageControls />
+          </Pagination>
+        </div>
+      ) : null}
     </div>
   );
 };
@@ -705,74 +767,29 @@ const DataTableActionBar = ({
   );
 };
 
-/**
- * The header of a selection column: selects every row on the page. Checked when every row on the
- * page is selected, and mixed while any row is selected, on this page or another, so a selection
- * made elsewhere stays in view.
- */
-const DataTableSelectAll = <TData extends RowData>({
-  table,
-}: HeaderContext<DataTableFeatures, TData>) => {
-  // While rows load, the page they belong to is not on screen yet, so the header cannot say
-  // whether all of them are selected, nor select the rows being replaced.
-  const loading = React.use(LoadingContext);
-
-  return (
-    // Rows and the table keep their identity when the selection changes, so the checkbox
-    // subscribes to the selection to render again.
-    <Subscribe source={table.atoms.rowSelection}>
-      {() => {
-        const all = !loading && table.getIsAllPageRowsSelected();
-
-        return (
-          <Checkbox
-            aria-label="Select all rows on this page"
-            checked={all}
-            indeterminate={!all && table.getSelectedRowIds().length > 0}
-            disabled={loading}
-            onCheckedChange={(checked) => {
-              table.toggleAllPageRowsSelected(checked);
-            }}
-          />
-        );
-      }}
-    </Subscribe>
-  );
-};
-
-/** The cell of a selection column: selects its row. */
-const DataTableSelectRow = <TData extends RowData>({
-  row,
-  table,
-}: CellContext<DataTableFeatures, TData>) => (
-  <Subscribe source={table.atoms.rowSelection}>
-    {() => (
-      <Checkbox
-        aria-label="Select row"
-        checked={row.getIsSelected()}
-        disabled={!row.getCanSelect()}
-        onCheckedChange={(checked) => {
-          row.toggleSelected(checked);
-        }}
-      />
-    )}
-  </Subscribe>
-);
-
 export {
   DataTable,
   DataTableActionBar,
-  DataTableColumnHeader,
   DataTableContent,
-  DataTableEmpty,
   DataTableFacets,
   DataTableFilters,
   DataTablePagination,
   DataTableSearch,
-  DataTableSelectAll,
-  DataTableSelectRow,
   DataTableToolbar,
   DataTableViewOptions,
 };
+
+export {
+  dataTableActionsColumn,
+  DataTableColumnHeader,
+  dataTableSelectColumn,
+} from "./data-table-columns";
+
+export {
+  DataTableEmpty,
+  DataTableError,
+  DataTableSelectAll,
+  DataTableSelectRow,
+} from "./data-table-rows";
 
 export type { DataTableContentProps, DataTableFiltersProps, DataTableProps };

@@ -12,12 +12,6 @@ import {
   TableHeader,
   TableRow,
 } from "@erbium/ui/components/table";
-import {
-  createColumnHelper,
-  rowPaginationFeature,
-  tableFeatures,
-  useTable,
-} from "@tanstack/react-table";
 import { useRef, useState } from "react";
 
 // The server takes this long to answer each page request.
@@ -64,18 +58,6 @@ const currency = new Intl.NumberFormat("en-US", {
   currency: "USD",
   style: "currency",
 });
-
-const features = tableFeatures({ rowPaginationFeature });
-
-const columnHelper = createColumnHelper<typeof features, Invoice>();
-
-const columns = columnHelper.columns([
-  columnHelper.accessor("invoice", { header: "Invoice" }),
-  columnHelper.accessor("amount", {
-    cell: (info) => currency.format(info.getValue()),
-    header: "Amount",
-  }),
-]);
 
 interface Loaded {
   page: number;
@@ -146,15 +128,6 @@ export default function PaginationTableExample() {
     }
   };
 
-  const table = useTable({
-    columns,
-    features,
-    rowCount,
-    data: loaded.rows,
-    manualPagination: true,
-    state: { pagination: { pageIndex: page - 1, pageSize } },
-  });
-
   const isLoading = loaded.page !== page;
 
   return (
@@ -164,24 +137,18 @@ export default function PaginationTableExample() {
         className={isLoading ? "opacity-50" : undefined}
       >
         <TableHeader>
-          {table.getHeaderGroups().map((headerGroup) => (
-            <TableRow key={headerGroup.id}>
-              {headerGroup.headers.map((header) => (
-                <TableHead key={header.id}>
-                  <table.FlexRender header={header} />
-                </TableHead>
-              ))}
-            </TableRow>
-          ))}
+          <TableRow>
+            <TableHead>Invoice</TableHead>
+            <TableHead>Amount</TableHead>
+          </TableRow>
         </TableHeader>
         <TableBody>
-          {table.getRowModel().rows.map((row) => (
-            <TableRow key={row.id}>
-              {row.getAllCells().map((cell) => (
-                <TableCell key={cell.id} className="tabular-nums">
-                  <table.FlexRender cell={cell} />
-                </TableCell>
-              ))}
+          {loaded.rows.map(({ amount, invoice }) => (
+            <TableRow key={invoice}>
+              <TableCell className="tabular-nums">{invoice}</TableCell>
+              <TableCell className="tabular-nums">
+                {currency.format(amount)}
+              </TableCell>
             </TableRow>
           ))}
         </TableBody>
@@ -189,7 +156,7 @@ export default function PaginationTableExample() {
       <Pagination>
         <PaginationControls
           page={page}
-          pageCount={table.getPageCount()}
+          pageCount={Math.ceil(rowCount / pageSize)}
           onPageChange={(target) => {
             void goTo(target);
           }}

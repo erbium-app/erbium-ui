@@ -176,10 +176,10 @@ export const Controls = ({
         <TableBody>
           {rows.map((row) => (
             <TableRow key={row.name}>
-              <TableCell>
+              <TableCell className="ps-4">
                 <code>{row.name}</code>
               </TableCell>
-              <TableCell className="w-2/3 min-w-48">
+              <TableCell className="w-2/3 min-w-48 pe-4">
                 <ControlInput
                   row={row}
                   value={args[row.name]}
