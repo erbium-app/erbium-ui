@@ -1,4 +1,5 @@
 import { Toggle } from "@base-ui/react/toggle";
+import { useRender } from "@base-ui/react/use-render";
 import * as React from "react";
 
 import { createChangeDetails } from "#internal/change-details";
@@ -10,7 +11,9 @@ import type { ChartFormat, ChartSeries, ResolvedChartSeries } from "./core";
 
 type ChartStyle = React.CSSProperties & Record<`--chart-${string}`, string>;
 
-export interface ChartFrameProps {
+export interface ChartBaseProps {
+  ref?: React.Ref<HTMLElement>;
+  render?: useRender.ComponentProps<"figure", { empty: boolean }>["render"];
   ariaLabel: string;
   height?: number;
   initialWidth?: number;
@@ -18,9 +21,12 @@ export interface ChartFrameProps {
   "data-slot"?: string;
   format?: ChartFormat;
   locale?: string;
+  emptyMessage?: React.ReactNode;
+}
+
+export interface ChartFrameProps extends ChartBaseProps {
   tooltip?: boolean;
   legend?: boolean;
-  emptyMessage?: React.ReactNode;
   hiddenSeries?: readonly string[];
   defaultHiddenSeries?: readonly string[];
   onHiddenSeriesChange?: (
@@ -94,6 +100,7 @@ export type ChartRootProps = ChartFrameProps & {
   empty?: boolean;
   state?: ChartLegendProps;
   summary?: React.ReactNode;
+  values?: readonly { label: string; value: React.ReactNode }[];
 };
 
 export const ChartFrame = (props: ChartRootProps) => {
@@ -110,22 +117,47 @@ export const ChartFrame = (props: ChartRootProps) => {
 
   const plot: ChartStyle = { "--chart-height": `${height}px` };
 
-  return (
-    <figure
-      aria-label={ariaLabel}
-      data-slot={props["data-slot"]}
-      className={props.className}
-    >
-      {state && (legend ?? state.all.length > 1) && <ChartLegend {...state} />}
-      <div data-chart-plot="" style={plot}>
-        {empty ? <output>{emptyMessage}</output> : children}
-      </div>
-      {!empty && summary !== undefined && (
-        <details data-chart-values="">
-          <summary>{ariaLabel}</summary>
-          {summary}
-        </details>
-      )}
-    </figure>
-  );
+  const counts = new Map<string, number>();
+
+  const fallback = props.values?.map(({ label, value }) => {
+    const occurrence = counts.get(label) ?? 0;
+    counts.set(label, occurrence + 1);
+
+    return (
+      <li key={`${label}-${occurrence}`}>
+        {label} {value}
+      </li>
+    );
+  });
+
+  const description =
+    summary ?? (fallback === undefined ? undefined : <ul>{fallback}</ul>);
+
+  return useRender({
+    defaultTagName: "figure",
+    render: props.render,
+    ref: props.ref,
+    state: { empty },
+    props: {
+      "aria-label": ariaLabel,
+      "data-slot": props["data-slot"],
+      className: props.className,
+      children: (
+        <>
+          {state && (legend ?? state.all.length > 1) && (
+            <ChartLegend {...state} />
+          )}
+          <div data-chart-plot="" style={plot}>
+            {empty ? <output>{emptyMessage}</output> : children}
+          </div>
+          {!empty && description !== undefined && (
+            <details data-chart-values="">
+              <summary>{ariaLabel}</summary>
+              {description}
+            </details>
+          )}
+        </>
+      ),
+    },
+  });
 };

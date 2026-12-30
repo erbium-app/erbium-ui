@@ -45,7 +45,7 @@
   height: var(--chart-height);
 }
 
-.erbium-chart [data-chart-plot] > :first-child {
+.erbium-chart [data-chart-plot] > :first-child:not([data-chart-inline-values]) {
   @apply mx-auto size-full;
 }
 
@@ -69,7 +69,8 @@
   @apply border-separate border-spacing-1 text-muted-foreground;
 }
 
-.erbium-chart [data-chart-matrix] td {
+.erbium-chart [data-chart-matrix] td,
+.erbium-chart [data-chart-level] {
   @apply rounded-sm text-center;
 
   background-color: color-mix(
@@ -79,7 +80,28 @@
   );
 }
 
-.erbium-chart [data-chart-matrix] td:not(:hover) span {
+.erbium-chart [data-chart-matrix] caption {
+  @apply caption-bottom pt-2;
+}
+
+.erbium-chart [data-chart-level] {
+  @apply mx-0.5 inline-block size-3 align-middle;
+}
+
+.erbium-chart [data-chart-matrix] button {
+  @apply block size-full rounded-sm focus-visible:ring-2 focus-visible:ring-ring;
+}
+
+[data-chart-positioner] {
+  @apply isolate z-50;
+}
+
+[data-chart-popup] {
+  @apply rounded-lg surface-overlay px-3 py-1.5 font-sans text-metadata text-popover-foreground tabular-nums;
+}
+
+.erbium-chart [data-chart-matrix] td span,
+.erbium-chart [data-chart-inline-values] {
   @apply sr-only;
 }
 

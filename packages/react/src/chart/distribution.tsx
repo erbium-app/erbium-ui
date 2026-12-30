@@ -3,9 +3,9 @@ import * as React from "react";
 import { density, layoutTree, sampleDomain } from "./geometry";
 import type { ChartNode, TreeLayout } from "./geometry";
 import { ChartFrame } from "./parts";
-import type { ChartFrameProps } from "./parts";
+import type { ChartBaseProps } from "./parts";
 
-export interface TreemapChartProps extends ChartFrameProps {
+export interface TreemapChartProps extends ChartBaseProps {
   data: ChartNode;
   layout?: TreeLayout;
   contours?: boolean;
@@ -93,7 +93,7 @@ export const TreemapChart = (props: TreemapChartProps) => {
   );
 };
 
-export interface ViolinChartProps extends ChartFrameProps {
+export interface ViolinChartProps extends ChartBaseProps {
   data: readonly {
     label: string;
     values: readonly number[];
@@ -123,7 +123,14 @@ export const ViolinChart = (props: ViolinChartProps) => {
   const horizontal = orientation === "horizontal";
 
   return (
-    <ChartFrame {...props} empty={values.length === 0}>
+    <ChartFrame
+      {...props}
+      empty={values.length === 0}
+      values={data.map((item) => ({
+        label: item.label,
+        value: [item.values.join(", "), item.comparison?.join(", ")].join(" "),
+      }))}
+    >
       <svg
         viewBox={horizontal ? "0 0 300 600" : "0 0 600 300"}
         aria-label={props.ariaLabel}

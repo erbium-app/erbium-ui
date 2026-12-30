@@ -2,6 +2,7 @@ export { Chart, useChartSeries } from "./client";
 
 export type {
   ChartFrameProps,
+  ChartBaseProps,
   ChartRootProps,
   ChartLegendProps,
 } from "./parts";

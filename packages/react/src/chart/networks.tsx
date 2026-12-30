@@ -41,14 +41,21 @@ import {
 import type { ComponentProps } from "react";
 
 import { ChartFrame } from "./parts";
-import type { ChartFrameProps } from "./parts";
+import type { ChartBaseProps } from "./parts";
 
-export interface SankeyChartProps extends ChartFrameProps {
+export interface SankeyChartProps extends ChartBaseProps {
   data: ComponentProps<typeof Sankey>["data"];
 }
 
 export const SankeyChart = (props: SankeyChartProps) => (
-  <ChartFrame {...props} empty={props.data.nodes.length === 0}>
+  <ChartFrame
+    {...props}
+    empty={props.data.nodes.length === 0}
+    values={props.data.links.map((link) => ({
+      label: `${props.data.nodes[link.source]?.name} → ${props.data.nodes[link.target]?.name}`,
+      value: link.value,
+    }))}
+  >
     <Sankey data={props.data}>
       <SankeyLink />
       <SankeyNode />
@@ -57,7 +64,7 @@ export const SankeyChart = (props: SankeyChartProps) => (
   </ChartFrame>
 );
 
-export interface SunburstChartProps extends ChartFrameProps {
+export interface SunburstChartProps extends ChartBaseProps {
   data: ComponentProps<typeof Sunburst>["data"];
 }
 
@@ -86,7 +93,11 @@ export const SunburstChart = (props: SunburstChartProps) => {
   const { arcs } = buildArcs(props.data);
 
   return (
-    <ChartFrame {...props} empty={arcs.length === 0}>
+    <ChartFrame
+      {...props}
+      empty={arcs.length === 0}
+      values={arcs.map((arc) => ({ label: arc.name, value: arc.value }))}
+    >
       <Sunburst data={props.data}>
         {arcs.map((arc) => (
           <SunburstSegment key={arc.id} index={arc.arcIndex} />
@@ -99,7 +110,7 @@ export const SunburstChart = (props: SunburstChartProps) => {
   );
 };
 
-export interface GanttChartProps extends ChartFrameProps {
+export interface GanttChartProps extends ChartBaseProps {
   data: readonly {
     id: string;
     name: string;
@@ -112,7 +123,14 @@ export interface GanttChartProps extends ChartFrameProps {
 }
 
 export const GanttChart = (props: GanttChartProps) => (
-  <ChartFrame {...props} empty={props.data.length === 0}>
+  <ChartFrame
+    {...props}
+    empty={props.data.length === 0}
+    values={props.data.map((task) => ({
+      label: task.name,
+      value: `${String(task.start)} – ${String(task.end)}`,
+    }))}
+  >
     <Gantt data={props.data} defaultScale={props.scale}>
       <GanttLabels />
       <GanttAxis position="top" />
@@ -126,12 +144,21 @@ export const GanttChart = (props: GanttChartProps) => (
   </ChartFrame>
 );
 
-export interface GlobeChartProps extends ChartFrameProps {
+export interface GlobeChartProps extends ChartBaseProps {
   data: ComponentProps<typeof Globe>["data"];
 }
 
 export const GlobeChart = (props: GlobeChartProps) => (
-  <ChartFrame {...props} empty={props.data.features.length === 0}>
+  <ChartFrame
+    {...props}
+    empty={props.data.features.length === 0}
+    values={props.data.features.map((feature) => ({
+      label: String(feature.properties?.name ?? feature.id),
+      value: Number.isFinite(feature.properties?.value)
+        ? Number(feature.properties?.value)
+        : "—",
+    }))}
+  >
     <Globe data={props.data}>
       <GlobeSphere />
       <GlobeGraticule />
@@ -143,7 +170,7 @@ export const GlobeChart = (props: GlobeChartProps) => (
   </ChartFrame>
 );
 
-export interface ChoroplethChartProps extends ChartFrameProps {
+export interface ChoroplethChartProps extends ChartBaseProps {
   data: ComponentProps<typeof MapChart>["data"];
   dots?: boolean;
 }
@@ -157,7 +184,16 @@ export const ChoroplethChart = (props: ChoroplethChartProps) => {
   );
 
   return (
-    <ChartFrame {...props} empty={props.data.features.length === 0}>
+    <ChartFrame
+      {...props}
+      empty={props.data.features.length === 0}
+      values={props.data.features.map((feature) => ({
+        label: String(feature.properties?.name ?? feature.id),
+        value: Number.isFinite(feature.properties?.value)
+          ? Number(feature.properties?.value)
+          : "—",
+      }))}
+    >
       <MapChart data={props.data}>
         <ChoroplethGraticule />
         {props.dots === true && <ChoroplethDotGrid />}
@@ -172,7 +208,7 @@ export const ChoroplethChart = (props: ChoroplethChartProps) => {
   );
 };
 
-export interface CalendarHeatmapProps extends ChartFrameProps {
+export interface CalendarHeatmapProps extends ChartBaseProps {
   data: readonly { date: Date; value: number }[];
 }
 
@@ -201,7 +237,14 @@ export const CalendarHeatmap = (props: CalendarHeatmapProps) => {
     }));
 
   return (
-    <ChartFrame {...props} empty={columns.length === 0}>
+    <ChartFrame
+      {...props}
+      empty={columns.length === 0}
+      values={props.data.map((item) => ({
+        label: item.date.toISOString().slice(0, 10),
+        value: item.value,
+      }))}
+    >
       <Calendar data={columns}>
         <HeatmapCells />
         <HeatmapXAxis />

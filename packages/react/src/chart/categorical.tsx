@@ -1,3 +1,4 @@
+import { Tooltip } from "@base-ui/react/tooltip";
 import {
   PieChart as Pie,
   PieSlice,
@@ -150,6 +151,12 @@ export const RadarChart = <I extends string, K extends string>(
       height={height}
       state={state}
       empty={groups.length === 0 || metrics.length === 0}
+      values={data.map((row) => ({
+        label: String(row[index]),
+        value: state.visible
+          .map((item) => `${item.label} ${row[item.key]}`)
+          .join(", "),
+      }))}
     >
       <Radar data={groups} metrics={metrics} levels={rings} size={height}>
         <RadarGrid />
@@ -226,7 +233,23 @@ export const ScatterChart = <
   const labels = rows.map((row) => formatX(row.position));
 
   return (
-    <ChartFrame {...props} state={state} empty={rows.length === 0}>
+    <ChartFrame
+      {...props}
+      state={state}
+      empty={rows.length === 0}
+      values={rows.map((row, i) => ({
+        label: `${props.xLabel ?? x} ${labels[i]}`,
+        value: state.visible
+          .flatMap((item) =>
+            Number.isFinite(row[item.key])
+              ? [
+                  `${item.label} ${props.yLabel ?? y} ${formatY(Number(row[item.key]))}`,
+                ]
+              : []
+          )
+          .join(", "),
+      }))}
+    >
       <ScatterPlot
         data={rows}
         aspectRatio="auto"
@@ -292,7 +315,17 @@ export const HeatmapChart = <
 >(
   props: HeatmapChartProps<X, Y, V>
 ) => {
-  const { x, y, value, data, locale, color = "var(--chart-1)" } = props;
+  const {
+    x,
+    y,
+    value,
+    data,
+    locale,
+    color = "var(--chart-1)",
+    legend = true,
+    tooltip = true,
+  } = props;
+
   const columns = props.columns ?? [...new Set(data.map((row) => row[x]))];
   const rows = props.rows ?? [...new Set(data.map((row) => row[y]))];
   const cells = new Map(data.map((row) => [key(row[x], row[y]), row[value]]));
@@ -302,6 +335,21 @@ export const HeatmapChart = <
   return (
     <ChartFrame {...props} empty={data.length === 0}>
       <table data-chart-matrix="">
+        {legend && (
+          <caption>
+            <span>{format(0)}</span>
+            {[0, 1, 2, 3, 4].map((level) => {
+              const style: React.CSSProperties &
+                Record<"--chart-cell" | "--chart-strength", string> = {
+                "--chart-cell": color,
+                "--chart-strength": `${12 + level * 20}%`,
+              };
+
+              return <span data-chart-level="" key={level} style={style} />;
+            })}
+            <span>{format(maximum)}</span>
+          </caption>
+        )}
         <thead>
           <tr>
             <th aria-label={y} />
@@ -331,7 +379,29 @@ export const HeatmapChart = <
 
                 return (
                   <td key={String(column)} style={style}>
-                    <span>{text}</span>
+                    {tooltip && n !== null ? (
+                      <Tooltip.Root>
+                        <Tooltip.Trigger
+                          delay={100}
+                          aria-label={`${formatChartIndex(row, locale)}, ${formatChartIndex(column, locale)}, ${text}`}
+                        >
+                          <span>{text}</span>
+                        </Tooltip.Trigger>
+                        <Tooltip.Portal>
+                          <Tooltip.Positioner
+                            sideOffset={6}
+                            data-chart-positioner=""
+                          >
+                            <Tooltip.Popup data-chart-popup="">
+                              {formatChartIndex(row, locale)} ·{" "}
+                              {formatChartIndex(column, locale)} · {text}
+                            </Tooltip.Popup>
+                          </Tooltip.Positioner>
+                        </Tooltip.Portal>
+                      </Tooltip.Root>
+                    ) : (
+                      <span>{text}</span>
+                    )}
                   </td>
                 );
               })}

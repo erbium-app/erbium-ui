@@ -18,37 +18,43 @@ import {
 } from "@bklit/ui";
 
 import type { ChartSeries } from "./core";
-import { resolveChartSeries } from "./core";
-import { ChartFrame } from "./parts";
-import type { ChartFrameProps } from "./parts";
+import { ChartFrame, useChartSeries } from "./parts";
+import type { ChartBaseProps, ChartFrameProps } from "./parts";
 
-export interface GaugeChartProps extends ChartFrameProps {
+export interface GaugeChartProps extends ChartBaseProps {
   value: number;
   orientation?: "arc" | "linear";
 }
 
 export const GaugeChart = (props: GaugeChartProps) => (
-  <ChartFrame {...props}>
+  <ChartFrame {...props} ariaLabel={`${props.ariaLabel} ${props.value}%`}>
     <Gauge value={props.value} orientation={props.orientation} />
   </ChartFrame>
 );
 
-export interface FunnelChartProps extends ChartFrameProps {
+export interface FunnelChartProps extends ChartBaseProps {
   data: readonly { label: string; value: number }[];
 }
 
 export const FunnelChart = (props: FunnelChartProps) => (
-  <ChartFrame {...props} empty={props.data.length === 0}>
+  <ChartFrame {...props} empty={props.data.length === 0} values={props.data}>
     <Funnel data={[...props.data]} />
   </ChartFrame>
 );
 
-export interface RingChartProps extends ChartFrameProps {
+export interface RingChartProps extends ChartBaseProps {
   data: readonly { label: string; value: number; maxValue: number }[];
 }
 
 export const RingChart = (props: RingChartProps) => (
-  <ChartFrame {...props} empty={props.data.length === 0}>
+  <ChartFrame
+    {...props}
+    empty={props.data.length === 0}
+    values={props.data.map((item) => ({
+      label: item.label,
+      value: `${item.value} / ${item.maxValue}`,
+    }))}
+  >
     <Rings data={[...props.data]} size={props.height ?? 260}>
       <RingGrid />
       {props.data.map((item, index) => (
@@ -75,12 +81,26 @@ export interface RadialChartProps extends ChartFrameProps {
 export const RadialChart = (props: RadialChartProps) => {
   const { variant = "bar", scrubber = false } = props;
 
-  const series = resolveChartSeries(props.series).map(
-    ({ key, label, color }) => ({ dataKey: key, label, color })
-  );
+  const state = useChartSeries(props.series, props);
+
+  const series = state.visible.map(({ key, label, color }) => ({
+    dataKey: key,
+    label,
+    color,
+  }));
 
   return (
-    <ChartFrame {...props} empty={props.data.length === 0}>
+    <ChartFrame
+      {...props}
+      state={state}
+      empty={props.data.length === 0 || series.length === 0}
+      values={props.data.map((row) => ({
+        label: String(row[props.index]),
+        value: series
+          .map((item) => `${item.label} ${String(row[item.dataKey])}`)
+          .join(", "),
+      }))}
+    >
       <Radial
         data={[...props.data]}
         series={series}

@@ -27,9 +27,9 @@ import {
 import { useReducedMotion } from "#reduced-motion/client";
 
 import { ChartFrame } from "./parts";
-import type { ChartFrameProps } from "./parts";
+import type { ChartBaseProps } from "./parts";
 
-export interface BoxPlotChartProps extends ChartFrameProps {
+export interface BoxPlotChartProps extends ChartBaseProps {
   data: readonly { label: string; values: readonly number[] }[];
   orientation?: "horizontal" | "vertical";
 }
@@ -38,7 +38,14 @@ export const BoxPlotChart = (props: BoxPlotChartProps) => {
   const rows = boxPlotData(props.data.filter((item) => item.values.length > 0));
 
   return (
-    <ChartFrame {...props} empty={rows.length === 0}>
+    <ChartFrame
+      {...props}
+      empty={rows.length === 0}
+      values={rows.map((row) => ({
+        label: row.label,
+        value: row.values.join(", "),
+      }))}
+    >
       <BarChart data={rows} xDataKey="label" orientation={props.orientation}>
         <Grid horizontal />
         <Bar dataKey="boxQ3" baseKey="boxQ1" fill="var(--chart-1)" />
@@ -63,7 +70,7 @@ export const BoxPlotChart = (props: BoxPlotChartProps) => {
   );
 };
 
-export interface WaterfallChartProps extends ChartFrameProps {
+export interface WaterfallChartProps extends ChartBaseProps {
   data: readonly { label: string; value?: number; total?: boolean }[];
 }
 
@@ -71,7 +78,14 @@ export const WaterfallChart = (props: WaterfallChartProps) => {
   const rows = waterfallData([...props.data]);
 
   return (
-    <ChartFrame {...props} empty={rows.length === 0}>
+    <ChartFrame
+      {...props}
+      empty={rows.length === 0}
+      values={rows.map((row) => ({
+        label: row.label,
+        value: row.waterfallEnd,
+      }))}
+    >
       <BarChart data={rows} xDataKey="label">
         <Grid horizontal />
         <Bar
@@ -94,7 +108,7 @@ export const WaterfallChart = (props: WaterfallChartProps) => {
   );
 };
 
-export interface CandlestickChartProps extends ChartFrameProps {
+export interface CandlestickChartProps extends ChartBaseProps {
   data: readonly {
     date: Date;
     open: number;
@@ -105,7 +119,14 @@ export interface CandlestickChartProps extends ChartFrameProps {
 }
 
 export const CandlestickChart = (props: CandlestickChartProps) => (
-  <ChartFrame {...props} empty={props.data.length === 0}>
+  <ChartFrame
+    {...props}
+    empty={props.data.length === 0}
+    values={props.data.map((row) => ({
+      label: row.date.toISOString().slice(0, 10),
+      value: `Open ${row.open}, high ${row.high}, low ${row.low}, close ${row.close}`,
+    }))}
+  >
     <Candles data={[...props.data]}>
       <Grid horizontal />
       <Candlestick />
@@ -118,7 +139,7 @@ export const CandlestickChart = (props: CandlestickChartProps) => (
 
 const sparks = { line: LineSparkline, area: AreaSparkline, bar: BarSparkline };
 
-export interface SparklineProps extends ChartFrameProps {
+export interface SparklineProps extends ChartBaseProps {
   data: readonly number[];
   variant?: keyof typeof sparks;
 }
@@ -134,18 +155,28 @@ export const Sparkline = (props: SparklineProps) => {
         dataKey="value"
         height={height}
       />
+      <span data-chart-inline-values="">{props.data.join(", ")}</span>
     </ChartFrame>
   );
 };
 
-export interface LiveLineChartProps extends ChartFrameProps {
+export interface LiveLineChartProps extends ChartBaseProps {
   data: readonly { time: number; value: number }[];
   window?: number;
   paused?: boolean;
 }
 
 export const LiveLineChart = (props: LiveLineChartProps) => (
-  <ChartFrame {...props} empty={props.data.length === 0}>
+  <ChartFrame
+    {...props}
+    empty={props.data.length === 0}
+    values={props.data.slice(-100).map((row) => ({
+      label: new Date(row.time * 1000).toLocaleTimeString(props.locale, {
+        timeZone: "UTC",
+      }),
+      value: row.value,
+    }))}
+  >
     <Stream
       data={[...props.data]}
       value={props.data.at(-1)?.value ?? 0}
@@ -170,7 +201,7 @@ export const LiveLineChart = (props: LiveLineChartProps) => (
 
 type ParticleEffect = "assemble" | "comet" | "stardust";
 
-export interface ParticleLineProps extends ChartFrameProps {
+export interface ParticleLineProps extends ChartBaseProps {
   data: readonly { date: Date; value: number }[];
   effect?: ParticleEffect;
 }
@@ -179,7 +210,14 @@ export const ParticleLine = (props: ParticleLineProps) => {
   const reduced = useReducedMotion();
 
   return (
-    <ChartFrame {...props} empty={props.data.length === 0}>
+    <ChartFrame
+      {...props}
+      empty={props.data.length === 0}
+      values={props.data.map((row) => ({
+        label: row.date.toISOString().slice(0, 10),
+        value: row.value,
+      }))}
+    >
       <LineChart data={[...props.data]}>
         <Grid horizontal />
         {reduced ? (

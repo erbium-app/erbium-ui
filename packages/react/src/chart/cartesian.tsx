@@ -193,13 +193,17 @@ const plotLayers = <I extends string, K extends string>(
     visible.map((item, i) =>
       props.fill === "pattern" ? (
         <PatternPreset
-          key={item.key}
+          key={`PatternPreset-${item.key}`}
           id={patternId(i)}
           color={item.color}
           preset="diagonal-up"
         />
       ) : (
-        <DitherPattern key={item.key} id={patternId(i)} color={item.color} />
+        <DitherPattern
+          key={`DitherPattern-${item.key}`}
+          id={patternId(i)}
+          color={item.color}
+        />
       )
     );
 
@@ -207,14 +211,18 @@ const plotLayers = <I extends string, K extends string>(
     definitions,
     depth &&
       visible.map((item) => (
-        <BarDepthBack key={item.key} dataKey={item.key} color={item.color} />
+        <BarDepthBack
+          key={`BarDepthBack-${item.key}`}
+          dataKey={item.key}
+          color={item.color}
+        />
       )),
     bars && props.track === true && <BarColumnTrack key="track" />,
     kind === "area" &&
       textured &&
       visible.map((item, i) => (
         <PatternArea
-          key={item.key}
+          key={`PatternArea-${item.key}`}
           dataKey={item.key}
           curve={curves[props.curve ?? "smooth"]}
           fill={ink(i)}
@@ -240,14 +248,14 @@ const plotLayers = <I extends string, K extends string>(
     ),
     depth &&
       visible.map((item) => (
-        <BarDepthFront key={item.key} dataKey={item.key} />
+        <BarDepthFront key={`BarDepthFront-${item.key}`} dataKey={item.key} />
       )),
     depth &&
       !reduced &&
       props.variant === "pulse" &&
       visible.map((item) => (
         <BarPulse
-          key={item.key}
+          key={`BarPulse-${item.key}`}
           dataKey={item.key}
           activeIndex={props.data.length - 1}
         />
