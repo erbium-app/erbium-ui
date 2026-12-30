@@ -76,3 +76,7 @@ export type {
   ChoroplethChartProps,
   CalendarHeatmapProps,
 } from "./networks";
+
+export { TreemapChart, ViolinChart } from "./client";
+
+export type { TreemapChartProps, ViolinChartProps } from "./distribution";

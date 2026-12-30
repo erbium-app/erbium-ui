@@ -81,3 +81,15 @@
 .erbium-chart [data-chart-matrix] td:not(:hover) span {
   @apply sr-only;
 }
+
+.erbium-chart [data-chart-tree] {
+  @apply flex flex-col gap-group;
+}
+
+.erbium-chart [data-chart-tree] svg {
+  @apply min-h-0 flex-1;
+}
+
+.erbium-chart [data-chart-tree] path {
+  stroke: var(--background);
+}

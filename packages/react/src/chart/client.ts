@@ -39,3 +39,5 @@ export {
   ChoroplethChart,
   CalendarHeatmap,
 } from "./networks";
+
+export { TreemapChart, ViolinChart } from "./distribution";
