@@ -226,7 +226,7 @@
     },
     "packages/icons": {
       "name": "@erbium-ui/icons",
-      "version": "0.1.2",
+      "version": "0.1.3",
       "dependencies": {
         "svgo": "catalog:",
       },
