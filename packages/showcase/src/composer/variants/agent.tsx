@@ -1,11 +1,20 @@
 import { useComposerSession } from "@erbium-ui/react/composer";
 import { Composer } from "@erbium/ui/blocks/composer";
+import { ComposerComputer } from "@erbium/ui/blocks/composer-computer";
 import { ContextMeter } from "@erbium/ui/blocks/context-meter";
+import { useState } from "react";
 
 import { useSimulatedChat } from "#simulated-chat";
 import { simulateUpload } from "#uploading";
 
+const computers = [
+  { id: "local", kind: "laptop", label: "My laptop", online: true },
+  { id: "cloud", kind: "cloud", label: "Cloud chat", online: true },
+  { id: "build", kind: "server", label: "Build server", online: false },
+] as const;
+
 export default function ComposerAgentExample() {
+  const [computer, setComputer] = useState("local");
   const { chat, prompts, send } = useSimulatedChat();
   // Without a queue, the next task waits in the box until this one is done or stopped.
   const session = useComposerSession({ chat, send });
@@ -13,6 +22,7 @@ export default function ComposerAgentExample() {
   return (
     <Composer.Root
       scopeKey="agent"
+      data={{ computer }}
       label="Task"
       className="grid w-full max-w-lg min-w-0 gap-related"
       attachments={{ upload: simulateUpload }}
@@ -24,6 +34,11 @@ export default function ComposerAgentExample() {
         <Composer.Input placeholder="What would you like to build?" />
         <Composer.Toolbar>
           <Composer.Tools />
+          <ComposerComputer
+            computers={computers}
+            value={computer}
+            onValueChange={prompts.length === 0 ? setComputer : undefined}
+          />
           <div className="ms-auto flex items-center gap-related">
             <ContextMeter used={82_000} limit={200_000} />
             <Composer.Submit />

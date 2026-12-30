@@ -955,6 +955,26 @@
       ]
     },
     {
+      "name": "composer-computer",
+      "type": "registry:block",
+      "title": "Composer Computer",
+      "description": "Erbium composer computer block.",
+      "registryDependencies": [
+        "@erbium/badge",
+        "@erbium/icon",
+        "@erbium/select",
+        "@erbium/truncate",
+        "@erbium/utils"
+      ],
+      "files": [
+        {
+          "path": "src/blocks/composer-computer.tsx",
+          "target": "@blocks/composer-computer.tsx",
+          "type": "registry:block"
+        }
+      ]
+    },
+    {
       "name": "composer-model",
       "type": "registry:block",
       "title": "Composer Model",
