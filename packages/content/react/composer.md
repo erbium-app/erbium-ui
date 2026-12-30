@@ -135,6 +135,8 @@ To do something before a prompt leaves, such as validating it, pass `delivery` a
 
 `onSubmit(message, { intent })` receives a captured `ComposerMessage` with `document`, `markdown`, `text`, `scopeKey`, `revision`, `data`, ordered `parts`, deduplicated `references` and `attachments` containing upload results. Use the reference keys in `parts` to disambiguate equal labels. Authorize resources in the host before delivery. A successful return accepts the message. Throw or reject only when it is safe to retry. A composer with a [session](#session) needs no `onSubmit`.
 
+The host defines the shape of `data`. Keep it immutable and reuse its identity until a setting changes. An accepted send clears only the document revision and data it captured. A later edit or a new data object keeps the draft intact.
+
 For transports with uncertain outcomes, supply `delivery` instead of `onSubmit`.
 
 ```tsx

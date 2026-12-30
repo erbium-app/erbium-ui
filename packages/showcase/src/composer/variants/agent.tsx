@@ -1,7 +1,7 @@
 import { useComposerSession } from "@erbium-ui/react/composer";
 import { Composer } from "@erbium/ui/blocks/composer";
 import { ContextMeter } from "@erbium/ui/blocks/context-meter";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 
 import { ComputerSelect } from "#composer/examples/computer-select";
 import { useSimulatedChat } from "#simulated-chat";
@@ -15,6 +15,7 @@ const computers = [
 
 export default function ComposerAgentExample() {
   const [computer, setComputer] = useState("local");
+  const data = useMemo(() => ({ computer }), [computer]);
   const { chat, prompts, send } = useSimulatedChat();
   // Without a queue, the next task waits in the box until this one is done or stopped.
   const session = useComposerSession({ chat, send });
@@ -22,7 +23,7 @@ export default function ComposerAgentExample() {
   return (
     <Composer.Root
       scopeKey="agent"
-      data={{ computer }}
+      data={data}
       label="Task"
       className="grid w-full max-w-lg min-w-0 gap-related"
       attachments={{ upload: simulateUpload }}

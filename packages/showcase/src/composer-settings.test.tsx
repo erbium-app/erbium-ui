@@ -135,12 +135,20 @@ describe("composer examples", () => {
       const props = { computers, onValueChange };
       const { rerender } = render(<ComputerSelect {...props} value="local" />);
       const trigger = screen.getByRole("combobox", { name: "Computer" });
-      await user.click(trigger);
+      trigger.focus();
+      await user.keyboard("{Enter}");
       const offline = await screen.findByRole("option", { name: /Studio/u });
 
-      expect(offline.getAttribute("aria-disabled")).toBe("true");
-      expect(offline.textContent).toContain("Offline");
+      expect([
+        offline.getAttribute("aria-disabled"),
+        offline.textContent,
+      ]).toStrictEqual(["true", expect.stringContaining("Offline")]);
 
+      const current = screen.getByRole("option", { name: "Laptop" });
+
+      await waitFor(() => {
+        expect(document.activeElement).toBe(current);
+      });
       await user.keyboard("{End}{Enter}");
 
       expect(onValueChange).toHaveBeenCalledExactlyOnceWith("cloud");

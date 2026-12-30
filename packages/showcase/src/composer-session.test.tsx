@@ -16,6 +16,7 @@ import {
 import { useState } from "react";
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 
+import ModelExample from "#composer/variants/model";
 import ComposerExample from "#composer/variants/overview";
 
 /*
@@ -126,6 +127,59 @@ describe("a composer session on an shared session", () => {
       expect(queue.getSnapshot().items).toStrictEqual([]);
       expect(screen.getByRole("button", { name: "Send" })).toBeDefined();
     });
+  });
+});
+
+describe("composer model example", () => {
+  afterEach(cleanup);
+
+  it("keeps a second draft intact while another prompt waits", async () => {
+    render(<ModelExample />);
+    await screen.findByRole("textbox");
+    write("First");
+    await click("Send");
+    await button("Stop");
+    write("Second");
+    await click("Queue");
+    await button("Edit");
+    write("Keep this draft");
+    await click("Edit");
+
+    expect(screen.getByRole("textbox").textContent).toBe("Keep this draft");
+    expect(screen.getByText("Second")).toBeDefined();
+  });
+
+  it("restores the queued model and effort when editing an empty draft", async () => {
+    render(<ModelExample />);
+    await screen.findByRole("textbox");
+    write("First");
+    await click("Send");
+    await button("Stop");
+    await waitFor(() => {
+      expect(screen.getByRole("textbox").textContent).toBe("");
+    });
+    fireEvent.click(screen.getByRole("combobox", { name: "Reasoning effort" }));
+    const high = await screen.findByRole("option", { name: "High" });
+    fireEvent.keyDown(high, { key: "Enter" });
+    fireEvent.keyUp(high, { key: "Enter" });
+    write("Follow up");
+    await click("Queue");
+    await screen.findByText("openai/gpt-5-2 · high");
+    fireEvent.click(screen.getByRole("combobox", { name: "Model" }));
+    fireEvent.click(
+      await screen.findByRole("option", { name: /GPT-5.2 Mini/u })
+    );
+
+    expect(
+      screen.queryByRole("combobox", { name: "Reasoning effort" })
+    ).toBeNull();
+
+    await click("Edit");
+
+    expect(screen.getByRole("textbox").textContent).toBe("Follow up");
+    expect(
+      screen.getByRole("combobox", { name: "Reasoning effort" }).textContent
+    ).toContain("High");
   });
 });
 

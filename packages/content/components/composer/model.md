@@ -8,3 +8,7 @@ Search by model or provider. Each route keeps its own ID, so a model offered thr
 The example uses a searchable [Select](/docs/components/select) for model routes and a second Select for reasoning. Group routes with `SelectGroup` and `SelectLabel`. Include the provider in each item’s search label and use the route ID as its value. Explain unavailable routes on disabled rows.
 
 The host supplies the selected model's supported levels. Keep a compatible choice across switches and omit explicit effort when the provider decides. Pass the current settings to `Composer.Root` as `data` and read the captured message when sending.
+
+While the reply runs, queue a follow-up and switch models. The queued row keeps its original model and effort. With the input empty, choose **Edit** to bring back the prompt and its settings. This example leaves Edit disabled while you have another draft. Attachments need a host that can restore their uploads before editing.
+
+Use `Composer.Queue`’s `detail` to display the captured choices and `onEdit` to restore them. Keep the `data` object stable until a choice changes so an unrelated render during submission does not look like a new draft.

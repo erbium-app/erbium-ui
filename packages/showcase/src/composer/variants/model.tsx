@@ -1,8 +1,11 @@
-import { useComposerSession } from "@erbium-ui/react/composer";
+import {
+  createComposerQueue,
+  useComposerSession,
+} from "@erbium-ui/react/composer";
 import type { ComposerMessage } from "@erbium-ui/react/composer";
 import { Composer } from "@erbium/ui/blocks/composer";
 import { ContextMeter } from "@erbium/ui/blocks/context-meter";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 
 import { ModelSelect, EffortSelect } from "#composer/examples/model-select";
 import type { ModelSelectItem } from "#composer/examples/model-select";
@@ -56,15 +59,24 @@ export default function ComposerModelExample() {
   const [model, setModel] = useState(models[0]);
   const [effort, setEffort] = useState("default");
 
-  const data = {
-    model: model.value,
-    ...(effort !== "default" && { effort }),
-  };
+  const data = useMemo(
+    () => ({
+      model: model.value,
+      ...(effort !== "default" && { effort }),
+    }),
+    [model, effort]
+  );
+
+  const queue = useMemo(
+    () => createComposerQueue<ComposerMessage<typeof data | undefined>>(),
+    []
+  );
 
   const { chat, prompts, send } = useSimulatedChat();
 
   const session = useComposerSession<ComposerMessage<typeof data | undefined>>({
     chat,
+    queue,
     send(message, details) {
       const settings = [message.data?.model, message.data?.effort]
         .filter(Boolean)
@@ -87,6 +99,20 @@ export default function ComposerModelExample() {
         session={session}
         attachments={{ upload: simulateUpload }}
       >
+        <Composer.Queue
+          queue={queue}
+          detail={({ data: saved }) =>
+            [saved?.model, saved?.effort].filter(Boolean).join(" · ")
+          }
+          onEdit={({ data: saved }) => {
+            const previous = models.find((item) => item.value === saved?.model);
+
+            if (previous) {
+              setModel(previous);
+              setEffort(saved?.effort ?? "default");
+            }
+          }}
+        />
         <Composer.Frame>
           <Composer.DropOverlay />
           <Composer.Status />
