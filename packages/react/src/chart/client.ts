@@ -19,3 +19,23 @@ export {
   ScatterChart,
   HeatmapChart,
 } from "./categorical";
+
+export {
+  BoxPlotChart,
+  WaterfallChart,
+  CandlestickChart,
+  Sparkline,
+  LiveLineChart,
+  ParticleLine,
+} from "./analytical";
+
+export { GaugeChart, FunnelChart, RingChart, RadialChart } from "./radial";
+
+export {
+  SankeyChart,
+  SunburstChart,
+  GanttChart,
+  GlobeChart,
+  ChoroplethChart,
+  CalendarHeatmap,
+} from "./networks";

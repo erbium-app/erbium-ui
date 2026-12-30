@@ -533,7 +533,6 @@
     "@storybook/addon-themes": "11.1.2",
     "@storybook/tanstack-react": "11.1.2",
     "@tailwindcss/vite": "^4.3.5",
-    "@tanstack/charts": "1.7.2",
     "@tanstack/devtools-vite": "^0.8.8",
     "@tanstack/intent": "^0.5.7",
     "@tanstack/markdown": "^1.2.5",

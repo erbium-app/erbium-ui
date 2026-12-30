@@ -31,3 +31,48 @@ export type {
   ScatterChartProps,
   HeatmapChartProps,
 } from "./categorical";
+
+export {
+  BoxPlotChart,
+  WaterfallChart,
+  CandlestickChart,
+  Sparkline,
+  LiveLineChart,
+  ParticleLine,
+} from "./client";
+
+export type {
+  BoxPlotChartProps,
+  WaterfallChartProps,
+  CandlestickChartProps,
+  SparklineProps,
+  LiveLineChartProps,
+  ParticleLineProps,
+} from "./analytical";
+
+export { GaugeChart, FunnelChart, RingChart, RadialChart } from "./client";
+
+export type {
+  GaugeChartProps,
+  FunnelChartProps,
+  RingChartProps,
+  RadialChartProps,
+} from "./radial";
+
+export {
+  SankeyChart,
+  SunburstChart,
+  GanttChart,
+  GlobeChart,
+  ChoroplethChart,
+  CalendarHeatmap,
+} from "./client";
+
+export type {
+  SankeyChartProps,
+  SunburstChartProps,
+  GanttChartProps,
+  GlobeChartProps,
+  ChoroplethChartProps,
+  CalendarHeatmapProps,
+} from "./networks";
