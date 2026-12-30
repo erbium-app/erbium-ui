@@ -4,3 +4,5 @@ import meta, * as showcases from "@erbium/showcase/funnel-chart";
 export default { ...meta, title: "Charts/Funnel Chart" };
 
 export const Default = { ...showcases.Default, name: "Default" };
+
+export const Vertical = { ...showcases.Vertical, name: "Vertical" };

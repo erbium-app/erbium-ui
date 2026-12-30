@@ -1,10 +1,10 @@
 import { AreaChart as Primitive } from "@erbium-ui/react/chart";
-import type { CartesianProps } from "@erbium-ui/react/chart";
+import type { AreaChartProps } from "@erbium-ui/react/chart";
 
 import { cn } from "#lib/utils";
 
 export const AreaChart = <I extends string, K extends string>(
-  props: CartesianProps<I, K>
+  props: AreaChartProps<I, K>
 ) => (
   <Primitive
     {...props}
@@ -13,4 +13,4 @@ export const AreaChart = <I extends string, K extends string>(
   />
 );
 
-export type { CartesianProps } from "@erbium-ui/react/chart";
+export type { AreaChartProps } from "@erbium-ui/react/chart";

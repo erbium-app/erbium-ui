@@ -14,3 +14,7 @@ export const Trend = { ...showcases.Trend, name: "Trend" };
 export const Glow = { ...showcases.Glow, name: "Glow" };
 
 export const Reference = { ...showcases.Reference, name: "Reference" };
+
+export const Dates = { ...showcases.Dates, name: "Dates" };
+
+export const Brush = { ...showcases.Brush, name: "Brush" };

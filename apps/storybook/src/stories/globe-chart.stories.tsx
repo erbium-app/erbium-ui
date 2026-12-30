@@ -4,3 +4,5 @@ import meta, * as showcases from "@erbium/showcase/globe-chart";
 export default { ...meta, title: "Charts/Globe Chart" };
 
 export const Default = { ...showcases.Default, name: "Default" };
+
+export const Flat = { ...showcases.Flat, name: "Flat" };

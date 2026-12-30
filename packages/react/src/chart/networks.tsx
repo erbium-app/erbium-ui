@@ -23,6 +23,8 @@ import {
   GlobeFeature,
   GlobeGraticule,
   GlobeSphere,
+  GlobeMarker,
+  ChoroplethMarker,
   GlobeTooltip,
   GlobeZoomControls,
   GlobeViewToggle,
@@ -144,7 +146,15 @@ export const GanttChart = (props: GanttChartProps) => (
   </ChartFrame>
 );
 
+interface MapMarker {
+  label: string;
+  coordinates: [number, number];
+  value?: number;
+}
+
 export interface GlobeChartProps extends ChartBaseProps {
+  markers?: readonly MapMarker[];
+  defaultView?: "flat" | "globe";
   data: ComponentProps<typeof Globe>["data"];
 }
 
@@ -159,10 +169,13 @@ export const GlobeChart = (props: GlobeChartProps) => (
         : "—",
     }))}
   >
-    <Globe data={props.data}>
+    <Globe data={props.data} defaultView={props.defaultView}>
       <GlobeSphere />
       <GlobeGraticule />
       <GlobeFeature />
+      {props.markers?.map((item) => (
+        <GlobeMarker key={item.label} {...item} />
+      ))}
       <GlobeTooltip />
       <GlobeZoomControls />
       <GlobeViewToggle />
@@ -173,6 +186,7 @@ export const GlobeChart = (props: GlobeChartProps) => (
 export interface ChoroplethChartProps extends ChartBaseProps {
   data: ComponentProps<typeof MapChart>["data"];
   dots?: boolean;
+  markers?: readonly MapMarker[];
 }
 
 export const ChoroplethChart = (props: ChoroplethChartProps) => {
@@ -202,6 +216,13 @@ export const ChoroplethChart = (props: ChoroplethChartProps) => {
             `color-mix(in oklab,var(--chart-1) ${(100 * Number(feature.properties.value ?? 0)) / maximum}%,var(--muted))`
           }
         />
+        {props.markers?.map((item) => (
+          <ChoroplethMarker
+            key={item.label}
+            coordinates={item.coordinates}
+            label={item.label}
+          />
+        ))}
         <ChoroplethTooltip />
       </MapChart>
     </ChartFrame>

@@ -2,7 +2,10 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "description": "All globe-chart examples.",
   "name": "globe-chart-examples",
-  "registryDependencies": ["@erbium-examples/globe-chart-default"],
+  "registryDependencies": [
+    "@erbium-examples/globe-chart-default",
+    "@erbium-examples/globe-chart-flat"
+  ],
   "title": "Globe Chart examples",
   "type": "registry:item"
 }

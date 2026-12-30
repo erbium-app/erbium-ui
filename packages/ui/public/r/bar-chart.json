@@ -11,7 +11,7 @@
       "path": "src/charts/bar-chart.tsx",
       "target": "@components/charts/bar-chart.tsx",
       "type": "registry:component",
-      "content": "import { BarChart as Primitive } from \"@erbium-ui/react/chart\";\nimport type { CartesianProps } from \"@erbium-ui/react/chart\";\n\nimport { cn } from \"@/registry/erbium/lib/erbium-utils\";\n\nexport const BarChart = <I extends string, K extends string>(\n  props: CartesianProps<I, K>\n) => (\n  <Primitive\n    {...props}\n    data-slot=\"bar-chart\"\n    className={cn(\"erbium-chart\", props.className)}\n  />\n);\n\nexport type { CartesianProps } from \"@erbium-ui/react/chart\";\n"
+      "content": "import { BarChart as Primitive } from \"@erbium-ui/react/chart\";\nimport type { BarChartProps } from \"@erbium-ui/react/chart\";\n\nimport { cn } from \"@/registry/erbium/lib/erbium-utils\";\n\nexport const BarChart = <I extends string, K extends string>(\n  props: BarChartProps<I, K>\n) => (\n  <Primitive\n    {...props}\n    data-slot=\"bar-chart\"\n    className={cn(\"erbium-chart\", props.className)}\n  />\n);\n\nexport type { BarChartProps } from \"@erbium-ui/react/chart\";\n"
     }
   ]
 }

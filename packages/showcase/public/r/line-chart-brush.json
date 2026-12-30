@@ -1,0 +1,20 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "line-chart-brush",
+  "type": "registry:component",
+  "title": "Line Chart: Brush",
+  "description": "Drag on the lower chart to set the visible date range of the upper chart.",
+  "registryDependencies": [
+    "@erbium/chart",
+    "@erbium/line-chart",
+    "@erbium/styles"
+  ],
+  "files": [
+    {
+      "content": "import { Chart } from \"@/registry/erbium/charts/chart\";\nimport { LineChart } from \"@/registry/erbium/charts/line-chart\";\nimport { useState } from \"react\";\n\nconst data = Array.from({ length: 28 }, (_, i) => ({\n  date: new Date(Date.UTC(2026, 1, i + 1)),\n  orders: 90 + Math.round(20 * Math.sin(i / 3)) + i,\n}));\n\nconst series = [{ key: \"orders\", label: \"Orders\" }] as const;\n\nexport default function LineChartBrushExample() {\n  const [range, setRange] = useState<[Date, Date]>();\n\n  return (\n    <div className=\"flex w-full flex-col gap-group p-4\">\n      <LineChart\n        ariaLabel=\"Selected orders\"\n        data={data}\n        index=\"date\"\n        series={series}\n        range={range}\n      />\n      <LineChart\n        ariaLabel=\"Select a date range\"\n        data={data}\n        index=\"date\"\n        series={series}\n        height={110}\n        axis={false}\n        tooltip={false}\n      >\n        <Chart.Brush\n          onSelectionChange={(next) => {\n            setRange(next === null ? undefined : [next.start, next.end]);\n          }}\n        />\n      </LineChart>\n    </div>\n  );\n}\n",
+      "path": "src/line-chart/variants/brush.tsx",
+      "target": "@components/showcase/line-chart/variants/brush.tsx",
+      "type": "registry:component"
+    }
+  ]
+}

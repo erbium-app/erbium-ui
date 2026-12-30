@@ -6,3 +6,7 @@ export default { ...meta, title: "Charts/Gauge Chart" };
 export const Arc = { ...showcases.Arc, name: "Arc" };
 
 export const Linear = { ...showcases.Linear, name: "Linear" };
+
+export const Dial = { ...showcases.Dial, name: "Dial" };
+
+export const Progress = { ...showcases.Progress, name: "Progress" };

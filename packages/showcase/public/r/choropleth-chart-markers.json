@@ -1,0 +1,16 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "choropleth-chart-markers",
+  "type": "registry:component",
+  "title": "Choropleth Chart: Markers",
+  "description": "Place a marker by longitude and latitude.",
+  "registryDependencies": ["@erbium/choropleth-chart", "@erbium/styles"],
+  "files": [
+    {
+      "content": "import { ChoroplethChart } from \"@/registry/erbium/charts/choropleth-chart\";\n\nconst data = {\n  type: \"FeatureCollection\" as const,\n  features: Array.from({ length: 15 }, (_, i) => {\n    const x = (i % 5) * 30 - 72;\n    const y = Math.floor(i / 5) * 28 - 40;\n\n    return {\n      type: \"Feature\" as const,\n      properties: { name: `Region ${i + 1}`, value: 5 + ((i * 17) % 90) },\n      geometry: {\n        type: \"Polygon\" as const,\n        coordinates: [\n          [\n            [x, y],\n            [x, y + 22],\n            [x + 24, y + 22],\n            [x + 24, y],\n            [x, y],\n          ],\n        ],\n      },\n    };\n  }),\n};\n\nexport default function ChoroplethChartMarkersExample() {\n  return (\n    <div className=\"w-full p-4\">\n      <ChoroplethChart\n        ariaLabel=\"Sample geographic regions\"\n        data={data}\n        dots\n        markers={[{ label: \"Station\", coordinates: [0, 0] }]}\n      />\n    </div>\n  );\n}\n",
+      "path": "src/choropleth-chart/variants/markers.tsx",
+      "target": "@components/showcase/choropleth-chart/variants/markers.tsx",
+      "type": "registry:component"
+    }
+  ]
+}

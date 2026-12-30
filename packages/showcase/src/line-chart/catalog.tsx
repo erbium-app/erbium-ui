@@ -6,6 +6,10 @@ import { LineChart } from "@erbium/ui/charts/line-chart";
 
 import type { Meta, StoryObj } from "#types";
 
+import BrushExample from "./variants/brush";
+import BrushSource from "./variants/brush.tsx?raw";
+import DatesExample from "./variants/dates";
+import DatesSource from "./variants/dates.tsx?raw";
 import GlowExample from "./variants/glow";
 import GlowSource from "./variants/glow.tsx?raw";
 import IntervalExample from "./variants/interval";
@@ -114,4 +118,24 @@ export const Reference: StoryObj = {
     },
   },
   render: ReferenceExample,
+};
+
+export const Dates: StoryObj = {
+  parameters: {
+    docs: {
+      description: { story: variantDocumentation(componentName, "dates") },
+      source: { code: DatesSource },
+    },
+  },
+  render: DatesExample,
+};
+
+export const Brush: StoryObj = {
+  parameters: {
+    docs: {
+      description: { story: variantDocumentation(componentName, "brush") },
+      source: { code: BrushSource },
+    },
+  },
+  render: BrushExample,
 };

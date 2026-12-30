@@ -1,0 +1,16 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "gauge-chart-dial",
+  "type": "registry:component",
+  "title": "Gauge Chart: Dial",
+  "description": "A needle shows the reading against labelled operating zones.",
+  "registryDependencies": ["@erbium/gauge-chart", "@erbium/styles"],
+  "files": [
+    {
+      "content": "import { GaugeChart } from \"@/registry/erbium/charts/gauge-chart\";\n\nexport default function GaugeChartDialExample() {\n  return (\n    <div className=\"w-full p-4\">\n      <GaugeChart\n        ariaLabel=\"Storage utilization\"\n        value={72}\n        variant=\"dial\"\n        zones={[\n          { from: 0, to: 70, label: \"Normal\", color: \"var(--chart-1)\" },\n          { from: 70, to: 100, label: \"High\", color: \"var(--chart-4)\" },\n        ]}\n      />\n    </div>\n  );\n}\n",
+      "path": "src/gauge-chart/variants/dial.tsx",
+      "target": "@components/showcase/gauge-chart/variants/dial.tsx",
+      "type": "registry:component"
+    }
+  ]
+}

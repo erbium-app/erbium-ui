@@ -19,6 +19,11 @@ export {
 
 export type {
   CartesianProps,
+  LineChartProps,
+  AreaChartProps,
+  BarChartProps,
+  ComposedChartProps,
+  ProfitLossLineProps,
   ChartCurve,
   ChartIndexType,
   PlotSeries,

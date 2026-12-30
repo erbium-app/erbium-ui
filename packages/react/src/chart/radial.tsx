@@ -24,21 +24,36 @@ import type { ChartBaseProps, ChartFrameProps } from "./parts";
 export interface GaugeChartProps extends ChartBaseProps {
   value: number;
   orientation?: "arc" | "linear";
+  variant?: "notches" | "dial" | "progress";
+  zones?: readonly { from: number; to: number; label: string; color: string }[];
 }
 
 export const GaugeChart = (props: GaugeChartProps) => (
   <ChartFrame {...props} ariaLabel={`${props.ariaLabel} ${props.value}%`}>
-    <Gauge value={props.value} orientation={props.orientation} />
+    <Gauge
+      value={props.value}
+      orientation={props.orientation}
+      needle={props.variant === "dial"}
+      ruler={props.variant === "dial"}
+      zones={props.zones}
+      arcStyle={props.variant === "progress" ? "solid" : "notches"}
+      progressRing={props.variant === "progress"}
+    />
   </ChartFrame>
 );
 
 export interface FunnelChartProps extends ChartBaseProps {
+  orientation?: "vertical" | "horizontal";
   data: readonly { label: string; value: number }[];
 }
 
 export const FunnelChart = (props: FunnelChartProps) => (
   <ChartFrame {...props} empty={props.data.length === 0} values={props.data}>
-    <Funnel data={[...props.data]} />
+    <Funnel
+      data={[...props.data]}
+      orientation={props.orientation}
+      formatValue={props.format}
+    />
   </ChartFrame>
 );
 

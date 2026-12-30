@@ -2,7 +2,10 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "description": "All composed-chart examples.",
   "name": "composed-chart-examples",
-  "registryDependencies": ["@erbium-examples/composed-chart-default"],
+  "registryDependencies": [
+    "@erbium-examples/composed-chart-default",
+    "@erbium-examples/composed-chart-secondary"
+  ],
   "title": "Composed Chart examples",
   "type": "registry:item"
 }

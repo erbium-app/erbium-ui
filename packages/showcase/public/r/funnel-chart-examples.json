@@ -2,7 +2,10 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "description": "All funnel-chart examples.",
   "name": "funnel-chart-examples",
-  "registryDependencies": ["@erbium-examples/funnel-chart-default"],
+  "registryDependencies": [
+    "@erbium-examples/funnel-chart-default",
+    "@erbium-examples/funnel-chart-vertical"
+  ],
   "title": "Funnel Chart examples",
   "type": "registry:item"
 }

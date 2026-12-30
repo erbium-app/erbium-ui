@@ -1,0 +1,20 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "line-chart-dates",
+  "type": "registry:component",
+  "title": "Line Chart: Dates",
+  "description": "Use weekends, a deadline and a labelled event on the same UTC axis.",
+  "registryDependencies": [
+    "@erbium/chart",
+    "@erbium/line-chart",
+    "@erbium/styles"
+  ],
+  "files": [
+    {
+      "content": "import { Chart } from \"@/registry/erbium/charts/chart\";\nimport { LineChart } from \"@/registry/erbium/charts/line-chart\";\n\nconst data = Array.from({ length: 28 }, (_, i) => ({\n  date: new Date(Date.UTC(2026, 1, i + 1)),\n  orders: 90 + Math.round(20 * Math.sin(i / 3)) + i,\n}));\n\nconst series = [{ key: \"orders\", label: \"Orders\" }] as const;\n\nexport default function LineChartDatesExample() {\n  return (\n    <div className=\"w-full p-4\">\n      <LineChart\n        ariaLabel=\"February orders\"\n        data={data}\n        index=\"date\"\n        series={series}\n      >\n        <Chart.Weekends />\n        <Chart.Deadline date={new Date(Date.UTC(2026, 1, 24))} />\n        <Chart.Callout\n          x={new Date(Date.UTC(2026, 1, 16))}\n          dataKey=\"orders\"\n          label=\"Release\"\n        />\n      </LineChart>\n    </div>\n  );\n}\n",
+      "path": "src/line-chart/variants/dates.tsx",
+      "target": "@components/showcase/line-chart/variants/dates.tsx",
+      "type": "registry:component"
+    }
+  ]
+}

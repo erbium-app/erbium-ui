@@ -1750,6 +1750,13 @@
         "source": "src/choropleth-chart/variants/default.tsx",
         "usage": ["src/choropleth-chart/variants/default.tsx"],
         "title": "Default"
+      },
+      {
+        "exportName": "Markers",
+        "slug": "markers",
+        "source": "src/choropleth-chart/variants/markers.tsx",
+        "usage": ["src/choropleth-chart/variants/markers.tsx"],
+        "title": "Markers"
       }
     ]
   },
@@ -2081,6 +2088,13 @@
         "source": "src/composed-chart/variants/default.tsx",
         "usage": ["src/composed-chart/variants/default.tsx"],
         "title": "Default"
+      },
+      {
+        "exportName": "Secondary",
+        "slug": "secondary",
+        "source": "src/composed-chart/variants/secondary.tsx",
+        "usage": ["src/composed-chart/variants/secondary.tsx"],
+        "title": "Secondary"
       }
     ]
   },
@@ -3447,6 +3461,13 @@
         "source": "src/funnel-chart/variants/default.tsx",
         "usage": ["src/funnel-chart/variants/default.tsx"],
         "title": "Default"
+      },
+      {
+        "exportName": "Vertical",
+        "slug": "vertical",
+        "source": "src/funnel-chart/variants/vertical.tsx",
+        "usage": ["src/funnel-chart/variants/vertical.tsx"],
+        "title": "Vertical"
       }
     ]
   },
@@ -3480,6 +3501,20 @@
         "source": "src/gauge-chart/variants/linear.tsx",
         "usage": ["src/gauge-chart/variants/linear.tsx"],
         "title": "Linear"
+      },
+      {
+        "exportName": "Dial",
+        "slug": "dial",
+        "source": "src/gauge-chart/variants/dial.tsx",
+        "usage": ["src/gauge-chart/variants/dial.tsx"],
+        "title": "Dial"
+      },
+      {
+        "exportName": "Progress",
+        "slug": "progress",
+        "source": "src/gauge-chart/variants/progress.tsx",
+        "usage": ["src/gauge-chart/variants/progress.tsx"],
+        "title": "Progress"
       }
     ]
   },
@@ -3493,6 +3528,13 @@
         "source": "src/globe-chart/variants/default.tsx",
         "usage": ["src/globe-chart/variants/default.tsx"],
         "title": "Default"
+      },
+      {
+        "exportName": "Flat",
+        "slug": "flat",
+        "source": "src/globe-chart/variants/flat.tsx",
+        "usage": ["src/globe-chart/variants/flat.tsx"],
+        "title": "Flat"
       }
     ]
   },
@@ -4063,6 +4105,20 @@
         "source": "src/line-chart/variants/reference.tsx",
         "usage": ["src/line-chart/variants/reference.tsx"],
         "title": "Reference"
+      },
+      {
+        "exportName": "Dates",
+        "slug": "dates",
+        "source": "src/line-chart/variants/dates.tsx",
+        "usage": ["src/line-chart/variants/dates.tsx"],
+        "title": "Dates"
+      },
+      {
+        "exportName": "Brush",
+        "slug": "brush",
+        "source": "src/line-chart/variants/brush.tsx",
+        "usage": ["src/line-chart/variants/brush.tsx"],
+        "title": "Brush"
       }
     ]
   },

@@ -8,8 +8,12 @@ import type { Meta, StoryObj } from "#types";
 
 import ArcExample from "./variants/arc";
 import ArcSource from "./variants/arc.tsx?raw";
+import DialExample from "./variants/dial";
+import DialSource from "./variants/dial.tsx?raw";
 import LinearExample from "./variants/linear";
 import LinearSource from "./variants/linear.tsx?raw";
+import ProgressExample from "./variants/progress";
+import ProgressSource from "./variants/progress.tsx?raw";
 
 const componentName = "gauge-chart";
 
@@ -42,4 +46,24 @@ export const Linear: StoryObj = {
     },
   },
   render: LinearExample,
+};
+
+export const Dial: StoryObj = {
+  parameters: {
+    docs: {
+      description: { story: variantDocumentation(componentName, "dial") },
+      source: { code: DialSource },
+    },
+  },
+  render: DialExample,
+};
+
+export const Progress: StoryObj = {
+  parameters: {
+    docs: {
+      description: { story: variantDocumentation(componentName, "progress") },
+      source: { code: ProgressSource },
+    },
+  },
+  render: ProgressExample,
 };

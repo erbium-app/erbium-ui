@@ -4,3 +4,5 @@ import meta, * as showcases from "@erbium/showcase/composed-chart";
 export default { ...meta, title: "Charts/Composed Chart" };
 
 export const Default = { ...showcases.Default, name: "Default" };
+
+export const Secondary = { ...showcases.Secondary, name: "Secondary" };

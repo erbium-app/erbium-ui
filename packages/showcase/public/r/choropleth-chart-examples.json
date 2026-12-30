@@ -2,7 +2,10 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "description": "All choropleth-chart examples.",
   "name": "choropleth-chart-examples",
-  "registryDependencies": ["@erbium-examples/choropleth-chart-default"],
+  "registryDependencies": [
+    "@erbium-examples/choropleth-chart-default",
+    "@erbium-examples/choropleth-chart-markers"
+  ],
   "title": "Choropleth Chart examples",
   "type": "registry:item"
 }

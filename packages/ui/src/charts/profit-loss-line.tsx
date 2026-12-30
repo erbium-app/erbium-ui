@@ -1,10 +1,10 @@
 import { ProfitLossLine as Primitive } from "@erbium-ui/react/chart";
-import type { CartesianProps } from "@erbium-ui/react/chart";
+import type { ProfitLossLineProps } from "@erbium-ui/react/chart";
 
 import { cn } from "#lib/utils";
 
 export const ProfitLossLine = <I extends string, K extends string>(
-  props: CartesianProps<I, K>
+  props: ProfitLossLineProps<I, K>
 ) => (
   <Primitive
     {...props}
@@ -13,4 +13,4 @@ export const ProfitLossLine = <I extends string, K extends string>(
   />
 );
 
-export type { CartesianProps } from "@erbium-ui/react/chart";
+export type { ProfitLossLineProps } from "@erbium-ui/react/chart";

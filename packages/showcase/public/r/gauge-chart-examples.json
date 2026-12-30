@@ -4,7 +4,9 @@
   "name": "gauge-chart-examples",
   "registryDependencies": [
     "@erbium-examples/gauge-chart-arc",
-    "@erbium-examples/gauge-chart-linear"
+    "@erbium-examples/gauge-chart-linear",
+    "@erbium-examples/gauge-chart-dial",
+    "@erbium-examples/gauge-chart-progress"
   ],
   "title": "Gauge Chart examples",
   "type": "registry:item"

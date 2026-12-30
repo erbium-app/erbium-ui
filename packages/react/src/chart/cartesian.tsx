@@ -74,6 +74,7 @@ type Kind = Mark | "composed";
 
 export interface PlotSeries<K extends string = string> extends ChartSeries<K> {
   mark?: Mark;
+  axis?: "primary" | "secondary";
 }
 
 export interface CartesianProps<
@@ -118,6 +119,7 @@ const barVariants = {
 const markElement = (
   item: ResolvedChartSeries,
   kind: Kind,
+  secondary: boolean,
   props: Pick<
     CartesianProps<string, string>,
     "variant" | "curve" | "points" | "fill"
@@ -125,6 +127,7 @@ const markElement = (
 ) => {
   const { key, color } = item;
   const curve = curves[props.curve ?? "smooth"];
+  const yAxisId = secondary ? "right" : "left";
 
   if (kind === "profit-loss") {
     return <SignedLine key={key} dataKey={key} />;
@@ -133,11 +136,15 @@ const markElement = (
   if (kind === "area") {
     return (
       <Area
+        yAxisId={yAxisId}
         key={key}
         dataKey={key}
         stroke={color}
         fill={color}
         curve={curve}
+        fillOpacity={
+          props.fill === "pattern" || props.fill === "dither" ? 0 : 0.35
+        }
         gradientToOpacity={props.fill === "solid" ? 0.35 : 0}
         showMarkers={props.points}
       />
@@ -145,11 +152,12 @@ const markElement = (
   }
 
   if (kind === "bar") {
-    return <SeriesBar key={key} dataKey={key} fill={color} />;
+    return <SeriesBar yAxisId={yAxisId} key={key} dataKey={key} fill={color} />;
   }
 
   return (
     <Line
+      yAxisId={yAxisId}
       key={key}
       dataKey={key}
       stroke={color}
@@ -186,7 +194,7 @@ const plotLayers = <I extends string, K extends string>(
   const ink = (i: number) => `url(#${patternId(i)})`;
 
   const Column = barVariants[props.variant ?? "default"];
-  const marks = new Map(series.map((item) => [item.key, item.mark]));
+  const marks = new Map(series.map((item) => [item.key, item]));
 
   const definitions =
     textured &&
@@ -241,7 +249,8 @@ const plotLayers = <I extends string, K extends string>(
       ) : (
         markElement(
           item,
-          kind === "composed" ? (marks.get(item.key) ?? "line") : kind,
+          kind === "composed" ? (marks.get(item.key)?.mark ?? "line") : kind,
+          marks.get(item.key)?.axis === "secondary",
           props
         )
       )
@@ -380,6 +389,9 @@ export const Cartesian = <I extends string, K extends string>(
         {plotLayers(props, state.visible, id, reduced)}
         {trend !== undefined && <TrendLine dataKey={trend} />}
         {children}
+        {series.some((item) => item.axis === "secondary") && (
+          <YAxis orientation="right" yAxisId="right" />
+        )}
         {(props.xAxis ?? axis) &&
           (bars ? (
             <BarXAxis formatValue={format} />
@@ -411,24 +423,78 @@ export const Cartesian = <I extends string, K extends string>(
   );
 };
 
+type SeriesProps<I extends string, K extends string> = Pick<
+  CartesianProps<I, K>,
+  | "data"
+  | "index"
+  | "indexType"
+  | "indexFormat"
+  | "axis"
+  | "grid"
+  | "background"
+  | "children"
+  | "xAxis"
+  | "yAxis"
+> &
+  ChartFrameProps & { series: readonly ChartSeries<K>[] };
+
+type ContinuousProps<I extends string, K extends string> = SeriesProps<I, K> &
+  Pick<
+    CartesianProps<I, K>,
+    "curve" | "points" | "range" | "band" | "trend" | "reveal"
+  >;
+
+export type LineChartProps<
+  I extends string,
+  K extends string,
+> = ContinuousProps<I, K> & { variant?: "default" | "glow" };
+
+export type AreaChartProps<
+  I extends string,
+  K extends string,
+> = ContinuousProps<I, K> & { stacked?: boolean; fill?: ChartFill };
+
+export type BarChartProps<I extends string, K extends string> = SeriesProps<
+  I,
+  K
+> &
+  Pick<
+    CartesianProps<I, K>,
+    "orientation" | "baseKey" | "track" | "stacked" | "showValues" | "trend"
+  > & {
+    variant?: Exclude<ChartVariant, "glow">;
+    fill?: "solid" | "pattern" | "dither";
+  };
+
+export type ComposedChartProps<I extends string, K extends string> = Omit<
+  ContinuousProps<I, K>,
+  "series"
+> &
+  Pick<CartesianProps<I, K>, "series" | "stacked">;
+
+export type ProfitLossLineProps<
+  I extends string,
+  K extends string,
+> = SeriesProps<I, K> & { range?: [Date, Date] };
+
 export const LineChart = <I extends string, K extends string>(
-  props: CartesianProps<I, K>
+  props: LineChartProps<I, K>
 ) => <Cartesian {...props} kind="line" />;
 
 export const AreaChart = <I extends string, K extends string>(
-  props: CartesianProps<I, K>
+  props: AreaChartProps<I, K>
 ) => <Cartesian {...props} kind="area" />;
 
 export const BarChart = <I extends string, K extends string>(
-  props: CartesianProps<I, K>
+  props: BarChartProps<I, K>
 ) => <Cartesian {...props} kind="bar" />;
 
 export const ComposedChart = <I extends string, K extends string>(
-  props: CartesianProps<I, K>
+  props: ComposedChartProps<I, K>
 ) => <Cartesian {...props} kind="composed" />;
 
 export const ProfitLossLine = <I extends string, K extends string>(
-  props: CartesianProps<I, K>
+  props: ProfitLossLineProps<I, K>
 ) => <Cartesian {...props} kind="profit-loss" />;
 
 export const overlays = {

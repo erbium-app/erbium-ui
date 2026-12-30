@@ -1,10 +1,10 @@
 import { BarChart as Primitive } from "@erbium-ui/react/chart";
-import type { CartesianProps } from "@erbium-ui/react/chart";
+import type { BarChartProps } from "@erbium-ui/react/chart";
 
 import { cn } from "#lib/utils";
 
 export const BarChart = <I extends string, K extends string>(
-  props: CartesianProps<I, K>
+  props: BarChartProps<I, K>
 ) => (
   <Primitive
     {...props}
@@ -13,4 +13,4 @@ export const BarChart = <I extends string, K extends string>(
   />
 );
 
-export type { CartesianProps } from "@erbium-ui/react/chart";
+export type { BarChartProps } from "@erbium-ui/react/chart";

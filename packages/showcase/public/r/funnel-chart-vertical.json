@@ -1,0 +1,16 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "funnel-chart-vertical",
+  "type": "registry:component",
+  "title": "Funnel Chart: Vertical",
+  "description": "Order stages from top to bottom.",
+  "registryDependencies": ["@erbium/funnel-chart", "@erbium/styles"],
+  "files": [
+    {
+      "content": "import { FunnelChart } from \"@/registry/erbium/charts/funnel-chart\";\n\nconst data = [\n  { label: \"Viewed\", value: 2450 },\n  { label: \"Added\", value: 1400 },\n  { label: \"Checkout\", value: 820 },\n  { label: \"Paid\", value: 610 },\n];\n\nexport default function FunnelChartVerticalExample() {\n  return (\n    <div className=\"w-full p-4\">\n      <FunnelChart\n        ariaLabel=\"Checkout conversion\"\n        data={data}\n        orientation=\"vertical\"\n      />\n    </div>\n  );\n}\n",
+      "path": "src/funnel-chart/variants/vertical.tsx",
+      "target": "@components/showcase/funnel-chart/variants/vertical.tsx",
+      "type": "registry:component"
+    }
+  ]
+}

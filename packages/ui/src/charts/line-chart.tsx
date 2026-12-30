@@ -1,10 +1,10 @@
 import { LineChart as Primitive } from "@erbium-ui/react/chart";
-import type { CartesianProps } from "@erbium-ui/react/chart";
+import type { LineChartProps } from "@erbium-ui/react/chart";
 
 import { cn } from "#lib/utils";
 
 export const LineChart = <I extends string, K extends string>(
-  props: CartesianProps<I, K>
+  props: LineChartProps<I, K>
 ) => (
   <Primitive
     {...props}
@@ -13,4 +13,4 @@ export const LineChart = <I extends string, K extends string>(
   />
 );
 
-export type { CartesianProps } from "@erbium-ui/react/chart";
+export type { LineChartProps } from "@erbium-ui/react/chart";

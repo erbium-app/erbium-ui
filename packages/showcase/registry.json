@@ -7987,9 +7987,26 @@
     {
       "description": "All choropleth-chart examples.",
       "name": "choropleth-chart-examples",
-      "registryDependencies": ["@erbium-examples/choropleth-chart-default"],
+      "registryDependencies": [
+        "@erbium-examples/choropleth-chart-default",
+        "@erbium-examples/choropleth-chart-markers"
+      ],
       "title": "Choropleth Chart examples",
       "type": "registry:item"
+    },
+    {
+      "name": "choropleth-chart-markers",
+      "type": "registry:component",
+      "title": "Choropleth Chart: Markers",
+      "description": "Place a marker by longitude and latitude.",
+      "registryDependencies": ["@erbium/choropleth-chart", "@erbium/styles"],
+      "files": [
+        {
+          "path": "src/choropleth-chart/variants/markers.tsx",
+          "target": "@components/showcase/choropleth-chart/variants/markers.tsx",
+          "type": "registry:component"
+        }
+      ]
     },
     {
       "name": "choropleth-chart-stories",
@@ -8015,6 +8032,11 @@
         {
           "path": "src/choropleth-chart/variants/default.tsx",
           "target": "@components/showcase/choropleth-chart/variants/default.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/choropleth-chart/variants/markers.tsx",
+          "target": "@components/showcase/choropleth-chart/variants/markers.tsx",
           "type": "registry:component"
         },
         {
@@ -9467,9 +9489,26 @@
     {
       "description": "All composed-chart examples.",
       "name": "composed-chart-examples",
-      "registryDependencies": ["@erbium-examples/composed-chart-default"],
+      "registryDependencies": [
+        "@erbium-examples/composed-chart-default",
+        "@erbium-examples/composed-chart-secondary"
+      ],
       "title": "Composed Chart examples",
       "type": "registry:item"
+    },
+    {
+      "name": "composed-chart-secondary",
+      "type": "registry:component",
+      "title": "Composed Chart: Secondary",
+      "description": "Use a second axis when the measures have different units.",
+      "registryDependencies": ["@erbium/composed-chart", "@erbium/styles"],
+      "files": [
+        {
+          "path": "src/composed-chart/variants/secondary.tsx",
+          "target": "@components/showcase/composed-chart/variants/secondary.tsx",
+          "type": "registry:component"
+        }
+      ]
     },
     {
       "name": "composed-chart-stories",
@@ -9495,6 +9534,11 @@
         {
           "path": "src/composed-chart/variants/default.tsx",
           "target": "@components/showcase/composed-chart/variants/default.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/composed-chart/variants/secondary.tsx",
+          "target": "@components/showcase/composed-chart/variants/secondary.tsx",
           "type": "registry:component"
         },
         {
@@ -15565,7 +15609,10 @@
     {
       "description": "All funnel-chart examples.",
       "name": "funnel-chart-examples",
-      "registryDependencies": ["@erbium-examples/funnel-chart-default"],
+      "registryDependencies": [
+        "@erbium-examples/funnel-chart-default",
+        "@erbium-examples/funnel-chart-vertical"
+      ],
       "title": "Funnel Chart examples",
       "type": "registry:item"
     },
@@ -15596,8 +15643,27 @@
           "type": "registry:component"
         },
         {
+          "path": "src/funnel-chart/variants/vertical.tsx",
+          "target": "@components/showcase/funnel-chart/variants/vertical.tsx",
+          "type": "registry:component"
+        },
+        {
           "path": "src/preview.tsx",
           "target": "@components/showcase/preview.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "funnel-chart-vertical",
+      "type": "registry:component",
+      "title": "Funnel Chart: Vertical",
+      "description": "Order stages from top to bottom.",
+      "registryDependencies": ["@erbium/funnel-chart", "@erbium/styles"],
+      "files": [
+        {
+          "path": "src/funnel-chart/variants/vertical.tsx",
+          "target": "@components/showcase/funnel-chart/variants/vertical.tsx",
           "type": "registry:component"
         }
       ]
@@ -15671,11 +15737,27 @@
       ]
     },
     {
+      "name": "gauge-chart-dial",
+      "type": "registry:component",
+      "title": "Gauge Chart: Dial",
+      "description": "A needle shows the reading against labelled operating zones.",
+      "registryDependencies": ["@erbium/gauge-chart", "@erbium/styles"],
+      "files": [
+        {
+          "path": "src/gauge-chart/variants/dial.tsx",
+          "target": "@components/showcase/gauge-chart/variants/dial.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
       "description": "All gauge-chart examples.",
       "name": "gauge-chart-examples",
       "registryDependencies": [
         "@erbium-examples/gauge-chart-arc",
-        "@erbium-examples/gauge-chart-linear"
+        "@erbium-examples/gauge-chart-linear",
+        "@erbium-examples/gauge-chart-dial",
+        "@erbium-examples/gauge-chart-progress"
       ],
       "title": "Gauge Chart examples",
       "type": "registry:item"
@@ -15690,6 +15772,20 @@
         {
           "path": "src/gauge-chart/variants/linear.tsx",
           "target": "@components/showcase/gauge-chart/variants/linear.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "gauge-chart-progress",
+      "type": "registry:component",
+      "title": "Gauge Chart: Progress",
+      "description": "A continuous arc tracks completion.",
+      "registryDependencies": ["@erbium/gauge-chart", "@erbium/styles"],
+      "files": [
+        {
+          "path": "src/gauge-chart/variants/progress.tsx",
+          "target": "@components/showcase/gauge-chart/variants/progress.tsx",
           "type": "registry:component"
         }
       ]
@@ -15721,8 +15817,18 @@
           "type": "registry:component"
         },
         {
+          "path": "src/gauge-chart/variants/dial.tsx",
+          "target": "@components/showcase/gauge-chart/variants/dial.tsx",
+          "type": "registry:component"
+        },
+        {
           "path": "src/gauge-chart/variants/linear.tsx",
           "target": "@components/showcase/gauge-chart/variants/linear.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/gauge-chart/variants/progress.tsx",
+          "target": "@components/showcase/gauge-chart/variants/progress.tsx",
           "type": "registry:component"
         },
         {
@@ -15749,9 +15855,26 @@
     {
       "description": "All globe-chart examples.",
       "name": "globe-chart-examples",
-      "registryDependencies": ["@erbium-examples/globe-chart-default"],
+      "registryDependencies": [
+        "@erbium-examples/globe-chart-default",
+        "@erbium-examples/globe-chart-flat"
+      ],
       "title": "Globe Chart examples",
       "type": "registry:item"
+    },
+    {
+      "name": "globe-chart-flat",
+      "type": "registry:component",
+      "title": "Globe Chart: Flat",
+      "description": "Switch between the flat map and the globe to inspect a marked location.",
+      "registryDependencies": ["@erbium/globe-chart", "@erbium/styles"],
+      "files": [
+        {
+          "path": "src/globe-chart/variants/flat.tsx",
+          "target": "@components/showcase/globe-chart/variants/flat.tsx",
+          "type": "registry:component"
+        }
+      ]
     },
     {
       "name": "globe-chart-stories",
@@ -15777,6 +15900,11 @@
         {
           "path": "src/globe-chart/variants/default.tsx",
           "target": "@components/showcase/globe-chart/variants/default.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/globe-chart/variants/flat.tsx",
+          "target": "@components/showcase/globe-chart/variants/flat.tsx",
           "type": "registry:component"
         },
         {
@@ -18282,6 +18410,42 @@
       ]
     },
     {
+      "name": "line-chart-brush",
+      "type": "registry:component",
+      "title": "Line Chart: Brush",
+      "description": "Drag on the lower chart to set the visible date range of the upper chart.",
+      "registryDependencies": [
+        "@erbium/chart",
+        "@erbium/line-chart",
+        "@erbium/styles"
+      ],
+      "files": [
+        {
+          "path": "src/line-chart/variants/brush.tsx",
+          "target": "@components/showcase/line-chart/variants/brush.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "line-chart-dates",
+      "type": "registry:component",
+      "title": "Line Chart: Dates",
+      "description": "Use weekends, a deadline and a labelled event on the same UTC axis.",
+      "registryDependencies": [
+        "@erbium/chart",
+        "@erbium/line-chart",
+        "@erbium/styles"
+      ],
+      "files": [
+        {
+          "path": "src/line-chart/variants/dates.tsx",
+          "target": "@components/showcase/line-chart/variants/dates.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
       "description": "All line-chart examples.",
       "name": "line-chart-examples",
       "registryDependencies": [
@@ -18290,7 +18454,9 @@
         "@erbium-examples/line-chart-interval",
         "@erbium-examples/line-chart-trend",
         "@erbium-examples/line-chart-glow",
-        "@erbium-examples/line-chart-reference"
+        "@erbium-examples/line-chart-reference",
+        "@erbium-examples/line-chart-dates",
+        "@erbium-examples/line-chart-brush"
       ],
       "title": "Line Chart examples",
       "type": "registry:item"
@@ -18390,6 +18556,16 @@
           "path": "src/line-chart/line-chart.stories.tsx",
           "target": "@components/showcase/line-chart/line-chart.stories.tsx",
           "type": "registry:file"
+        },
+        {
+          "path": "src/line-chart/variants/brush.tsx",
+          "target": "@components/showcase/line-chart/variants/brush.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/line-chart/variants/dates.tsx",
+          "target": "@components/showcase/line-chart/variants/dates.tsx",
+          "type": "registry:component"
         },
         {
           "path": "src/line-chart/variants/glow.tsx",

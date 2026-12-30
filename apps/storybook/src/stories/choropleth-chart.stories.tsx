@@ -4,3 +4,5 @@ import meta, * as showcases from "@erbium/showcase/choropleth-chart";
 export default { ...meta, title: "Charts/Choropleth Chart" };
 
 export const Default = { ...showcases.Default, name: "Default" };
+
+export const Markers = { ...showcases.Markers, name: "Markers" };
