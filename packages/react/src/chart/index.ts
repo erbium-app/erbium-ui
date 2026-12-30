@@ -80,3 +80,5 @@ export type {
 export { TreemapChart, ViolinChart } from "./client";
 
 export type { TreemapChartProps, ViolinChartProps } from "./distribution";
+
+export type { ChartCompositionProps } from "./composition";

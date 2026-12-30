@@ -4,7 +4,7 @@
   "type": "registry:component",
   "title": "Globe Chart",
   "description": "Erbium globe chart component.",
-  "dependencies": ["@erbium-ui/react@^0.21.0"],
+  "dependencies": ["@erbium-ui/react@^0.22.0"],
   "registryDependencies": ["@erbium/utils"],
   "files": [
     {

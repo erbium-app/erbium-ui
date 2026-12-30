@@ -1,9 +1,10 @@
 import { overlays } from "./cartesian";
-import { ChartFrame, ChartLegend } from "./parts";
+import { composition } from "./composition";
+import { ChartFrame } from "./parts";
 
 export { useChartSeries } from "./parts";
 
-export const Chart = { ...overlays, Frame: ChartFrame, Legend: ChartLegend };
+export const Chart = { ...overlays, ...composition, Frame: ChartFrame };
 
 export {
   LineChart,

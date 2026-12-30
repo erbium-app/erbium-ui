@@ -6,7 +6,7 @@
   "description": "Erbium editor slash menu component.",
   "dependencies": [
     "@base-ui/utils@^0.6.0",
-    "@erbium-ui/react@^0.21.0",
+    "@erbium-ui/react@^0.22.0",
     "@tiptap/core@~3.35.3",
     "@tiptap/extension-drag-handle-react@~3.35.3",
     "@tiptap/extension-drag-handle@~3.35.3",

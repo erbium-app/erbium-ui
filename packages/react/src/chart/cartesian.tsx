@@ -6,6 +6,14 @@ import {
   Line,
   Area,
   Bar,
+  BarDepthBack,
+  BarDepthFront,
+  BarPulse,
+  BarColumnTrack,
+  PatternPreset,
+  PatternArea,
+  DitherPattern,
+  ChartShaderReveal,
   BarSquares,
   BarLollipop,
   SeriesBar,
@@ -31,6 +39,8 @@ import {
 import { curveLinear, curveMonotoneX, curveStepAfter } from "d3-shape";
 import * as React from "react";
 
+import { useReducedMotion } from "#reduced-motion/client";
+
 import { chartPosition, chartNumberFormat, formatChartIndex } from "./core";
 import type { ChartSeries, ChartValue, ResolvedChartSeries } from "./core";
 import { ChartFrame, useChartSeries } from "./parts";
@@ -38,7 +48,15 @@ import type { ChartFrameProps } from "./parts";
 
 type ChartBackground = "dots" | "grid" | "horizontal" | "vertical";
 
-type ChartVariant = "default" | "squares" | "lollipop" | "glow";
+type ChartFill = "solid" | "gradient" | "pattern" | "dither";
+
+type ChartVariant =
+  | "glass"
+  | "pulse"
+  | "default"
+  | "squares"
+  | "lollipop"
+  | "glow";
 
 const curves = {
   smooth: curveMonotoneX,
@@ -74,7 +92,14 @@ export interface CartesianProps<
   stacked?: boolean;
   orientation?: "horizontal" | "vertical";
   variant?: ChartVariant;
-  fill?: "gradient" | "solid";
+  fill?: ChartFill;
+  reveal?: "aurora" | "strings";
+  range?: [Date, Date];
+  showValues?: boolean;
+  track?: boolean;
+  baseKey?: string;
+  xAxis?: boolean;
+  yAxis?: boolean;
   band?: { lower: string; upper: string; label?: string };
   background?: ChartBackground;
   trend?: K;
@@ -86,6 +111,8 @@ const barVariants = {
   squares: BarSquares,
   lollipop: BarLollipop,
   glow: Bar,
+  glass: Bar,
+  pulse: Bar,
 };
 
 const markElement = (
@@ -133,8 +160,128 @@ const markElement = (
   );
 };
 
-const Cartesian = <I extends string, K extends string>(
-  props: CartesianProps<I, K> & { kind: Kind }
+type PlotProps<I extends string, K extends string> = Omit<
+  CartesianProps<I, K>,
+  "data"
+> & {
+  data: readonly (Record<I, ChartValue> &
+    Partial<Record<K, ChartValue | null>>)[];
+  kind: Kind;
+};
+
+const plotLayers = <I extends string, K extends string>(
+  props: PlotProps<I, K>,
+  visible: ResolvedChartSeries<K>[],
+  id: string,
+  reduced: boolean
+) => {
+  const { kind, series } = props;
+  const bars = kind === "bar";
+
+  const depth =
+    kind === "bar" && (props.variant === "glass" || props.variant === "pulse");
+
+  const textured = props.fill === "pattern" || props.fill === "dither";
+  const patternId = (i: number) => `${id}-fill-${i}`;
+  const ink = (i: number) => `url(#${patternId(i)})`;
+
+  const Column = barVariants[props.variant ?? "default"];
+  const marks = new Map(series.map((item) => [item.key, item.mark]));
+
+  const definitions =
+    textured &&
+    visible.map((item, i) =>
+      props.fill === "pattern" ? (
+        <PatternPreset
+          key={item.key}
+          id={patternId(i)}
+          color={item.color}
+          preset="diagonal-up"
+        />
+      ) : (
+        <DitherPattern key={item.key} id={patternId(i)} color={item.color} />
+      )
+    );
+
+  return [
+    definitions,
+    depth &&
+      visible.map((item) => (
+        <BarDepthBack key={item.key} dataKey={item.key} color={item.color} />
+      )),
+    bars && props.track === true && <BarColumnTrack key="track" />,
+    kind === "area" &&
+      textured &&
+      visible.map((item, i) => (
+        <PatternArea
+          key={item.key}
+          dataKey={item.key}
+          curve={curves[props.curve ?? "smooth"]}
+          fill={ink(i)}
+        />
+      )),
+    visible.map((item, i) =>
+      bars ? (
+        <Column
+          key={item.key}
+          dataKey={item.key}
+          fill={textured ? ink(i) : item.color}
+          perspective={depth}
+          baseKey={props.baseKey}
+          showValue={props.showValues}
+        />
+      ) : (
+        markElement(
+          item,
+          kind === "composed" ? (marks.get(item.key) ?? "line") : kind,
+          props
+        )
+      )
+    ),
+    depth &&
+      visible.map((item) => (
+        <BarDepthFront key={item.key} dataKey={item.key} />
+      )),
+    depth &&
+      !reduced &&
+      props.variant === "pulse" &&
+      visible.map((item) => (
+        <BarPulse
+          key={item.key}
+          dataKey={item.key}
+          activeIndex={props.data.length - 1}
+        />
+      )),
+    props.reveal !== undefined && !reduced && (
+      <ChartShaderReveal
+        key="reveal"
+        effect={props.reveal}
+        fill={kind !== "line"}
+      />
+    ),
+  ];
+};
+
+const positionRows = <I extends string, K extends string>(
+  props: PlotProps<I, K>,
+  labels: string[]
+) => {
+  const { data, index } = props;
+  const bars = props.kind === "bar";
+
+  return data.map((row, i) => ({
+    ...row,
+    __position: bars
+      ? labels[i]
+      : chartPosition(
+          props.indexType === "category" ? String(row[index]) : row[index],
+          i
+        ),
+  }));
+};
+
+export const Cartesian = <I extends string, K extends string>(
+  props: PlotProps<I, K>
 ) => {
   const {
     data,
@@ -154,6 +301,9 @@ const Cartesian = <I extends string, K extends string>(
   } = props;
 
   const state = useChartSeries(series, props);
+  const reduced = useReducedMotion();
+  const id = React.useId();
+
   const format = props.format ?? chartNumberFormat(undefined, props.locale);
 
   const labelFor =
@@ -164,15 +314,7 @@ const Cartesian = <I extends string, K extends string>(
 
   const bars = kind === "bar";
 
-  const rows = data.map((row, i) => ({
-    ...row,
-    __position: bars
-      ? labels[i]
-      : chartPosition(
-          props.indexType === "category" ? String(row[index]) : row[index],
-          i
-        ),
-  }));
+  const rows = positionRows(props, labels);
 
   const Shell = {
     bar: Bars,
@@ -181,9 +323,6 @@ const Cartesian = <I extends string, K extends string>(
     composed: Mixed,
     "profit-loss": Lines,
   }[kind];
-
-  const Column = barVariants[props.variant ?? "default"];
-  const marks = new Map(series.map((item) => [item.key, item.mark]));
 
   const summary = (
     <table>
@@ -218,6 +357,7 @@ const Cartesian = <I extends string, K extends string>(
         aspectRatio="auto"
         orientation={orientation}
         stacked={stacked}
+        xDomain={props.range}
       >
         {background !== undefined && <Background pattern={background} />}
         {grid && <Grid horizontal />}
@@ -229,26 +369,17 @@ const Cartesian = <I extends string, K extends string>(
             fill={state.visible[0]?.color}
           />
         )}
-        {state.visible.map((item) =>
-          bars ? (
-            <Column key={item.key} dataKey={item.key} fill={item.color} />
-          ) : (
-            markElement(
-              item,
-              kind === "composed" ? (marks.get(item.key) ?? "line") : kind,
-              props
-            )
-          )
-        )}
+        {plotLayers(props, state.visible, id, reduced)}
         {trend !== undefined && <TrendLine dataKey={trend} />}
         {children}
-        {axis &&
+        {(props.xAxis ?? axis) &&
           (bars ? (
             <BarXAxis formatValue={format} />
           ) : (
             <XAxis labels={labels} />
           ))}
-        {axis && (bars ? <BarYAxis /> : <YAxis formatValue={format} />)}
+        {(props.yAxis ?? axis) &&
+          (bars ? <BarYAxis /> : <YAxis formatValue={format} />)}
         {tooltip && (
           <ChartTooltip
             dateLabels={labels}

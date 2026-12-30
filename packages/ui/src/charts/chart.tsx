@@ -1,5 +1,8 @@
 import { Chart as Primitive } from "@erbium-ui/react/chart";
-import type { ChartRootProps } from "@erbium-ui/react/chart";
+import type {
+  ChartRootProps,
+  ChartCompositionProps,
+} from "@erbium-ui/react/chart";
 
 import { cn } from "#lib/utils";
 
@@ -12,7 +15,16 @@ export const ChartRoot = (props: ChartRootProps) => (
 );
 
 export const ChartLegend = Primitive.Legend;
-export const Chart = { ...Primitive, Frame: ChartRoot };
+
+const Root = <I extends string>(props: ChartCompositionProps<I>) => (
+  <Primitive.Root
+    {...props}
+    className={cn("erbium-chart", props.className)}
+    data-slot="chart"
+  />
+);
+
+export const Chart = { ...Primitive, Root, Frame: ChartRoot };
 
 export {
   chartNumberFormat,

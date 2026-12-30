@@ -4,14 +4,14 @@
   "type": "registry:component",
   "title": "Chart",
   "description": "Erbium chart component.",
-  "dependencies": ["@erbium-ui/react@^0.21.0"],
+  "dependencies": ["@erbium-ui/react@^0.22.0"],
   "registryDependencies": ["@erbium/utils"],
   "files": [
     {
       "path": "src/charts/chart.tsx",
       "target": "@components/charts/chart.tsx",
       "type": "registry:component",
-      "content": "import { Chart as Primitive } from \"@erbium-ui/react/chart\";\nimport type { ChartRootProps } from \"@erbium-ui/react/chart\";\n\nimport { cn } from \"@/registry/erbium/lib/erbium-utils\";\n\nexport const ChartRoot = (props: ChartRootProps) => (\n  <Primitive.Frame\n    {...props}\n    className={cn(\"erbium-chart\", props.className)}\n    data-slot=\"chart\"\n  />\n);\n\nexport const ChartLegend = Primitive.Legend;\nexport const Chart = { ...Primitive, Frame: ChartRoot };\n\nexport {\n  chartNumberFormat,\n  formatChartIndex,\n  resolveChartSeries,\n  useChartSeries,\n} from \"@erbium-ui/react/chart\";\n\nexport type {\n  ChartValue,\n  ChartSeries,\n  ChartFrameProps,\n  ChartRootProps,\n  ChartFormat,\n  ChartCurve,\n  ChartIndexType,\n  ChartLegendProps,\n  ResolvedChartSeries,\n} from \"@erbium-ui/react/chart\";\n"
+      "content": "import { Chart as Primitive } from \"@erbium-ui/react/chart\";\nimport type {\n  ChartRootProps,\n  ChartCompositionProps,\n} from \"@erbium-ui/react/chart\";\n\nimport { cn } from \"@/registry/erbium/lib/erbium-utils\";\n\nexport const ChartRoot = (props: ChartRootProps) => (\n  <Primitive.Frame\n    {...props}\n    className={cn(\"erbium-chart\", props.className)}\n    data-slot=\"chart\"\n  />\n);\n\nexport const ChartLegend = Primitive.Legend;\n\nconst Root = <I extends string>(props: ChartCompositionProps<I>) => (\n  <Primitive.Root\n    {...props}\n    className={cn(\"erbium-chart\", props.className)}\n    data-slot=\"chart\"\n  />\n);\n\nexport const Chart = { ...Primitive, Root, Frame: ChartRoot };\n\nexport {\n  chartNumberFormat,\n  formatChartIndex,\n  resolveChartSeries,\n  useChartSeries,\n} from \"@erbium-ui/react/chart\";\n\nexport type {\n  ChartValue,\n  ChartSeries,\n  ChartFrameProps,\n  ChartRootProps,\n  ChartFormat,\n  ChartCurve,\n  ChartIndexType,\n  ChartLegendProps,\n  ResolvedChartSeries,\n} from \"@erbium-ui/react/chart\";\n"
     }
   ]
 }

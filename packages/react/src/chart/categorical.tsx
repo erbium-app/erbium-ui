@@ -1,6 +1,7 @@
 import {
   PieChart as Pie,
   PieSlice,
+  DitherPattern,
   PieCenter,
   PieTicks,
   RadarChart as Radar,
@@ -15,7 +16,7 @@ import {
   YAxis,
   ChartTooltip,
 } from "@bklit/ui";
-import type * as React from "react";
+import * as React from "react";
 
 import { chartNumberFormat, chartPosition, formatChartIndex } from "./core";
 import type { ChartSeries, ChartFormat, ChartValue } from "./core";
@@ -33,6 +34,7 @@ export interface PieChartProps<
   center?: React.ReactNode;
   donut?: boolean;
   ticks?: boolean;
+  dither?: boolean;
 }
 
 export const PieChart = <I extends string, V extends string>(
@@ -48,6 +50,8 @@ export const PieChart = <I extends string, V extends string>(
     series,
     ticks = false,
   } = props;
+
+  const pattern = React.useId();
 
   const values = new Map(data.map((row) => [String(row[index]), row[value]]));
 
@@ -80,8 +84,20 @@ export const PieChart = <I extends string, V extends string>(
       }
     >
       <Pie data={slices} size={height} innerRadius={donut ? height * 0.28 : 0}>
+        {props.dither === true && (
+          <DitherPattern
+            id={pattern}
+            kind="radial"
+            colors={slices.map((item) => item.color)}
+          />
+        )}
         {slices.map((item, i) => (
-          <PieSlice key={item.key} index={i} color={item.color} />
+          <PieSlice
+            key={item.key}
+            index={i}
+            color={item.color}
+            fill={props.dither === true ? `url(#${pattern}-${i})` : undefined}
+          />
         ))}
         {ticks && <PieTicks />}
         {donut && center !== undefined && (
