@@ -4,7 +4,7 @@
   "type": "registry:item",
   "title": "Input stories",
   "description": "All input variants as portable React CSF stories.",
-  "dependencies": ["effect@4.2.2"],
+  "dependencies": ["effect@4.2.3"],
   "devDependencies": ["@storybook/react@^10.6.1"],
   "registryDependencies": [
     "@erbium/badge",

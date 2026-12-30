@@ -142,7 +142,7 @@
       "type": "registry:component",
       "title": "Area Chart",
       "description": "Erbium area chart component.",
-      "dependencies": ["@tanstack/charts@^1.6.1"],
+      "dependencies": ["@tanstack/charts@^1.7.2"],
       "registryDependencies": ["@erbium/chart"],
       "files": [
         {
@@ -276,7 +276,7 @@
       "type": "registry:component",
       "title": "Bar Chart",
       "description": "Erbium bar chart component.",
-      "dependencies": ["@tanstack/charts@^1.6.1"],
+      "dependencies": ["@tanstack/charts@^1.7.2"],
       "registryDependencies": ["@erbium/chart"],
       "files": [
         {
@@ -596,7 +596,7 @@
       "type": "registry:component",
       "title": "Chart",
       "description": "Erbium chart component.",
-      "dependencies": ["@tanstack/charts@^1.6.1", "d3-shape@^3.2.1"],
+      "dependencies": ["@tanstack/charts@^1.7.2", "d3-shape@^3.2.1"],
       "registryDependencies": [
         "@erbium/button",
         "@erbium/use-controllable-state",
@@ -899,7 +899,7 @@
         "@tiptap/react@~3.35.3",
         "@tiptap/starter-kit@~3.35.3",
         "@tiptap/suggestion@~3.35.3",
-        "marked@~18.4.4"
+        "marked@~18.4.5"
       ],
       "registryDependencies": [
         "@erbium/border-beam",
@@ -942,7 +942,7 @@
         "@tiptap/react@~3.35.3",
         "@tiptap/starter-kit@~3.35.3",
         "@tiptap/suggestion@~3.35.3",
-        "marked@~18.4.4"
+        "marked@~18.4.5"
       ],
       "registryDependencies": [
         "@erbium/button",
@@ -974,7 +974,7 @@
         "@tiptap/react@~3.35.3",
         "@tiptap/starter-kit@~3.35.3",
         "@tiptap/suggestion@~3.35.3",
-        "marked@~18.4.4"
+        "marked@~18.4.5"
       ],
       "registryDependencies": ["@erbium/animate-items", "@erbium/utils"],
       "files": [
@@ -1001,7 +1001,7 @@
         "@tiptap/react@~3.35.3",
         "@tiptap/starter-kit@~3.35.3",
         "@tiptap/suggestion@~3.35.3",
-        "marked@~18.4.4"
+        "marked@~18.4.5"
       ],
       "registryDependencies": [
         "@erbium/button",
@@ -1035,7 +1035,7 @@
         "@tiptap/react@~3.35.3",
         "@tiptap/starter-kit@~3.35.3",
         "@tiptap/suggestion@~3.35.3",
-        "marked@~18.4.4"
+        "marked@~18.4.5"
       ],
       "registryDependencies": [
         "@erbium/icon",
@@ -1069,7 +1069,7 @@
         "@tiptap/react@~3.35.3",
         "@tiptap/starter-kit@~3.35.3",
         "@tiptap/suggestion@~3.35.3",
-        "marked@~18.4.4"
+        "marked@~18.4.5"
       ],
       "registryDependencies": [
         "@erbium/icon",
@@ -1564,7 +1564,7 @@
         "@tiptap/react@~3.35.3",
         "@tiptap/starter-kit@~3.35.3",
         "@tiptap/suggestion@~3.35.3",
-        "marked@~18.4.4"
+        "marked@~18.4.5"
       ],
       "registryDependencies": [
         "@erbium/checkbox",
@@ -1671,7 +1671,7 @@
         "@tiptap/pm@~3.35.3",
         "@tiptap/react@~3.35.3",
         "@tiptap/starter-kit@~3.35.3",
-        "marked@~18.4.4"
+        "marked@~18.4.5"
       ],
       "registryDependencies": [
         "@erbium/button-classes",
@@ -2111,7 +2111,7 @@
         "@base-ui/utils@^0.6.0",
         "@erbium-ui/react@^0.20.0",
         "@tanstack/react-form@^1.33.6",
-        "effect@^4.2.2"
+        "effect@^4.2.3"
       ],
       "registryDependencies": [
         "@erbium/button",
@@ -2140,7 +2140,7 @@
       "type": "registry:component",
       "title": "Heatmap Chart",
       "description": "Erbium heatmap chart component.",
-      "dependencies": ["@tanstack/charts@^1.6.1"],
+      "dependencies": ["@tanstack/charts@^1.7.2"],
       "registryDependencies": ["@erbium/chart"],
       "files": [
         {
@@ -2425,7 +2425,7 @@
       "type": "registry:component",
       "title": "Line Chart",
       "description": "Erbium line chart component.",
-      "dependencies": ["@tanstack/charts@^1.6.1"],
+      "dependencies": ["@tanstack/charts@^1.7.2"],
       "registryDependencies": ["@erbium/chart"],
       "files": [
         {
@@ -2845,7 +2845,7 @@
       "type": "registry:component",
       "title": "Pie Chart",
       "description": "Erbium pie chart component.",
-      "dependencies": ["@tanstack/charts@^1.6.1"],
+      "dependencies": ["@tanstack/charts@^1.7.2"],
       "registryDependencies": ["@erbium/chart"],
       "files": [
         {
@@ -2968,7 +2968,7 @@
       "type": "registry:component",
       "title": "Radar Chart",
       "description": "Erbium radar chart component.",
-      "dependencies": ["@tanstack/charts@^1.6.1", "d3-shape@^3.2.1"],
+      "dependencies": ["@tanstack/charts@^1.7.2", "d3-shape@^3.2.1"],
       "registryDependencies": ["@erbium/chart"],
       "files": [
         {
@@ -3067,7 +3067,7 @@
       "description": "Erbium resizable component.",
       "dependencies": [
         "@base-ui/utils@^0.6.0",
-        "react-resizable-panels@^4.28.1"
+        "react-resizable-panels@^4.28.2"
       ],
       "registryDependencies": [
         "@erbium/resize-glow",
@@ -3102,7 +3102,7 @@
       "type": "registry:component",
       "title": "Scatter Chart",
       "description": "Erbium scatter chart component.",
-      "dependencies": ["@tanstack/charts@^1.6.1"],
+      "dependencies": ["@tanstack/charts@^1.7.2"],
       "registryDependencies": ["@erbium/chart"],
       "files": [
         {
@@ -4238,7 +4238,7 @@
         "@tiptap/react@~3.35.3",
         "@tiptap/starter-kit@~3.35.3",
         "@tiptap/suggestion@~3.35.3",
-        "marked@~18.4.4"
+        "marked@~18.4.5"
       ],
       "files": [
         {
@@ -4540,7 +4540,7 @@
       "description": "Erbium workspace component.",
       "dependencies": [
         "@base-ui/utils@^0.6.0",
-        "react-resizable-panels@^4.28.1"
+        "react-resizable-panels@^4.28.2"
       ],
       "registryDependencies": [
         "@erbium/animate-items",

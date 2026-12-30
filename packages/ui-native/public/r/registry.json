@@ -1000,7 +1000,7 @@
       "type": "registry:ui",
       "dependencies": [
         "@erbium-ui/react-native@^0.3.0",
-        "@tanstack/markdown@^1.2.4",
+        "@tanstack/markdown@^1.2.5",
         "remend@^1.5.3"
       ],
       "registryDependencies": [

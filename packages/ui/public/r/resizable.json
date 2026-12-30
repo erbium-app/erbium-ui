@@ -4,7 +4,7 @@
   "type": "registry:ui",
   "title": "Resizable",
   "description": "Erbium resizable component.",
-  "dependencies": ["@base-ui/utils@^0.6.0", "react-resizable-panels@^4.28.1"],
+  "dependencies": ["@base-ui/utils@^0.6.0", "react-resizable-panels@^4.28.2"],
   "registryDependencies": [
     "@erbium/resize-glow",
     "@erbium/use-event-listener",

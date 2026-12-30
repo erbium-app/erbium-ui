@@ -9,7 +9,7 @@
     "@base-ui/utils@^0.6.0",
     "@erbium-ui/react@^0.20.0",
     "@tanstack/react-form@^1.33.6",
-    "effect@^4.2.2"
+    "effect@^4.2.3"
   ],
   "registryDependencies": [
     "@erbium/button",

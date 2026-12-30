@@ -364,7 +364,7 @@
       "type": "registry:block",
       "title": "Alert Dialog: Async Confirm",
       "description": "The delete runs a request that fails the first time. While it runs, the button shows a spinner and Escape and Cancel leave the dialog open. The failure stays in the dialog, the button shows \"Not deleted\", and Delete retries at once. On success the dialog closes and focus returns to the trigger.",
-      "dependencies": ["effect@4.2.2"],
+      "dependencies": ["effect@4.2.3"],
       "registryDependencies": [
         "@erbium/alert-dialog",
         "@erbium/button",
@@ -606,7 +606,7 @@
       "type": "registry:item",
       "title": "Alert Dialog stories",
       "description": "All alert-dialog variants as portable React CSF stories.",
-      "dependencies": ["effect@4.2.2"],
+      "dependencies": ["effect@4.2.3"],
       "devDependencies": ["@storybook/react@^10.6.1"],
       "registryDependencies": [
         "@erbium/alert-dialog",
@@ -1151,7 +1151,7 @@
       "type": "registry:block",
       "title": "Area Chart: Playground",
       "description": "",
-      "dependencies": ["@tanstack/charts@1.6.1"],
+      "dependencies": ["@tanstack/charts@1.7.2"],
       "registryDependencies": [
         "@erbium/area-chart",
         "@erbium/chart",
@@ -1175,7 +1175,7 @@
       "type": "registry:block",
       "title": "Area Chart: Stacked",
       "description": "Stacked areas keep the total on the top edge and give each series a layer of its own thickness.",
-      "dependencies": ["@tanstack/charts@1.6.1"],
+      "dependencies": ["@tanstack/charts@1.7.2"],
       "registryDependencies": [
         "@erbium/area-chart",
         "@erbium/chart",
@@ -1199,7 +1199,7 @@
       "type": "registry:item",
       "title": "Area Chart stories",
       "description": "All area-chart variants as portable React CSF stories.",
-      "dependencies": ["@tanstack/charts@1.6.1"],
+      "dependencies": ["@tanstack/charts@1.7.2"],
       "devDependencies": ["@storybook/react@^10.6.1"],
       "registryDependencies": [
         "@erbium/area-chart",
@@ -2962,7 +2962,7 @@
       "type": "registry:block",
       "title": "Bar Chart: Horizontal",
       "description": "Horizontal bars list categories down the side, which leaves room for longer names. A single series hides the legend by default.",
-      "dependencies": ["@tanstack/charts@1.6.1"],
+      "dependencies": ["@tanstack/charts@1.7.2"],
       "registryDependencies": [
         "@erbium/bar-chart",
         "@erbium/chart",
@@ -2986,7 +2986,7 @@
       "type": "registry:block",
       "title": "Bar Chart: Playground",
       "description": "",
-      "dependencies": ["@tanstack/charts@1.6.1"],
+      "dependencies": ["@tanstack/charts@1.7.2"],
       "registryDependencies": [
         "@erbium/bar-chart",
         "@erbium/chart",
@@ -3010,7 +3010,7 @@
       "type": "registry:block",
       "title": "Bar Chart: Stacked",
       "description": "Stacked bars show each month's total and how desktop and mobile divide it. Only the outer end of each stack is rounded.",
-      "dependencies": ["@tanstack/charts@1.6.1"],
+      "dependencies": ["@tanstack/charts@1.7.2"],
       "registryDependencies": [
         "@erbium/bar-chart",
         "@erbium/chart",
@@ -3034,7 +3034,7 @@
       "type": "registry:item",
       "title": "Bar Chart stories",
       "description": "All bar-chart variants as portable React CSF stories.",
-      "dependencies": ["@tanstack/charts@1.6.1"],
+      "dependencies": ["@tanstack/charts@1.7.2"],
       "devDependencies": ["@storybook/react@^10.6.1"],
       "registryDependencies": [
         "@erbium/bar-chart",
@@ -4234,7 +4234,7 @@
       "type": "registry:block",
       "title": "button form",
       "description": "Erbium button form example.",
-      "dependencies": ["effect@4.2.2"],
+      "dependencies": ["effect@4.2.3"],
       "registryDependencies": ["@erbium/form", "@erbium/styles"],
       "files": [
         {
@@ -4254,7 +4254,7 @@
       "type": "registry:block",
       "title": "Button: Form Error",
       "description": "`form.SubmitButton` shows the error state when `onSubmit` throws or rejects. A submit that fails validation returns to idle, because the fields show what to fix. The form owns the failure message.",
-      "dependencies": ["effect@4.2.2"],
+      "dependencies": ["effect@4.2.3"],
       "registryDependencies": ["@erbium/form", "@erbium/styles"],
       "files": [
         {
@@ -5114,7 +5114,7 @@
       "type": "registry:item",
       "title": "Button stories",
       "description": "All button variants as portable React CSF stories.",
-      "dependencies": ["@tanstack/react-pacer@0.25.0", "effect@4.2.2"],
+      "dependencies": ["@tanstack/react-pacer@0.25.0", "effect@4.2.3"],
       "devDependencies": ["@storybook/react@^10.6.1"],
       "registryDependencies": [
         "@erbium/button",
@@ -5370,7 +5370,7 @@
       "type": "registry:block",
       "title": "Button: Tan Stack Form",
       "description": "`form.SubmitButton` follows the form: loading while it submits and success after a submit that passed validation.",
-      "dependencies": ["effect@4.2.2"],
+      "dependencies": ["effect@4.2.3"],
       "registryDependencies": ["@erbium/form", "@erbium/styles"],
       "files": [
         {
@@ -5967,7 +5967,7 @@
       "type": "registry:block",
       "title": "card demo",
       "description": "Erbium card demo example.",
-      "dependencies": ["@tanstack/react-router@^1.172.1", "effect@4.2.2"],
+      "dependencies": ["@tanstack/react-router@^1.172.1", "effect@4.2.3"],
       "registryDependencies": [
         "@erbium/card",
         "@erbium/field",
@@ -6039,7 +6039,7 @@
       "type": "registry:block",
       "title": "Card: Overview",
       "description": "",
-      "dependencies": ["@tanstack/react-router@^1.172.1", "effect@4.2.2"],
+      "dependencies": ["@tanstack/react-router@^1.172.1", "effect@4.2.3"],
       "registryDependencies": [
         "@erbium/card",
         "@erbium/field",
@@ -6104,7 +6104,7 @@
       "type": "registry:item",
       "title": "Card stories",
       "description": "All card variants as portable React CSF stories.",
-      "dependencies": ["@tanstack/react-router@^1.172.1", "effect@4.2.2"],
+      "dependencies": ["@tanstack/react-router@^1.172.1", "effect@4.2.3"],
       "devDependencies": ["@storybook/react@^10.6.1"],
       "registryDependencies": [
         "@erbium/card",
@@ -6857,7 +6857,7 @@
       "type": "registry:component",
       "title": "Chart: Composition",
       "description": "A custom definition rendered with `Chart`: monthly revenue bars with a dashed target line. `chartTheme` and `chartTooltip` give it the same colors and tooltip as the chart types, and `ChartLegend` explains both marks.\n\n```tsx\nimport {\n  Chart,\n  ChartLegend,\n  chartTheme,\n  chartTooltip,\n  resolveChartSeries,\n} from \"@erbium/ui/charts/chart\";\nimport { barY, defineChart, ruleY } from \"@tanstack/charts\";\n\nconst definition = defineChart({\n  marks: [\n    barY(revenue, { x: \"month\", y: \"revenue\", fill: \"var(--chart-1)\" }),\n    ruleY([target]),\n  ],\n  scales,\n  theme: chartTheme,\n  tooltip: chartTooltip,\n});\n```",
-      "dependencies": ["@tanstack/charts@1.6.1"],
+      "dependencies": ["@tanstack/charts@1.7.2"],
       "registryDependencies": ["@erbium/chart", "@erbium/styles"],
       "files": [
         {
@@ -6882,7 +6882,7 @@
       "type": "registry:block",
       "title": "Chart: Overview",
       "description": "Each chart type with its default settings.",
-      "dependencies": ["@tanstack/charts@1.6.1"],
+      "dependencies": ["@tanstack/charts@1.7.2"],
       "registryDependencies": [
         "@erbium/area-chart",
         "@erbium/bar-chart",
@@ -6909,7 +6909,7 @@
       "type": "registry:item",
       "title": "Chart stories",
       "description": "All chart variants as portable React CSF stories.",
-      "dependencies": ["@tanstack/charts@1.6.1"],
+      "dependencies": ["@tanstack/charts@1.7.2"],
       "devDependencies": ["@storybook/react@^10.6.1"],
       "registryDependencies": [
         "@erbium/area-chart",
@@ -14680,7 +14680,7 @@
       "type": "registry:block",
       "title": "form demo",
       "description": "Erbium form demo example.",
-      "dependencies": ["effect@4.2.2"],
+      "dependencies": ["effect@4.2.3"],
       "registryDependencies": ["@erbium/form", "@erbium/styles"],
       "files": [
         {
@@ -14710,7 +14710,7 @@
       "type": "registry:block",
       "title": "Form: Playground",
       "description": "",
-      "dependencies": ["effect@4.2.2"],
+      "dependencies": ["effect@4.2.3"],
       "registryDependencies": ["@erbium/form", "@erbium/styles"],
       "files": [
         {
@@ -14735,7 +14735,7 @@
       "type": "registry:item",
       "title": "Form stories",
       "description": "All form variants as portable React CSF stories.",
-      "dependencies": ["effect@4.2.2"],
+      "dependencies": ["effect@4.2.3"],
       "devDependencies": ["@storybook/react@^10.6.1"],
       "registryDependencies": [
         "@erbium/csp-provider",
@@ -14791,7 +14791,7 @@
       "type": "registry:block",
       "title": "Form: Validation",
       "description": "One Effect Schema validates a contact form: a trimmed name, an email pattern, a minimum message length, and a terms checkbox that must be checked. Submit the empty form to see the messages, then fix a value to clear its error as you type. The terms checkbox shows no message: it turns invalid and shakes with its label, and screen readers still announce the schema's message.\n\nEach `form.AppField` renders a bound field: `TextField`, `TextareaField`, `SwitchField`, and `CheckboxField`. The description is removed while the field is invalid and returns when validation clears, so helper information and errors never appear together. `onSubmit` decodes the values with the same schema to get the trimmed name.",
-      "dependencies": ["effect@4.2.2"],
+      "dependencies": ["effect@4.2.3"],
       "registryDependencies": [
         "@erbium/field",
         "@erbium/form",
@@ -16140,7 +16140,7 @@
       "type": "registry:block",
       "title": "Input: Slug",
       "description": "Type or paste `Design Team` to get `design-team`. Add a space at the end and choose **Check ID** to see how Effect Schema rejects an unfinished slug. Type the next word to clear the error.",
-      "dependencies": ["effect@4.2.2"],
+      "dependencies": ["effect@4.2.3"],
       "registryDependencies": [
         "@erbium/field",
         "@erbium/form",
@@ -16164,7 +16164,7 @@
       "type": "registry:item",
       "title": "Input stories",
       "description": "All input variants as portable React CSF stories.",
-      "dependencies": ["effect@4.2.2"],
+      "dependencies": ["effect@4.2.3"],
       "devDependencies": ["@storybook/react@^10.6.1"],
       "registryDependencies": [
         "@erbium/badge",
@@ -16672,7 +16672,7 @@
       "type": "registry:block",
       "title": "Item: Settings Panel",
       "description": "Use `ItemGroup variant=\"panel\"` for a shared panel surface. Each `Item` supplies the row layout, while `ItemSeparator` provides inset dividers. Controls belong in `ItemActions` and need accessible labels. Edits validate in the form and save after a pause; without a backend, show a toast when the save runs.",
-      "dependencies": ["@tanstack/react-pacer@0.25.0", "effect@4.2.2"],
+      "dependencies": ["@tanstack/react-pacer@0.25.0", "effect@4.2.3"],
       "registryDependencies": [
         "@erbium/button",
         "@erbium/field",
@@ -16726,7 +16726,7 @@
       "type": "registry:item",
       "title": "Item stories",
       "description": "All item variants as portable React CSF stories.",
-      "dependencies": ["@tanstack/react-pacer@0.25.0", "effect@4.2.2"],
+      "dependencies": ["@tanstack/react-pacer@0.25.0", "effect@4.2.3"],
       "devDependencies": ["@storybook/react@^10.6.1"],
       "registryDependencies": [
         "@erbium/avatar",
@@ -17268,7 +17268,7 @@
       "type": "registry:block",
       "title": "Line Chart: Playground",
       "description": "",
-      "dependencies": ["@tanstack/charts@1.6.1"],
+      "dependencies": ["@tanstack/charts@1.7.2"],
       "registryDependencies": [
         "@erbium/chart",
         "@erbium/line-chart",
@@ -17292,7 +17292,7 @@
       "type": "registry:item",
       "title": "Line Chart stories",
       "description": "All line-chart variants as portable React CSF stories.",
-      "dependencies": ["@tanstack/charts@1.6.1"],
+      "dependencies": ["@tanstack/charts@1.7.2"],
       "devDependencies": ["@storybook/react@^10.6.1"],
       "registryDependencies": [
         "@erbium/chart",
@@ -20154,7 +20154,7 @@
       "type": "registry:block",
       "title": "OTP Field: Form",
       "description": "A verification card owned by TanStack Form. Two Effect Schemas validate the code: one on change that rejects a complete wrong code, and one on submit that requires all six digits. `form.SubmitButton` shows submission feedback. Resend resets the demo form. The demo checks 123456 locally; production verification belongs in a server validator.",
-      "dependencies": ["effect@4.2.2"],
+      "dependencies": ["effect@4.2.3"],
       "registryDependencies": [
         "@erbium/button",
         "@erbium/card",
@@ -20199,7 +20199,7 @@
       "type": "registry:block",
       "title": "OTP Field: Invalid",
       "description": "An Effect Schema in TanStack Form's `onChange` validator checks every complete changed code. `field.FieldError` shows the schema's message, and `field.Field` supplies accessible invalid state to every slot. Editing a complete incorrect code revalidates it immediately. Demo code: 123456.",
-      "dependencies": ["effect@4.2.2"],
+      "dependencies": ["effect@4.2.3"],
       "registryDependencies": [
         "@erbium/field",
         "@erbium/form",
@@ -20298,7 +20298,7 @@
       "type": "registry:block",
       "title": "OTP Field: Status",
       "description": "`field.OTPField` passes TanStack Form's field metadata as `validation`. `isValidating` gently pulses the normal field surfaces and shimmers the digits. A touched invalid value shows an error. Success appears only when the current complete value matches `verifiedValue`, which the demo sets after verification finishes.\n\nValidation keeps editing enabled. This demo uses `onChangeAsync` to check every complete changed code, including corrections made while a previous check is pending. A server check is not a schema rule, so it stays a validator function that returns its message. Demo code: 123456.\n\nIncomplete values clear verification feedback without checking the code. Verification starts only when all six digits are present. The simulated check takes 1.5 seconds so its loading treatment is visible in Storybook and the docs playground.",
-      "dependencies": ["effect@4.2.2"],
+      "dependencies": ["effect@4.2.3"],
       "registryDependencies": [
         "@erbium/field",
         "@erbium/form",
@@ -20322,7 +20322,7 @@
       "type": "registry:item",
       "title": "OTP Field stories",
       "description": "All otp-field variants as portable React CSF stories.",
-      "dependencies": ["effect@4.2.2"],
+      "dependencies": ["effect@4.2.3"],
       "devDependencies": ["@storybook/react@^10.6.1"],
       "registryDependencies": [
         "@erbium/button",
@@ -20813,7 +20813,7 @@
       "type": "registry:block",
       "title": "Password Input: Form",
       "description": "A sign-up form owned by TanStack Form. One Effect Schema checks the email, requires 8 characters and a number in the password, and adds a filter that places a mismatch on the confirmation through its `path`. Each password renders through `field.PasswordField`, and both share one reveal state, so either toggle shows the two passwords together. Showing a password with the pointer keeps focus in the input, so it does not mark the field touched. Submitting hides both passwords again.",
-      "dependencies": ["effect@4.2.2"],
+      "dependencies": ["effect@4.2.3"],
       "registryDependencies": [
         "@erbium/button",
         "@erbium/card",
@@ -20928,7 +20928,7 @@
       "type": "registry:item",
       "title": "Password Input stories",
       "description": "All password-input variants as portable React CSF stories.",
-      "dependencies": ["effect@4.2.2"],
+      "dependencies": ["effect@4.2.3"],
       "devDependencies": ["@storybook/react@^10.6.1"],
       "registryDependencies": [
         "@erbium/button",
@@ -22428,7 +22428,7 @@
       "type": "registry:item",
       "title": "Questionnaire stories",
       "description": "All questionnaire variants as portable React CSF stories.",
-      "dependencies": ["@shadcn/react@^0.3.1", "effect@4.2.2"],
+      "dependencies": ["@shadcn/react@^0.3.1", "effect@4.2.3"],
       "devDependencies": ["@storybook/react@^10.6.1"],
       "registryDependencies": [
         "@erbium/button",
@@ -22645,7 +22645,7 @@
       "type": "registry:block",
       "title": "Questionnaire: Custom Validation",
       "description": "Validate the answers with an Effect Schema, including a rule that spans items. `useQuestionnaireForm` and `QuestionnaireForm` from `@erbium/ui/components/questionnaire` keep the answers in TanStack Form: each `form.AppField` wraps a `field.QuestionnaireItem`, and its `field.QuestionnaireChoice` elements are controlled by the field value. Each answer is checked against the schema before the questionnaire moves past it, so an error shows on the question that caused it rather than only at the end. A rejected submit returns to the first item, in `items` order, that has an error, and `field.QuestionnaireError` shows the schema's message. Changing the answer revalidates it and clears the error. The answers of the item it returns to shake, as a field's control does after a rejected form submit.",
-      "dependencies": ["effect@4.2.2"],
+      "dependencies": ["effect@4.2.3"],
       "registryDependencies": [
         "@erbium/card",
         "@erbium/questionnaire",
@@ -25744,7 +25744,7 @@
       "type": "registry:component",
       "title": "Sizing: Composition",
       "description": "Compare the same form in cards with 16px and 12px insets. Panel spacing changes while text roles and control behavior remain consistent. Headers, fields, and footers share alignment edges; footer backgrounds reach the bottom even when cards stretch to equal height. Valid edits save after a pause. Narrow layouts stack without fixed field heights or negative-margin adjustments.",
-      "dependencies": ["@tanstack/react-pacer@0.25.0", "effect@4.2.2"],
+      "dependencies": ["@tanstack/react-pacer@0.25.0", "effect@4.2.3"],
       "registryDependencies": [
         "@erbium/card",
         "@erbium/field",
@@ -25797,7 +25797,7 @@
       "type": "registry:item",
       "title": "Sizing stories",
       "description": "All sizing variants as portable React CSF stories.",
-      "dependencies": ["@tanstack/react-pacer@0.25.0", "effect@4.2.2"],
+      "dependencies": ["@tanstack/react-pacer@0.25.0", "effect@4.2.3"],
       "devDependencies": ["@storybook/react@^10.6.1"],
       "registryDependencies": [
         "@erbium/button",
@@ -27673,7 +27673,7 @@
       "type": "registry:item",
       "title": "Stepper stories",
       "description": "All stepper variants as portable React CSF stories.",
-      "dependencies": ["@erbium-ui/react@^0.20.0", "effect@4.2.2"],
+      "dependencies": ["@erbium-ui/react@^0.20.0", "effect@4.2.3"],
       "devDependencies": ["@storybook/react@^10.6.1"],
       "registryDependencies": [
         "@erbium/button",
@@ -27758,7 +27758,7 @@
       "type": "registry:component",
       "title": "Stepper: TanStack Form",
       "description": "One Effect Schema describes the whole form. Each step is a `form.FormGroup` named after the step, with its slice of the schema, inside a `MultiStepFormStep`.\n\n- **Next and Enter submit the step's group.** Its fields are touched and validated, invalid ones shake, and the first takes focus.\n- **An untouched optional step is skipped**, not completed.\n- **Editing a completed answer reopens the step** and every later one.\n- **The final submit runs the whole schema, then the server.** `createMultiStepFormFinish` returns to the first step with errors. Here a taken email comes back from the server and lands on its field.",
-      "dependencies": ["effect@4.2.2"],
+      "dependencies": ["effect@4.2.3"],
       "registryDependencies": [
         "@erbium/form",
         "@erbium/stepper",

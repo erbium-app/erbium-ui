@@ -4,7 +4,7 @@
   "type": "registry:ui",
   "title": "Workspace",
   "description": "Erbium workspace component.",
-  "dependencies": ["@base-ui/utils@^0.6.0", "react-resizable-panels@^4.28.1"],
+  "dependencies": ["@base-ui/utils@^0.6.0", "react-resizable-panels@^4.28.2"],
   "registryDependencies": [
     "@erbium/animate-items",
     "@erbium/chip",
