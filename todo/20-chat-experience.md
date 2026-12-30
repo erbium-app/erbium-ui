@@ -22,16 +22,16 @@ Reviewed 2026-11-27; Elavie and the website chat added 2026-12-03; the scroller 
 | --- | --- |
 | Message, Bubble, Marker, Attachment | Shipped |
 | Questionnaire | Shipped, on `@shadcn/react/questionnaire` |
-| Streaming Markdown | Shipped: `StreamingResponse`, fed by OpenCode session status, messages and the shared event reducer. `useTextStream` was removed 2026-12-03 |
+| Streaming Markdown | `StreamingResponse` uses the session view and current text row. |
 | Code, diff and file blocks | Shipped |
 | Message Scroller | Shipped on `@erbium-ui/react/message-scroller` (0.11.0); the router binding is in the styled wrapper. See [Transcript scrolling](#transcript-scrolling) |
 | Transcript outline | Website composition (`PromptOutline`) of the Table of Contents rail and preview |
 | Reasoning and tool steps (Trace) | Shipped as the `trace` block, ported from shadcn; the website renders thinking and tool calls with it. The headless open-state layer and `TraceOutput` are not built |
-| Rendering a list of message parts | Website composition over OpenCode `SessionMessage.Info` content (`ReplyTurn`); not shared yet |
-| Composer | Website uses the shared headless composer and styled block, one mounted instance for new and existing chats. It keeps drafts, one stashed prompt and a queue with steering. Requests are not wired yet ([28](./28-agent-experience.md)). |
+| Rendering a list of message parts | The [website transcript](../apps/website/src/components/transcript.tsx) renders session turns and items. |
+| Composer | The website shares the composer across new and existing chats with drafts, stash, queue and steering. See [delivery checks](./26-composer.md#chat-state-and-delivery). |
 | Message actions | `MessageActions` and `MessageAction` in `components/message`, shown once a reply finishes; the website has Copy and Retry |
 | Loading, failed and stopped replies, edit | Missing in the website ([28](./28-agent-experience.md): B, C2, C3) |
-| Question, permission, plan and queue docks | Shown in the composer's [session](../packages/showcase/src/composer/variants/session.tsx) and [follow-ups](../packages/showcase/src/composer/variants/follow-ups.tsx) examples; the website has the queue |
+| Question, permission, plan and queue docks | The website renders the queue and person requests. [Reply and Decision](./26-composer.md#questions-and-permissions) still need host support. |
 | Suggestions, follow-ups, model picker and context meter | The website only has the old starter buttons filtered by typed text. Shadcn's suggestion and model selector are compositions; Elavie's are richer references. Build `Suggestions`/`FollowUps`, `ModelPicker`/`AgentOptions` and wire `ContextMeter` in [28](./28-agent-experience.md#4-composer-identity-suggestions-and-model-selection) |
 
 ## Transcript scrolling
@@ -243,7 +243,7 @@ By layer, following [19](./19-erbium-ui-react.md): behaviour in `@erbium-ui/reac
 
 | Layer | Primitive | Covers |
 | --- | --- | --- |
-| `@erbium-ui/react/message-parts` (core) | Helpers over OpenCode `SessionMessage.Info` entries: `turnsOf`, `segmentsOf`, `isPartVisible`, `toolStatus` | Groups messages into turns and consecutive reasoning and tool entries into one trace; one tool status comes straight from `tool.state.status`. `reduceSessionEvents` folds OpenCode events. |
+| Proposed shared message helpers | Derive visibility and grouping from session items if another consumer needs them. | Keep session folding in the host. Preserve item identity and unknown rows. |
 | `@erbium-ui/react/transcript` (core) | `projectTurns`, `turnStatus`, outline entries from turns | Stable turn identity while a reply streams; feeds the outline and previous and next commands |
 | `@erbium-ui/react/message-scroller` | Shipped: follow state, anchoring, disclosure and selection hold, restore | [Transcript scrolling](#transcript-scrolling) |
 | `@erbium-ui/react` follow core | Following the end and releasing on upward movement, without turns or restore, lifted from the message scroller's controller | `TraceOutput`, tool logs and terminal output, so every streaming pane behaves like the transcript |
@@ -286,7 +286,7 @@ The `trace` block ships; what remains:
 
 ### 3. Message parts and turns
 
-- [ ] A block that renders ordered text, reasoning, tool, source and file parts, with a renderer per tool and a generic fallback. Decide the part shape first.
+- [ ] Evaluate sharing the website rendering of ordered session items with another consumer. Preserve tool-specific renderers and a generic fallback.
 - [ ] Group consecutive steps; hide empty parts.
 - [ ] Add thinking, retry, interrupted and error states to the Message compositions.
 - [ ] Show actions and metadata once a reply finishes, and a changed-file summary using [11](./11-files-and-session-ui.md).
@@ -296,7 +296,7 @@ The `trace` block ships; what remains:
 
 Start with the [existing pieces](./26-composer.md#current-implementation) and follow the [composer build order](./26-composer.md#primitives-to-build-in-order). Use the same [Tiptap composer as task and document comments](./26-composer.md#composer-surfaces). Add agent controls in the chat dock. The session supplies scope, capabilities, permissions and delivery receipts. The composer coordinates the draft with the existing attachment manager.
 
-- [ ] Answer a question and an approval from a real run in the website.
+Track end-to-end question and approval delivery in [26](./26-composer.md#questions-and-permissions).
 
 ### 5. Docks and navigation
 
@@ -310,8 +310,8 @@ Start with the [existing pieces](./26-composer.md#current-implementation) and fo
 ## Decisions to make
 
 - **Default reading position:** decided 2026-12-18: anchor each new turn near the top, then follow once the reply fills the view; long tool work therefore ends up followed, as t3code's `shouldReleaseTimelineAnchorForToolActivity` intends. `autoScroll` off gives a transcript that never follows.
-- **Part shape:** decided 2026-12-26: OpenCode v2. `SessionMessage.Info` entries carry text, reasoning and one tool entry with `streaming | running | completed | error` states; `Permission.Request` and `Form.Info` are separate pending records. `reduceSessionEvents` folds ordered `OpenCodeEvent`s for live and replayed runs, and components take those values directly. See [32](./32-opencode.md).
-- **Website:** runs on OpenCode events with a scripted model since 2026-12-26, so it needs no API key.
+- Use the [session contract](./33-session-language.md) for turns, items and controls.
+- The [website client](../apps/website/src/chat/client.ts) consumes session snapshots from a scripted host.
 - **Approval placement:** inline in the work log (t3code, shadcn) or in a dock that replaces the prompt (OpenCode). t3code docks questions and puts approvals inline.
 
 ## Not planned

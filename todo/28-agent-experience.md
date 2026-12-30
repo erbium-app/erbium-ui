@@ -9,11 +9,10 @@ Written 2026-12-17 from a comparison of the website chat with Open WebUI (`1a60b
 - Follow `AGENTS.md`: verify with tests and checks, do not start a dev server or browser. List what the owner has to check by eye.
 - For a new component or public API, report the research and agree the parts and API before writing code. Check what Base UI, OpenCode's session UI (`/Volumes/AlirezaDev/Codes/Chat/opencode`) and the existing Erbium parts already do.
 - Reusable behaviour goes in `packages/react`, presentation in `packages/ui`; the website supplies storage, transport and copy.
-- Run `git status` first. Composer and field resizing was being changed in another session on 2026-12-17.
 
 ## Where the website stands
 
-Has: send, Stop, streamed reply with thinking and tool steps, rejoin after reload, streamed titles, outline, jump to latest, `/` commands, Tab completion, attachments, a queue that can be reordered, edited and steered, a stash per chat, starter prompts, one composer shared by new and existing chats ([`chat-surface.tsx`](../apps/website/src/components/chat-surface.tsx)).
+The [website](../apps/website/src/components/chat-surface.tsx) shares a composer across new and existing chats. It supports send, Stop, rejoin, streamed replies, outline navigation, attachments, slash commands, Tab completion, local drafts, stash, queue editing and steering. The [request UI](./26-composer.md#questions-and-permissions) still needs a host that accepts answers and decisions.
 
 Starter prompts are the old design: plain outline buttons in a wrapping row, filtered against the draft text with `includes`, and clicking one replaces the editor contents ([`composer-starters.tsx`](../apps/website/src/components/composer-starters.tsx)). The website has no model selection, effort control, real context meter or generated follow-ups. The composer's agent example is the only place with a context meter, and it uses fixed numbers.
 
@@ -27,7 +26,7 @@ Build only the missing behaviour and presentation:
 
 | Primitive | Layer | State | Owns | Task |
 | --- | --- | --- | --- | --- |
-| `message-parts` | `@erbium-ui/react` core | Need (app-local composition) | Group OpenCode `SessionMessage.Info` entries into turns and runs, visibility and one tool status | [20](./20-chat-experience.md#primitives-to-build) |
+| `message-parts` | Website transcript | App-local | Group session items for display. Evaluate extraction when a second consumer needs it. | [20](./20-chat-experience.md#primitives-to-build) |
 | `transcript` | `@erbium-ui/react` core | Need | Stable turn identity, turn status and outline entries | C3, F3 |
 | Trace open state | `@erbium-ui/react` core | Need | Open while running, the reader's choice after a toggle, keyed by step ID | K1, K9 |
 | Follow core | `@erbium-ui/react` core | Need | Following the end and releasing upward, lifted from the message scroller | K2 |
@@ -80,11 +79,12 @@ OpenCode (`/Volumes/AlirezaDev/Codes/Chat/opencode`, `packages/app/src/composer`
 
 ## 1. Never lose what was typed
 
+- [ ] **A1. Isolate draft storage.** Follow the [draft recovery checks](./26-composer.md#persistence-and-navigation). Verify switching accounts and workspaces, including a new chat without a URL.
 - [ ] **A2. A first send survives a reload.** Reloading between Send and the run starting must leave either the chat or the draft. Done when a test covers both sides of that gap without sending twice.
 
 ## 2. Show state while things load
 
-- [ ] **B1. Transcript loading state.** Opening a chat renders an empty transcript until the OpenCode-backed chat hydrates. Show a [Skeleton](./16-async-states.md) with the real turn layout, and an error with retry when the load fails.
+- [ ] **B1. Transcript loading state.** While an existing session hydrates, show a [Skeleton](./16-async-states.md) with the real turn layout. Offer retry on failure.
   - Done when: an existing chat shows the skeleton, then the turns in place with no jump; a new chat never shows it; switching back to an already loaded chat shows it at once (cache it, as `chat-preview.tsx` does, or keep the client).
   - The composer stays usable to type while loading; Send waits.
 - [ ] **B2. Unknown or failed chat.** Cover a missing chat, a server that restarted mid-run and a dropped connection, each with a message and a way forward.

@@ -4,7 +4,9 @@ Track remaining work here. Remove completed tasks; source and documentation reco
 
 ## Work areas
 
-For the chat and agent experience, start with the [delivery order](./28-agent-experience.md).
+For page editing, start with [everyday editing](./25-editor.md#1-everyday-editing). For the shared input, follow the [composer delivery order](./26-composer.md#primitives-to-build-in-order). The [agent plan](./28-agent-experience.md) tracks website integration.
+
+Use the [session language](./33-session-language.md) for current contracts. The [OpenCode migration](./32-opencode.md) is historical.
 
 Work areas 1–19 are also tracked in the Linear project [Erbium UI roadmap](https://linear.app/erbium/project/erbium-ui-roadmap-b4203c462578) (issues ALI-5 to ALI-49). Each issue names its source file.
 

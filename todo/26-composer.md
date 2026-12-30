@@ -1,15 +1,10 @@
 # Composer primitives and delivery plan
 
-**Implementation checkpoint, 2026-12-15.** The [headless composer](../packages/react/src/composer/index.ts) and [styled block](../packages/ui/src/blocks/composer.tsx) now exist. See the [prompt example](../packages/showcase/src/composer/variants/overview.tsx) and [image draft](../packages/showcase/src/dropzone/variants/composer.tsx). The [website](../apps/website/src/components/composer.tsx) uses the headless draft, delivery, attachments, suggestions and reset through the styled block. The app supplies form validation and text-only transport.
+**Reviewed 2026-12-30.** Start with [draft isolation](#persistence-and-navigation) and [delivery recovery](#chat-state-and-delivery), then prove [compact replies and editing](#composition-contract). The [editor plan](./25-editor.md#3-contextual-composer) owns selection anchors. The [agent plan](./28-agent-experience.md) owns website controls.
 
-Drafts, recall, large pastes, typing anywhere and the [queue](../packages/react/src/composer/queue.ts) work in the library and on the website. So do the stash, steering, starter prompts and the [session](../packages/react/src/composer/use-session.ts), which reads OpenCode session status, permissions and forms and decides what the submit button does ([rules](../packages/react/src/composer/action.ts), [docs](../packages/content/react/composer.md#session)). The library also has [requests](../packages/react/src/composer/use-request.ts), [Approval](../packages/ui/src/blocks/approval.tsx) and [Context Meter](../packages/ui/src/blocks/context-meter.tsx); the [agent](../packages/showcase/src/composer/variants/agent.tsx) and [session](../packages/showcase/src/composer/variants/session.tsx) examples show them with a simulated host. **Next for the library:** prove the compact reply and edit flows with the same controller. The phase table below describes the target, including unfinished work.
+The [headless composer](../packages/react/src/composer/index.ts) and [styled block](../packages/ui/src/blocks/composer.tsx) ship together in the workspace. The editor supports Enter or modified Enter, grouped providers, ghost text, large pastes, attachments and inline references. The controller captures a scoped snapshot, guards against duplicate submission and resets history on unchanged acceptance.
 
-- [x] Capture JSON only on submit, with scope, revision, typed host data and intent. Lock duplicate submissions. Reconcile receipts by operation ID. Reset Undo only on unchanged acceptance. Abort on scope teardown.
-- [x] Support Enter or modified Enter, cancellable ghost text, Tab acceptance, Escape dismissal, local and async grouped providers, and a typed plugin composition helper.
-- [x] Compose page drops, attachment cards, inline references, status and submit controls. Keep the upload transport in the host.
-- [ ] Recover missing files of a restored draft. Changing scope remounts the editor.
-- [ ] Add submenu navigation, and source prefetch. Queue and stash shortcuts can be remapped. Of the preset's, only the submit shortcut updates live; other preset extensions initialize on mount.
-- [ ] Prove permission checks, destination validation and OpenCode prompt projection (`composerPrompt`, `fileDataUri`) with a fake host before wiring real services.
+The website uses recall, typing to focus, stash, queue, steering, starter prompts and local draft storage. [Session integration](../packages/content/react/composer.md#session) uses a folded view, capabilities and host actions. See [33](./33-session-language.md) for the current contract. The [agent](../packages/showcase/src/composer/variants/agent.tsx) and [session](../packages/showcase/src/composer/variants/session.tsx) examples use simulated hosts.
 
 ## Composer surfaces
 
@@ -32,7 +27,7 @@ Build one rich input with Tiptap included. The styled block wraps the headless c
 
 ## Current implementation
 
-Source checkpoint for the 0.8.0 composer migration. The table lists existing code to reuse. Availability in the workspace does not imply an npm release.
+Reuse these workspace components. The final column describes responsibilities at integration time.
 
 | Existing piece | What works | Integration boundary |
 | --- | --- | --- |
@@ -46,7 +41,7 @@ Source checkpoint for the 0.8.0 composer migration. The table lists existing cod
 
 ### What the examples prove
 
-- **Website.** Both chat routes share one mounted composer. A new chat is untitled until a title generation, running beside its first reply, streams into the sidebar and header. They send a nonblank prompt string, which can consist of attached text alone. The composer offers `/` commands and a Tab completion. The draft reads `.txt`, `.md` and `.markdown` locally up to 64,000 bytes each. Preview and submit append quoted text from files. Unfinished or failed reads block send. A confirmed unchanged draft remounts with fresh history. [Tests](../apps/website/src/components/composer.test.tsx) cover partial rejection, preview, blocked submit, removal and retry. The local scope `prompt` is a fixture choice. Replace it with a real draft identity before sharing or persisting resources.
+- **Website.** [ChatSurface](../apps/website/src/components/chat-surface.tsx) keeps the composer mounted as a new chat gets its URL. The [form](../apps/website/src/components/composer.tsx) validates a preview and resolves image references before submission. [Integration tests](../apps/website/src/components/chat-surface.test.tsx) cover rejected starts, scoped follow-ups, Stop, steering, stash and recall.
 - **Showcase.** The [form](../packages/showcase/src/dropzone/variants/overview.tsx), [dialog](../packages/showcase/src/dropzone/variants/dialog.tsx) and [image composer](../packages/showcase/src/dropzone/variants/composer.tsx) use [simulated uploads](../packages/showcase/src/uploading.ts). The composer allows images up to 20 MB, offers attached images through `@`, and restores removed references on Undo. It has no real send path. Keep these limits and simulated keys out of the shared API.
 - **Still unverified.** Review the light and dark overlay with real external drags, cancellation, nested dialogs, touch picker and mixed clipboard data. The source checkpoint passed React and website tests, registry verification and a separate build. Repository-wide lint remains blocked by unrelated diagnostics.
 
@@ -73,7 +68,7 @@ Local checkout `Packages/base-ui` at `03fb4c0c2`. The async Autocomplete demo un
 | `packages/react/src/editor` | Tiptap instance lifetime, schema, document, mapped selection, history, input order, suggestion interaction and clipboard conversion | Knows no chat, filesystem, provider, upload client, storage key or agent SDK. |
 | `@erbium-ui/react/composer` | Scoped draft identity, revisions, submission decisions and receipts. Optional parts handle resources, recall and queue ordering | Composes editor primitives. Exposes narrow selectors and transition callbacks. No second editor state tree. |
 | `packages/ui/src/blocks/composer.tsx` | Ready-to-use styled block with composable context, attachments, input, actions, status and submit regions | Uses Erbium controls and tokens, RTL, focus and reduced motion. No transport decisions in the block. |
-| Host application | Identity, permissions, project, branch, worktree, providers, prefetch, storage adapter, upload execution, speech and OpenCode client/session | Resolves IDs at send time. Owns the final allowed tools, request routing and acknowledgement. |
+| Host application | Identity, permissions, project, branch, worktree, providers, prefetch, storage, upload execution, speech and session transport | Resolve resources, authorize actions and acknowledge delivery. |
 
 **Keep the working contracts.** [Editor.Root](../packages/react/src/editor/parts.tsx) already supports managed and externally owned instances. Keep `defaultValue` initial-only, `onDocumentChange(doc, details)` immutable and `useEditorInstance()` available for integration. Do not feed JSON back on each edit. Keep the existing [EditorCommand](../packages/react/src/editor/core.ts) synchronous and safe to probe. A capability check must never fetch, upload, run a plugin or send a message.
 
@@ -118,67 +113,37 @@ Done 2026-12-13. `@erbium-ui/react/editor/reference` stores `{ scope, id, kind, 
 The website tracks document changes while submission is pending. The fixture covers a single paragraph with formatted text around a reference.
 
 - [x] Project references in order with Markdown text parts and a deduplicated manifest. A fake host resolves each key to media and refuses unresolved or string-only sends.
-- [ ] Compare the preview with outgoing parts in an app. Keep attachments and quotes separate. Wire a real transport only through OpenCode prompt input.
+- [ ] Compare the preview, ordered reference parts and final session prompt. Keep attachments and quotes separate. Reject inaccessible resources before dispatch. The [projection helper tests](../packages/react/src/composer/core.test.ts) cover conversion in isolation.
 - [ ] Track scope, draft generation, attachment changes and tool settings through delayed validation and receipt. Test navigation, rejected sends and Undo after successful submission. Use a fresh keyed history for a new draft.
 
 ## Foundation and delivery order
 
-Reviewed 2026-12-13. Elavie’s Storybook exports in `apps/storybook/stories/composer` provide the feature inventory. Use `BorderBeam`, `SuccessSweep`, `SubmitStates`, `Voice`, `QuestionnaireTransition`, model comparison, filtered suggestions and queue lifecycle as review scenarios. Keep Elavie implementation details out of the design.
-
 ### Primitives to build in order
 
-These are proposed responsibilities. Only promote an independent package entry when another consumer needs the same behavior. Each row should produce a small, testable change. P1–P4 are sufficient for the first reusable composer.
-
-| Step | Build and owner | Acceptance check |
+| Order | Remaining work | Acceptance check |
 | --- | --- | --- |
-| P1 | **Draft and delivery decisions** in `packages/react/src/composer/core.ts`. Implement the [snapshot and receipt contract](#proposed-integration-contract) and derive eligible actions from host facts, preferences and operation-specific blockers. | Pure tests for empty content, busy versus read-only, file failures, duplicate Enter, rejection, uncertain receipt, edits during send and A → B → A. Only the exact accepted revision clears. |
-| P2 | **Scoped provider and selectors** in React. Expose capture, submit, restore and reset. Connect one editor and an optional existing attachment manager per draft. | A chat prompt and a comment have independent histories and resources. Moving a reply between views retains its draft. A delayed result reaches its original draft. Progress and streaming leave the input and action bar stable. |
-| P3 | **Composer frame and actions** in `packages/ui/src/blocks/composer.tsx`. Compose input, context, attachment strip, toolbar, submit, Stop, status, beam and skeleton. Route TanStack Hotkeys and buttons through the same decisions. | Prove docked chat and compact comment variants with a fake host. Test create, reply and edit without agent controls. Test menu precedence, IME, configurable Enter, disabled reasons, focus return and reduced motion. |
-| P4 | **Draft persistence adapter** in the host. Add versioned restore, Pacer saves and a flush on navigation. Keep browser storage opt-in. | Restore the correct unsent draft after route changes. A stale write cannot replace a newer draft. Missing local files offer reattachment. |
-| P5 | **Context and command sources** using the editor menu. Add scoped search, prefetch, cancellation, submenus and approval boundaries. Compose model, permission, skill, context budget and execution destination pickers in UI. | Mention a file twice, add a host source, preview the ordered outgoing parts, then change project or sandbox. Reject stale or unauthorized items before dispatch. |
-| P6 | **Drag to reorder** the queue. Reuse [sorting work](./22-drag-and-drop.md). | Moving a prompt by pointer keeps the unsent draft. Handle concurrent changes by item ID and revision. |
-| P7 | **Questions and approvals from a real host.** `Composer.Requests` holds them while the reader types and keeps the draft. | Test expiry, reconnect and an answer given in another tab. Keep partial answers through a remount. |
-| P8 | **Session integration** in the app. Add the structured OpenCode session adapter, replay, transcript follow-ups and empty-to-docked layout. | Run the [acceptance scenario](#acceptance-scenario) on new and existing chats. Compare preview, submitted parts and replay. Verify exact-size loading states. |
-| Later | **Voice and media variants** through host adapters and typed draft settings. Keep storage transport independent. | Final dictation inserts once at a valid range. Changing model revalidates image and video settings. Plain text works without either variant. |
+| 1 | [Draft isolation and recovery](#persistence-and-navigation) | Switching accounts or workspaces never restores another draft. A missing file can be replaced. |
+| 2 | [Delivery and queue](#chat-state-and-delivery) | Delayed receipts, retries and queue edits preserve newer text, settings and destination. |
+| 3 | [Compact composition](#composition-contract) | A page comment, reply and inline edit reuse the chat controller with independent history. |
+| 4 | [Suggestions](#e3-share-suggestion-interaction) and [menus](#menus-and-submenus) | Permission changes invalidate stale results. Each key has one owner. |
+| 5 | [Requests](#questions-and-permissions) and [website controls](./28-agent-experience.md#4-composer-identity-suggestions-and-model-selection) | A real answer or decision reaches its target without disturbing the prompt. |
+| Later | [Media](#future-image-and-video-variant) and dictation | Final text is one undoable edit. Jobs retain their settings. |
 
-### Build or reuse first
-
-- [x] Reuse the standalone BorderBeam, Chip, Attachment, Reference Preview, Dropzone, Upload and Attachment Manager listed in the [inventory](#current-implementation).
-- [ ] Show loading as a traveling beam, thinking as a quieter repeating border and acceptance as an optional single sweep. Map visual recipes in the block. Stop on completion, failure, cancellation and unmount. Avoid restarting on every token. Use CSS motion, a static reduced-motion treatment and a visible status label independent of color or animation. Check light, dark, forced colors, narrow frames and changing height.
-- [ ] Verify [Questionnaire](../packages/ui/src/components/questionnaire.tsx), [Attachment](../packages/ui/src/components/attachment.tsx), InputGroup, Combobox, Menu, Button, Toggle, Kbd, Tooltip, Progress and Skeleton in isolation. Extend the existing primitive first if an interaction is missing. Build keyboard reorder behavior before queue rows. Promote it to a general primitive only if another ordered list shares its semantics.
-- [ ] Separate pure draft transitions, queue ordering and submit eligibility from the React parts. Test each before styling. Keep audio capture, storage, search, permission enforcement and transport in adapters. A simulated provider must be sufficient to run every visual state.
+Keep the beam entrance scoped to new chats. Verify static reduced motion, forced colors and accessible status during loading, failure, cancellation and completion.
 
 ### Composition contract
 
 Lift the provider to the closest common owner of transcript suggestions, the queue and the input. Expose narrow reads of state, named actions and stable metadata such as scope and capabilities. Keep editor transactions local. A streaming token or microphone level should not invalidate the entire control bar. Support one owner for each value and explicit initial values for uncontrolled usage.
 
-Proposed anatomy for the styled block, with host-specific controls supplied as children. The sketch shows proposed parts for a future release.
+Use the [existing parts](../packages/content/components/composer/index.md) and [controller](../packages/content/react/composer.md). Keep layout, slots and skeleton hints in UI. Keep queue and task docks optional.
 
-```tsx
-<Composer.Root>
-  <Composer.Queue />
-  <Composer.Frame>
-    <Composer.Context />
-    <Composer.Attachments />
-    <Composer.Input />
-    <Composer.Actions>
-      <AttachmentPicker />
-      <SkillPicker />
-      <ModelPicker />
-      <PermissionMenu />
-      <Composer.Submit />
-    </Composer.Actions>
-    <Composer.Status />
-  </Composer.Frame>
-</Composer.Root>
-```
-
-- [ ] Keep the provider independent of this layout. Give the draft explicit reset, restore and submit transitions. Offer explicit text, question, approval and later media compositions. Replace the active body within the same frame. Keep the draft and editor history alive while hidden, remove inactive controls from focus and accessibility navigation, and avoid nested forms. An app can omit any optional control without setting feature flags or supplying empty callbacks.
-- [ ] Demonstrate a text-only variant, a coding agent with queue and permissions, and a question body using the same controller. Route toolbar actions, shortcuts and transcript suggestions through the same named operations. Expose stable slots and data attributes for appearance. Keep layout classes and skeleton hints in UI. Place quotes and attachments above the input, picker actions at the leading edge and voice and send at the trailing edge. Support compact layouts and scroll within a bounded input height. Keep the queue and task list in sibling docks.
+- [ ] Add compact create, reply and edit examples with a fake host. Reuse submit, reset and restore. Test rejection, retry, cancellation and switching between two threads.
+- [ ] Prove the [selection comment](./25-editor.md#3-contextual-composer) works with the same controller. Keep compact input height bounded and preserve keyboard access to attachments and Send.
+- [ ] Verify switching between text, question and approval bodies preserves draft, focus and history. Exclude hidden controls from keyboard and accessibility navigation and avoid nested forms.
 
 ## Headless state model
 
-Design proposal for phase 2, reviewed 2026-12-13. Build the first slice with a text draft and a fake host. The state inventory below specifies behavior across the system. Only the rows marked core belong in the required headless controller.
+The tables describe ownership and target behavior. Use the existing controller for new compositions. Destination and media settings remain host features.
 
 ### Evidence and decisions
 
@@ -209,49 +174,13 @@ Sources are relative to the checkouts above. T3 paths below use `apps/web/src` u
 | Local interaction parts | Popup nesting, highlighted item, search text, pointer versus keyboard input, drag depth, scroll, expansion and focus return. | Dispose on dismissal or scope change. Never persist these or couple them to the session phase. |
 | App domain | Computer, VPS, sandbox, account, model, tools, billing, project, branch, environment permissions and generation settings. | Supply typed draft data, capabilities and validation. Keep credentials, SDK objects and policy enforcement in the host. |
 
-### Proposed integration contract
+### Integration checks
 
-Use a typed draft payload for downstream choices. A plain text consumer needs no payload, queue, network client or machine catalog. This sketch describes the boundary to test before committing public names.
+Use [snapshot capture](../packages/react/src/composer/message.ts), [action decisions](../packages/react/src/composer/action.ts) and the [session hook](../packages/react/src/composer/use-session.ts). Keep the editor instance local to each draft.
 
-```ts
-type Stamp = {
-  scopeKey: string;
-  draftId: string;
-  generation: number;
-  revision: number;
-};
-
-type Snapshot<Data> = Readonly<{
-  stamp: Readonly<Stamp>;
-  doc: EditorDocument;
-  data: Data;
-}>;
-
-// Example host intents. The shared controller accepts the host's intent type.
-type CommentIntent =
-  | { kind: "createThread"; targetId: string }
-  | { kind: "reply"; threadId: string }
-  | { kind: "editComment"; commentId: string; expectedRevision: number };
-
-type ChatIntent =
-  | { kind: "send" | "queue" | "steer" }
-  | { kind: "saveEdit"; itemId: string; expectedRevision: number }
-  | { kind: "respond"; requestId: string };
-
-type Decision<Intent> =
-  | { kind: "available"; intent: Intent }
-  | { kind: "blocked"; reason: string; recovery?: string };
-
-type Receipt =
-  | { kind: "accepted"; operationId: string }
-  | { kind: "rejected"; operationId: string; reason: string }
-  | { kind: "uncertain"; operationId: string };
-```
-
-- [ ] Prototype a pure decision function and a small provider exposing **state, actions and metadata** through selectors. Supply one initial draft, current host facts and a submit handler. Keep document types aligned with the editor. Treat the sketch’s `EditorDocument` as a placeholder for its immutable snapshot. No global current composer.
 - [ ] Let consumers update typed payload data atomically alongside document changes, capture a snapshot and restore or reset explicitly. Treat payloads as immutable values. Validate data at restore. Store versioned projections through a host codec. Keep opaque request metadata separate from authored data. Do not introduce an untyped feature registry.
 - [ ] Derive each action from supported capabilities and scoped reasons. Stable reason codes drive localized copy and recovery. Hide unsupported actions, disable temporarily blocked ones. Recheck capability, destination and operation identity after asynchronous validation. If the active scope changed before dispatch, cancel and retain the draft. Never read a replacement destination from live UI after capture.
-- [ ] Have submit receive the captured snapshot, intent, operation ID and cancellation signal and return a correlated receipt. Acceptance means ownership transferred, independently of response completion. A lost receipt triggers reconciliation using the same operation ID. Stop, approve and retry require explicit actions. Enter never implicitly stops a run or grants permission.
+- [ ] Simulate a lost receipt and reconcile with the original operation ID. Distinguish acceptance from response completion. Enter must never implicitly stop a run or approve a request.
 - [ ] Keep optional behavior composable. The queue owns editing and ordering. The response flow supplies its own answer snapshot and request ID. The execution selector supplies a destination reference. The upload owner supplies eligible resource IDs. The core sees the same capture and decision contract. Prove a minimal text consumer and a remote coding consumer without adding domain fields to Root.
 
 ### Execution destination and scope
@@ -289,7 +218,7 @@ Resolve application defaults, saved user preferences and per-surface overrides i
 | Presentation | Min and max rows, compact controls, autofocus, click-to-focus, dynamic placeholder, queue expansion, hints, motion and status announcements. | Styled composition and accessibility preferences |
 | Request settings | Destination, provider, model, effort, permission mode, tools, skills, context and media options. Include effective choices in the request snapshot. | Typed host payload |
 
-- [ ] Extend the current plain-Enter preset only when wiring phase 3. Test changing the shortcut without rebuilding the editor or resetting Undo. IME and popup handling take priority. In code blocks preserve ordinary Enter. Offer a visible send control on touch. Rebind conflicting alternate-send chords and update hints from the active binding.
+- [ ] Verify live changes to the submit shortcut preserve history and update hints. Check popup and IME priority, ordinary Enter in code, touch submission and alternate-send conflicts. Other preset extensions initialize on mount.
 - [ ] Test two prompts with different settings, preference changes during queue edit and a denied host override. Never reinterpret already queued intent when defaults change.
 
 ### Media creation state
@@ -314,26 +243,28 @@ Resolve application defaults, saved user preferences and per-surface overrides i
 
 ## Chat state and delivery
 
-The [session](../packages/content/react/composer.md#session) reads the phase from OpenCode session status, permissions and forms and derives the submit button's action from it, the queue and the draft. Open:
+[ChatSurface](../apps/website/src/components/chat-surface.tsx) passes the folded view and capabilities to `useSessionComposer`. Hydration and host errors hold delivery on existing chats. The website resumes after a confirmed stop. Check uncertain outcomes separately.
 
-- [ ] Show a stop that is still on its way to the server. The client's stop is immediate, and a durable run ends a little later.
-- [ ] Hold the queue and explain it while disconnected, from OpenCode's `ConnectionStatus`. The host passes `holdQueue` today.
-- [ ] Follow a run started in another tab (`sessionGenerating`), which this client cannot stop.
-- [ ] Wire `interrupts` and `answer` in the website once its agent asks questions ([28](./28-agent-experience.md)).
+- [ ] Show pending Stop and explain why delivery is held during disconnect or uncertain completion. Reconcile before resuming the queue.
+- [ ] Follow a run started in another tab. Offer controls only when the host permits them. Verify stale actions cannot affect a later turn.
+- [ ] Exercise new and existing chats with delayed, lost and repeated acknowledgements. Retry identical operations once per ID and preserve edits made while waiting.
 - [ ] For a new turn, validate nonempty content, supported attachment-only sends, pending uploads, final transcription, references, model compatibility and permissions before any dispatch. Recheck at queue drain. Reject stale events by scope and request ID. Never auto-send text typed while waiting.
 - [ ] Allow host-supplied localized placeholders for empty chat, follow-up, queued follow-up, waiting, missing context, listening and transcription. Provide a persistent accessible label and announce meaningful transitions once. Never replace typed content or announce each stream token.
 - [ ] After a response, choosing a suggested answer fills the draft as one undoable edit and returns focus. If a draft exists offer insert, replace or cancel. Preserve context unless explicitly removed. A suggestion never submits or answers a pending questionnaire implicitly. See [28 F1](./28-agent-experience.md#4-composer-identity-suggestions-and-model-selection).
 
 ### Queue and history
 
-- [ ] Reorder by drag; the keys and buttons exist.
+- [ ] Add [drag reorder](./22-drag-and-drop.md#composer-interactions) alongside keys and buttons. Preserve the unsent draft and cancel cleanly without activating file intake.
 - [ ] Give a draft set aside its settings back. Only its text and files are held, so editing a queued prompt with `onEdit` leaves that prompt's settings on the draft that returns.
 
 ### Questions and permissions
 
 Track each request independently. An incoming request can be deferred during typing, presented, collapsed, responding, resolved, expired or withdrawn. Each step retains untouched, incomplete, invalid or valid input and any answer-specific attachments. A rejected response returns to the same step with errors. Approval decisions use the host’s dedicated authorization path. Never serialize an approval as ordinary prompt text.
 
-- [ ] Present a question inside the composer frame, switching to the requested single choice, multiple choice, free text or mixed flow. Use QuestionnaireForm, its field errors and one step indicator. Respect required, optional, custom answer, back, skip and final review rules. Single-choice selection may advance, with final submission explicit.
+The [website panel](../apps/website/src/components/composer.tsx) renders questions and approvals. The [scripted server](../apps/website/src/chat/runs.server.ts) accepts Interrupt and Steer controls only.
+
+- [ ] Exercise Reply and Decision against a host that accepts them. Verify question ID, turn, permissions, rejection and retry. Never answer parent-directed input as a person.
+- [ ] Extend the existing question body to multiple choice and mixed flows with QuestionnaireForm, field errors and one step indicator. Test required, optional, custom answer, back, skip and final review behavior.
 - [ ] Announce a request that waits for the reader to pause, and keep unfinished answers by interaction ID. Handle expiry, cancellation, rejection and resolution in another tab without applying an answer to a later question.
 - [ ] Let a request be collapsed and found again. Approval gives the tool, target and decisions their own body and never submits the prompt.
 
@@ -369,7 +300,9 @@ An attachment restores as its reference. Its upload is gone after a reload, so t
 
 Rejected: a storage adapter prop (`draft={{ load, save, remove }}`), because flush timing, keys and deletion markers depend on the host's router and storage, so the library would either own them badly or need more options; a built-in debounce, which would add Pacer to `@erbium-ui/react` while the host already needs its own flush; an imperative `useComposerActions().restore`, which leaves every host to repeat the after-hydration and not-yet-edited checks; and reusing `onDocumentChange` with `onClear`, which hands hosts ProseMirror nodes, no version and no notion of an empty draft. Session clients persist transcripts, not drafts, and Base UI has nothing here.
 
-- [ ] Persist versioned editor JSON, safe context, durable attachment IDs, permitted settings and partial answers separately by identity. Restore after hydration only if the user has not already edited. Cancel stale writes, protect newer revisions across tabs and retain a deletion marker after accepted sends so old timers cannot resurrect drafts. Reconcile queued requests with the host separately.
+- [ ] Replace the shared `new` key and chat-only keys in [website storage](../apps/website/src/components/chat-drafts.ts) and [ChatLayout](../apps/website/src/components/chat-surface.tsx) with keys scoped by user, workspace, project when present and chat or new-draft identity. Do not assign an unscoped legacy draft to an unknown owner. Test moving a draft to its chat without overwriting a newer destination.
+- [ ] Extend versioned recovery to permitted settings, safe context, durable file IDs and separate partial answers. Reauthorize files on restore. Keep tokens, raw files, temporary URLs and privileged approvals out of storage.
+- [ ] Verify late hydration and cross-tab saves cannot overwrite newer edits or resurrect a sent draft. Surface recovery for failed writes and honor private sessions.
 - [ ] Test typing then navigating before debounce, A → B → A, refresh, sign-out, private sessions, denied storage, stale schema, missing files and a late receipt for the previous page. Indicate unsaved work and provide recovery on failure. Never persist raw audio, temporary transcripts or privileged approvals.
 
 ## Controls, content and presentation
@@ -380,7 +313,7 @@ The detail for the suggestion surfaces and the model, effort and context control
 - [ ] Feed Context Meter from the run's usage. Provide inspectable sources, add file or directory, remove, and explicit compaction with progress, result and retry. Separate attaching a new upload from referencing an existing file. Preserve draft, pinned context and original source links through compaction. Mark stale estimates as unknown.
 - [ ] Support Markdown paste and copy, fenced code with language-aware highlighting, raw code copy and full selection copy as Markdown. Reuse [CodePanel controls](../packages/ui/src/editor/editor-code-block.tsx) and [CodeBlock presentation](../packages/ui/src/blocks/code-block.tsx). Keep editable code native and highlights decorative. Preserve whitespace, caret, Undo and literal paste inside code. Test unknown languages and large snippets without requiring a highlighter to type.
 - [ ] Model audio as requesting access, listening, paused where supported, awaiting transcription, reviewing, cancelled or failed. Show elapsed time and live text only when available. Allow stop, cancel and retry. Never send partial speech. Preserve manual edits if the insertion target moves or disappears.
-- [ ] Center the empty-chat frame and move the same mounted input to the bottom on the first accepted turn. Reserve transcript space, handle mobile keyboard and safe areas, keep scroll anchoring, focus, selection and Undo. Keep rejected first sends centered. Skip movement for reduced motion.
+- [ ] Verify the existing center-to-dock transition with mobile keyboards, safe areas and reduced motion. Check scroll anchoring, focus, selection and Undo. Keep rejected first sends centered.
 - [ ] Use Skeleton with the real frame, spacing, control heights, icon sizes, line counts and realistic sample data. Match empty, docked, attachment, queue and question geometry at compact and wide widths. Render known controls at final size. A thinking run must leave the usable input visible. Compare bounds before and after hydration and ensure placeholders cannot receive focus.
 
 ## Future image and video variant
@@ -405,10 +338,11 @@ Use these implementation details alongside the phases above.
 
 ### Drafts, prefetch and coding agents
 
-- [ ] Add opt-in localStorage after hydration. Key by user, workspace or space, project and chat or new-draft ID. Save versioned JSON, safe context and durable attachment IDs with Pacer. Flush on switch, protect newer generations across tabs and recover from quota, corruption and unknown versions. Do not store raw files, local paths without consent, tokens or secrets. Allow private spaces to disable persistence.
-- [ ] Keep prompt history, the stashed draft, pending requests and queued follow-ups separate from Undo. Preserve the unsent draft when browsing history. Limit recall to caret boundaries with no popup. Test queue edit, reorder, cancellation, rejection and Stop.
+See [Persistence and navigation](#persistence-and-navigation) for storage and [Queue and history](#queue-and-history) for pending follow-ups.
+
+- [ ] Verify recall preserves the unsent draft at caret boundaries with no popup. Keep history, stash and pending requests independent of Undo.
 - [ ] Add project, repository, branch, worktree, agent, model, effort and permission controls only when supplied by the host. Pin scope at dispatch. On retarget, revalidate references, invalidate stale results and require a decision about incompatible draft items. Never silently run against another checkout.
-- [ ] Use an app adapter for OpenCode. Project prompts with `composerPrompt` and replay OpenCode events through the shared reducer on new and existing chat paths. Correlate send, acceptance, streaming, Stop and failure by request ID. Retain the draft on ambiguous delivery and support idempotent retry. Keep streaming available alongside the next draft. Separate send, queue and steer policies.
+- [ ] Recheck the captured destination, file access and capabilities after asynchronous validation and before queue drain. Reject changed bindings without silently redirecting a request.
 - [ ] Reserve a voice control and a mapped insertion target. Keep partial transcripts transient. Commit final text as one undoable edit only if the original scope and range remain valid. Handle cancellation, permission denial and manual typing. Defer recording and transcription.
 - [ ] Evaluate intent-based recommendations only after local recent items work. Treat Jev as an unverified candidate until the exact product, data boundary, latency and cost are known. Allow opt-out, avoid shipping private draft text by default and require explicit acceptance. Recommendations never execute a plugin or submit.
 

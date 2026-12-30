@@ -1,8 +1,8 @@
 # Erbium editor and agentic composer
 
-Reviewed on 2026-12-13. This file tracks open work. Remove a task once its behavior and tests land. Keep each change small enough to review independently.
+Reviewed 2026-12-30. This file owns page editing and interactions between a page and an embedded prompt. Track reusable draft and delivery behavior in [26](./26-composer.md).
 
-**Next priority.** Continue everyday editing and [verify the shared prompt interactions](./26-composer.md#editor-work-in-commit-order) before extracting the composer block. The table below groups ongoing work. Turbopuffer and dedicated performance work stay deferred.
+**Next priority.** Verify everyday editing and [shared prompt interactions](./26-composer.md#editor-work-in-commit-order). Then use the existing composer for a selection comment. Keep indexing and dedicated performance work deferred.
 
 | Order | Work | Ready to move on when |
 | --- | --- | --- |
@@ -20,7 +20,7 @@ Keep a shared Tiptap document model. The page exposes block actions on demand. T
 
 - [Editor.Root](../packages/react/src/editor/parts.tsx) creates a managed instance from initial `defaultValue` and extensions or accepts an owner-managed `editor`. Only the creator destroys it. There is no controlled `value`. `onDocumentChange` delivers an immutable ProseMirror document. Serialize it at the save boundary.
 - The [schema](../packages/react/src/editor/schema/block.ts) configures StarterKit with H1–3, links, hard breaks and no trailing node, plus Highlight and nested tasks. The [preset](../packages/react/src/editor/presets/block.ts) adds history, a drop cursor and a React checkbox view. [Block Editor](../packages/ui/src/blocks/block-editor.tsx) composes slash and gutter insertion, selection formatting, links, block conversion, code panels, history, top-level dragging, duplicate, move and delete. The optional [outline](../packages/react/src/editor/table-of-contents/source.ts) maps positions and then traverses the document again. Its keys are local to the view.
-- The website [composer](../apps/website/src/components/composer.tsx) uses the styled Editor and InputGroup. It serializes Markdown at submit time and remounts after an accepted, unchanged draft to reset history. [New chat](../apps/website/src/routes/_app/index.tsx) awaits creation with `{ prompt }`. [Existing chat](../apps/website/src/routes/_app/chats/$chatId.tsx) waits for the thread’s run-start event and exposes Stop during streaming. The [schema](../apps/website/src/chat/schema.ts) requires nonblank text. A replay on the same thread still needs request correlation. Neither contract establishes support for rich references.
+- Both chat routes use the [styled composer](../packages/ui/src/blocks/composer.tsx). The [website](../apps/website/src/components/composer.tsx) validates the captured prompt and resolves image references. [ChatSurface](../apps/website/src/components/chat-surface.tsx) supplies the session, queue and draft storage. Page comments still use a textarea.
 - The workspace and [npm core dist-tag](https://registry.npmjs.org/@tiptap/core/latest) agreed on 3.35.2 at review. Check installed packages and the [tagged source](https://github.com/ueberdosis/tiptap/tree/v3.35.2), not the local checkout's manifest version. Keep public, free dependencies. Check package licenses individually against the [open-source announcement](https://tiptap.dev/blog/release-notes/were-open-sourcing-more-of-tiptap) and [Pro terms](https://tiptap.dev/pro-license).
 
 ## Decisions and what would change them
@@ -71,20 +71,20 @@ The current [conversion code](../packages/react/src/editor/block-type/convert.ts
 [Top-level selection](../packages/react/src/editor/block-menu/selection.ts) and [block actions](../packages/react/src/editor/block-menu/core.ts) now support contiguous ranges, movement, duplication, deletion and clipboard handling. Coordinate gestures with [drag and drop](./22-drag-and-drop.md) and [keyboard shortcuts](./12-keyboard-shortcuts.md).
 
 - [ ] Map the range through edits. Reset it on page switch or removal of the target. Cover reverse selection, empty blocks, duplicate text, first and last blocks and two mounted editors.
-- [ ] Expose the same actions through shortcuts and a touch-accessible menu. Show shortcuts alongside actions and announce moves. Avoid conflicts with text editing, code indentation and IME.
+- [ ] Add touch access, shortcut hints and move announcements. Check the existing selection, extension, move, duplicate and delete shortcuts against text editing, code indentation and IME.
 - [ ] Extend to nested siblings using [React Drag Handle](https://tiptap.dev/docs/editor/extensions/functionality/drag-handle-react) and evaluate its [nested option](https://github.com/ueberdosis/tiptap/blob/v3.35.2/packages/extension-drag-handle-react/src/DragHandle.tsx). Show the drop position and depth. Reject invalid parents and drops inside the moving subtree. Test indentation, outdent, cancelled drags, adjacent lists and empty source containers.
 
 ## 3. Contextual composer
 
-Use [the Base UI review](./26-composer.md#base-ui-review) for filtering and async behavior. Keep the page slash palette and prompt results on the same interaction path. The reusable composer block and agent integrations remain separate work.
+Keep the page slash palette and prompt results on the same interaction path. See the [Base UI review](./26-composer.md#base-ui-review) for filtering and async behavior.
 
-The [website composer](../apps/website/src/components/composer.tsx) already supports message preview and rejection recovery. It reads text and Markdown attachments locally and appends their contents as quoted text. The [image example](../packages/showcase/src/dropzone/variants/composer.tsx) demonstrates mentions with simulated uploads. See the [composer inventory](./26-composer.md#current-implementation) for the exact limits and remaining transport work.
+Use the [selection comment example](../packages/showcase/src/editor-selection-popover/variants/comment.tsx) to prove the [compact composition](./26-composer.md#composition-contract) with a page and prompt mounted together.
 
 - [ ] Keep [useEditorAttachments](../packages/react/src/editor/attachments.ts) as the bridge for file paste, picker and page drops. Test one batch per Undo step, Undo during upload, reattachment after missing bytes and focus preservation with a second editor open.
 - [ ] Compare Markdown copy with structured submission. Repeated mentions must preserve their positions in the outgoing parts while the manifest resolves a resource once. Refuse an inaccessible resource before dispatch.
 
-- [ ] Complete the [remaining integration checks](./26-composer.md#editor-work-in-commit-order) before extracting a block. Verify both chat routes, simultaneous editors, navigation and late responses.
-- [ ] Follow the [later composer backlog](./26-composer.md#later-composer-backlog) for attachments, mentions, commands, scoped drafts, project selection and the OpenCode adapter.
+- [ ] Replace the comment textarea with the compact composer. Hold the page selection while typing. Recheck the mapped target with `useEditorSelectionTarget().getSelection()` before posting. Preserve the draft and offer reattachment if the range disappears.
+- [ ] Test independent Undo histories, deliberate focus changes, cancellation, page switches and late replies. Keep persistent threads separate from this example.
 
 ## 4. Persistence and retrieval
 
@@ -139,7 +139,6 @@ Ship one extension per slice. Confirm which presets need it. Add commands, menu 
 - [ ] **Emoji.** Support searchable keyboard selection, native Unicode copy and composition-safe trigger handling.
 - [ ] **Alignment.** Use logical start and end, define supported blocks and test mixed selections and RTL.
 - [ ] **Math.** Define inline and display syntax, safe rendering, source editing and recovery from invalid expressions.
-- [ ] **Comments.** Extend the [selection comment example](../packages/showcase/src/editor-selection-popover/variants/comment.tsx) with the [compact Tiptap composer](./26-composer.md#composer-surfaces). Keep the page selection held while the comment editor has focus. Recheck `useEditorSelectionTarget()` via `getSelection()` before attaching the thread. If the range disappeared, preserve the draft and offer reattachment.
 - [ ] **Saved threads.** Let the host persist and resolve text or block anchors across edits and reloads. Position a saved thread with `createEditorSelectionAnchor` and Popover. Share one reply draft between the floating thread and sidebar. Test independent Undo, focus return, permission changes and resolution during a reply.
 - [ ] **Collaboration.** Establish a separate design for shared history, presence, offline reconciliation, permission revocation and indexing consistent revisions before choosing a provider.
 

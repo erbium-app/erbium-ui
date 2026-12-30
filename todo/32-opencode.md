@@ -1,6 +1,6 @@
 # 32 — OpenCode contracts
 
-Work that moved the chat and agent components from the previous agent-AI vocabulary to OpenCode v2's. This file records what OpenCode provides, what each component took before, what it takes now, and the order of work. Keep it current.
+Historical record of the 2026-12-26 migration to OpenCode v2. The [session language](./33-session-language.md) supersedes these contracts. Use the [composer plan](./26-composer.md) for active delivery work.
 
 ## Sources read
 

@@ -1,8 +1,8 @@
 # 33 — Session language inventory
 
-## Session migration contract for the next pass
+## Session migration contract
 
-This section supersedes the inventory below, which describes the starting point. Trace and Composer are implemented on both platforms. Keep the existing package versions for the combined release. Use the public session entry of each platform. The declarations come from the language owner. Change contracts there first and regenerate. Never import a private package, Effect or a provider SDK into these components.
+Reviewed 2026-12-30. Trace and Composer use the public session entries on both platforms. The website uses `useSessionChat` and `useSessionComposer`. The original inventory records the starting point. Change declarations at the language owner and regenerate. Keep private packages, Effect and provider SDKs out of shared components.
 
 ### Rendering contract
 
@@ -16,6 +16,8 @@ This section supersedes the inventory below, which describes the starting point.
 
 ### Transcript and command boundaries
 
+These migration instructions describe the transition from the old provider API. For current usage see the [session composer documentation](../packages/content/react/composer.md#session).
+
 - Give Transcript and TranscriptTurns `{ view: SessionView, resolveFile: (file: FileRef) => Promise<string>, openSession: (id: string) => void }`. Iterate view.turns in order. Match view.messages by command.id to turn.commandId, controls by action.turnId, and rows by attemptId. Use the pair of attemptId and itemId for keys. Render Start and Message prompts and accepted steering text once. Mark queued, steering, applied and unconfirmed delivery explicitly. An unconfirmed steer is never a new message. Keep sentDrafts on accepted prompt text only. Agent attribution comes from actor._tag, userId and the originating session and turn for Agent. Label the agent and its author separately. Use the host identity directory and a neutral fallback, never infer the author from alignment.
 - Render view.children keyed by delegationId, link childId with openSession, group by parentTurnId and show the latest notice. ChildQuestion opens the child at its turn. Direct approvals to the person and parent input to the parent agent. Never reply on the parent turn for the child. Show ChildResult outcome and summary. Show waiting.wait as One, Any or All with its delegation IDs and wakeOnQuestion, and wait for the host to wake. List nativeChildren separately by attemptId and id, with no invented session links. Render every handoff in order with source session and turn, method and every omission. Use explicit labels for native transfer, rebuilt history and written summary. Do not promise full context preservation.
 - Replace generatedImagesOf and imageReference inputs with Artifact items and Prompt.images. Resolve FileRef by fileId through authorized storage on demand. Check mediaType, revoke temporary URLs and handle unavailable files. Keep only FileRef in history and drafts. No local paths, embedded bytes or signed URLs in events.
@@ -23,6 +25,8 @@ This section supersedes the inventory below, which describes the starting point.
 - After the website and Matrix trace example migrate, delete the LocalChat branch, custom URI overload and legacy error status. Use failed in Matrix. Keep editor-only data URI uploads local. Keep lower-level hooks for independent local forms. Do not move session state into those controls.
 
 ### Runtime, examples and removal order
+
+The following records the migration sequence. Use [the current composer backlog](./26-composer.md#chat-state-and-delivery) for pending delivery work. The [scripted website host](../apps/website/src/chat/runs.server.ts) supports Interrupt and Steer controls. Reply and Decision remain integration work.
 
 1. Replace the scripted provider module with static, typed SessionView snapshots captured from deterministic fake sessions. Advance an index for useSimulatedReply and useScriptedSession. Never fold events again here. Use the same snapshots for testing, ChatPreview, native examples and the website demo. A real client receives snapshots from the host that owns replay. Keep the existing session composer simulation for local editor examples.
 2. Rename the website client to useSessionChat. Return view, capabilities, onAction and onError. RunRequest carries Command, hydrate and follow return SessionView snapshots in sequence including live replacements at the same seq. Reject older seq values and reload after disconnect. Replace agent.server, runs.server and testing with a per-session scripted snapshot cursor, deduplicating by command ID. Start, message, steer and interrupt select fixture branches. Persist the cursor and accepted IDs in the demo store. Return explicit unsupported errors for other actions. Validate incoming commands at the HTTP boundary. Keep title generation separate. Remove provider aliases in schema and tools, use Prompt, SessionItem and FileRef for input, output and images. Update both HTTP handlers and store comments.
