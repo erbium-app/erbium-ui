@@ -55,7 +55,7 @@ const DropzoneTitle = ({
 }: React.ComponentProps<"span">) => (
   <span
     data-slot="dropzone-title"
-    className={cn("text-caption font-medium text-foreground", className)}
+    className={cn("text-control text-foreground", className)}
     {...props}
   />
 );

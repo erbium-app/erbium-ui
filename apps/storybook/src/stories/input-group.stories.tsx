@@ -30,3 +30,5 @@ export const Textarea = { ...showcases.Textarea, name: "Textarea" };
 export const Button = { ...showcases.Button, name: "Button" };
 
 export const Custom = { ...showcases.Custom, name: "Custom Input" };
+
+export const Status = { ...showcases.Status, name: "Status" };

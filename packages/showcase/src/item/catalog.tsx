@@ -28,6 +28,8 @@ import ImageExample from "./variants/image";
 import JoinedSelectionExample from "./variants/joined-selection";
 import LinkExample from "./variants/link";
 import OverviewExample from "./variants/overview";
+import PasskeysExample from "./variants/passkeys";
+import PasskeysSource from "./variants/passkeys.tsx?raw";
 import PlaygroundExample, {
   defaultProps as PlaygroundDefaults,
 } from "./variants/playground";
@@ -209,4 +211,14 @@ export const Image: Story = {
     },
   },
   render: ImageExample,
+};
+
+export const Passkeys: Story = {
+  parameters: {
+    docs: {
+      description: { story: variantDocumentation("item", "passkeys") },
+      source: { code: PasskeysSource },
+    },
+  },
+  render: PasskeysExample,
 };

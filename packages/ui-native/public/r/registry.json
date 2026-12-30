@@ -40,7 +40,7 @@
       "name": "alert",
       "title": "Alert",
       "type": "registry:ui",
-      "dependencies": ["@erbium-ui/icons@^0.1.2"],
+      "dependencies": ["@erbium-ui/icons@^0.1.3"],
       "registryDependencies": [
         "@erbium/box",
         "@erbium/children",
@@ -168,7 +168,7 @@
       "name": "badge",
       "title": "Badge",
       "type": "registry:ui",
-      "dependencies": ["@erbium-ui/icons@^0.1.2"],
+      "dependencies": ["@erbium-ui/icons@^0.1.3"],
       "registryDependencies": [
         "@erbium/box",
         "@erbium/icon",
@@ -845,7 +845,7 @@
       "title": "Icon",
       "type": "registry:ui",
       "dependencies": [
-        "@erbium-ui/icons@^0.1.2",
+        "@erbium-ui/icons@^0.1.3",
         "react-native-svg@>=15.12.0",
         "uniwind@^1.14.1"
       ],

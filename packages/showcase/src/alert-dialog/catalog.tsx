@@ -15,6 +15,8 @@ import SmallMediaSource from "./examples/alert-dialog-small-media.tsx?raw";
 import SmallSource from "./examples/alert-dialog-small.tsx?raw";
 import AsyncConfirmExample from "./variants/async-confirm";
 import BasicExample from "./variants/basic";
+import DeleteAccountExample from "./variants/delete-account";
+import DeleteAccountSource from "./variants/delete-account.tsx?raw";
 import ErrorVariantExample from "./variants/error-variant";
 import MediaExample from "./variants/media";
 import OverviewExample from "./variants/overview";
@@ -140,4 +142,16 @@ export const AsyncConfirm: Story = {
     },
   },
   render: AsyncConfirmExample,
+};
+
+export const DeleteAccount: Story = {
+  parameters: {
+    docs: {
+      description: {
+        story: variantDocumentation(componentName, "delete-account"),
+      },
+      source: { code: DeleteAccountSource },
+    },
+  },
+  render: DeleteAccountExample,
 };

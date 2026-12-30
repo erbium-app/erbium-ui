@@ -1,0 +1,17 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "form-server-error",
+  "type": "registry:component",
+  "title": "Form: Server Error",
+  "description": "Return a message from `onSubmitAsync` for a failure that belongs to no field. `form.FormError` announces it above the button, and the next edit clears it. Return `{ fields }` instead to place a message on a field.",
+  "dependencies": ["effect@4.2.3"],
+  "registryDependencies": ["@erbium/field", "@erbium/form", "@erbium/styles"],
+  "files": [
+    {
+      "content": "import { FieldGroup } from \"@/registry/erbium/ui/field.jsx\";\nimport { Form, useAppForm } from \"@/registry/erbium/ui/form\";\nimport { Effect } from \"effect\";\n\nexport default function FormServerErrorExample() {\n  const form = useAppForm({\n    defaultValues: { email: \"sam@example.com\", password: \"\" },\n    validators: {\n      // Stands in for the request that signs in. What it returns belongs to the whole form.\n      onSubmitAsync: async ({ value }) => {\n        await Effect.runPromise(Effect.sleep(\"450 millis\"));\n\n        return value.password === \"password\"\n          ? undefined\n          : \"The email or password is wrong. Try “password”.\";\n      },\n    },\n  });\n\n  return (\n    <Form form={form} className=\"w-full max-w-sm\">\n      <FieldGroup>\n        <form.AppField name=\"email\">\n          {(field) => (\n            <field.TextField\n              label=\"Email\"\n              type=\"email\"\n              autoComplete=\"username\"\n            />\n          )}\n        </form.AppField>\n        <form.AppField name=\"password\">\n          {(field) => <field.PasswordField label=\"Password\" />}\n        </form.AppField>\n        <form.FormError />\n        <form.SubmitButton successLabel=\"Signed in\">Sign in</form.SubmitButton>\n      </FieldGroup>\n    </Form>\n  );\n}\n",
+      "path": "src/form/variants/server-error.tsx",
+      "target": "@components/showcase/form/variants/server-error.tsx",
+      "type": "registry:component"
+    }
+  ]
+}

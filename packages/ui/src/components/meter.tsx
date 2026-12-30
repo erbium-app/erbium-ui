@@ -5,6 +5,12 @@ import type { ComponentProps } from "react";
 import { skeletonBlock } from "#lib/skeleton-hints";
 import { cn } from "#lib/utils";
 
+type MeterVariant = "default" | "error" | "info" | "success" | "warning";
+
+/** The filled part, in the color of the meter's variant. */
+const fillClassName =
+  "bg-primary group-data-[variant=error]/meter:bg-error group-data-[variant=info]/meter:bg-info group-data-[variant=success]/meter:bg-success group-data-[variant=warning]/meter:bg-warning";
+
 const MeterTrack = ({ className, ...props }: MeterPrimitive.Track.Props) => (
   <MeterPrimitive.Track
     data-slot="meter-track"
@@ -24,7 +30,8 @@ const MeterIndicator = ({
   <MeterPrimitive.Indicator
     data-slot="meter-indicator"
     className={cn(
-      "h-full rounded-full bg-primary transition-all motion-reduce:transition-none",
+      "h-full rounded-full transition-all motion-reduce:transition-none",
+      fillClassName,
       className
     )}
     {...props}
@@ -42,6 +49,11 @@ const percentOf = (value: number, min: number, max: number) => {
   return Number.isNaN(percent) ? 0 : Math.min(100, Math.max(0, percent));
 };
 
+interface MeterProps extends MeterPrimitive.Root.Props {
+  /** What the value means, such as `error` for a nearly full disk. It colors the filled part. */
+  variant?: MeterVariant;
+}
+
 /**
  * A scalar value within a known range, such as disk usage or a score. For work
  * that is moving toward completion use `Progress` instead.
@@ -52,15 +64,17 @@ const Meter = ({
   value,
   min = 0,
   max = 100,
+  variant = "default",
   ...props
-}: MeterPrimitive.Root.Props) => {
+}: MeterProps) => {
   const valid = validRange(min, max);
   const percent = valid ? percentOf(value, min, max) : 0;
 
   return (
     <MeterPrimitive.Root
       data-slot="meter"
-      className={cn("flex w-full flex-wrap gap-related", className)}
+      data-variant={variant}
+      className={cn("group/meter flex w-full flex-wrap gap-related", className)}
       min={valid ? min : 0}
       max={valid ? max : 100}
       value={valid ? value : 0}
@@ -95,6 +109,50 @@ const MeterValue = ({ className, ...props }: MeterPrimitive.Value.Props) => (
     {...props}
   />
 );
+
+type MeterSegmentsProps = Omit<ComponentProps<"div">, "children"> & {
+  /** How many equal parts the range is split into. */
+  count: number;
+};
+
+/**
+ * The value as a row of equal parts, for a score with a few steps. A part fills as soon as the value
+ * enters it. Use it in place of `MeterTrack`.
+ */
+const MeterSegments = ({ className, count, ...props }: MeterSegmentsProps) => {
+  const percent = use(MeterPercent);
+
+  if (percent === null) {
+    throw new Error("MeterSegments must be used inside Meter.");
+  }
+
+  const filled = Array.from({ length: count }).filter(
+    (_, index) => percent > (index / count) * 100
+  ).length;
+
+  return (
+    <div
+      data-slot="meter-segments"
+      aria-hidden
+      {...skeletonBlock}
+      className={cn("flex h-track w-full gap-tight", className)}
+      {...props}
+    >
+      {Array.from({ length: count }, (_, index) => (
+        <span
+          // oxlint-disable-next-line react-doctor/no-array-index-as-key -- A part is its position.
+          key={index}
+          data-slot="meter-segment"
+          data-filled={index < filled ? "" : undefined}
+          className={cn(
+            "h-full flex-1 rounded-full transition-colors duration-ui motion-reduce:transition-none",
+            index < filled ? fillClassName : "bg-muted"
+          )}
+        />
+      ))}
+    </div>
+  );
+};
 
 interface MeterRingProps extends Omit<
   ComponentProps<"svg">,
@@ -146,7 +204,10 @@ const MeterRing = ({
       data-slot="meter-ring"
       fill="none"
       strokeWidth={width}
-      className={cn("size-4 shrink-0", className)}
+      className={cn(
+        "size-4 shrink-0 group-data-[variant=error]/meter:text-error group-data-[variant=info]/meter:text-info group-data-[variant=success]/meter:text-success group-data-[variant=warning]/meter:text-warning",
+        className
+      )}
     >
       <circle
         data-slot="meter-ring-track"
@@ -173,6 +234,14 @@ const MeterRing = ({
   );
 };
 
-export type { MeterRingProps };
+export {
+  Meter,
+  MeterIndicator,
+  MeterLabel,
+  MeterRing,
+  MeterSegments,
+  MeterTrack,
+  MeterValue,
+};
 
-export { MeterRing, Meter, MeterTrack, MeterIndicator, MeterLabel, MeterValue };
+export type { MeterProps, MeterRingProps, MeterSegmentsProps, MeterVariant };

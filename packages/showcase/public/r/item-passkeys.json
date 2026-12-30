@@ -1,0 +1,22 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "item-passkeys",
+  "type": "registry:component",
+  "title": "Item: Passkeys",
+  "description": "Rows for the passkeys on an account, with an [Empty](/docs/components/empty) state after the last one is removed. `EmptyTitle` renders an `h3` here, below the section’s own heading.",
+  "registryDependencies": [
+    "@erbium/button",
+    "@erbium/empty",
+    "@erbium/icon",
+    "@erbium/item",
+    "@erbium/styles"
+  ],
+  "files": [
+    {
+      "content": "import { Button } from \"@/registry/erbium/ui/button.jsx\";\nimport {\n  Empty,\n  EmptyDescription,\n  EmptyHeader,\n  EmptyMedia,\n  EmptyTitle,\n} from \"@/registry/erbium/ui/empty\";\nimport { Icon } from \"@/registry/erbium/ui/icon.jsx\";\nimport {\n  Item,\n  ItemActions,\n  ItemContent,\n  ItemDescription,\n  ItemGroup,\n  ItemMedia,\n  ItemSeparator,\n  ItemTitle,\n} from \"@/registry/erbium/ui/item\";\nimport { Fragment, useId, useState } from \"react\";\n\nconst saved = [\n  { icon: \"laptop\", id: \"laptop\", name: \"MacBook\", used: \"Used today\" },\n  { icon: \"smart-phone-01\", id: \"phone\", name: \"Phone\", used: \"Used in May\" },\n  {\n    icon: \"key-01\",\n    id: \"key\",\n    name: \"Security key\",\n    used: \"Never used\",\n  },\n] as const;\n\nexport default function ItemPasskeysExample() {\n  const headingId = useId();\n\n  const [passkeys, setPasskeys] =\n    useState<readonly (typeof saved)[number][]>(saved);\n\n  const remove = (id: string) => {\n    setPasskeys((current) => current.filter((passkey) => passkey.id !== id));\n  };\n\n  return (\n    <section\n      aria-labelledby={headingId}\n      className=\"flex w-full max-w-lg flex-col gap-group\"\n    >\n      <div className=\"flex items-center justify-between gap-group\">\n        <h2 id={headingId} className=\"text-subtitle\">\n          Passkeys\n        </h2>\n        <Button\n          variant=\"outline\"\n          size=\"sm\"\n          disabled={passkeys.length === saved.length}\n          onClick={() => {\n            // Stands in for `navigator.credentials.create()`.\n            setPasskeys(saved);\n          }}\n        >\n          <Icon name=\"finger-print\" data-icon=\"inline-start\" />\n          Add passkey\n        </Button>\n      </div>\n      {passkeys.length === 0 ? (\n        <Empty>\n          <EmptyHeader>\n            <EmptyMedia variant=\"icon\">\n              <Icon name=\"finger-print\" />\n            </EmptyMedia>\n            <EmptyTitle>No passkeys</EmptyTitle>\n            <EmptyDescription>\n              Sign in with your face, fingerprint or screen lock.\n            </EmptyDescription>\n          </EmptyHeader>\n        </Empty>\n      ) : (\n        <ItemGroup variant=\"panel\">\n          {passkeys.map(({ icon, id, name, used }, index) => (\n            <Fragment key={id}>\n              {index > 0 && <ItemSeparator />}\n              <Item>\n                <ItemMedia variant=\"icon\">\n                  <Icon name={icon} />\n                </ItemMedia>\n                <ItemContent>\n                  <ItemTitle>{name}</ItemTitle>\n                  <ItemDescription>{used}</ItemDescription>\n                </ItemContent>\n                <ItemActions>\n                  <Button\n                    variant=\"ghost\"\n                    size=\"sm\"\n                    aria-label={`Remove ${name}`}\n                    onClick={() => {\n                      remove(id);\n                    }}\n                  >\n                    Remove\n                  </Button>\n                </ItemActions>\n              </Item>\n            </Fragment>\n          ))}\n        </ItemGroup>\n      )}\n    </section>\n  );\n}\n",
+      "path": "src/item/variants/passkeys.tsx",
+      "target": "@components/showcase/item/variants/passkeys.tsx",
+      "type": "registry:component"
+    }
+  ]
+}

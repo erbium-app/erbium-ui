@@ -1,0 +1,16 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "meter-variants",
+  "type": "registry:component",
+  "title": "Meter: Variants",
+  "description": "Set `variant` on the root to say what the value means. It colors a bar, segments and a ring alike. Say it in words too, since color alone does not reach everyone.",
+  "registryDependencies": ["@erbium/meter", "@erbium/styles"],
+  "files": [
+    {
+      "content": "import {\n  Meter,\n  MeterIndicator,\n  MeterLabel,\n  MeterTrack,\n  MeterValue,\n} from \"@/registry/erbium/ui/meter\";\n\nconst meters = [\n  { label: \"Default\", value: 24, variant: \"default\" },\n  { label: \"Info\", value: 40, variant: \"info\" },\n  { label: \"Success\", value: 56, variant: \"success\" },\n  { label: \"Warning\", value: 82, variant: \"warning\" },\n  { label: \"Error\", value: 97, variant: \"error\" },\n] as const;\n\nexport default function MeterVariantsExample() {\n  return (\n    <div className=\"grid w-72 gap-group\">\n      {meters.map(({ label, value, variant }) => (\n        <Meter key={variant} value={value} variant={variant}>\n          <MeterLabel>{label}</MeterLabel>\n          <MeterValue />\n          <MeterTrack>\n            <MeterIndicator />\n          </MeterTrack>\n        </Meter>\n      ))}\n    </div>\n  );\n}\n",
+      "path": "src/meter/variants/variants.tsx",
+      "target": "@components/showcase/meter/variants/variants.tsx",
+      "type": "registry:component"
+    }
+  ]
+}

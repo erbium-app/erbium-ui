@@ -26,9 +26,36 @@ import {
 
 ## Choosing a shape
 
-`Meter` renders a linear bar by default. When adding a label or value, include `MeterTrack` with a `MeterIndicator` inside it for a bar, or use `MeterRing` for a circle. Both read the range from the same root.
+`Meter` renders a linear bar by default. When adding a label or value, include `MeterTrack` with a `MeterIndicator` inside it for a bar, `MeterSegments` for a few steps, or `MeterRing` for a circle. All read the range from the same root.
 
 Give each meter a visible `MeterLabel` or an `aria-label`. Base UI exposes the measurement and bounds through `role="meter"`. By default, `MeterValue` displays the localized percentage. Pass `format` to the root to show the measurement in its own units, or use `getAriaValueText` to describe it to screen readers.
+
+## Variants
+
+Set `variant` on the root to say what the value means: `info`, `success`, `warning` or `error`. It colors a bar, segments and a ring alike. The meter does not pick one for you, so decide from the value:
+
+```tsx
+<Meter value={used} variant={used > 90 ? "error" : "default"} />
+```
+
+Say the meaning in words as well, in the label or the value.
+
+## Segments
+
+`MeterSegments` splits the range into `count` equal parts, for a score with a few steps. A part fills as soon as the value enters it, so whole steps line up when `max` equals `count`:
+
+```tsx
+<Meter value={3} max={4} variant="success" getAriaValueText={() => "Good"}>
+  <MeterLabel>Password strength</MeterLabel>
+  <MeterValue>{() => "Good"}</MeterValue>
+  <MeterSegments count={4} />
+</Meter>
+```
+
+| Attribute      | On           | Meaning                            |
+| -------------- | ------------ | ---------------------------------- |
+| `data-variant` | `Meter`      | The variant.                       |
+| `data-filled`  | Each segment | Present when the value reaches it. |
 
 ## Circular indicator
 

@@ -73,6 +73,7 @@ Expo decides which versions work together, so `vp run update` leaves its package
 - `Calendar` counts with `Intl` instead of DayPicker, which draws DOM elements: the locale decides the calendar and the first weekday. Its value is `value`/`onValueChange`, and `null` when empty. It has no week numbers, time zones or several months side by side. `DatePicker` has no typed input. Hermes says `gregory` for Persian, so `calendarOf` corrects it.
 - `RelativeTime` is worded in code for English. Another language needs `labels`, or shows the date.
 - A rejected submit shakes the whole field, not only its control. `Questionnaire` keeps its answers itself and hands them to `onSubmit`, has no `QuestionnaireSubmit` (Next submits on the last question) and no shortcuts. Form errors are read without Effect, so any Standard Schema works.
+- `form.FormError`, the variants and segments of `Meter` and `InputGroupStatus` are on the web only so far.
 - There is no `Truncate`: React Native's text has `numberOfLines` and `ellipsizeMode`, which also cuts in the middle.
 - `Editable` starts with a press only. `ScrollArea` keeps the platform's scrollbars and fades to a colour, since a mask needs native code. `TextMorph` moves digits and Latin letters; other text changes without moving.
 - `CodeBlock` does not highlight, and copies through the app's `onCopy`. `QRCode` has no download part and its overlay fades the code instead of blurring it. `StreamingResponse` has no caret.

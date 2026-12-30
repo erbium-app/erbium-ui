@@ -13,3 +13,5 @@ export const DisplayValue = {
   ...showcases.DisplayValue,
   name: "Display Value",
 };
+
+export const BackupCodes = { ...showcases.BackupCodes, name: "Backup Codes" };

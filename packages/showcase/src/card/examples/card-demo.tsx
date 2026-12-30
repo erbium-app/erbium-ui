@@ -1,3 +1,4 @@
+import { Badge } from "@erbium/ui/components/badge";
 import {
   Card,
   CardContent,
@@ -6,6 +7,7 @@ import {
 } from "@erbium/ui/components/card";
 import { FieldGroup } from "@erbium/ui/components/field";
 import { Form, useAppForm } from "@erbium/ui/components/form";
+import { Icon } from "@erbium/ui/components/icon";
 import { Link } from "@erbium/ui/components/link";
 import { Separator } from "@erbium/ui/components/separator";
 import {
@@ -21,6 +23,18 @@ import { createContext, use, useMemo } from "react";
 
 import { isExampleEmail } from "#lib/email-validation";
 
+const providers = [
+  { id: "google", name: "Google" },
+  { id: "github", name: "GitHub" },
+] as const;
+
+type Provider = (typeof providers)[number];
+
+type ProviderId = Provider["id"];
+
+/** Read from storage in an app, where the last sign-in saved it. */
+const lastUsedProvider: ProviderId = "github";
+
 interface AuthResult {
   error?: { message?: string } | null;
 }
@@ -32,7 +46,7 @@ interface CardDemoProps {
         email: string;
         password: string;
       }) => Promise<AuthResult>;
-      social: (input: { provider: "google" }) => Promise<AuthResult>;
+      social: (input: { provider: ProviderId }) => Promise<AuthResult>;
     };
     signUp: {
       email: (input: {
@@ -72,6 +86,36 @@ const authError = async (request: () => Promise<AuthResult>) => {
   }
 };
 
+/** Each provider is a form of its own, so its error shows below its button. */
+const ProviderButton = ({
+  authClient,
+  lastUsed,
+  provider: { id, name },
+}: CardDemoProps & { lastUsed: boolean; provider: Provider }) => {
+  const form = useAppForm({
+    defaultValues: {},
+    validators: {
+      onSubmitAsync: async () =>
+        authClient
+          ? await authError(
+              async () => await authClient.signIn.social({ provider: id })
+            )
+          : `${name} sign-in is unavailable in this preview.`,
+    },
+  });
+
+  return (
+    <Form form={form} className="flex flex-col gap-group">
+      <form.SubmitButton variant="outline" className="w-full">
+        <Icon name={id} data-icon="inline-start" />
+        Continue with {name}
+        {lastUsed ? <Badge variant="secondary">Last used</Badge> : null}
+      </form.SubmitButton>
+      <form.FormError />
+    </Form>
+  );
+};
+
 const AuthCard = ({
   authClient,
   registering,
@@ -96,18 +140,6 @@ const AuthCard = ({
     },
   });
 
-  const google = useAppForm({
-    defaultValues: {},
-    validators: {
-      onSubmitAsync: async () =>
-        authClient
-          ? await authError(
-              async () => await authClient.signIn.social({ provider: "google" })
-            )
-          : "Google sign-in is unavailable in this preview.",
-    },
-  });
-
   const action = registering ? "Create account" : "Sign in";
 
   return (
@@ -118,33 +150,21 @@ const AuthCard = ({
         </h2>
         <CardDescription>
           {registering
-            ? "Use Google or register with your email."
-            : "Use Google or sign in with your email."}
+            ? "Use a provider or register with your email."
+            : "Use a provider or sign in with your email."}
         </CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-section">
-        <Form form={google} className="flex flex-col gap-related">
-          <google.SubmitButton variant="outline" className="w-full">
-            <svg
-              aria-hidden
-              data-icon="inline-start"
-              fill="currentColor"
-              viewBox="0 0 1024 1024"
-            >
-              <path d="M512 469.333h364.075a445 445 0 0 1 2.858 50.518c0 116.65-41.813 214.869-114.261 281.6-63.36 58.496-150.101 92.8-253.525 92.8A382.976 382.976 0 0 1 128 511.147 382.976 382.976 0 0 1 511.147 128c103.253 0 189.994 37.973 256.341 99.797l-62.379 62.336c-49.408-47.744-116.181-76.8-193.109-76.8a298.667 298.667 0 1 0 0 597.334c150.443 0 262.144-111.275 280.619-256H512z" />
-            </svg>
-            Continue with Google
-          </google.SubmitButton>
-          <google.Subscribe selector={(state) => state.errorMap.onSubmit}>
-            {(error) =>
-              Boolean(error) && (
-                <p role="alert" className="text-caption text-error">
-                  {error}
-                </p>
-              )
-            }
-          </google.Subscribe>
-        </Form>
+        <div className="flex flex-col gap-related">
+          {providers.map((provider) => (
+            <ProviderButton
+              key={provider.id}
+              authClient={authClient}
+              lastUsed={!registering && provider.id === lastUsedProvider}
+              provider={provider}
+            />
+          ))}
+        </div>
         <Separator>Or</Separator>
         <Form form={form}>
           <FieldGroup>
@@ -189,20 +209,12 @@ const AuthCard = ({
                 />
               )}
             </form.AppField>
+            <form.FormError />
             <form.SubmitButton
               successLabel={registering ? "Account created" : "Signed in"}
             >
               {action}
             </form.SubmitButton>
-            <form.Subscribe selector={(state) => state.errorMap.onSubmit}>
-              {(error) =>
-                Boolean(error) && (
-                  <p role="alert" className="text-caption text-error">
-                    {error}
-                  </p>
-                )
-              }
-            </form.Subscribe>
             <form.Subscribe selector={(state) => state.isSubmitSuccessful}>
               {(submitted) =>
                 submitted &&

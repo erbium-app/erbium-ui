@@ -7,7 +7,8 @@
     "@erbium-examples/card-overview",
     "@erbium-examples/card-small",
     "@erbium-examples/card-edge-to-edge",
-    "@erbium-examples/card-image"
+    "@erbium-examples/card-image",
+    "@erbium-examples/card-consent"
   ],
   "title": "Card examples",
   "type": "registry:item"

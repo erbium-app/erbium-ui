@@ -61,9 +61,9 @@ CardFooter includes the full-width separator. Do not add `border-t` or a second 
 
 Wrap a cover image in `CardMedia` to draw the shared image hairline. Place it first or last in `Card` so it follows the corresponding card corners. The media spans the card's width, so the hairline only draws the edges that meet other sections, and the card's rim draws the rest.
 
-The sign-in and account creation views use TanStack Router links. The preview uses memory history. In an app, mount the forms on your sign-in and sign-up routes. Use `Form`, `useAppForm`, and the bound fields for values, validation, and submission state. Auth service errors are displayed from the form error map. The provider button sits above the email form with a labeled separator. The filled Google mark uses `data-icon="inline-start"` for spacing and `aria-hidden` because the label names the provider.
+The sign-in and account creation views use TanStack Router links. The preview uses memory history. In an app, mount the forms on your sign-in and sign-up routes. Use `Form`, `useAppForm`, and the bound fields for values, validation, and submission state. [`form.FormError`](/docs/components/form#form-errors) shows what the auth service rejects. The provider buttons sit above the email form with a labeled separator, and a badge marks the one used last. Each is a form of its own, so its error shows below its button.
 
-Storybook demonstrates the forms locally. In an app with a [configured Better Auth server](https://better-auth.com/docs/installation), pass your client to the installed card example to enable email sign-in, registration, and Google sign-in.
+Storybook demonstrates the forms locally. In an app with a [configured Better Auth server](https://better-auth.com/docs/installation), pass your client to the installed card example to enable email sign-in, registration, and sign-in with Google and GitHub.
 
 ```tsx
 import { createAuthClient } from "better-auth/client";

@@ -31,3 +31,5 @@ export const Programmatic = {
   ...showcases.Programmatic,
   name: "Programmatic opening",
 };
+
+export const ApiKey = { ...showcases.ApiKey, name: "API Key" };

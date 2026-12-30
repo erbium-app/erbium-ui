@@ -1,0 +1,16 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "meter-segments",
+  "type": "registry:component",
+  "title": "Meter: Segments",
+  "description": "Use `MeterSegments` for a value with a few steps, such as seats or password strength.",
+  "registryDependencies": ["@erbium/meter", "@erbium/styles"],
+  "files": [
+    {
+      "content": "import {\n  Meter,\n  MeterLabel,\n  MeterSegments,\n  MeterValue,\n} from \"@/registry/erbium/ui/meter\";\n\nexport default function MeterSegmentsExample() {\n  return (\n    <Meter\n      value={3}\n      max={5}\n      className=\"w-72\"\n      getAriaValueText={() => \"3 of 5 seats\"}\n    >\n      <MeterLabel>Seats used</MeterLabel>\n      <MeterValue>{() => \"3 of 5\"}</MeterValue>\n      <MeterSegments count={5} />\n    </Meter>\n  );\n}\n",
+      "path": "src/meter/variants/segments.tsx",
+      "target": "@components/showcase/meter/variants/segments.tsx",
+      "type": "registry:component"
+    }
+  ]
+}

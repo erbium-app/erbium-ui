@@ -11,6 +11,8 @@ import OverviewSource from "./examples/dialog-demo.tsx?raw";
 import NoCloseButtonSource from "./examples/dialog-no-close-button.tsx?raw";
 import ScrollableContentSource from "./examples/dialog-scrollable-content.tsx?raw";
 import StickyFooterSource from "./examples/dialog-sticky-footer.tsx?raw";
+import ApiKeyExample from "./variants/api-key";
+import ApiKeySource from "./variants/api-key.tsx?raw";
 import CustomCloseButtonExample from "./variants/custom-close-button";
 import NoCloseButtonExample from "./variants/no-close-button";
 import OverviewExample from "./variants/overview";
@@ -120,4 +122,15 @@ export const Programmatic: Story = {
     },
   },
   render: ProgrammaticExample,
+};
+
+export const ApiKey: Story = {
+  name: "API Key",
+  parameters: {
+    docs: {
+      description: { story: variantDocumentation("dialog", "api-key") },
+      source: { code: ApiKeySource },
+    },
+  },
+  render: ApiKeyExample,
 };

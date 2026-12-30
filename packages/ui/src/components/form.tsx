@@ -89,6 +89,23 @@ const visibleMessages = (meta: AnyFieldMeta): string[] =>
       )
     : [];
 
+const FormIssues = Schema.Record(Schema.String, Schema.Array(Schema.Unknown));
+
+const decodeFormIssues = Schema.decodeUnknownOption(FormIssues);
+
+/**
+ * The messages that belong to the whole form: a validator's string or issue, and a schema's issues
+ * without a path. TanStack Form lists a schema's issues by field, and each field shows its own.
+ */
+const formMessages = (errors: readonly unknown[]): string[] =>
+  errors.flatMap((entry) => {
+    const issues = Option.getOrUndefined(decodeFormIssues(entry))?.[""];
+
+    return (issues ?? [entry]).flatMap((issue) =>
+      Option.toArray(decodeValidationMessage(issue))
+    );
+  });
+
 const useFieldMeta = () => {
   const field = useFieldContext<unknown>();
 
@@ -658,12 +675,41 @@ const FormOTPField = ({
   );
 };
 
+type FormErrorProps = Omit<
+  React.ComponentProps<typeof FieldErrorMessage>,
+  "errors" | "match"
+>;
+
+/**
+ * What is wrong with the form as a whole, such as a rejected password. It shows the errors that
+ * belong to no field: a string from a form validator or from `setErrorMap`, or a schema issue
+ * without a path. Like `FieldError`, it is announced, and opens and closes its own room. TanStack
+ * Form clears a submit or server error on the next edit.
+ */
+const FormError = (props: FormErrorProps) => {
+  const form = useFormContext();
+
+  const errors = useSelector(
+    form.store,
+    (state): readonly unknown[] => state.errors
+  );
+
+  const messages = React.useMemo(() => formMessages(errors), [errors]);
+
+  return (
+    // Without a box of its own, so a closed error leaves no gap in the form's layout.
+    <FieldRoot className="contents [--field-gap:var(--space-group)]">
+      <FieldErrorMessage data-slot="form-error" errors={messages} {...props} />
+    </FieldRoot>
+  );
+};
+
 /**
  * A submit `Button` that follows the form: loading while submitting, success after a submit that
  * passed validation, error after one whose `onSubmit` threw or rejected, and idle again after
  * `successDuration` or `errorDuration`. It stays locked while success shows. A submit that fails
- * validation returns to idle; the fields show why. The failure's message is yours to show, in a
- * toast or an alert.
+ * validation returns to idle; the fields and `form.FormError` show why. The message of a failed
+ * `onSubmit` is yours to show, in a toast or an alert.
  */
 const SubmitButton = ({
   disabled,
@@ -737,7 +783,7 @@ const {
     TextField,
     TextareaField,
   },
-  formComponents: { SubmitButton },
+  formComponents: { FormError, SubmitButton },
   fieldContext,
   formContext,
 });
@@ -835,6 +881,7 @@ const MultiStepFormStep = ({
 export {
   CheckboxField,
   Form,
+  FormError,
   FormField,
   FormFieldError,
   FormOTPField,
@@ -860,6 +907,7 @@ export {
 export { createStepperFormFinish as createMultiStepFormFinish } from "@erbium-ui/react/stepper";
 
 export type {
+  FormErrorProps,
   MultiStepFormStepProps,
   SegmentedFieldOption,
   SegmentedFieldProps,

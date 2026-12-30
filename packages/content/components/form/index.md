@@ -85,6 +85,8 @@ Set `required` on a bound text, password, textarea, checkbox, switch, or segment
 
 For a custom composition, set `required` on `field.Field` to mark its label. `field.OTPField` and `FieldControl` inherit this setting. For other controls, use their `required` prop to convey the same state.
 
+To show the state of a check while someone types, such as whether a username is free, compose an [Input Group](/docs/components/input-group#status) with `InputGroupStatus` inside `field.Field`.
+
 Compose a custom field from `field.Field`, `field.FieldError`, and your own control:
 
 ```tsx
@@ -102,9 +104,38 @@ Compose a custom field from `field.Field`, `field.FieldError`, and your own cont
 </form.AppField>
 ```
 
+## Form errors
+
+`form.FormError` shows what is wrong with the form as a whole, such as a rejected password. Place it where the message should appear, usually above the submit button:
+
+```tsx
+const form = useAppForm({
+  defaultValues: { email: "", password: "" },
+  validators: {
+    onSubmitAsync: async ({ value }) => {
+      const { error } = await signIn(value);
+
+      return error?.message;
+    },
+  },
+});
+
+<Form form={form}>
+  …
+  <form.FormError />
+  <form.SubmitButton successLabel="Signed in">Sign in</form.SubmitButton>
+</Form>;
+```
+
+It shows the string a form validator returns and the issues of a schema that have no `path`. A schema issue with a path shows on its field. To place a server's message on a field, return `{ fields: { username: "That name is taken." } }`.
+
+Send the request in `onSubmitAsync` when the server can turn the values down: the button goes back to idle and the message shows. `onSubmit` then runs only after a pass, which makes it the place to navigate or close a dialog. The next edit clears the message.
+
+Like `FieldError`, it is announced, and it opens and closes its own room, so it leaves no gap while there is nothing to show.
+
 ## Submission
 
-`Form` renders the native `<form>` with `noValidate`, submits through `form.handleSubmit()`, and provides the form to `form.SubmitButton`. `form.SubmitButton` is a [Button](/docs/components/button) that shows loading while the form submits, success after a submit that passed validation, and an error when `onSubmit` throws or rejects. `Form` passes that failure to `reportError`; show its message yourself, in a toast or an alert.
+`Form` renders the native `<form>` with `noValidate`, submits through `form.handleSubmit()`, and provides the form to `form.SubmitButton`. `form.SubmitButton` is a [Button](/docs/components/button) that shows loading while the form submits, success after a submit that passed validation, and an error when `onSubmit` throws or rejects. `Form` passes that failure to `reportError`; show its message yourself, in a toast or an alert. For a rejection the person can fix, use [form errors](#form-errors) instead.
 
 ## Multi-step forms
 

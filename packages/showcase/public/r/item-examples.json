@@ -16,7 +16,8 @@
     "@erbium-examples/item-link",
     "@erbium-examples/item-dropdown",
     "@erbium-examples/item-header",
-    "@erbium-examples/item-image"
+    "@erbium-examples/item-image",
+    "@erbium-examples/item-passkeys"
   ],
   "title": "Item examples",
   "type": "registry:item"

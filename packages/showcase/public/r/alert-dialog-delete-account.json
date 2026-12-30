@@ -1,0 +1,22 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "alert-dialog-delete-account",
+  "type": "registry:component",
+  "title": "Alert Dialog: Delete Account",
+  "description": "Ask for the password before an action that cannot be undone. A wrong password shakes the field and keeps the dialog open.",
+  "dependencies": ["effect@4.2.3"],
+  "registryDependencies": [
+    "@erbium/alert-dialog",
+    "@erbium/button",
+    "@erbium/form",
+    "@erbium/styles"
+  ],
+  "files": [
+    {
+      "content": "import {\n  AlertDialog,\n  AlertDialogCancel,\n  AlertDialogContent,\n  AlertDialogDescription,\n  AlertDialogFooter,\n  AlertDialogHeader,\n  AlertDialogTitle,\n  AlertDialogTrigger,\n} from \"@/registry/erbium/ui/alert-dialog\";\nimport { Button } from \"@/registry/erbium/ui/button.jsx\";\nimport { Form, useAppForm } from \"@/registry/erbium/ui/form\";\nimport { Effect } from \"effect\";\nimport { useState } from \"react\";\n\nconst DeleteAccount = ({ onDeleted }: { onDeleted: () => void }) => {\n  const form = useAppForm({\n    defaultValues: { password: \"\" },\n    onSubmit: onDeleted,\n    validators: {\n      // Stands in for the request that checks the password and deletes the account.\n      onSubmitAsync: async ({ value }) => {\n        await Effect.runPromise(Effect.sleep(\"450 millis\"));\n\n        return value.password === \"password\"\n          ? undefined\n          : { fields: { password: \"Wrong password. Try “password”.\" } };\n      },\n    },\n  });\n\n  return (\n    <Form form={form} className=\"contents\">\n      <form.AppField name=\"password\">\n        {(field) => <field.PasswordField label=\"Password\" required />}\n      </form.AppField>\n      <form.FormError />\n      <AlertDialogFooter>\n        <AlertDialogCancel>Cancel</AlertDialogCancel>\n        <form.SubmitButton variant=\"error\">Delete account</form.SubmitButton>\n      </AlertDialogFooter>\n    </Form>\n  );\n};\n\nexport default function AlertDialogDeleteAccountExample() {\n  const [open, setOpen] = useState(false);\n\n  return (\n    <AlertDialog open={open} onOpenChange={setOpen}>\n      <AlertDialogTrigger render={<Button variant=\"error\" />}>\n        Delete account\n      </AlertDialogTrigger>\n      <AlertDialogContent>\n        <AlertDialogHeader>\n          <AlertDialogTitle>Delete your account?</AlertDialogTitle>\n          <AlertDialogDescription>\n            Your projects and files are deleted with it. This cannot be undone.\n          </AlertDialogDescription>\n        </AlertDialogHeader>\n        <DeleteAccount\n          onDeleted={() => {\n            setOpen(false);\n          }}\n        />\n      </AlertDialogContent>\n    </AlertDialog>\n  );\n}\n",
+      "path": "src/alert-dialog/variants/delete-account.tsx",
+      "target": "@components/showcase/alert-dialog/variants/delete-account.tsx",
+      "type": "registry:component"
+    }
+  ]
+}

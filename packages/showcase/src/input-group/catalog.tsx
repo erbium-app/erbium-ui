@@ -35,6 +35,8 @@ import PlaygroundExample, {
 import PlaygroundSource from "./variants/playground.tsx?raw";
 import SizesExample from "./variants/sizes";
 import SizesSource from "./variants/sizes.tsx?raw";
+import StatusExample from "./variants/status";
+import StatusSource from "./variants/status.tsx?raw";
 import TextExample from "./variants/text";
 import TextareaExample from "./variants/textarea";
 
@@ -221,4 +223,14 @@ export const Custom: Story = {
     },
   },
   render: CustomExample,
+};
+
+export const Status: Story = {
+  parameters: {
+    docs: {
+      description: { story: variantDocumentation(componentName, "status") },
+      source: { code: StatusSource },
+    },
+  },
+  render: StatusExample,
 };

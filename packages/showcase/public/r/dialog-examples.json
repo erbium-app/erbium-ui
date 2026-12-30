@@ -9,7 +9,8 @@
     "@erbium-examples/dialog-no-close-button",
     "@erbium-examples/dialog-sticky-footer",
     "@erbium-examples/dialog-scrollable-content",
-    "@erbium-examples/dialog-programmatic"
+    "@erbium-examples/dialog-programmatic",
+    "@erbium-examples/dialog-api-key"
   ],
   "title": "Dialog examples",
   "type": "registry:item"

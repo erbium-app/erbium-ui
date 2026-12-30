@@ -17,6 +17,7 @@ import {
   InputGroupAddon,
   InputGroupButton,
   InputGroupInput,
+  InputGroupStatus,
   InputGroupText,
   InputGroupTextarea,
 } from "@erbium/ui/components/input-group";
@@ -40,6 +41,7 @@ InputGroup
 ├── InputGroupInput or InputGroupTextarea
 ├── InputGroupAddon
 ├── InputGroupButton
+├── InputGroupStatus
 └── InputGroupText
 ```
 
@@ -56,6 +58,25 @@ Spinners beside labels belong at the inline start: left in LTR and right in RTL.
   <InputGroupInput placeholder="Search..." />
 </InputGroup>
 ```
+
+## Status
+
+`InputGroupStatus` shows the state of a check on what was typed, such as whether a username is free. Place it in an inline-end addon:
+
+```tsx
+<InputGroup>
+  <InputGroupInput value={username} onValueChange={setUsername} />
+  <InputGroupAddon align="inline-end">
+    <InputGroupStatus status={status}>
+      {status === "success" ? `${username} is available` : null}
+    </InputGroupStatus>
+  </InputGroupAddon>
+</InputGroup>
+```
+
+`status` is `idle`, `loading`, `success` or `error`. Idle shows nothing and keeps the room, so the text does not move when an icon arrives. The icon is decorative: its children say the result to assistive technology, and are announced when they change. Leave them out for an error that a `FieldError` already announces.
+
+Use `loading` on the group instead when results load for what was typed, as in a search.
 
 ## Copyable fields
 

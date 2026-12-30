@@ -15,3 +15,5 @@ export const EdgeToEdge = {
 };
 
 export const Image = { ...showcases.Image, name: "Image" };
+
+export const Consent = { ...showcases.Consent, name: "Consent" };

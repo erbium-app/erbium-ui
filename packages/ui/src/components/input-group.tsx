@@ -12,8 +12,10 @@ import { useNormalizedProps } from "#lib/normalize-input";
 import { cn } from "#lib/utils";
 
 import { Button } from "./button";
+import { Icon } from "./icon";
 import type { InputProps } from "./input";
 import { Spinner } from "./spinner";
+import { StatefulIcon } from "./stateful-icon";
 import { Textarea } from "./textarea";
 
 const inputGroupAddonVariants = cva(
@@ -140,6 +142,48 @@ const InputGroupText = ({
   />
 );
 
+type InputGroupStatusValue = "error" | "idle" | "loading" | "success";
+
+const inputGroupStatusIcons = {
+  error: <Icon name="x" className="text-error" />,
+  idle: null,
+  loading: <Spinner aria-hidden size="sm" />,
+  success: <Icon name="check" className="text-success" />,
+} satisfies Record<InputGroupStatusValue, React.ReactNode>;
+
+type InputGroupStatusProps = React.ComponentProps<"span"> & {
+  /** The state of the check. `idle` shows nothing and keeps the room. */
+  status: InputGroupStatusValue;
+  /** What the status says, for assistive technology. It is announced when it changes. */
+  children?: React.ReactNode;
+};
+
+/**
+ * The state of a check on what was typed, such as whether a username is free. Place it in an
+ * `InputGroupAddon`. The icon is decorative, so say the result as children; leave out an error that
+ * the field's `FieldError` already announces.
+ */
+const InputGroupStatus = ({
+  children,
+  className,
+  status,
+  ...props
+}: InputGroupStatusProps) => (
+  <span
+    data-slot="input-group-status"
+    data-status={status}
+    className={cn("inline-flex shrink-0 items-center", className)}
+    {...props}
+  >
+    <StatefulIcon
+      state={status}
+      icons={inputGroupStatusIcons}
+      className="size-4"
+    />
+    <output className="sr-only">{children}</output>
+  </span>
+);
+
 /**
  * The group owns the surface, so the control paints none: a control with an interactive role,
  * such as a combobox input, would otherwise tint only its own box on hover. The group takes those
@@ -176,7 +220,10 @@ export {
   InputGroup,
   InputGroupAddon,
   InputGroupButton,
+  InputGroupStatus,
   InputGroupText,
   InputGroupInput,
   InputGroupTextarea,
 };
+
+export type { InputGroupStatusProps, InputGroupStatusValue };

@@ -1,0 +1,21 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "card-consent",
+  "type": "registry:component",
+  "title": "Card: Consent",
+  "description": "Ask before connecting an app, with what it can do as a list.",
+  "registryDependencies": [
+    "@erbium/button",
+    "@erbium/card",
+    "@erbium/icon",
+    "@erbium/styles"
+  ],
+  "files": [
+    {
+      "content": "import { Button } from \"@/registry/erbium/ui/button.jsx\";\nimport {\n  Card,\n  CardContent,\n  CardDescription,\n  CardFooter,\n  CardHeader,\n} from \"@/registry/erbium/ui/card\";\nimport { Icon } from \"@/registry/erbium/ui/icon.jsx\";\n\nconst scopes = [\n  \"See your name and email\",\n  \"Read your projects\",\n  \"Add comments as you\",\n];\n\nexport default function CardConsentExample() {\n  return (\n    <Card className=\"w-full max-w-md\">\n      <CardHeader className=\"justify-items-center text-center\">\n        <Icon name=\"plug-01\" className=\"size-6 text-muted-foreground\" />\n        <h2 className=\"text-subtitle\">Connect Relay to your account?</h2>\n        <CardDescription>\n          Signed in as sam@example.com. You can disconnect it in settings.\n        </CardDescription>\n      </CardHeader>\n      <CardContent>\n        <ul\n          aria-label=\"What Relay can do\"\n          className=\"flex flex-col gap-related text-caption\"\n        >\n          {scopes.map((scope) => (\n            <li key={scope} className=\"flex items-center gap-related\">\n              <Icon name=\"check\" className=\"size-4 text-muted-foreground\" />\n              {scope}\n            </li>\n          ))}\n        </ul>\n      </CardContent>\n      <CardFooter className=\"gap-related *:flex-1\">\n        <Button variant=\"outline\">Cancel</Button>\n        <Button>Connect</Button>\n      </CardFooter>\n    </Card>\n  );\n}\n",
+      "path": "src/card/variants/consent.tsx",
+      "target": "@components/showcase/card/variants/consent.tsx",
+      "type": "registry:component"
+    }
+  ]
+}

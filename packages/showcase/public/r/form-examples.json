@@ -4,7 +4,9 @@
   "name": "form-examples",
   "registryDependencies": [
     "@erbium-examples/form-playground",
-    "@erbium-examples/form-validation"
+    "@erbium-examples/form-validation",
+    "@erbium-examples/form-server-error",
+    "@erbium-examples/form-forgot-password"
   ],
   "title": "Form examples",
   "type": "registry:item"

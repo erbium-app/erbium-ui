@@ -1,7 +1,13 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vite-plus/test";
 
-import { Meter, MeterLabel, MeterRing, MeterValue } from "#components/meter";
+import {
+  Meter,
+  MeterLabel,
+  MeterRing,
+  MeterSegments,
+  MeterValue,
+} from "#components/meter";
 
 describe(MeterRing, () => {
   it("uses the linear track thickness independently of ring size", () => {
@@ -14,7 +20,7 @@ describe(MeterRing, () => {
         .querySelector('[data-slot="meter-ring-indicator"]')
         ?.getAttribute("stroke-linecap")
     ).toBe("round");
-    expect(ring?.hasAttribute("viewBox")).toBeFalsy();
+    expect(ring?.hasAttribute("viewBox")).toBe(false);
   });
 
   it("scales a standalone measurement and keeps the stroke inside the view box", () => {
@@ -93,5 +99,52 @@ describe(Meter, () => {
         .querySelector("circle:last-child")
         ?.getAttribute("stroke-dashoffset")
     ).toBe("100");
+  });
+});
+
+/** Which parts of the meter are filled, in order. */
+const filled = () =>
+  [
+    ...screen
+      .getByRole("meter")
+      .querySelectorAll<HTMLElement>('[data-slot="meter-segment"]'),
+  ].map((segment) => Object.hasOwn(segment.dataset, "filled"));
+
+const strength = (value: number) => (
+  <Meter
+    value={value}
+    max={4}
+    variant={value < 2 ? "error" : "success"}
+    aria-label="Password strength"
+  >
+    <MeterSegments count={4} />
+  </Meter>
+);
+
+describe(MeterSegments, () => {
+  it("fills the parts the value has entered", () => {
+    const { rerender } = render(strength(0));
+
+    expect(filled()).toStrictEqual([false, false, false, false]);
+
+    rerender(strength(1));
+
+    expect(filled()).toStrictEqual([true, false, false, false]);
+
+    rerender(strength(2.5));
+
+    expect(filled()).toStrictEqual([true, true, true, false]);
+
+    rerender(strength(4));
+
+    expect(filled()).toStrictEqual([true, true, true, true]);
+  });
+
+  it("gives the meter's variant to its parts", () => {
+    render(strength(1));
+
+    expect(screen.getByRole("meter").dataset).toMatchObject({
+      variant: "error",
+    });
   });
 });

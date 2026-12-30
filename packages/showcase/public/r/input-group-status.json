@@ -1,0 +1,23 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "input-group-status",
+  "type": "registry:component",
+  "title": "Input Group: Status",
+  "description": "Show the state of a check on what was typed. `InputGroupStatus` keeps its room while idle, so nothing moves when an icon arrives. The error itself goes in `field.FieldError`.",
+  "dependencies": ["effect@4.2.3"],
+  "registryDependencies": [
+    "@erbium/field",
+    "@erbium/form",
+    "@erbium/input",
+    "@erbium/input-group",
+    "@erbium/styles"
+  ],
+  "files": [
+    {
+      "content": "import { FieldDescription, FieldLabel } from \"@/registry/erbium/ui/field.jsx\";\nimport { Form, useAppForm } from \"@/registry/erbium/ui/form\";\nimport { slugInputProps } from \"@/registry/erbium/ui/input.jsx\";\nimport {\n  InputGroup,\n  InputGroupAddon,\n  InputGroupInput,\n  InputGroupStatus,\n  InputGroupText,\n} from \"@/registry/erbium/ui/input-group\";\nimport type { InputGroupStatusValue } from \"@/registry/erbium/ui/input-group\";\nimport { Effect } from \"effect\";\n\nconst minLength = 3;\nconst taken = new Set([\"admin\", \"erbium\", \"sam\"]);\n\n/** Stands in for the request that looks the username up. */\nconst isTaken = async (username: string) => {\n  await Effect.runPromise(Effect.sleep(\"600 millis\"));\n\n  return taken.has(username);\n};\n\nconst statusOf = (\n  username: string,\n  meta: { isValid: boolean; isValidating: boolean }\n): InputGroupStatusValue => {\n  if (username.length < minLength) {\n    return \"idle\";\n  }\n\n  if (meta.isValidating) {\n    return \"loading\";\n  }\n\n  return meta.isValid ? \"success\" : \"error\";\n};\n\nexport default function InputGroupStatusExample() {\n  const form = useAppForm({ defaultValues: { username: \"\" } });\n\n  return (\n    <Form form={form} className=\"w-full max-w-sm\">\n      <form.AppField\n        name=\"username\"\n        validators={{\n          onChangeAsync: async ({ value }) =>\n            value.length >= minLength && (await isTaken(value))\n              ? `${value} is taken.`\n              : undefined,\n          onChangeAsyncDebounceMs: 300,\n        }}\n      >\n        {(field) => {\n          const { meta, value } = field.state;\n          const status = statusOf(value, meta);\n\n          return (\n            <field.Field>\n              <FieldLabel>Username</FieldLabel>\n              <InputGroup>\n                <InputGroupInput\n                  {...slugInputProps}\n                  autoComplete=\"username\"\n                  value={value}\n                  onBlur={field.handleBlur}\n                  onValueChange={(next) => {\n                    field.handleChange(next);\n                  }}\n                />\n                <InputGroupAddon>\n                  <InputGroupText>erbium.app/</InputGroupText>\n                </InputGroupAddon>\n                <InputGroupAddon align=\"inline-end\">\n                  <InputGroupStatus status={status}>\n                    {status === \"success\" ? `${value} is available` : null}\n                  </InputGroupStatus>\n                </InputGroupAddon>\n              </InputGroup>\n              <FieldDescription>\n                At least 3 characters. “sam” is taken.\n              </FieldDescription>\n              <field.FieldError />\n            </field.Field>\n          );\n        }}\n      </form.AppField>\n    </Form>\n  );\n}\n",
+      "path": "src/input-group/variants/status.tsx",
+      "target": "@components/showcase/input-group/variants/status.tsx",
+      "type": "registry:component"
+    }
+  ]
+}

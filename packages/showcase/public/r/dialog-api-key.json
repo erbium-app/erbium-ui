@@ -1,0 +1,25 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "dialog-api-key",
+  "type": "registry:component",
+  "title": "Dialog: API Key",
+  "description": "Create a key, then show it once in the same dialog. The key is forgotten when the dialog has closed.",
+  "dependencies": ["effect@4.2.3"],
+  "registryDependencies": [
+    "@erbium/button",
+    "@erbium/copy-button",
+    "@erbium/dialog",
+    "@erbium/field",
+    "@erbium/form",
+    "@erbium/input-group",
+    "@erbium/styles"
+  ],
+  "files": [
+    {
+      "content": "import { CopyButton } from \"@/registry/erbium/components/blocks/copy-button\";\nimport { Button } from \"@/registry/erbium/ui/button.jsx\";\nimport {\n  Dialog,\n  DialogClose,\n  DialogContent,\n  DialogDescription,\n  DialogFooter,\n  DialogHeader,\n  DialogPanel,\n  DialogTitle,\n  DialogTrigger,\n} from \"@/registry/erbium/ui/dialog.jsx\";\nimport { Field, FieldLabel } from \"@/registry/erbium/ui/field.jsx\";\nimport { Form, useAppForm } from \"@/registry/erbium/ui/form\";\nimport {\n  InputGroup,\n  InputGroupAddon,\n  InputGroupButton,\n  InputGroupInput,\n} from \"@/registry/erbium/ui/input-group\";\nimport { Effect, Schema } from \"effect\";\nimport { useId, useState } from \"react\";\n\nconst Key = Schema.Struct({\n  name: Schema.Trim.check(Schema.isNonEmpty({ message: \"Name the key.\" })),\n});\n\nconst CreateKey = ({ onCreate }: { onCreate: (key: string) => void }) => {\n  const formId = useId();\n\n  const form = useAppForm({\n    defaultValues: { name: \"\" },\n    onSubmit: async () => {\n      // Stands in for the request that creates the key.\n      await Effect.runPromise(Effect.sleep(\"450 millis\"));\n      onCreate(\"erb_live_8Q2vX4mT7kR1nW5z\");\n    },\n    validators: { onDynamic: Schema.toStandardSchemaV1(Key) },\n  });\n\n  return (\n    <>\n      <DialogHeader>\n        <DialogTitle>Create an API key</DialogTitle>\n        <DialogDescription>\n          Name it after the place that will use it.\n        </DialogDescription>\n      </DialogHeader>\n      <DialogContent>\n        <Form form={form} id={formId}>\n          <form.AppField name=\"name\">\n            {(field) => (\n              <field.TextField label=\"Name\" autoComplete=\"off\" required />\n            )}\n          </form.AppField>\n        </Form>\n      </DialogContent>\n      <DialogFooter>\n        <DialogClose render={<Button variant=\"outline\" />}>Cancel</DialogClose>\n        <form.AppForm>\n          <form.SubmitButton form={formId}>Create key</form.SubmitButton>\n        </form.AppForm>\n      </DialogFooter>\n    </>\n  );\n};\n\nconst ShowKey = ({ value }: { value: string }) => (\n  <>\n    <DialogHeader>\n      <DialogTitle>Copy your API key</DialogTitle>\n      <DialogDescription>\n        This is the only time it is shown. Keep it somewhere safe.\n      </DialogDescription>\n    </DialogHeader>\n    <DialogContent>\n      <Field>\n        <FieldLabel>API key</FieldLabel>\n        <InputGroup>\n          <InputGroupInput\n            autoFocus\n            readOnly\n            value={value}\n            className=\"font-mono\"\n            onFocus={(event) => {\n              event.currentTarget.select();\n            }}\n          />\n          <InputGroupAddon align=\"inline-end\">\n            <CopyButton\n              aria-label=\"Copy API key\"\n              value={value}\n              render={<InputGroupButton variant=\"embedded\" size=\"icon-xs\" />}\n            />\n          </InputGroupAddon>\n        </InputGroup>\n      </Field>\n    </DialogContent>\n    <DialogFooter>\n      <DialogClose render={<Button />}>Done</DialogClose>\n    </DialogFooter>\n  </>\n);\n\nexport default function DialogApiKeyExample() {\n  const [key, setKey] = useState<string>();\n\n  return (\n    <Dialog\n      onOpenChangeComplete={(open) => {\n        // Forget the key once the dialog has closed, not while it closes.\n        if (!open) {\n          setKey(undefined);\n        }\n      }}\n    >\n      <DialogTrigger render={<Button variant=\"outline\" />}>\n        Create API key\n      </DialogTrigger>\n      <DialogPanel>\n        {key === undefined ? (\n          <CreateKey onCreate={setKey} />\n        ) : (\n          <ShowKey value={key} />\n        )}\n      </DialogPanel>\n    </Dialog>\n  );\n}\n",
+      "path": "src/dialog/variants/api-key.tsx",
+      "target": "@components/showcase/dialog/variants/api-key.tsx",
+      "type": "registry:component"
+    }
+  ]
+}

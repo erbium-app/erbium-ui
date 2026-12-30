@@ -10,3 +10,7 @@ export const Overview = { ...showcases.Overview, name: "Overview" };
 export const Range = { ...showcases.Range, name: "Range" };
 
 export const Circular = { ...showcases.Circular, name: "Circular" };
+
+export const Segments = { ...showcases.Segments, name: "Segments" };
+
+export const Variants = { ...showcases.Variants, name: "Variants" };

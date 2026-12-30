@@ -12,6 +12,7 @@ import { Effect, Schema } from "effect";
 import { useState } from "react";
 
 import { isExampleEmail } from "#lib/email-validation";
+import { PasswordStrength } from "#lib/password-strength";
 
 /** One schema checks the password and that the confirmation matches it. */
 const Signup = Schema.Struct({
@@ -118,14 +119,17 @@ export default function PasswordInputFormExample() {
               </form.AppField>
               <form.AppField name="password">
                 {(field) => (
-                  <field.PasswordField
-                    label="Password"
-                    autoComplete="new-password"
-                    required
-                    description="At least 8 characters, including a number."
-                    revealed={revealed}
-                    onRevealedChange={setRevealed}
-                  />
+                  <div className="flex flex-col gap-related">
+                    <field.PasswordField
+                      label="Password"
+                      autoComplete="new-password"
+                      required
+                      description="At least 8 characters, including a number."
+                      revealed={revealed}
+                      onRevealedChange={setRevealed}
+                    />
+                    <PasswordStrength password={field.state.value} />
+                  </div>
                 )}
               </form.AppField>
               <form.AppField name="confirmPassword">

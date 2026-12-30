@@ -407,6 +407,26 @@
       ]
     },
     {
+      "name": "alert-dialog-delete-account",
+      "type": "registry:component",
+      "title": "Alert Dialog: Delete Account",
+      "description": "Ask for the password before an action that cannot be undone. A wrong password shakes the field and keeps the dialog open.",
+      "dependencies": ["effect@4.2.3"],
+      "registryDependencies": [
+        "@erbium/alert-dialog",
+        "@erbium/button",
+        "@erbium/form",
+        "@erbium/styles"
+      ],
+      "files": [
+        {
+          "path": "src/alert-dialog/variants/delete-account.tsx",
+          "target": "@components/showcase/alert-dialog/variants/delete-account.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
       "name": "alert-dialog-demo",
       "type": "registry:component",
       "title": "alert dialog demo",
@@ -484,7 +504,8 @@
         "@erbium-examples/alert-dialog-media",
         "@erbium-examples/alert-dialog-small-media",
         "@erbium-examples/alert-dialog-error-variant",
-        "@erbium-examples/alert-dialog-async-confirm"
+        "@erbium-examples/alert-dialog-async-confirm",
+        "@erbium-examples/alert-dialog-delete-account"
       ],
       "title": "Alert Dialog examples",
       "type": "registry:item"
@@ -614,6 +635,7 @@
         "@erbium/copy-button",
         "@erbium/csp-provider",
         "@erbium/field",
+        "@erbium/form",
         "@erbium/icon",
         "@erbium/input",
         "@erbium/skeleton",
@@ -671,6 +693,11 @@
         {
           "path": "src/alert-dialog/variants/basic.tsx",
           "target": "@components/showcase/alert-dialog/variants/basic.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/alert-dialog/variants/delete-account.tsx",
+          "target": "@components/showcase/alert-dialog/variants/delete-account.tsx",
           "type": "registry:component"
         },
         {
@@ -6180,15 +6207,36 @@
       ]
     },
     {
+      "name": "card-consent",
+      "type": "registry:component",
+      "title": "Card: Consent",
+      "description": "Ask before connecting an app, with what it can do as a list.",
+      "registryDependencies": [
+        "@erbium/button",
+        "@erbium/card",
+        "@erbium/icon",
+        "@erbium/styles"
+      ],
+      "files": [
+        {
+          "path": "src/card/variants/consent.tsx",
+          "target": "@components/showcase/card/variants/consent.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
       "name": "card-demo",
       "type": "registry:block",
       "title": "card demo",
       "description": "Erbium card demo example.",
       "dependencies": ["@tanstack/react-router@^1.172.1", "effect@4.2.3"],
       "registryDependencies": [
+        "@erbium/badge",
         "@erbium/card",
         "@erbium/field",
         "@erbium/form",
+        "@erbium/icon",
         "@erbium/link",
         "@erbium/separator",
         "@erbium/styles"
@@ -6232,7 +6280,8 @@
         "@erbium-examples/card-overview",
         "@erbium-examples/card-small",
         "@erbium-examples/card-edge-to-edge",
-        "@erbium-examples/card-image"
+        "@erbium-examples/card-image",
+        "@erbium-examples/card-consent"
       ],
       "title": "Card examples",
       "type": "registry:item"
@@ -6258,9 +6307,11 @@
       "description": "",
       "dependencies": ["@tanstack/react-router@^1.172.1", "effect@4.2.3"],
       "registryDependencies": [
+        "@erbium/badge",
         "@erbium/card",
         "@erbium/field",
         "@erbium/form",
+        "@erbium/icon",
         "@erbium/link",
         "@erbium/separator",
         "@erbium/styles"
@@ -6324,10 +6375,13 @@
       "dependencies": ["@tanstack/react-router@^1.172.1", "effect@4.2.3"],
       "devDependencies": ["@storybook/react@^10.6.1"],
       "registryDependencies": [
+        "@erbium/badge",
+        "@erbium/button",
         "@erbium/card",
         "@erbium/csp-provider",
         "@erbium/field",
         "@erbium/form",
+        "@erbium/icon",
         "@erbium/link",
         "@erbium/separator",
         "@erbium/skeleton",
@@ -6351,6 +6405,11 @@
         {
           "path": "src/card/helpers.tsx",
           "target": "@components/showcase/card/helpers.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/card/variants/consent.tsx",
+          "target": "@components/showcase/card/variants/consent.tsx",
           "type": "registry:component"
         },
         {
@@ -9380,7 +9439,7 @@
       "description": "The tools come first at the leading edge of the toolbar, followed by a compact model picker whose trigger hugs the selected model and free tag. It is a searchable [Select](/docs/components/select) composition with recent and provider groups and reasoning effort, and the host keeps the catalog and the selected settings.",
       "dependencies": [
         "@base-ui/react@^1.10.0",
-        "@erbium-ui/icons@^0.1.2",
+        "@erbium-ui/icons@^0.1.3",
         "@erbium-ui/react@^0.21.0"
       ],
       "registryDependencies": [
@@ -9500,7 +9559,7 @@
       "description": "All composer variants as portable React CSF stories.",
       "dependencies": [
         "@base-ui/react@^1.10.0",
-        "@erbium-ui/icons@^0.1.2",
+        "@erbium-ui/icons@^0.1.3",
         "@erbium-ui/react@^0.21.0"
       ],
       "devDependencies": ["@storybook/react@^10.6.1"],
@@ -10495,6 +10554,26 @@
       ]
     },
     {
+      "name": "copy-button-backup-codes",
+      "type": "registry:component",
+      "title": "Copy Button: Backup Codes",
+      "description": "Copy or download a set of one-time codes. The copied text has one code on each line.",
+      "registryDependencies": [
+        "@erbium/button",
+        "@erbium/card",
+        "@erbium/copy-button",
+        "@erbium/icon",
+        "@erbium/styles"
+      ],
+      "files": [
+        {
+          "path": "src/copy-button/variants/backup-codes.tsx",
+          "target": "@components/showcase/copy-button/variants/backup-codes.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
       "name": "copy-button-buttons",
       "type": "registry:component",
       "title": "Copy Button: Buttons",
@@ -10529,7 +10608,8 @@
         "@erbium-examples/copy-button-overview",
         "@erbium-examples/copy-button-buttons",
         "@erbium-examples/copy-button-input",
-        "@erbium-examples/copy-button-display-value"
+        "@erbium-examples/copy-button-display-value",
+        "@erbium-examples/copy-button-backup-codes"
       ],
       "title": "Copy Button examples",
       "type": "registry:item"
@@ -10573,8 +10653,11 @@
       "description": "All copy-button variants as portable React CSF stories.",
       "devDependencies": ["@storybook/react@^10.6.1"],
       "registryDependencies": [
+        "@erbium/button",
+        "@erbium/card",
         "@erbium/copy-button",
         "@erbium/csp-provider",
+        "@erbium/icon",
         "@erbium/input-group",
         "@erbium/skeleton",
         "@erbium/styles",
@@ -10587,6 +10670,11 @@
           "path": "src/copy-button/copy-button.stories.tsx",
           "target": "@components/showcase/copy-button/copy-button.stories.tsx",
           "type": "registry:file"
+        },
+        {
+          "path": "src/copy-button/variants/backup-codes.tsx",
+          "target": "@components/showcase/copy-button/variants/backup-codes.tsx",
+          "type": "registry:component"
         },
         {
           "path": "src/copy-button/variants/buttons.tsx",
@@ -11723,6 +11811,29 @@
       ]
     },
     {
+      "name": "dialog-api-key",
+      "type": "registry:component",
+      "title": "Dialog: API Key",
+      "description": "Create a key, then show it once in the same dialog. The key is forgotten when the dialog has closed.",
+      "dependencies": ["effect@4.2.3"],
+      "registryDependencies": [
+        "@erbium/button",
+        "@erbium/copy-button",
+        "@erbium/dialog",
+        "@erbium/field",
+        "@erbium/form",
+        "@erbium/input-group",
+        "@erbium/styles"
+      ],
+      "files": [
+        {
+          "path": "src/dialog/variants/api-key.tsx",
+          "target": "@components/showcase/dialog/variants/api-key.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
       "name": "dialog-close-button",
       "type": "registry:component",
       "title": "dialog close button",
@@ -11796,7 +11907,8 @@
         "@erbium-examples/dialog-no-close-button",
         "@erbium-examples/dialog-sticky-footer",
         "@erbium-examples/dialog-scrollable-content",
-        "@erbium-examples/dialog-programmatic"
+        "@erbium-examples/dialog-programmatic",
+        "@erbium-examples/dialog-api-key"
       ],
       "title": "Dialog examples",
       "type": "registry:item"
@@ -11935,14 +12047,17 @@
       "type": "registry:item",
       "title": "Dialog stories",
       "description": "All dialog variants as portable React CSF stories.",
+      "dependencies": ["effect@4.2.3"],
       "devDependencies": ["@storybook/react@^10.6.1"],
       "registryDependencies": [
         "@erbium/button",
+        "@erbium/copy-button",
         "@erbium/csp-provider",
         "@erbium/dialog",
         "@erbium/field",
         "@erbium/form",
         "@erbium/input",
+        "@erbium/input-group",
         "@erbium/skeleton",
         "@erbium/styles",
         "@erbium/toast",
@@ -11978,6 +12093,11 @@
         {
           "path": "src/dialog/examples/dialog-sticky-footer.tsx",
           "target": "@components/showcase/dialog/examples/dialog-sticky-footer.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/dialog/variants/api-key.tsx",
+          "target": "@components/showcase/dialog/variants/api-key.tsx",
           "type": "registry:component"
         },
         {
@@ -15112,10 +15232,39 @@
       "name": "form-examples",
       "registryDependencies": [
         "@erbium-examples/form-playground",
-        "@erbium-examples/form-validation"
+        "@erbium-examples/form-validation",
+        "@erbium-examples/form-server-error",
+        "@erbium-examples/form-forgot-password"
       ],
       "title": "Form examples",
       "type": "registry:item"
+    },
+    {
+      "name": "form-forgot-password",
+      "type": "registry:block",
+      "title": "Form: Forgot Password",
+      "description": "Send a reset link, then swap the form for a confirmation. Focus moves to the new `CardTitle`, and the text is the same for an address without an account, so the page does not reveal who has one.",
+      "dependencies": ["effect@4.2.3"],
+      "registryDependencies": [
+        "@erbium/button",
+        "@erbium/card",
+        "@erbium/field",
+        "@erbium/form",
+        "@erbium/icon",
+        "@erbium/styles"
+      ],
+      "files": [
+        {
+          "path": "src/form/variants/forgot-password.tsx",
+          "target": "@components/showcase/form/variants/forgot-password.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/lib/email-validation.ts",
+          "target": "@components/showcase/lib/email-validation.ts",
+          "type": "registry:component"
+        }
+      ]
     },
     {
       "name": "form-playground",
@@ -15143,6 +15292,25 @@
       ]
     },
     {
+      "name": "form-server-error",
+      "type": "registry:component",
+      "title": "Form: Server Error",
+      "description": "Return a message from `onSubmitAsync` for a failure that belongs to no field. `form.FormError` announces it above the button, and the next edit clears it. Return `{ fields }` instead to place a message on a field.",
+      "dependencies": ["effect@4.2.3"],
+      "registryDependencies": [
+        "@erbium/field",
+        "@erbium/form",
+        "@erbium/styles"
+      ],
+      "files": [
+        {
+          "path": "src/form/variants/server-error.tsx",
+          "target": "@components/showcase/form/variants/server-error.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
       "name": "form-stories",
       "type": "registry:item",
       "title": "Form stories",
@@ -15150,9 +15318,12 @@
       "dependencies": ["effect@4.2.3"],
       "devDependencies": ["@storybook/react@^10.6.1"],
       "registryDependencies": [
+        "@erbium/button",
+        "@erbium/card",
         "@erbium/csp-provider",
         "@erbium/field",
         "@erbium/form",
+        "@erbium/icon",
         "@erbium/questionnaire",
         "@erbium/skeleton",
         "@erbium/styles",
@@ -15177,8 +15348,18 @@
           "type": "registry:file"
         },
         {
+          "path": "src/form/variants/forgot-password.tsx",
+          "target": "@components/showcase/form/variants/forgot-password.tsx",
+          "type": "registry:component"
+        },
+        {
           "path": "src/form/variants/playground.tsx",
           "target": "@components/showcase/form/variants/playground.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/form/variants/server-error.tsx",
+          "target": "@components/showcase/form/variants/server-error.tsx",
           "type": "registry:component"
         },
         {
@@ -15794,7 +15975,7 @@
       "type": "registry:component",
       "title": "Icons: Gallery",
       "description": "Pass a name to `Icon`. `iconNames` from `@erbium-ui/icons` lists every icon your app can draw, your own included.",
-      "dependencies": ["@erbium-ui/icons@^0.1.2"],
+      "dependencies": ["@erbium-ui/icons@^0.1.3"],
       "registryDependencies": ["@erbium/icon", "@erbium/styles"],
       "files": [
         {
@@ -15809,7 +15990,7 @@
       "type": "registry:item",
       "title": "Icons stories",
       "description": "All icons variants as portable React CSF stories.",
-      "dependencies": ["@erbium-ui/icons@^0.1.2"],
+      "dependencies": ["@erbium-ui/icons@^0.1.3"],
       "devDependencies": ["@storybook/react@^10.6.1"],
       "registryDependencies": [
         "@erbium/button",
@@ -16274,7 +16455,8 @@
         "@erbium-examples/input-group-kbd",
         "@erbium-examples/input-group-textarea",
         "@erbium-examples/input-group-button",
-        "@erbium-examples/input-group-custom"
+        "@erbium-examples/input-group-custom",
+        "@erbium-examples/input-group-status"
       ],
       "title": "Input Group examples",
       "type": "registry:item"
@@ -16431,12 +16613,34 @@
       ]
     },
     {
+      "name": "input-group-status",
+      "type": "registry:component",
+      "title": "Input Group: Status",
+      "description": "Show the state of a check on what was typed. `InputGroupStatus` keeps its room while idle, so nothing moves when an icon arrives. The error itself goes in `field.FieldError`.",
+      "dependencies": ["effect@4.2.3"],
+      "registryDependencies": [
+        "@erbium/field",
+        "@erbium/form",
+        "@erbium/input",
+        "@erbium/input-group",
+        "@erbium/styles"
+      ],
+      "files": [
+        {
+          "path": "src/input-group/variants/status.tsx",
+          "target": "@components/showcase/input-group/variants/status.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
       "name": "input-group-stories",
       "type": "registry:item",
       "title": "Input Group stories",
       "description": "All input-group variants as portable React CSF stories.",
       "dependencies": [
         "@base-ui/react@^1.10.0",
+        "effect@4.2.3",
         "react-textarea-autosize@^8.5.9"
       ],
       "devDependencies": ["@storybook/react@^10.6.1"],
@@ -16444,7 +16648,9 @@
         "@erbium/copy-button",
         "@erbium/csp-provider",
         "@erbium/field",
+        "@erbium/form",
         "@erbium/icon",
+        "@erbium/input",
         "@erbium/input-group",
         "@erbium/kbd",
         "@erbium/menu",
@@ -16581,6 +16787,11 @@
         {
           "path": "src/input-group/variants/sizes.tsx",
           "target": "@components/showcase/input-group/variants/sizes.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/input-group/variants/status.tsx",
+          "target": "@components/showcase/input-group/variants/status.tsx",
           "type": "registry:component"
         },
         {
@@ -17134,7 +17345,8 @@
         "@erbium-examples/item-link",
         "@erbium-examples/item-dropdown",
         "@erbium-examples/item-header",
-        "@erbium-examples/item-image"
+        "@erbium-examples/item-image",
+        "@erbium-examples/item-passkeys"
       ],
       "title": "Item examples",
       "type": "registry:item"
@@ -17300,6 +17512,26 @@
       ]
     },
     {
+      "name": "item-passkeys",
+      "type": "registry:component",
+      "title": "Item: Passkeys",
+      "description": "Rows for the passkeys on an account, with an [Empty](/docs/components/empty) state after the last one is removed. `EmptyTitle` renders an `h3` here, below the section’s own heading.",
+      "registryDependencies": [
+        "@erbium/button",
+        "@erbium/empty",
+        "@erbium/icon",
+        "@erbium/item",
+        "@erbium/styles"
+      ],
+      "files": [
+        {
+          "path": "src/item/variants/passkeys.tsx",
+          "target": "@components/showcase/item/variants/passkeys.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
       "name": "item-playground",
       "type": "registry:component",
       "title": "Item: Playground",
@@ -17384,6 +17616,7 @@
         "@erbium/button",
         "@erbium/checkbox",
         "@erbium/csp-provider",
+        "@erbium/empty",
         "@erbium/field",
         "@erbium/form",
         "@erbium/icon",
@@ -17519,6 +17752,11 @@
         {
           "path": "src/item/variants/overview.tsx",
           "target": "@components/showcase/item/variants/overview.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/item/variants/passkeys.tsx",
+          "target": "@components/showcase/item/variants/passkeys.tsx",
           "type": "registry:component"
         },
         {
@@ -20359,7 +20597,9 @@
         "@erbium-examples/meter-playground",
         "@erbium-examples/meter-overview",
         "@erbium-examples/meter-range",
-        "@erbium-examples/meter-circular"
+        "@erbium-examples/meter-circular",
+        "@erbium-examples/meter-segments",
+        "@erbium-examples/meter-variants"
       ],
       "title": "Meter examples",
       "type": "registry:item"
@@ -20407,6 +20647,20 @@
         {
           "path": "src/meter/variants/range.tsx",
           "target": "@components/showcase/meter/variants/range.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "meter-segments",
+      "type": "registry:component",
+      "title": "Meter: Segments",
+      "description": "Use `MeterSegments` for a value with a few steps, such as seats or password strength.",
+      "registryDependencies": ["@erbium/meter", "@erbium/styles"],
+      "files": [
+        {
+          "path": "src/meter/variants/segments.tsx",
+          "target": "@components/showcase/meter/variants/segments.tsx",
           "type": "registry:component"
         }
       ]
@@ -20460,8 +20714,32 @@
           "type": "registry:component"
         },
         {
+          "path": "src/meter/variants/segments.tsx",
+          "target": "@components/showcase/meter/variants/segments.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/meter/variants/variants.tsx",
+          "target": "@components/showcase/meter/variants/variants.tsx",
+          "type": "registry:component"
+        },
+        {
           "path": "src/preview.tsx",
           "target": "@components/showcase/preview.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "meter-variants",
+      "type": "registry:component",
+      "title": "Meter: Variants",
+      "description": "Set `variant` on the root to say what the value means. It colors a bar, segments and a ring alike. Say it in words too, since color alone does not reach everyone.",
+      "registryDependencies": ["@erbium/meter", "@erbium/styles"],
+      "files": [
+        {
+          "path": "src/meter/variants/variants.tsx",
+          "target": "@components/showcase/meter/variants/variants.tsx",
           "type": "registry:component"
         }
       ]
@@ -21666,13 +21944,14 @@
       "name": "password-input-form",
       "type": "registry:block",
       "title": "Password Input: Form",
-      "description": "A sign-up form owned by TanStack Form. One Effect Schema checks the email, requires 8 characters and a number in the password, and adds a filter that places a mismatch on the confirmation through its `path`. Each password renders through `field.PasswordField`, and both share one reveal state, so either toggle shows the two passwords together. Showing a password with the pointer keeps focus in the input, so it does not mark the field touched. Submitting hides both passwords again.",
+      "description": "A sign-up form owned by TanStack Form. One Effect Schema checks the email, requires 8 characters and a number in the password, and adds a filter that places a mismatch on the confirmation through its `path`. Each password renders through `field.PasswordField`, and both share one reveal state, so either toggle shows the two passwords together. Showing a password with the pointer keeps focus in the input, so it does not mark the field touched. Submitting hides both passwords again.\n\nThe new password also shows its strength.",
       "dependencies": ["effect@4.2.3"],
       "registryDependencies": [
         "@erbium/button",
         "@erbium/card",
         "@erbium/field",
         "@erbium/form",
+        "@erbium/meter",
         "@erbium/styles",
         "@erbium/use-toggle"
       ],
@@ -21680,6 +21959,11 @@
         {
           "path": "src/lib/email-validation.ts",
           "target": "@components/showcase/lib/email-validation.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/lib/password-strength.tsx",
+          "target": "@components/showcase/lib/password-strength.tsx",
           "type": "registry:component"
         },
         {
@@ -21721,13 +22005,19 @@
       "name": "password-input-new-password",
       "type": "registry:block",
       "title": "Password Input: New Password",
-      "description": "Pass `autoComplete=\"new-password\"` on sign-up and password-change forms so password managers offer to generate a password instead of filling a saved one.",
+      "description": "Pass `autoComplete=\"new-password\"` on sign-up and password-change forms so password managers offer to generate a password instead of filling a saved one.\n\nA [Meter](/docs/components/meter#segments) below the field says how strong the password is as it is typed.",
       "registryDependencies": [
         "@erbium/field",
+        "@erbium/meter",
         "@erbium/password-input",
         "@erbium/styles"
       ],
       "files": [
+        {
+          "path": "src/lib/password-strength.tsx",
+          "target": "@components/showcase/lib/password-strength.tsx",
+          "type": "registry:component"
+        },
         {
           "path": "src/password-input/examples/password-input-new-password.tsx",
           "target": "@components/showcase/password-input/examples/password-input-new-password.tsx",
@@ -21793,6 +22083,7 @@
         "@erbium/form",
         "@erbium/icon",
         "@erbium/input-group",
+        "@erbium/meter",
         "@erbium/password-input",
         "@erbium/skeleton",
         "@erbium/styles",
@@ -21805,6 +22096,11 @@
         {
           "path": "src/lib/email-validation.ts",
           "target": "@components/showcase/lib/email-validation.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/lib/password-strength.tsx",
+          "target": "@components/showcase/lib/password-strength.tsx",
           "type": "registry:component"
         },
         {
@@ -25722,7 +26018,7 @@
       "type": "registry:block",
       "title": "Select: Models",
       "description": "Compose a model picker from a searchable `Select`. The trigger shows the selected provider mark, model name and free tag, sizing to its content. The popup groups recent and provider models with icons, reasoning-level tags and free tags. The reasoning effort control stays fixed at the bottom while the list scrolls. This is an app composition; the model catalog, availability and saved choices belong to the host.",
-      "dependencies": ["@base-ui/react@^1.10.0", "@erbium-ui/icons@^0.1.2"],
+      "dependencies": ["@base-ui/react@^1.10.0", "@erbium-ui/icons@^0.1.3"],
       "registryDependencies": [
         "@erbium/badge",
         "@erbium/icon",
@@ -25849,7 +26145,7 @@
       "type": "registry:item",
       "title": "Select stories",
       "description": "All select variants as portable React CSF stories.",
-      "dependencies": ["@base-ui/react@^1.10.0", "@erbium-ui/icons@^0.1.2"],
+      "dependencies": ["@base-ui/react@^1.10.0", "@erbium-ui/icons@^0.1.3"],
       "devDependencies": ["@storybook/react@^10.6.1"],
       "registryDependencies": [
         "@erbium/badge",

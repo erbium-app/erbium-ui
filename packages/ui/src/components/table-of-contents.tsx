@@ -58,10 +58,7 @@ const TableOfContentsTitle = ({
 }: TableOfContentsTitleProps) => (
   <Toc.Title
     data-slot="table-of-contents-title"
-    className={cn(
-      "px-2 py-1.5 text-caption font-medium text-foreground",
-      className
-    )}
+    className={cn("px-2 py-1.5 text-control text-foreground", className)}
     {...props}
   />
 );

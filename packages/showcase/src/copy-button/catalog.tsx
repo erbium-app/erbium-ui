@@ -5,6 +5,8 @@ import {
 
 import type { Meta, StoryObj } from "#types";
 
+import BackupCodesExample from "./variants/backup-codes";
+import BackupCodesSource from "./variants/backup-codes.tsx?raw";
 import ButtonsExample from "./variants/buttons";
 import ButtonsSource from "./variants/buttons.tsx?raw";
 import DisplayValueExample from "./variants/display-value";
@@ -68,4 +70,16 @@ export const DisplayValue: Story = {
     },
   },
   render: DisplayValueExample,
+};
+
+export const BackupCodes: Story = {
+  parameters: {
+    docs: {
+      description: {
+        story: variantDocumentation(componentName, "backup-codes"),
+      },
+      source: { code: BackupCodesSource },
+    },
+  },
+  render: BackupCodesExample,
 };

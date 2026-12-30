@@ -201,6 +201,13 @@
         "source": "src/alert-dialog/variants/async-confirm.tsx",
         "usage": ["src/alert-dialog/examples/alert-dialog-async-confirm.tsx"],
         "title": "Async Confirm"
+      },
+      {
+        "exportName": "DeleteAccount",
+        "slug": "delete-account",
+        "source": "src/alert-dialog/variants/delete-account.tsx",
+        "usage": ["src/alert-dialog/variants/delete-account.tsx"],
+        "title": "Delete Account"
       }
     ]
   },
@@ -1378,6 +1385,13 @@
         "source": "src/card/variants/image.tsx",
         "usage": ["src/card/variants/image.tsx"],
         "title": "Image"
+      },
+      {
+        "exportName": "Consent",
+        "slug": "consent",
+        "source": "src/card/variants/consent.tsx",
+        "usage": ["src/card/variants/consent.tsx"],
+        "title": "Consent"
       }
     ]
   },
@@ -2330,6 +2344,13 @@
         "source": "src/copy-button/variants/display-value.tsx",
         "usage": ["src/copy-button/variants/display-value.tsx"],
         "title": "Display Value"
+      },
+      {
+        "exportName": "BackupCodes",
+        "slug": "backup-codes",
+        "source": "src/copy-button/variants/backup-codes.tsx",
+        "usage": ["src/copy-button/variants/backup-codes.tsx"],
+        "title": "Backup Codes"
       }
     ]
   },
@@ -2648,6 +2669,13 @@
         "source": "src/dialog/variants/programmatic.tsx",
         "usage": ["src/dialog/variants/programmatic.tsx"],
         "title": "Programmatic opening"
+      },
+      {
+        "exportName": "ApiKey",
+        "slug": "api-key",
+        "source": "src/dialog/variants/api-key.tsx",
+        "usage": ["src/dialog/variants/api-key.tsx"],
+        "title": "API Key"
       }
     ]
   },
@@ -3340,6 +3368,23 @@
           "src/lib/email-validation.ts"
         ],
         "title": "Validation"
+      },
+      {
+        "exportName": "ServerError",
+        "slug": "server-error",
+        "source": "src/form/variants/server-error.tsx",
+        "usage": ["src/form/variants/server-error.tsx"],
+        "title": "Server Error"
+      },
+      {
+        "exportName": "ForgotPassword",
+        "slug": "forgot-password",
+        "source": "src/form/variants/forgot-password.tsx",
+        "usage": [
+          "src/form/variants/forgot-password.tsx",
+          "src/lib/email-validation.ts"
+        ],
+        "title": "Forgot Password"
       }
     ]
   },
@@ -3729,6 +3774,13 @@
         "source": "src/input-group/variants/custom.tsx",
         "usage": ["src/input-group/examples/input-group-custom.tsx"],
         "title": "Custom Input"
+      },
+      {
+        "exportName": "Status",
+        "slug": "status",
+        "source": "src/input-group/variants/status.tsx",
+        "usage": ["src/input-group/variants/status.tsx"],
+        "title": "Status"
       }
     ]
   },
@@ -3836,6 +3888,13 @@
         "source": "src/item/variants/image.tsx",
         "usage": ["src/item/examples/item-image.tsx"],
         "title": "Image"
+      },
+      {
+        "exportName": "Passkeys",
+        "slug": "passkeys",
+        "source": "src/item/variants/passkeys.tsx",
+        "usage": ["src/item/variants/passkeys.tsx"],
+        "title": "Passkeys"
       }
     ]
   },
@@ -4454,6 +4513,20 @@
         "source": "src/meter/variants/circular.tsx",
         "usage": ["src/meter/variants/circular.tsx"],
         "title": "Circular"
+      },
+      {
+        "exportName": "Segments",
+        "slug": "segments",
+        "source": "src/meter/variants/segments.tsx",
+        "usage": ["src/meter/variants/segments.tsx"],
+        "title": "Segments"
+      },
+      {
+        "exportName": "Variants",
+        "slug": "variants",
+        "source": "src/meter/variants/variants.tsx",
+        "usage": ["src/meter/variants/variants.tsx"],
+        "title": "Variants"
       }
     ]
   },
@@ -4723,7 +4796,8 @@
         "slug": "new-password",
         "source": "src/password-input/variants/new-password.tsx",
         "usage": [
-          "src/password-input/examples/password-input-new-password.tsx"
+          "src/password-input/examples/password-input-new-password.tsx",
+          "src/lib/password-strength.tsx"
         ],
         "title": "New Password"
       },
@@ -4733,7 +4807,8 @@
         "source": "src/password-input/variants/form.tsx",
         "usage": [
           "src/password-input/examples/password-input-form.tsx",
-          "src/lib/email-validation.ts"
+          "src/lib/email-validation.ts",
+          "src/lib/password-strength.tsx"
         ],
         "title": "Form"
       },

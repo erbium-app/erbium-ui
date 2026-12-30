@@ -45,6 +45,9 @@ Use the following composition to build a `Popover`:
 Popover
 ├── PopoverTrigger
 └── PopoverContent
+    └── PopoverHeader
+        ├── PopoverTitle
+        └── PopoverDescription
 ```
 
 ## Interaction ownership

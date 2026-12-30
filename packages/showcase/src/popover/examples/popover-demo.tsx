@@ -4,6 +4,9 @@ import { Input } from "@erbium/ui/components/input";
 import {
   Popover,
   PopoverContent,
+  PopoverDescription,
+  PopoverHeader,
+  PopoverTitle,
   PopoverTrigger,
 } from "@erbium/ui/components/popover";
 
@@ -15,12 +18,12 @@ export default function PopoverExample() {
       />
       <PopoverContent className="w-80">
         <div className="grid gap-group">
-          <div className="flex flex-col gap-related">
-            <h4 className="text-subtitle">Dimensions</h4>
-            <p className="text-caption text-muted-foreground">
+          <PopoverHeader>
+            <PopoverTitle>Dimensions</PopoverTitle>
+            <PopoverDescription>
               Set the dimensions for the layer.
-            </p>
-          </div>
+            </PopoverDescription>
+          </PopoverHeader>
           <div className="grid gap-related">
             <Field className="grid grid-cols-3 items-center gap-group">
               <FieldLabel>Width</FieldLabel>

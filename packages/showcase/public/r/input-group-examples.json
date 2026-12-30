@@ -16,7 +16,8 @@
     "@erbium-examples/input-group-kbd",
     "@erbium-examples/input-group-textarea",
     "@erbium-examples/input-group-button",
-    "@erbium-examples/input-group-custom"
+    "@erbium-examples/input-group-custom",
+    "@erbium-examples/input-group-status"
   ],
   "title": "Input Group examples",
   "type": "registry:item"

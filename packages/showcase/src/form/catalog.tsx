@@ -6,10 +6,14 @@ import {
 import type { Meta, StoryObj } from "#types";
 
 import ValidationSource from "./examples/form-validation.tsx?raw";
+import ForgotPasswordExample from "./variants/forgot-password";
+import ForgotPasswordSource from "./variants/forgot-password.tsx?raw";
 import PlaygroundExample, {
   defaultProps as PlaygroundDefaults,
 } from "./variants/playground";
 import PlaygroundSource from "./variants/playground.tsx?raw";
+import ServerErrorExample from "./variants/server-error";
+import ServerErrorSource from "./variants/server-error.tsx?raw";
 import ValidationExample from "./variants/validation";
 
 const meta = {
@@ -55,4 +59,24 @@ export const Validation: Story = {
     },
   },
   render: ValidationExample,
+};
+
+export const ServerError: Story = {
+  parameters: {
+    docs: {
+      description: { story: variantDocumentation("form", "server-error") },
+      source: { code: ServerErrorSource },
+    },
+  },
+  render: ServerErrorExample,
+};
+
+export const ForgotPassword: Story = {
+  parameters: {
+    docs: {
+      description: { story: variantDocumentation("form", "forgot-password") },
+      source: { code: ForgotPasswordSource },
+    },
+  },
+  render: ForgotPasswordExample,
 };

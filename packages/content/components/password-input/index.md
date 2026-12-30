@@ -25,6 +25,10 @@ Props other than the reveal props go to the `<input>`. `groupClassName` styles t
 
 The input defaults to `autoComplete="current-password"`, which tells password managers to fill a saved password. Pass `autoComplete="new-password"` on sign-up and password-change forms so they offer to generate one instead. Autocapitalization and spellcheck are off, so the text stays out of spell checkers and mobile keyboards do not change it.
 
+## Strength
+
+Show the strength of a new password with a [Meter](/docs/components/meter#segments) below the field, as in the New Password example. The score is yours to supply: count length and variety for a hint, or use a library such as zxcvbn for an estimate of how fast it can be guessed. Keep the rule that rejects a password in the form's schema.
+
 ## Visibility
 
 The password is hidden by default. Pass `defaultRevealed` to start shown, or `revealed` with `onRevealedChange` to control it. `onRevealedChange` receives the next value and the event details. `details.reason` is `none` for the toggle, `form-submit` or `form-reset`, and `details.cancel()` keeps the current visibility.

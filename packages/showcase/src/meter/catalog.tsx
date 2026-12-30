@@ -16,6 +16,10 @@ import PlaygroundExample, {
 import PlaygroundSource from "./variants/playground.tsx?raw";
 import RangeExample from "./variants/range";
 import RangeSource from "./variants/range.tsx?raw";
+import SegmentsExample from "./variants/segments";
+import SegmentsSource from "./variants/segments.tsx?raw";
+import VariantsExample from "./variants/variants";
+import VariantsSource from "./variants/variants.tsx?raw";
 
 const meta = {
   component: Meter,
@@ -78,4 +82,24 @@ export const Circular: Story = {
     },
   },
   render: CircularExample,
+};
+
+export const Segments: Story = {
+  parameters: {
+    docs: {
+      description: { story: variantDocumentation("meter", "segments") },
+      source: { code: SegmentsSource },
+    },
+  },
+  render: SegmentsExample,
+};
+
+export const Variants: Story = {
+  parameters: {
+    docs: {
+      description: { story: variantDocumentation("meter", "variants") },
+      source: { code: VariantsSource },
+    },
+  },
+  render: VariantsExample,
 };

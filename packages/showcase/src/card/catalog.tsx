@@ -7,6 +7,8 @@ import { Card } from "@erbium/ui/components/card";
 import type { Meta, StoryObj } from "#types";
 
 import OverviewSource from "./examples/card-demo.tsx?raw";
+import ConsentExample from "./variants/consent";
+import ConsentSource from "./variants/consent.tsx?raw";
 import EdgeToEdgeExample from "./variants/edge-to-edge";
 import EdgeToEdgeSource from "./variants/edge-to-edge.tsx?raw";
 import ImageExample from "./variants/image";
@@ -90,4 +92,14 @@ export const Image: Story = {
     },
   },
   render: ImageExample,
+};
+
+export const Consent: Story = {
+  parameters: {
+    docs: {
+      description: { story: variantDocumentation("card", "consent") },
+      source: { code: ConsentSource },
+    },
+  },
+  render: ConsentExample,
 };

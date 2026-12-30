@@ -36,3 +36,5 @@ export const Dropdown = { ...showcases.Dropdown, name: "Dropdown" };
 export const Header = { ...showcases.Header, name: "Header" };
 
 export const Image = { ...showcases.Image, name: "Image" };
+
+export const Passkeys = { ...showcases.Passkeys, name: "Passkeys" };

@@ -21,3 +21,8 @@ export const AsyncConfirm = {
   ...showcases.AsyncConfirm,
   name: "Async Confirm",
 };
+
+export const DeleteAccount = {
+  ...showcases.DeleteAccount,
+  name: "Delete Account",
+};

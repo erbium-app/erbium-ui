@@ -1,0 +1,22 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "copy-button-backup-codes",
+  "type": "registry:component",
+  "title": "Copy Button: Backup Codes",
+  "description": "Copy or download a set of one-time codes. The copied text has one code on each line.",
+  "registryDependencies": [
+    "@erbium/button",
+    "@erbium/card",
+    "@erbium/copy-button",
+    "@erbium/icon",
+    "@erbium/styles"
+  ],
+  "files": [
+    {
+      "content": "import { CopyButton } from \"@/registry/erbium/components/blocks/copy-button\";\nimport { Button } from \"@/registry/erbium/ui/button.jsx\";\nimport {\n  Card,\n  CardContent,\n  CardDescription,\n  CardFooter,\n  CardHeader,\n  CardTitle,\n} from \"@/registry/erbium/ui/card\";\nimport { Icon } from \"@/registry/erbium/ui/icon.jsx\";\n\nconst codes = [\n  \"4F7K-29QX\",\n  \"M8TD-61RB\",\n  \"ZC3H-07WN\",\n  \"P5VJ-84LE\",\n  \"K1XS-36GY\",\n  \"R9BU-52FA\",\n  \"H6QM-18TC\",\n  \"W2EN-73DP\",\n];\n\nconst text = codes.join(\"\\n\");\n\nconst download = () => {\n  const url = URL.createObjectURL(new Blob([text], { type: \"text/plain\" }));\n  const link = document.createElement(\"a\");\n\n  link.href = url;\n  link.download = \"backup-codes.txt\";\n  link.click();\n  URL.revokeObjectURL(url);\n};\n\nexport default function CopyButtonBackupCodesExample() {\n  return (\n    <Card className=\"w-80\">\n      <CardHeader>\n        <CardTitle>Backup codes</CardTitle>\n        <CardDescription>\n          Each code signs you in once if you lose your authenticator.\n        </CardDescription>\n      </CardHeader>\n      <CardContent>\n        <ul\n          dir=\"ltr\"\n          className=\"grid grid-cols-2 gap-related text-center font-mono text-caption\"\n        >\n          {codes.map((code) => (\n            <li key={code}>{code}</li>\n          ))}\n        </ul>\n      </CardContent>\n      <CardFooter className=\"gap-related\">\n        <CopyButton value={text} size=\"sm\" variant=\"outline\" className=\"flex-1\">\n          Copy\n        </CopyButton>\n        <Button\n          size=\"sm\"\n          variant=\"outline\"\n          className=\"flex-1\"\n          onClick={download}\n        >\n          <Icon name=\"download-01\" data-icon=\"inline-start\" />\n          Download\n        </Button>\n      </CardFooter>\n    </Card>\n  );\n}\n",
+      "path": "src/copy-button/variants/backup-codes.tsx",
+      "target": "@components/showcase/copy-button/variants/backup-codes.tsx",
+      "type": "registry:component"
+    }
+  ]
+}
