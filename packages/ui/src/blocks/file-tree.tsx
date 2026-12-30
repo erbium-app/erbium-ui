@@ -8,6 +8,8 @@ import { createContext, use, useMemo } from "react";
 import type { ComponentProps, ReactNode } from "react";
 
 import { DirectionProvider } from "#components/direction";
+import { Truncate } from "#components/truncate";
+import type { TruncateProps } from "#components/truncate";
 import { fileTreeIcons } from "#lib/file-tree-icons";
 import { treeThemeCSS } from "#lib/tree-theme";
 import { cn } from "#lib/utils";
@@ -117,14 +119,15 @@ const FileTreeHeader = ({ className, ...props }: ComponentProps<"div">) => (
   />
 );
 
-const FileTreeTitle = ({ className, ...props }: ComponentProps<"span">) => (
-  <span
+const FileTreeTitle = ({
+  className,
+  ...props
+}: Omit<TruncateProps, "variant">) => (
+  <Truncate
     {...props}
     data-slot="file-tree-title"
-    className={cn(
-      "min-w-0 truncate text-control-sm text-muted-foreground",
-      className
-    )}
+    variant="fade"
+    className={cn("text-control-sm text-muted-foreground", className)}
   />
 );
 

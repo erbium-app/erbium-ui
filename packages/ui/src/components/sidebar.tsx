@@ -1760,7 +1760,8 @@ const SidebarItem = ({
     ref: rowRef,
     className: cn(
       sidebarItemClassName,
-      search.parentOnly && "text-muted-foreground",
+      // Beside a parent shown only for what was found under it.
+      search.matched && "text-sidebar-accent-foreground",
       className
     ),
     hidden: hidden || search.hidden,
@@ -2334,8 +2335,6 @@ const useRowSearch = (
     foundBy,
     matched,
     hidden: searching && !matched && !groupMatches,
-    // Shown only for what was found under it.
-    parentOnly: searching && !matched && groupMatches,
   };
 };
 
@@ -2780,7 +2779,7 @@ function SidebarBack({
               aria-hidden="true"
               className="rtl:rotate-180"
             />
-            <span className="min-w-0 truncate">{label}</span>
+            <Truncate variant="fade">{label}</Truncate>
           </>
         ),
         className: cn(sidebarBackClassName, className),

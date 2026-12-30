@@ -26,6 +26,7 @@ import {
   TooltipTrigger,
 } from "./tooltip";
 import type { TooltipHandle } from "./tooltip";
+import { Truncate } from "./truncate";
 
 /** Shares a source's entries with every view inside it. Renders nothing. */
 const TableOfContentsRoot = Toc.Root;
@@ -58,7 +59,10 @@ const TableOfContentsTitle = ({
 }: TableOfContentsTitleProps) => (
   <Toc.Title
     data-slot="table-of-contents-title"
-    className={cn("px-2 py-1.5 text-control text-foreground", className)}
+    className={cn(
+      "px-2 py-1.5 text-control-sm text-muted-foreground",
+      className
+    )}
     {...props}
   />
 );
@@ -275,13 +279,29 @@ const TableOfContentsTick = ({
 };
 
 const rowClassName =
-  "block w-full min-w-0 truncate rounded-md py-1.5 pointer-coarse:py-2 ps-[calc(0.5rem+var(--table-of-contents-level)*0.75rem)] pe-2 focus-inset text-start text-control text-muted-foreground transition-colors select-none hover:text-foreground motion-reduce:transition-none data-active:text-foreground";
+  "block w-full min-w-0 rounded-md py-1.5 pointer-coarse:py-2 ps-[calc(0.5rem+var(--table-of-contents-level)*0.75rem)] pe-2 focus-inset text-start text-control text-muted-foreground transition-colors select-none hover:text-foreground motion-reduce:transition-none data-active:text-foreground";
 
 const tickRowClassName =
   "flex h-2.5 w-full items-center rounded-sm focus-inset text-foreground";
 
 const useControlClassName = () =>
   React.use(RailContext) ? tickRowClassName : rowClassName;
+
+/** A row's text, which fades out where it runs out of room, as a sidebar row's does. */
+// oxlint-disable-next-line typescript/promise-function-async -- React nodes may be promises; the label passes them on.
+const EntryLabel = ({ children }: { children?: React.ReactNode }) => {
+  const inRail = React.use(RailContext);
+  const { entry } = useTableOfContentsItem();
+  const label = children ?? entry.title;
+
+  return inRail ? (
+    label
+  ) : (
+    <Truncate variant="fade" tooltip={{ side: "inline-end" }}>
+      {label}
+    </Truncate>
+  );
+};
 
 // Long enough for the pointer to reach the next tick, which then takes over the open card.
 const PREVIEW_CLOSE_DELAY = 60;
@@ -308,6 +328,7 @@ const PreviewTrigger = ({ children }: { children: React.ReactElement }) => {
 
 /** Goes to an entry that has a URL. Shows the entry's title, or a `TableOfContentsTick` in a rail. */
 const TableOfContentsLink = ({
+  children,
   className,
   ...props
 }: TableOfContentsLinkProps) => {
@@ -319,13 +340,16 @@ const TableOfContentsLink = ({
         data-slot="table-of-contents-link"
         className={cn(controlClassName, className)}
         {...props}
-      />
+      >
+        <EntryLabel>{children}</EntryLabel>
+      </Toc.Link>
     </PreviewTrigger>
   );
 };
 
 /** Goes to an entry that has no URL, such as a heading in an editor. */
 const TableOfContentsTrigger = ({
+  children,
   className,
   ...props
 }: TableOfContentsTriggerProps) => {
@@ -337,7 +361,9 @@ const TableOfContentsTrigger = ({
         data-slot="table-of-contents-trigger"
         className={cn(controlClassName, className)}
         {...props}
-      />
+      >
+        <EntryLabel>{children}</EntryLabel>
+      </Toc.Trigger>
     </PreviewTrigger>
   );
 };

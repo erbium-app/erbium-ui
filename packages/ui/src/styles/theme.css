@@ -91,7 +91,7 @@
   --tag-purple: oklch(45.4038% 0.1451 294.8278deg);
   --tag-magenta: oklch(50.3154% 0.1454 357.161deg);
   --sidebar: var(--surface-canvas);
-  --sidebar-foreground: oklch(42.4064% 0.013 112.7324deg);
+  --sidebar-foreground: var(--muted-foreground);
   --sidebar-primary: oklch(34.5413% 0.0103 114.6186deg);
   --sidebar-primary-foreground: oklch(100% 0 none);
   --sidebar-accent: var(--accent);
@@ -245,7 +245,7 @@
   --secondary: oklch(25.6153% 0 none);
   --secondary-foreground: oklch(87.8747% 0.0181 92.7009deg);
   --muted: oklch(25.6153% 0 none);
-  --muted-foreground: oklch(69.2077% 0.0149 248.0435deg);
+  --muted-foreground: oklch(63% 0.0149 248.0435deg);
   --accent: oklch(89.4097% 0.0097 93.5787deg / 7%);
   --accent-pressed: oklch(89.4097% 0.0097 93.5787deg / 11%);
   --accent-selected: color-mix(in srgb, var(--selection) 10%, transparent);
@@ -294,7 +294,7 @@
   --tag-purple: oklch(70.9149% 0.1148 303.2931deg);
   --tag-magenta: oklch(68.3558% 0.1362 354.0628deg);
   --sidebar: var(--surface-canvas);
-  --sidebar-foreground: oklch(78.8546% 0.0228 92.5546deg);
+  --sidebar-foreground: var(--muted-foreground);
   --sidebar-primary: oklch(87.8747% 0.0181 92.7009deg);
   --sidebar-primary-foreground: oklch(18.2204% 0 none);
   --sidebar-accent: var(--accent);

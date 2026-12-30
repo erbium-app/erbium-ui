@@ -162,7 +162,7 @@ describe("SidebarItem", () => {
 
     expect(screen.getByRole("listitem")).toBe(item);
     expect(screen.getByRole("button", { name: "Chat" })).toBe(button);
-    expect(button.hasAttribute("disabled")).toBeFalsy();
+    expect(button.hasAttribute("disabled")).toBe(false);
   });
 });
 
@@ -400,12 +400,18 @@ describe("SidebarSearch", () => {
     expect(
       [...(highlights.get("search-match") ?? [])].map(String)
     ).toStrictEqual(["Pass"]);
-    expect(list.contains(password)).toBeTruthy();
+    expect(list.contains(password)).toBe(true);
+    expect(password.closest("li")?.classList).toContain(
+      "text-sidebar-accent-foreground"
+    );
+    expect(
+      screen.getByRole("button", { name: "Profile" }).closest("li")?.classList
+    ).not.toContain("text-sidebar-accent-foreground");
     expect(
       password
         .closest('li:has(> [data-slot="sub-item-connector"])')
         ?.matches('[data-sub-item][data-slot="sidebar-item"]')
-    ).toBeTruthy();
+    ).toBe(true);
 
     vi.unstubAllGlobals();
   });

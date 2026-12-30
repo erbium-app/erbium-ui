@@ -374,7 +374,13 @@ const BreadcrumbTrail = ({
         })}
         <BreadcrumbItem className="min-w-0">
           <BreadcrumbPage className={hidden && "min-w-0"}>
-            {hidden ? <Truncate tooltip>{currentPage}</Truncate> : currentPage}
+            {hidden ? (
+              <Truncate variant="fade" tooltip>
+                {currentPage}
+              </Truncate>
+            ) : (
+              currentPage
+            )}
           </BreadcrumbPage>
         </BreadcrumbItem>
       </BreadcrumbList>

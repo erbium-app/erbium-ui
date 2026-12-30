@@ -2035,6 +2035,7 @@
         "@erbium/direction",
         "@erbium/file-tree-icons",
         "@erbium/tree-theme",
+        "@erbium/truncate",
         "@erbium/utils"
       ],
       "files": [
@@ -4038,6 +4039,7 @@
       ],
       "registryDependencies": [
         "@erbium/tooltip",
+        "@erbium/truncate",
         "@erbium/use-reduced-motion",
         "@erbium/utils"
       ],

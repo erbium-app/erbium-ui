@@ -104,7 +104,7 @@
   {
     "type": "color",
     "name": "--color-dark-muted-foreground",
-    "value": "oklch(69.2077% 0.0149055 248.044)",
+    "value": "oklch(63% 0.0149055 248.044)",
     "description": "Text and icons for muted in the dark theme"
   },
   {
@@ -1046,13 +1046,13 @@
   {
     "type": "color",
     "name": "--color-light-sidebar-foreground",
-    "value": "oklch(42.4064% 0.0129711 112.732)",
+    "value": "oklch(55.1367% 0.0189939 250.976)",
     "description": "Text and icons for sidebar in the light theme"
   },
   {
     "type": "color",
     "name": "--color-dark-sidebar-foreground",
-    "value": "oklch(78.8546% 0.022824 92.5546)",
+    "value": "oklch(63% 0.0149055 248.044)",
     "description": "Text and icons for sidebar in the dark theme"
   },
   {

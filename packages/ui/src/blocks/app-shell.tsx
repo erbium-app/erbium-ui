@@ -210,6 +210,7 @@ const AppShellTitle = ({
       data-slot="app-shell-title"
       // oxlint-disable-next-line jsx-a11y/heading-has-content -- `Truncate` renders the heading with `current.label` as its children.
       render={<h1 />}
+      variant="fade"
       tooltip={{ side: "bottom" }}
       className={cn("flex-1 text-control", className)}
       {...props}

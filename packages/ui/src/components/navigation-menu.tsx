@@ -94,7 +94,11 @@ const NavigationMenuItem = ({
   />
 );
 
-const navigationMenuControlClassName = buttonVariants({ variant: "ghost" });
+// Quiet at rest, like a sidebar row: hover, an open panel and the current page bring it forward.
+const navigationMenuControlClassName = cn(
+  buttonVariants({ variant: "ghost" }),
+  "text-muted-foreground"
+);
 
 const navigationMenuTriggerStyle = cva([
   navigationMenuControlClassName,
@@ -104,6 +108,7 @@ const navigationMenuTriggerStyle = cva([
 const navigationMenuLinkClassName = cn(
   navigationMenuControlClassName,
   "aria-[current=page]:[--surface-tint:var(--accent-selected)] data-active:[--surface-tint:var(--accent-selected)]",
+  "in-data-[slot=navigation-menu-content]:text-popover-foreground aria-[current=page]:text-foreground data-active:text-foreground",
   "in-data-[slot=navigation-menu-content]:flex in-data-[slot=navigation-menu-content]:row-size in-data-[slot=navigation-menu-content]:justify-start in-data-[slot=navigation-menu-content]:rounded-md in-data-[slot=navigation-menu-content]:focus-visible:outline-2 in-data-[slot=navigation-menu-content]:focus-visible:-outline-offset-2 in-data-[slot=navigation-menu-content]:focus-visible:outline-ring"
 );
 
