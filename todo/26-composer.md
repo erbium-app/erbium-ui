@@ -306,7 +306,9 @@ Rejected: a storage adapter prop (`draft={{ load, save, remove }}`), because flu
 
 [ChatLayout](../apps/website/src/components/chat-surface.tsx) scopes drafts, stashes and follow-ups to the account and workspace IDs. A null chat ID identifies the unsent draft. The queue stays with the thread when the chat gets its URL. Unscoped legacy records remain unread because their owner is unknown. [Draft storage](../apps/website/src/components/chat-drafts.ts) preserves the edit timestamp on transfer so newer destination records win.
 
-- [ ] Extend versioned recovery to permitted settings, safe context, durable file IDs and separate partial answers. Reauthorize files on restore. Keep tokens, raw files, temporary URLs and privileged approvals out of storage.
+The website stores the computer, model and optional reasoning level with nonempty new-chat drafts. Restoration checks the saved target against current capabilities. Unavailable settings block sending until the user chooses the demo defaults. Existing chats take their target from the session.
+
+- [ ] Extend versioned recovery to safe context, durable file IDs and separate partial answers. Reauthorize files on restore. Keep tokens, raw files, temporary URLs and privileged approvals out of storage.
 - [ ] Verify late hydration and cross-tab saves cannot overwrite newer edits or resurrect a sent draft. Surface recovery for failed writes and honor private sessions.
 - [ ] Test typing then navigating before debounce, A → B → A, refresh, sign-out, private sessions, denied storage, stale schema, missing files and a late receipt for the previous page. Indicate unsaved work and provide recovery on failure. Never persist raw audio, temporary transcripts or privileged approvals.
 
@@ -316,7 +318,7 @@ The detail for the suggestion surfaces and the model, effort and context control
 
 The [website settings](../apps/website/src/components/model-selector.tsx) select the scripted session target before the first turn. The server checks computer, model and effort compatibility. The [model](../packages/showcase/src/composer/variants/model.tsx) and [agent](../packages/showcase/src/composer/variants/agent.tsx) examples demonstrate the same controls.
 
-- [ ] Replace the demo catalog with authorized host choices. Explain incompatible changes, recheck attachments, and offer service tier, skills and permission controls only where supported. Test recovery of unsent settings and queued edits.
+- [ ] Replace the demo catalog with authorized host choices. Explain incompatible changes, recheck attachments, and offer service tier, skills and permission controls only where supported. Test settings recovery when the real catalog changes during a queued edit.
 - [ ] Feed Context Meter from the run's usage. Provide inspectable sources, add file or directory, remove, and explicit compaction with progress, result and retry. Separate attaching a new upload from referencing an existing file. Preserve draft, pinned context and original source links through compaction. Mark stale estimates as unknown.
 - [ ] Support Markdown paste and copy, fenced code with language-aware highlighting, raw code copy and full selection copy as Markdown. Reuse [CodePanel controls](../packages/ui/src/editor/editor-code-block.tsx) and [CodeBlock presentation](../packages/ui/src/blocks/code-block.tsx). Keep editable code native and highlights decorative. Preserve whitespace, caret, Undo and literal paste inside code. Test unknown languages and large snippets without requiring a highlighter to type.
 - [ ] Model audio as requesting access, listening, paused where supported, awaiting transcription, reviewing, cancelled or failed. Show elapsed time and live text only when available. Allow stop, cancel and retry. Never send partial speech. Preserve manual edits if the insertion target moves or disappears.

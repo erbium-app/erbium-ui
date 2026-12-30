@@ -112,6 +112,7 @@ const describePrompt = (message: Snapshot) =>
   ].join("\n\n");
 
 interface ComposerProps {
+  blocked?: boolean;
   images?: readonly GeneratedImage[];
   capabilities?: Capabilities;
   session: ComposerSession<Snapshot>;
@@ -373,6 +374,7 @@ export const ComposerPanel = (
 };
 
 export const Composer = ({
+  blocked = false,
   images,
   capabilities = defaults,
   className,
@@ -408,6 +410,7 @@ export const Composer = ({
   return (
     <PromptComposer.Root
       scopeKey={promptScope}
+      blocked={blocked}
       label="Prompt"
       className={className}
       attachments={capabilities.images ? attachments : undefined}

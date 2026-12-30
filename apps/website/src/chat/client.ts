@@ -152,7 +152,7 @@ const follow = async (
 
 interface ChatOptions {
   threadId: string;
-  destination?: Target;
+  destination?: Target | null;
   workspaceSlug: string;
   onFinish: () => void;
 }
@@ -254,12 +254,16 @@ export const useSessionChat = ({
     id,
     signal
   ) => {
+    if (destination === null && !view.turn) {
+      throw new Error("Choose session settings before sending.");
+    }
+
     const command: Command = {
       id,
       version: 1,
       sessionId: threadId,
       action:
-        action._tag === "Message" && !view.turn
+        action._tag === "Message" && !view.turn && destination
           ? { target: destination, _tag: "Start", prompt: action.prompt }
           : action,
     };

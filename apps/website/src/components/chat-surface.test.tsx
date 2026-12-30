@@ -566,6 +566,74 @@ describe(ChatLayout, () => {
     });
   });
 
+  it("restores the latest choices alongside an unsent new prompt", async () => {
+    open();
+    await type("Keep my choices");
+    fireEvent.click(screen.getByRole("combobox", { name: "Computer" }));
+    await choose("Sandbox demo");
+    fireEvent.click(screen.getByRole("combobox", { name: "Reasoning effort" }));
+    await choose("High");
+    cleanup();
+    open();
+    await waitFor(() => {
+      expect(written()).toBe("Keep my choices");
+    });
+
+    expect(
+      screen.getByRole("combobox", { name: "Computer" }).textContent
+    ).toContain("Sandbox demo");
+    expect(
+      screen.getByRole("combobox", { name: "Reasoning effort" }).textContent
+    ).toContain("High");
+
+    fireEvent.keyDown(prompt(), { key: "Enter" });
+    await waitFor(() => {
+      expect(runs[0]?.target).toMatchObject({
+        hostId: "sandbox",
+        effort: "high",
+      });
+    });
+    runs[0]?.reply("Accepted.");
+    await screen.findByText("Accepted.");
+    cleanup();
+    open();
+
+    const computer = await screen.findByRole("combobox", { name: "Computer" });
+
+    expect(computer.textContent).toContain("Cloud demo");
+  });
+
+  it("keeps a restored prompt blocked when its computer is unavailable", async () => {
+    open();
+    await type("Do not redirect");
+    cleanup();
+    const key = 'erbium-chat-draft:["alice","atlas",null]';
+    const record = localStorage.getItem(key) ?? "";
+
+    localStorage.setItem(
+      key,
+      record.replace('"hostId":"demo"', '"hostId":"removed"')
+    );
+    open();
+
+    const recover = await screen.findByRole("button", {
+      name: "Use Cloud demo and Workspace",
+    });
+
+    fireEvent.keyDown(prompt(), { key: "Enter" });
+
+    expect(runs).toHaveLength(0);
+    expect(written()).toBe("Do not redirect");
+
+    fireEvent.click(recover);
+    fireEvent.keyDown(prompt(), { key: "Enter" });
+    await waitFor(() => {
+      expect(runs[0]?.text).toBe("Do not redirect");
+    });
+    runs[0]?.reply("Recovered.");
+    await screen.findByText("Recovered.");
+  });
+
   it("isolates new prompts by account and workspace and ignores legacy drafts", async () => {
     open();
     await type("Private draft");

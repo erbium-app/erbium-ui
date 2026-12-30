@@ -1,9 +1,13 @@
 import { readComposerDraft } from "@erbium-ui/react/composer";
 import type { ComposerDraft } from "@erbium-ui/react/composer";
+import type { Target } from "@erbium-ui/react/session";
 import { useEventListener } from "@erbium/ui/hooks/use-event-listener";
 import { useDebouncer } from "@tanstack/react-pacer/debouncer";
 import { Option, Schema } from "effect";
-import { useLayoutEffect, useRef } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
+
+import { Target as TargetSchema } from "@/chat/schema";
+import { supportsTarget, target } from "@/chat/tools";
 
 /*
  * Unsent prompts, one per chat, kept in this browser. Every record has the time it was written,
@@ -16,7 +20,11 @@ const prefix = "erbium-chat-draft:";
 const markerLifetime = 24 * 60 * 60 * 1000;
 
 const Entry = Schema.fromJsonString(
-  Schema.Struct({ at: Schema.Number, draft: Schema.Unknown })
+  Schema.Struct({
+    at: Schema.Number,
+    draft: Schema.Unknown,
+    destination: Schema.optional(Schema.Unknown),
+  })
 );
 
 const decodeEntry = Schema.decodeUnknownOption(Entry);
@@ -37,19 +45,24 @@ const prune = (now: number) => {
   }
 };
 
-const readDraft = (chat: string): ComposerDraft | null => {
-  try {
-    return readComposerDraft(readEntry(prefix + chat)?.draft);
-  } catch {
-    // Storage is turned off; the draft lasts as long as the page.
-    return null;
-  }
-};
+const decodeTarget = Schema.decodeUnknownOption(TargetSchema);
 
-const writeDraft = (chat: string, draft: ComposerDraft | null, at: number) => {
+const writeDraft = (
+  chat: string,
+  draft: ComposerDraft | null,
+  at: number,
+  destination?: Target | null
+) => {
   try {
     if ((readEntry(prefix + chat)?.at ?? 0) <= at) {
-      localStorage.setItem(prefix + chat, JSON.stringify({ at, draft }));
+      localStorage.setItem(
+        prefix + chat,
+        JSON.stringify({
+          at,
+          draft,
+          destination: draft ? destination : undefined,
+        })
+      );
     }
 
     if (draft === null) {
@@ -86,7 +99,9 @@ const moveDraft = (from: string, to: string) => {
  * Stores a chat's draft as it is typed and gives it back when the chat opens. Pass both to the
  * composer. When `chat` changes under a mounted composer, the draft goes with it.
  */
-export const useDraft = (chat: string) => {
+export const useDraft = (chat: string, newChat: boolean) => {
+  const [destination, setDestination] = useState<Target | null>(target);
+  const latest = useRef<ComposerDraft | null>(null);
   const save = useDebouncer(writeDraft, { wait: 300 });
   const stored = useRef(chat);
 
@@ -124,9 +139,36 @@ export const useDraft = (chat: string) => {
   );
 
   return {
-    restoreDraft: () => readDraft(chat),
+    destination,
+    changeDestination: (choice: Target) => {
+      setDestination(choice);
+
+      if (newChat && latest.current) {
+        save.maybeExecute(chat, latest.current, Date.now(), choice);
+      }
+    },
+    restoreDraft: () => {
+      const entry = readEntry(prefix + chat);
+      const draft = readComposerDraft(entry?.draft);
+      latest.current = draft;
+
+      if (newChat && draft && entry?.destination !== undefined) {
+        const decoded = Option.getOrNull(decodeTarget(entry.destination));
+
+        // A missing binding needs an explicit choice before sending.
+        setDestination(decoded && supportsTarget(decoded) ? decoded : null);
+      }
+
+      return draft;
+    },
     onDraftChange: (draft: ComposerDraft | null) => {
-      save.maybeExecute(chat, draft, Date.now());
+      latest.current = draft;
+      save.maybeExecute(
+        chat,
+        draft,
+        Date.now(),
+        newChat ? destination : undefined
+      );
 
       // A draft that was sent or emptied is gone at once.
       if (draft === null) {

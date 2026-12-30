@@ -103,7 +103,7 @@ These do not wait for a real model. Build them against host fixtures so the webs
   - Done when: `FollowUps` renders beneath the latest completed reply only when the host supplies prompts, hides while a run streams, and disappears after a new prompt or edit; selecting either surface fills the draft as one undoable edit, returns focus, and asks append/replace/cancel when the draft is not empty.
   - Add showcase states (empty, prompts present, selection with a draft, long prompt, RTL, reduced motion) and docs following the repo's component conventions.
 
-- [ ] **F2. Complete host settings and recovery.** Restore unsent settings by draft identity. Check compact layouts, provider availability, context sizes and service tiers against a real catalog. Explain incompatible changes before applying defaults.
+- [ ] **F2. Complete host settings and recovery.** New-chat drafts restore scripted settings. Verify recovery with a changing host catalog. Check compact layouts, provider availability, context sizes and service tiers against a real catalog. Explain incompatible changes before applying defaults.
   - Verify inaccessible destinations block dispatch. For hosts allowing per-turn settings, snapshot each prompt, show its choices on queue rows and restore them on edit.
 
 - [ ] **F4. Wire `ContextMeter` to usage and the active model.** Keep the existing block; upgrade its contract.

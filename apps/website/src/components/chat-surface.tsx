@@ -1,7 +1,6 @@
 import { useSessionComposer } from "@erbium-ui/react/composer";
 import type { SessionComposerOptions } from "@erbium-ui/react/composer";
 import { prefersReducedMotion } from "@erbium-ui/react/reduced-motion";
-import type { Target } from "@erbium-ui/react/session";
 import {
   createLightboxHandle,
   Lightbox,
@@ -87,7 +86,8 @@ interface ChatSurfaceProps {
 const ChatHost = (props: ChatSurfaceProps) => {
   const router = useRouter();
 
-  const [destination, setDestination] = useState<Target>(target);
+  const storage = useDraft(props.draftKey, props.draft);
+  const { destination, changeDestination } = storage;
 
   const chat = useSessionChat({
     destination,
@@ -98,19 +98,25 @@ const ChatHost = (props: ChatSurfaceProps) => {
     workspaceSlug: props.workspaceSlug,
   });
 
+  const bound = chat.view.turn?.target;
+  const selection = bound ?? (props.draft ? destination : null);
+  const unavailable = props.draft && !selection;
+
   return (
     <ChatSurface
       {...props}
       {...chat}
+      storage={storage}
+      unavailable={unavailable}
       settings={
-        props.draft || chat.view.turn ? (
+        selection && (
           <SessionSettings
-            value={chat.view.turn?.target ?? destination}
-            onChange={setDestination}
-            locked={!props.draft || Boolean(chat.view.turn)}
+            value={selection}
+            onChange={changeDestination}
+            locked={!props.draft || Boolean(bound)}
             models={chat.capabilities.models}
           />
-        ) : null
+        )
       }
     />
   );
@@ -125,9 +131,15 @@ const ChatSurface = ({
   sessionKey,
   onSend,
   settings,
+  storage,
+  unavailable,
   ...chat
 }: ChatSurfaceProps &
-  ReturnType<typeof useSessionChat> & { settings: React.ReactNode }) => {
+  ReturnType<typeof useSessionChat> & {
+    settings: React.ReactNode;
+    storage: ReturnType<typeof useDraft>;
+    unavailable: boolean;
+  }) => {
   const router = useRouter();
   const queue = useMemo(() => queueOf(sessionKey), [sessionKey]);
   const stash = useStash(sessionKey, draftKey);
@@ -231,7 +243,7 @@ const ChatSurface = ({
 
   const resolve = useMemo(() => resolveImages(images), [images]);
   const history = useMemo(() => sentDrafts(view), [view]);
-  const { restoreDraft, onDraftChange } = useDraft(draftKey);
+  const { restoreDraft, onDraftChange } = storage;
 
   return (
     <Lightbox handle={gallery}>
@@ -240,6 +252,7 @@ const ChatSurface = ({
         attached={attached}
         resolve={resolve}
         history={history}
+        blocked={unavailable}
         restoreDraft={restoreDraft}
         onDraftChange={onDraftChange}
         className={
@@ -283,6 +296,19 @@ const ChatSurface = ({
             <div>
               {hostError}
               <Button onClick={reload}>Refresh</Button>
+            </div>
+          )}
+          {unavailable && (
+            <div role="alert">
+              Saved session settings are unavailable.{" "}
+              <Button
+                type="button"
+                onClick={() => {
+                  storage.changeDestination(target);
+                }}
+              >
+                Use Cloud demo and Workspace
+              </Button>
             </div>
           )}
           <ComposerPanel {...options} settings={settings} />

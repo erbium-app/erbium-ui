@@ -55,7 +55,7 @@ const Input = Schema.Struct({
   })
 );
 
-const Target = Schema.Struct({
+export const Target = Schema.Struct({
   agentId: Id,
   hostId: Id,
   revision: Schema.Number,
