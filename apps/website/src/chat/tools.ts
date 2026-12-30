@@ -12,6 +12,12 @@ export const computers = [
   { id: "sandbox", label: "Sandbox demo", kind: "server", online: true },
 ] as const;
 
+// Demo input budgets for the scripted replies. The shared session contract has no window size.
+export const inputLimits = new Map([
+  ["workspace", 32_000],
+  ["quick", 8000],
+]);
+
 export const capabilities: Capabilities = {
   steer: true,
   interrupt: true,

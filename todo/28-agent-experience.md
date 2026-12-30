@@ -103,8 +103,7 @@ The website uses scripted starter prompts and follow-ups. The [showcase](../pack
 - [ ] **F2. Complete host settings and recovery.** New-chat drafts restore scripted settings. Verify recovery with a changing host catalog. Check compact layouts, provider availability, context sizes and service tiers against a real catalog. Explain incompatible changes before applying defaults.
   - Verify inaccessible destinations block dispatch. For hosts allowing per-turn settings, snapshot each prompt, show its choices on queue rows and restore them on edit.
 
-- [ ] **F4. Wire `ContextMeter` to usage and the active model.** Keep the existing block; upgrade its contract.
-  - Done when: the website shows real or scripted run usage against the selected model's limit, opens a breakdown, shows unknown rather than a guessed exact number when usage or limit is missing, updates on model change, and warns near the limit.
+**F4.** The website [usage meter](../apps/website/src/components/session-usage.tsx) compares the most recent completed input to the selected demo model’s limit. It displays output separately and stays hidden until the host supplies a sample. Track live occupancy and cached tokens in F6.
 
 ## 5. Keep working while the agent does
 
@@ -122,7 +121,7 @@ The website uses scripted starter prompts and follow-ups. The [showcase](../pack
 - [ ] **F5. Generated follow-up suggestions.** Generate a few prompts beside a completed reply on the server, as titles are ([`titles.server.ts`](../apps/website/src/chat/titles.server.ts)), and render them through `FollowUps`.
   - Done when: generation runs once per completed assistant reply, matches the reply's language, ignores stale or abandoned runs, survives reload with the chat, and a generation failure leaves the reply unchanged and shows no list.
   - Done when: failed, stopped and edited turns do not keep old follow-ups, and a new prompt hides the previous list.
-- [ ] **F6. Live model settings and usage.** Replace the scripted agent's fixed model with a provider adapter: send the selected model, effort and tier; return usage for F4; fetch and revalidate provider models, availability and capabilities. Done when a sent prompt, queued prompt and edited queued prompt each use their own snapshotted settings.
+- [ ] **F6. Live model settings and usage.** Replace the scripted agent's model catalog with a provider adapter: send the selected model, effort and tier; return usage for F4; fetch and revalidate provider models, availability and capabilities. Done when a sent prompt, queued prompt and edited queued prompt each use their own snapshotted settings.
 - [ ] **F7. Dictation.** Only after the provider path exists. Request the microphone, model listening, paused, awaiting transcription, reviewing, cancelled and failed states; never send partial speech, insert once at a valid range and preserve edits made since. Contracts are in [26](./26-composer.md#media-creation-state).
 
 ## 8. Code work

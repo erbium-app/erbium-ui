@@ -300,7 +300,10 @@ const Request = ({
 };
 
 export const ComposerPanel = (
-  options: SessionComposerOptions & { settings?: React.ReactNode }
+  options: SessionComposerOptions & {
+    usage?: React.ReactNode;
+    settings?: React.ReactNode;
+  }
 ) => {
   const { view } = options;
 
@@ -358,6 +361,7 @@ export const ComposerPanel = (
                   <PromptComposer.Tools labels={{ files: "Images" }} />
                   {options.settings}
                   <div className="ms-auto flex shrink-0 items-center gap-related">
+                    {options.usage}
                     <PromptComposer.Stop />
                     <PromptComposer.Submit />
                   </div>

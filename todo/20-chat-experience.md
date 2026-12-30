@@ -32,7 +32,7 @@ Reviewed 2026-11-27; Elavie and the website chat added 2026-12-03; the scroller 
 | Message actions | `MessageActions` and `MessageAction` in `components/message`, shown once a reply finishes; the website has Copy and Retry |
 | Loading, failed and stopped replies, edit | Missing in the website ([28](./28-agent-experience.md): B, C2, C3) |
 | Question, permission, plan and queue docks | The website renders the queue and person requests. [Reply and Decision](./26-composer.md#questions-and-permissions) still need host support. |
-| Suggestions, follow-ups, model picker and context meter | The website uses shared computer, model and effort controls with scripted choices. The website uses host-supplied starters and follow-ups. Track usage in [28](./28-agent-experience.md#4-composer-identity-suggestions-and-model-selection). |
+| Suggestions, follow-ups, model picker and context meter | The website uses host-supplied starters, follow-ups, computer and model choices, reasoning levels and the last completed input count. Track live usage in [28](./28-agent-experience.md#4-composer-identity-suggestions-and-model-selection). |
 
 ## Transcript scrolling
 

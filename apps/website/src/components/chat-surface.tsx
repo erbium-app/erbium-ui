@@ -29,6 +29,7 @@ import { queueOf } from "@/components/chat-queue";
 import { useStash } from "@/components/chat-stash";
 import { Composer, ComposerPanel } from "@/components/composer";
 import { SessionSettings } from "@/components/model-selector";
+import { SessionUsage } from "@/components/session-usage";
 import {
   artifactReference,
   resolveImages,
@@ -339,7 +340,11 @@ const ChatSurface = ({
               </Button>
             </div>
           )}
-          <ComposerPanel {...options} settings={settings} />
+          <ComposerPanel
+            {...options}
+            settings={settings}
+            usage={<SessionUsage view={view} />}
+          />
         </LightboxCompanion>
         {empty && (
           <Suggestions

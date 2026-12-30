@@ -374,6 +374,19 @@ describe(ChatLayout, () => {
     await screen.findByRole("button", { name: "Summarize the result" });
   });
 
+  it("reports the most recent completed input and clears it during the next run", async () => {
+    open();
+    await send("First");
+    runs[0]?.reply("Reply one");
+    await screen.findByRole("button", { name: "Last input: 4.8K / 32K" });
+    await send("Next");
+    await waitFor(() => {
+      expect(screen.queryByRole("button", { name: /^Last input/u })).toBeNull();
+    });
+    runs[1]?.reply("Reply two");
+    await screen.findByRole("button", { name: "Last input: 4.8K / 32K" });
+  });
+
   it("returns to the middle with the draft when nothing starts", async () => {
     const router = open();
     failNextSend = true;
