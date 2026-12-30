@@ -6,10 +6,16 @@ import { AreaChart } from "@erbium/ui/charts/area-chart";
 
 import type { Meta, StoryObj } from "#types";
 
+import DitherExample from "./variants/dither";
+import DitherSource from "./variants/dither.tsx?raw";
+import PatternExample from "./variants/pattern";
+import PatternSource from "./variants/pattern.tsx?raw";
 import PlaygroundExample, {
   defaultProps as PlaygroundDefaults,
 } from "./variants/playground";
 import PlaygroundSource from "./variants/playground.tsx?raw";
+import RevealExample from "./variants/reveal";
+import RevealSource from "./variants/reveal.tsx?raw";
 import StackedExample from "./variants/stacked";
 import StackedSource from "./variants/stacked.tsx?raw";
 
@@ -68,4 +74,34 @@ export const Stacked: Story = {
     },
   },
   render: StackedExample,
+};
+
+export const Pattern: StoryObj = {
+  parameters: {
+    docs: {
+      description: { story: variantDocumentation(componentName, "pattern") },
+      source: { code: PatternSource },
+    },
+  },
+  render: PatternExample,
+};
+
+export const Dither: StoryObj = {
+  parameters: {
+    docs: {
+      description: { story: variantDocumentation(componentName, "dither") },
+      source: { code: DitherSource },
+    },
+  },
+  render: DitherExample,
+};
+
+export const Reveal: StoryObj = {
+  parameters: {
+    docs: {
+      description: { story: variantDocumentation(componentName, "reveal") },
+      source: { code: RevealSource },
+    },
+  },
+  render: RevealExample,
 };

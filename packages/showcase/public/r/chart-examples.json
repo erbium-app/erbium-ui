@@ -4,7 +4,8 @@
   "name": "chart-examples",
   "registryDependencies": [
     "@erbium-examples/chart-overview",
-    "@erbium-examples/chart-composition"
+    "@erbium-examples/chart-composition",
+    "@erbium-examples/chart-parts"
   ],
   "title": "Chart examples",
   "type": "registry:item"

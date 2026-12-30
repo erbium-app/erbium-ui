@@ -1164,14 +1164,45 @@
       ]
     },
     {
+      "name": "area-chart-dither",
+      "type": "registry:component",
+      "title": "Area Chart: Dither",
+      "description": "The density of the marks decreases toward the baseline.",
+      "registryDependencies": ["@erbium/area-chart", "@erbium/styles"],
+      "files": [
+        {
+          "path": "src/area-chart/variants/dither.tsx",
+          "target": "@components/showcase/area-chart/variants/dither.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
       "description": "All area-chart examples.",
       "name": "area-chart-examples",
       "registryDependencies": [
         "@erbium-examples/area-chart-playground",
-        "@erbium-examples/area-chart-stacked"
+        "@erbium-examples/area-chart-stacked",
+        "@erbium-examples/area-chart-pattern",
+        "@erbium-examples/area-chart-dither",
+        "@erbium-examples/area-chart-reveal"
       ],
       "title": "Area Chart examples",
       "type": "registry:item"
+    },
+    {
+      "name": "area-chart-pattern",
+      "type": "registry:component",
+      "title": "Area Chart: Pattern",
+      "description": "Diagonal lines distinguish the area from a solid series.",
+      "registryDependencies": ["@erbium/area-chart", "@erbium/styles"],
+      "files": [
+        {
+          "path": "src/area-chart/variants/pattern.tsx",
+          "target": "@components/showcase/area-chart/variants/pattern.tsx",
+          "type": "registry:component"
+        }
+      ]
     },
     {
       "name": "area-chart-playground",
@@ -1192,6 +1223,20 @@
         {
           "path": "src/area-chart/variants/playground.tsx",
           "target": "@components/showcase/area-chart/variants/playground.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "area-chart-reveal",
+      "type": "registry:component",
+      "title": "Area Chart: Reveal",
+      "description": "The reveal is optional. The area remains readable with reduced motion.",
+      "registryDependencies": ["@erbium/area-chart", "@erbium/styles"],
+      "files": [
+        {
+          "path": "src/area-chart/variants/reveal.tsx",
+          "target": "@components/showcase/area-chart/variants/reveal.tsx",
           "type": "registry:component"
         }
       ]
@@ -1247,8 +1292,23 @@
           "type": "registry:component"
         },
         {
+          "path": "src/area-chart/variants/dither.tsx",
+          "target": "@components/showcase/area-chart/variants/dither.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/area-chart/variants/pattern.tsx",
+          "target": "@components/showcase/area-chart/variants/pattern.tsx",
+          "type": "registry:component"
+        },
+        {
           "path": "src/area-chart/variants/playground.tsx",
           "target": "@components/showcase/area-chart/variants/playground.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/area-chart/variants/reveal.tsx",
+          "target": "@components/showcase/area-chart/variants/reveal.tsx",
           "type": "registry:component"
         },
         {
@@ -2978,10 +3038,27 @@
         "@erbium-examples/bar-chart-stacked",
         "@erbium-examples/bar-chart-horizontal",
         "@erbium-examples/bar-chart-squares",
-        "@erbium-examples/bar-chart-lollipop"
+        "@erbium-examples/bar-chart-lollipop",
+        "@erbium-examples/bar-chart-glass",
+        "@erbium-examples/bar-chart-pulse",
+        "@erbium-examples/bar-chart-range"
       ],
       "title": "Bar Chart examples",
       "type": "registry:item"
+    },
+    {
+      "name": "bar-chart-glass",
+      "type": "registry:component",
+      "title": "Bar Chart: Glass",
+      "description": "The front and back faces share the column color and baseline.",
+      "registryDependencies": ["@erbium/bar-chart", "@erbium/styles"],
+      "files": [
+        {
+          "path": "src/bar-chart/variants/glass.tsx",
+          "target": "@components/showcase/bar-chart/variants/glass.tsx",
+          "type": "registry:component"
+        }
+      ]
     },
     {
       "name": "bar-chart-horizontal",
@@ -3039,6 +3116,34 @@
         {
           "path": "src/bar-chart/variants/playground.tsx",
           "target": "@components/showcase/bar-chart/variants/playground.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "bar-chart-pulse",
+      "type": "registry:component",
+      "title": "Bar Chart: Pulse",
+      "description": "The last column marks the current month. The sweep stops under reduced motion.",
+      "registryDependencies": ["@erbium/bar-chart", "@erbium/styles"],
+      "files": [
+        {
+          "path": "src/bar-chart/variants/pulse.tsx",
+          "target": "@components/showcase/bar-chart/variants/pulse.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "bar-chart-range",
+      "type": "registry:component",
+      "title": "Bar Chart: Range",
+      "description": "The bar starts at the lower bound for each month.",
+      "registryDependencies": ["@erbium/bar-chart", "@erbium/styles"],
+      "files": [
+        {
+          "path": "src/bar-chart/variants/range.tsx",
+          "target": "@components/showcase/bar-chart/variants/range.tsx",
           "type": "registry:component"
         }
       ]
@@ -3108,6 +3213,11 @@
           "type": "registry:component"
         },
         {
+          "path": "src/bar-chart/variants/glass.tsx",
+          "target": "@components/showcase/bar-chart/variants/glass.tsx",
+          "type": "registry:component"
+        },
+        {
           "path": "src/bar-chart/variants/horizontal.tsx",
           "target": "@components/showcase/bar-chart/variants/horizontal.tsx",
           "type": "registry:component"
@@ -3120,6 +3230,16 @@
         {
           "path": "src/bar-chart/variants/playground.tsx",
           "target": "@components/showcase/bar-chart/variants/playground.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/bar-chart/variants/pulse.tsx",
+          "target": "@components/showcase/bar-chart/variants/pulse.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/bar-chart/variants/range.tsx",
+          "target": "@components/showcase/bar-chart/variants/range.tsx",
           "type": "registry:component"
         },
         {
@@ -7147,7 +7267,8 @@
       "name": "chart-examples",
       "registryDependencies": [
         "@erbium-examples/chart-overview",
-        "@erbium-examples/chart-composition"
+        "@erbium-examples/chart-composition",
+        "@erbium-examples/chart-parts"
       ],
       "title": "Chart examples",
       "type": "registry:item"
@@ -7174,6 +7295,20 @@
         {
           "path": "src/chart/variants/overview.tsx",
           "target": "@components/showcase/chart/variants/overview.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "chart-parts",
+      "type": "registry:component",
+      "title": "Chart: Parts",
+      "description": "Place marks and guides inside Chart.Plot. The line and its interval share the same scale.",
+      "registryDependencies": ["@erbium/chart", "@erbium/styles"],
+      "files": [
+        {
+          "path": "src/chart/variants/parts.tsx",
+          "target": "@components/showcase/chart/variants/parts.tsx",
           "type": "registry:component"
         }
       ]
@@ -7217,6 +7352,11 @@
         {
           "path": "src/chart/variants/overview.tsx",
           "target": "@components/showcase/chart/variants/overview.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/chart/variants/parts.tsx",
+          "target": "@components/showcase/chart/variants/parts.tsx",
           "type": "registry:component"
         },
         {
@@ -18149,7 +18289,8 @@
         "@erbium-examples/line-chart-time",
         "@erbium-examples/line-chart-interval",
         "@erbium-examples/line-chart-trend",
-        "@erbium-examples/line-chart-glow"
+        "@erbium-examples/line-chart-glow",
+        "@erbium-examples/line-chart-reference"
       ],
       "title": "Line Chart examples",
       "type": "registry:item"
@@ -18206,6 +18347,24 @@
       ]
     },
     {
+      "name": "line-chart-reference",
+      "type": "registry:component",
+      "title": "Line Chart: Reference",
+      "description": "Highlight the target interval behind the series.",
+      "registryDependencies": [
+        "@erbium/chart",
+        "@erbium/line-chart",
+        "@erbium/styles"
+      ],
+      "files": [
+        {
+          "path": "src/line-chart/variants/reference.tsx",
+          "target": "@components/showcase/line-chart/variants/reference.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
       "name": "line-chart-stories",
       "type": "registry:item",
       "title": "Line Chart stories",
@@ -18245,6 +18404,11 @@
         {
           "path": "src/line-chart/variants/playground.tsx",
           "target": "@components/showcase/line-chart/variants/playground.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/line-chart/variants/reference.tsx",
+          "target": "@components/showcase/line-chart/variants/reference.tsx",
           "type": "registry:component"
         },
         {
@@ -22210,11 +22374,31 @@
       ]
     },
     {
+      "name": "pie-chart-dither",
+      "type": "registry:block",
+      "title": "Pie Chart: Dither",
+      "description": "Each slice has its own radial pattern, including when a legend item is hidden.",
+      "registryDependencies": ["@erbium/pie-chart", "@erbium/styles"],
+      "files": [
+        {
+          "path": "src/pie-chart/examples/data.ts",
+          "target": "@components/showcase/pie-chart/examples/data.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/pie-chart/variants/dither.tsx",
+          "target": "@components/showcase/pie-chart/variants/dither.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
       "description": "All pie-chart examples.",
       "name": "pie-chart-examples",
       "registryDependencies": [
         "@erbium-examples/pie-chart-playground",
-        "@erbium-examples/pie-chart-center"
+        "@erbium-examples/pie-chart-center",
+        "@erbium-examples/pie-chart-dither"
       ],
       "title": "Pie Chart examples",
       "type": "registry:item"
@@ -22267,6 +22451,11 @@
         {
           "path": "src/pie-chart/variants/center.tsx",
           "target": "@components/showcase/pie-chart/variants/center.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/pie-chart/variants/dither.tsx",
+          "target": "@components/showcase/pie-chart/variants/dither.tsx",
           "type": "registry:component"
         },
         {
@@ -25361,9 +25550,51 @@
     {
       "description": "All scatter-chart examples.",
       "name": "scatter-chart-examples",
-      "registryDependencies": ["@erbium-examples/scatter-chart-playground"],
+      "registryDependencies": [
+        "@erbium-examples/scatter-chart-playground",
+        "@erbium-examples/scatter-chart-jitter",
+        "@erbium-examples/scatter-chart-gradient"
+      ],
       "title": "Scatter Chart examples",
       "type": "registry:item"
+    },
+    {
+      "name": "scatter-chart-gradient",
+      "type": "registry:block",
+      "title": "Scatter Chart: Gradient",
+      "description": "The marker tint changes with the vertical value.",
+      "registryDependencies": ["@erbium/scatter-chart", "@erbium/styles"],
+      "files": [
+        {
+          "path": "src/scatter-chart/examples/data.ts",
+          "target": "@components/showcase/scatter-chart/examples/data.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/scatter-chart/variants/gradient.tsx",
+          "target": "@components/showcase/scatter-chart/variants/gradient.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "scatter-chart-jitter",
+      "type": "registry:block",
+      "title": "Scatter Chart: Jitter",
+      "description": "Use small offsets to separate overlapping observations.",
+      "registryDependencies": ["@erbium/scatter-chart", "@erbium/styles"],
+      "files": [
+        {
+          "path": "src/scatter-chart/examples/data.ts",
+          "target": "@components/showcase/scatter-chart/examples/data.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/scatter-chart/variants/jitter.tsx",
+          "target": "@components/showcase/scatter-chart/variants/jitter.tsx",
+          "type": "registry:component"
+        }
+      ]
     },
     {
       "name": "scatter-chart-playground",
@@ -25419,6 +25650,16 @@
           "path": "src/scatter-chart/scatter-chart.stories.tsx",
           "target": "@components/showcase/scatter-chart/scatter-chart.stories.tsx",
           "type": "registry:file"
+        },
+        {
+          "path": "src/scatter-chart/variants/gradient.tsx",
+          "target": "@components/showcase/scatter-chart/variants/gradient.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/scatter-chart/variants/jitter.tsx",
+          "target": "@components/showcase/scatter-chart/variants/jitter.tsx",
+          "type": "registry:component"
         },
         {
           "path": "src/scatter-chart/variants/playground.tsx",

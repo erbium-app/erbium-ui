@@ -4,3 +4,7 @@ import meta, * as showcases from "@erbium/showcase/scatter-chart";
 export default { ...meta, title: "Charts/Scatter Chart" };
 
 export const Playground = { ...showcases.Playground, name: "Playground" };
+
+export const Jitter = { ...showcases.Jitter, name: "Jitter" };
+
+export const Gradient = { ...showcases.Gradient, name: "Gradient" };

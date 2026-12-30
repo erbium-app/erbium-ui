@@ -18,3 +18,11 @@ Give each chart a descriptive `ariaLabel`. Set `height` in pixels. Cartesian cha
 ## Composition
 
 Use `ComposedChart` for several marks. Select `mark` per series. Pass `band={{ lower: "low", upper: "high" }}` for an interval, `trend` for a fitted line or `background="dots"` for a patterned plot.
+
+## Visual treatments
+
+For interval data, set a bar's `baseKey` to the lower bound. Use `variant="glass"` for depth or `variant="pulse"` to mark the latest bar. Choose `fill="pattern"` or `fill="dither"` on areas. The `reveal` effect is optional and respects reduced motion. Charts share the popup surface and compact label typography with other Erbium controls.
+
+## Installing a chart
+
+Install the chart item and Erbium styles together. The chart item imports its primitive from `@erbium-ui/react/chart`. The styles include the matching Bklit stylesheet, so no additional chart CSS import is needed.

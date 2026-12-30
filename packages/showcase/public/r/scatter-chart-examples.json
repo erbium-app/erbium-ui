@@ -2,7 +2,11 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "description": "All scatter-chart examples.",
   "name": "scatter-chart-examples",
-  "registryDependencies": ["@erbium-examples/scatter-chart-playground"],
+  "registryDependencies": [
+    "@erbium-examples/scatter-chart-playground",
+    "@erbium-examples/scatter-chart-jitter",
+    "@erbium-examples/scatter-chart-gradient"
+  ],
   "title": "Scatter Chart examples",
   "type": "registry:item"
 }

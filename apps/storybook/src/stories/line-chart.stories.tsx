@@ -12,3 +12,5 @@ export const Interval = { ...showcases.Interval, name: "Interval" };
 export const Trend = { ...showcases.Trend, name: "Trend" };
 
 export const Glow = { ...showcases.Glow, name: "Glow" };
+
+export const Reference = { ...showcases.Reference, name: "Reference" };

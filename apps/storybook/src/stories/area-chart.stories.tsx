@@ -6,3 +6,9 @@ export default { ...meta, title: "Charts/Area Chart" };
 export const Playground = { ...showcases.Playground, name: "Playground" };
 
 export const Stacked = { ...showcases.Stacked, name: "Stacked" };
+
+export const Pattern = { ...showcases.Pattern, name: "Pattern" };
+
+export const Dither = { ...showcases.Dither, name: "Dither" };
+
+export const Reveal = { ...showcases.Reveal, name: "Reveal" };

@@ -1,0 +1,22 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "scatter-chart-jitter",
+  "type": "registry:block",
+  "title": "Scatter Chart: Jitter",
+  "description": "Use small offsets to separate overlapping observations.",
+  "registryDependencies": ["@erbium/scatter-chart", "@erbium/styles"],
+  "files": [
+    {
+      "content": "export const products = [\n  { category: \"Audio\", price: 49, rating: 3.9 },\n  { category: \"Audio\", price: 129, rating: 4.4 },\n  { category: \"Audio\", price: 249, rating: 4.6 },\n  { category: \"Audio\", price: 89, rating: 4.1 },\n  { category: \"Wearables\", price: 199, rating: 4 },\n  { category: \"Wearables\", price: 299, rating: 4.3 },\n  { category: \"Wearables\", price: 399, rating: 4.7 },\n  { category: \"Wearables\", price: 149, rating: 3.6 },\n  { category: \"Cameras\", price: 449, rating: 4.2 },\n  { category: \"Cameras\", price: 599, rating: 4.5 },\n  { category: \"Cameras\", price: 349, rating: 3.8 },\n];\n",
+      "path": "src/scatter-chart/examples/data.ts",
+      "target": "@components/showcase/scatter-chart/examples/data.ts",
+      "type": "registry:component"
+    },
+    {
+      "content": "import { ScatterChart } from \"@/registry/erbium/charts/scatter-chart\";\n\nimport { products } from \"../examples/data\";\n\nexport default function ScatterJitterExample() {\n  return (\n    <div className=\"w-full p-4\">\n      <ScatterChart\n        ariaLabel=\"Price and rating by category\"\n        data={products}\n        x=\"price\"\n        y=\"rating\"\n        group=\"category\"\n        jitter\n        variant=\"ring\"\n      />\n    </div>\n  );\n}\n",
+      "path": "src/scatter-chart/variants/jitter.tsx",
+      "target": "@components/showcase/scatter-chart/variants/jitter.tsx",
+      "type": "registry:component"
+    }
+  ]
+}

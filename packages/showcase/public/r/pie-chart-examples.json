@@ -4,7 +4,8 @@
   "name": "pie-chart-examples",
   "registryDependencies": [
     "@erbium-examples/pie-chart-playground",
-    "@erbium-examples/pie-chart-center"
+    "@erbium-examples/pie-chart-center",
+    "@erbium-examples/pie-chart-dither"
   ],
   "title": "Pie Chart examples",
   "type": "registry:item"

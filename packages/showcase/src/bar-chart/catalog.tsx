@@ -6,6 +6,8 @@ import { BarChart } from "@erbium/ui/charts/bar-chart";
 
 import type { Meta, StoryObj } from "#types";
 
+import GlassExample from "./variants/glass";
+import GlassSource from "./variants/glass.tsx?raw";
 import HorizontalExample from "./variants/horizontal";
 import HorizontalSource from "./variants/horizontal.tsx?raw";
 import LollipopExample from "./variants/lollipop";
@@ -14,6 +16,10 @@ import PlaygroundExample, {
   defaultProps as PlaygroundDefaults,
 } from "./variants/playground";
 import PlaygroundSource from "./variants/playground.tsx?raw";
+import PulseExample from "./variants/pulse";
+import PulseSource from "./variants/pulse.tsx?raw";
+import RangeExample from "./variants/range";
+import RangeSource from "./variants/range.tsx?raw";
 import SquaresExample from "./variants/squares";
 import SquaresSource from "./variants/squares.tsx?raw";
 import StackedExample from "./variants/stacked";
@@ -105,4 +111,34 @@ export const Lollipop: StoryObj = {
     },
   },
   render: LollipopExample,
+};
+
+export const Glass: StoryObj = {
+  parameters: {
+    docs: {
+      description: { story: variantDocumentation(componentName, "glass") },
+      source: { code: GlassSource },
+    },
+  },
+  render: GlassExample,
+};
+
+export const Pulse: StoryObj = {
+  parameters: {
+    docs: {
+      description: { story: variantDocumentation(componentName, "pulse") },
+      source: { code: PulseSource },
+    },
+  },
+  render: PulseExample,
+};
+
+export const Range: StoryObj = {
+  parameters: {
+    docs: {
+      description: { story: variantDocumentation(componentName, "range") },
+      source: { code: RangeSource },
+    },
+  },
+  render: RangeExample,
 };

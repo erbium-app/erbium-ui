@@ -1,0 +1,16 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "area-chart-pattern",
+  "type": "registry:component",
+  "title": "Area Chart: Pattern",
+  "description": "Diagonal lines distinguish the area from a solid series.",
+  "registryDependencies": ["@erbium/area-chart", "@erbium/styles"],
+  "files": [
+    {
+      "content": "import { AreaChart } from \"@/registry/erbium/charts/area-chart\";\n\nconst data = [\n  { month: \"Jan\", sales: 52, goal: 60, low: 45, high: 72 },\n  { month: \"Feb\", sales: 78, goal: 65, low: 64, high: 84 },\n  { month: \"Mar\", sales: 62, goal: 70, low: 52, high: 78 },\n  { month: \"Apr\", sales: 86, goal: 75, low: 70, high: 96 },\n  { month: \"May\", sales: 90, goal: 80, low: 79, high: 105 },\n];\n\nexport default function AreaChartPatternExample() {\n  return (\n    <div className=\"w-full p-4\">\n      <AreaChart\n        ariaLabel=\"Monthly orders\"\n        data={data}\n        index=\"month\"\n        series={[{ key: \"sales\", label: \"Orders\" }]}\n        fill=\"pattern\"\n      />\n    </div>\n  );\n}\n",
+      "path": "src/area-chart/variants/pattern.tsx",
+      "target": "@components/showcase/area-chart/variants/pattern.tsx",
+      "type": "registry:component"
+    }
+  ]
+}

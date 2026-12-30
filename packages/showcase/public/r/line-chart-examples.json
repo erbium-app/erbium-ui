@@ -7,7 +7,8 @@
     "@erbium-examples/line-chart-time",
     "@erbium-examples/line-chart-interval",
     "@erbium-examples/line-chart-trend",
-    "@erbium-examples/line-chart-glow"
+    "@erbium-examples/line-chart-glow",
+    "@erbium-examples/line-chart-reference"
   ],
   "title": "Line Chart examples",
   "type": "registry:item"

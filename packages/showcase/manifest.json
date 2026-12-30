@@ -270,6 +270,27 @@
           "src/area-chart/examples/data.ts"
         ],
         "title": "Stacked"
+      },
+      {
+        "exportName": "Pattern",
+        "slug": "pattern",
+        "source": "src/area-chart/variants/pattern.tsx",
+        "usage": ["src/area-chart/variants/pattern.tsx"],
+        "title": "Pattern"
+      },
+      {
+        "exportName": "Dither",
+        "slug": "dither",
+        "source": "src/area-chart/variants/dither.tsx",
+        "usage": ["src/area-chart/variants/dither.tsx"],
+        "title": "Dither"
+      },
+      {
+        "exportName": "Reveal",
+        "slug": "reveal",
+        "source": "src/area-chart/variants/reveal.tsx",
+        "usage": ["src/area-chart/variants/reveal.tsx"],
+        "title": "Reveal"
       }
     ]
   },
@@ -714,6 +735,27 @@
         "source": "src/bar-chart/variants/lollipop.tsx",
         "usage": ["src/bar-chart/variants/lollipop.tsx"],
         "title": "Lollipop"
+      },
+      {
+        "exportName": "Glass",
+        "slug": "glass",
+        "source": "src/bar-chart/variants/glass.tsx",
+        "usage": ["src/bar-chart/variants/glass.tsx"],
+        "title": "Glass"
+      },
+      {
+        "exportName": "Pulse",
+        "slug": "pulse",
+        "source": "src/bar-chart/variants/pulse.tsx",
+        "usage": ["src/bar-chart/variants/pulse.tsx"],
+        "title": "Pulse"
+      },
+      {
+        "exportName": "Range",
+        "slug": "range",
+        "source": "src/bar-chart/variants/range.tsx",
+        "usage": ["src/bar-chart/variants/range.tsx"],
+        "title": "Range"
       }
     ]
   },
@@ -1564,6 +1606,13 @@
         "source": "src/chart/variants/composition.tsx",
         "usage": ["src/chart/variants/composition.tsx"],
         "title": "Composition"
+      },
+      {
+        "exportName": "Parts",
+        "slug": "parts",
+        "source": "src/chart/variants/parts.tsx",
+        "usage": ["src/chart/variants/parts.tsx"],
+        "title": "Parts"
       }
     ]
   },
@@ -4007,6 +4056,13 @@
         "source": "src/line-chart/variants/glow.tsx",
         "usage": ["src/line-chart/variants/glow.tsx"],
         "title": "Glow"
+      },
+      {
+        "exportName": "Reference",
+        "slug": "reference",
+        "source": "src/line-chart/variants/reference.tsx",
+        "usage": ["src/line-chart/variants/reference.tsx"],
+        "title": "Reference"
       }
     ]
   },
@@ -4865,6 +4921,16 @@
           "src/pie-chart/examples/data.ts"
         ],
         "title": "Center"
+      },
+      {
+        "exportName": "Dither",
+        "slug": "dither",
+        "source": "src/pie-chart/variants/dither.tsx",
+        "usage": [
+          "src/pie-chart/variants/dither.tsx",
+          "src/pie-chart/examples/data.ts"
+        ],
+        "title": "Dither"
       }
     ]
   },
@@ -5589,6 +5655,26 @@
           "src/scatter-chart/examples/data.ts"
         ],
         "title": "Playground"
+      },
+      {
+        "exportName": "Jitter",
+        "slug": "jitter",
+        "source": "src/scatter-chart/variants/jitter.tsx",
+        "usage": [
+          "src/scatter-chart/variants/jitter.tsx",
+          "src/scatter-chart/examples/data.ts"
+        ],
+        "title": "Jitter"
+      },
+      {
+        "exportName": "Gradient",
+        "slug": "gradient",
+        "source": "src/scatter-chart/variants/gradient.tsx",
+        "usage": [
+          "src/scatter-chart/variants/gradient.tsx",
+          "src/scatter-chart/examples/data.ts"
+        ],
+        "title": "Gradient"
       }
     ]
   },

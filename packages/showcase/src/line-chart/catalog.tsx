@@ -14,6 +14,8 @@ import PlaygroundExample, {
   defaultProps as PlaygroundDefaults,
 } from "./variants/playground";
 import PlaygroundSource from "./variants/playground.tsx?raw";
+import ReferenceExample from "./variants/reference";
+import ReferenceSource from "./variants/reference.tsx?raw";
 import TimeExample from "./variants/time";
 import TimeSource from "./variants/time.tsx?raw";
 import TrendExample from "./variants/trend";
@@ -102,4 +104,14 @@ export const Glow: StoryObj = {
     },
   },
   render: GlowExample,
+};
+
+export const Reference: StoryObj = {
+  parameters: {
+    docs: {
+      description: { story: variantDocumentation(componentName, "reference") },
+      source: { code: ReferenceSource },
+    },
+  },
+  render: ReferenceExample,
 };

@@ -12,3 +12,9 @@ export const Horizontal = { ...showcases.Horizontal, name: "Horizontal" };
 export const Squares = { ...showcases.Squares, name: "Squares" };
 
 export const Lollipop = { ...showcases.Lollipop, name: "Lollipop" };
+
+export const Glass = { ...showcases.Glass, name: "Glass" };
+
+export const Pulse = { ...showcases.Pulse, name: "Pulse" };
+
+export const Range = { ...showcases.Range, name: "Range" };

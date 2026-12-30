@@ -1,0 +1,22 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "pie-chart-dither",
+  "type": "registry:block",
+  "title": "Pie Chart: Dither",
+  "description": "Each slice has its own radial pattern, including when a legend item is hidden.",
+  "registryDependencies": ["@erbium/pie-chart", "@erbium/styles"],
+  "files": [
+    {
+      "content": "export const browsers = [\n  { browser: \"Chrome\", visitors: 275 },\n  { browser: \"Safari\", visitors: 200 },\n  { browser: \"Firefox\", visitors: 187 },\n  { browser: \"Edge\", visitors: 173 },\n  { browser: \"Other\", visitors: 90 },\n];\n",
+      "path": "src/pie-chart/examples/data.ts",
+      "target": "@components/showcase/pie-chart/examples/data.ts",
+      "type": "registry:component"
+    },
+    {
+      "content": "import { PieChart } from \"@/registry/erbium/charts/pie-chart\";\n\nimport { browsers } from \"../examples/data\";\n\nexport default function PieDitherExample() {\n  return (\n    <div className=\"w-full p-4\">\n      <PieChart\n        ariaLabel=\"Visitors by browser\"\n        data={browsers}\n        index=\"browser\"\n        value=\"visitors\"\n        dither\n        ticks\n      />\n    </div>\n  );\n}\n",
+      "path": "src/pie-chart/variants/dither.tsx",
+      "target": "@components/showcase/pie-chart/variants/dither.tsx",
+      "type": "registry:component"
+    }
+  ]
+}

@@ -6,3 +6,5 @@ export default { ...meta, title: "Charts/Pie Chart" };
 export const Playground = { ...showcases.Playground, name: "Playground" };
 
 export const Center = { ...showcases.Center, name: "Center" };
+
+export const Dither = { ...showcases.Dither, name: "Dither" };

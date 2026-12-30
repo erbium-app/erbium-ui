@@ -8,17 +8,21 @@ import type { Meta, StoryObj } from "#types";
 
 import CenterExample from "./variants/center";
 import CenterSource from "./variants/center.tsx?raw";
+import DitherExample from "./variants/dither";
+import DitherSource from "./variants/dither.tsx?raw";
 import PlaygroundExample, {
   defaultProps as PlaygroundDefaults,
 } from "./variants/playground";
 import PlaygroundSource from "./variants/playground.tsx?raw";
+
+const componentName = "pie-chart";
 
 const meta = {
   component: PieChart,
   parameters: {
     docs: {
       description: {
-        component: componentDocumentation("pie-chart"),
+        component: componentDocumentation(componentName),
       },
     },
     layout: "centered",
@@ -43,7 +47,7 @@ export const Playground: StoryObj<{
   args: PlaygroundDefaults,
   parameters: {
     docs: {
-      description: { story: variantDocumentation("pie-chart", "playground") },
+      description: { story: variantDocumentation(componentName, "playground") },
       source: { code: PlaygroundSource },
     },
   },
@@ -53,9 +57,19 @@ export const Playground: StoryObj<{
 export const Center: Story = {
   parameters: {
     docs: {
-      description: { story: variantDocumentation("pie-chart", "center") },
+      description: { story: variantDocumentation(componentName, "center") },
       source: { code: CenterSource },
     },
   },
   render: CenterExample,
+};
+
+export const Dither: StoryObj = {
+  parameters: {
+    docs: {
+      description: { story: variantDocumentation(componentName, "dither") },
+      source: { code: DitherSource },
+    },
+  },
+  render: DitherExample,
 };

@@ -6,3 +6,5 @@ export default { ...meta, title: "Charts/Chart" };
 export const Overview = { ...showcases.Overview, name: "Overview" };
 
 export const Composition = { ...showcases.Composition, name: "Composition" };
+
+export const Parts = { ...showcases.Parts, name: "Parts" };

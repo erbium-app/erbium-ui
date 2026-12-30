@@ -4,7 +4,10 @@
   "name": "area-chart-examples",
   "registryDependencies": [
     "@erbium-examples/area-chart-playground",
-    "@erbium-examples/area-chart-stacked"
+    "@erbium-examples/area-chart-stacked",
+    "@erbium-examples/area-chart-pattern",
+    "@erbium-examples/area-chart-dither",
+    "@erbium-examples/area-chart-reveal"
   ],
   "title": "Area Chart examples",
   "type": "registry:item"

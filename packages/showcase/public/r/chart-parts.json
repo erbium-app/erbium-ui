@@ -1,0 +1,16 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "chart-parts",
+  "type": "registry:component",
+  "title": "Chart: Parts",
+  "description": "Place marks and guides inside Chart.Plot. The line and its interval share the same scale.",
+  "registryDependencies": ["@erbium/chart", "@erbium/styles"],
+  "files": [
+    {
+      "content": "import { Chart } from \"@/registry/erbium/charts/chart\";\n\nconst data = [\n  { week: \"1\", median: 3, low: 1, high: 6 },\n  { week: \"2\", median: 5, low: 3, high: 7 },\n  { week: \"3\", median: 4, low: 2, high: 6 },\n  { week: \"4\", median: 6, low: 4, high: 8 },\n];\n\nexport default function ChartPartsExample() {\n  return (\n    <div className=\"w-full p-4\">\n      <Chart.Root ariaLabel=\"Delivery time in days\" data={data} index=\"week\">\n        <Chart.Plot>\n          <Chart.Grid />\n          <Chart.Band lower=\"low\" upper=\"high\" />\n          <Chart.Line value=\"median\" label=\"Median\" />\n          <Chart.XAxis />\n          <Chart.YAxis />\n          <Chart.Tooltip />\n        </Chart.Plot>\n        <Chart.Legend />\n      </Chart.Root>\n    </div>\n  );\n}\n",
+      "path": "src/chart/variants/parts.tsx",
+      "target": "@components/showcase/chart/variants/parts.tsx",
+      "type": "registry:component"
+    }
+  ]
+}
