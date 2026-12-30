@@ -1,70 +1,25 @@
-import {
-  Chart,
-  ChartLegend,
-  chartTheme,
-  chartTooltip,
-  resolveChartSeries,
-} from "@erbium/ui/charts/chart";
-import { barY, defineChart, ruleY } from "@tanstack/charts";
-import { scaleBand } from "@tanstack/charts/scales/band";
-import { scaleLinear } from "@tanstack/charts/scales/linear";
+import { ComposedChart } from "@erbium/ui/charts/composed-chart";
 
 const revenue = [
-  { month: "Jan", revenue: 186 },
-  { month: "Feb", revenue: 305 },
-  { month: "Mar", revenue: 237 },
-  { month: "Apr", revenue: 173 },
-  { month: "May", revenue: 209 },
-  { month: "Jun", revenue: 264 },
+  { month: "Jan", sales: 186, target: 240 },
+  { month: "Feb", sales: 305, target: 240 },
+  { month: "Mar", sales: 237, target: 240 },
+  { month: "Apr", sales: 173, target: 240 },
+  { month: "May", sales: 209, target: 240 },
+  { month: "Jun", sales: 264, target: 240 },
 ];
-
-const target = 240;
-
-const series = resolveChartSeries([
-  { key: "revenue", label: "Revenue" },
-  { color: "var(--muted-foreground)", key: "target", label: "Target" },
-]);
-
-const definition = defineChart({
-  focus: "group-x",
-  marks: [
-    barY(revenue, {
-      fill: "var(--chart-1)",
-      inset: 1,
-      radius: 4,
-      x: "month",
-      y: "revenue",
-    }),
-    ruleY([target], {
-      stroke: "var(--muted-foreground)",
-      strokeDasharray: "4 4",
-    }),
-  ],
-  scales: {
-    x: { scale: scaleBand },
-    y: { grid: true, nice: true, scale: scaleLinear },
-  },
-  theme: chartTheme,
-  tooltip: {
-    ...chartTooltip,
-    // Without items, the rows are named after the channels, "x" and "y".
-    items: [
-      { channel: "x", label: "Month" },
-      { channel: "y", label: "Revenue" },
-      { id: "target", label: "Target", text: () => String(target) },
-    ],
-  },
-});
 
 export default function ChartCompositionExample() {
   return (
-    <div className="flex w-full flex-col gap-group p-4">
-      <ChartLegend series={series} />
-      <Chart
+    <div className="w-full p-4">
+      <ComposedChart
         ariaLabel="Monthly revenue against a target of 240"
-        definition={definition}
-        height={240}
-        initialWidth={640}
+        data={revenue}
+        index="month"
+        series={[
+          { key: "sales", label: "Revenue", mark: "bar" },
+          { key: "target", label: "Target", mark: "line" },
+        ]}
       />
     </div>
   );

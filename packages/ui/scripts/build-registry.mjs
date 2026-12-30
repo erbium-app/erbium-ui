@@ -657,6 +657,7 @@ const stylesItem = {
   dependencies: [
     dependencySpec(fontsPackage),
     ...[
+      "@bklit/ui",
       "easing-gradients",
       "shadcn",
       "shadow-plugin",

@@ -15,7 +15,7 @@ Import from the files in your app, such as `@/components/ui/field`. The CLI brin
 
 ## Supporting libraries
 
-We use [TanStack Charts](https://tanstack.com/charts/latest), [Form](https://tanstack.com/form/latest), [Hotkeys](https://tanstack.com/hotkeys/latest), [Pacer](https://tanstack.com/pacer/latest), and [Table](https://tanstack.com/table/latest) for charts, forms, shortcuts, timing, and tables.
+We use [Bklit UI](https://bklit.com), [Form](https://tanstack.com/form/latest), [Hotkeys](https://tanstack.com/hotkeys/latest), [Pacer](https://tanstack.com/pacer/latest), and [Table](https://tanstack.com/table/latest) for charts, forms, shortcuts, timing, and tables.
 
 ## Start from an example
 

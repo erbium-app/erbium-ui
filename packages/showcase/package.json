@@ -38,7 +38,6 @@
     "@erbium/ui": "workspace:*",
     "@pierre/diffs": "catalog:",
     "@shadcn/react": "catalog:",
-    "@tanstack/charts": "catalog:",
     "@tanstack/react-form": "catalog:",
     "@tanstack/react-hotkeys": "catalog:",
     "@tanstack/react-pacer": "catalog:",

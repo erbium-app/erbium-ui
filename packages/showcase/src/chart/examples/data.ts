@@ -1,5 +1,5 @@
 import { formatChartIndex } from "@erbium/ui/charts/chart";
-import type { ChartValue } from "@tanstack/charts";
+import type { ChartValue } from "@erbium/ui/charts/chart";
 
 export const visitors = [
   { desktop: 186, mobile: 80, month: "January" },

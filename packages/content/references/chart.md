@@ -1,5 +1,3 @@
 ## External documentation
 
-TanStack Charts supplies the chart definitions, scales, marks, legends, and tooltips used in these examples.
-
-- [TanStack Charts](https://tanstack.com/charts/latest)
+Erbium adapts [Bklit UI](https://bklit.com) through its React primitives. Use the Erbium examples for the supported props.

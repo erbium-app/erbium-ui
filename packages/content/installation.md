@@ -251,7 +251,7 @@ bunx intent load @tanstack/react-hotkeys#react-hotkeys
 
 Install only `@tanstack/react-hotkeys`. It re-exports `@tanstack/hotkeys`, and a second copy of the core package at another version does not share scopes or registrations with it.
 
-Other dependencies, including Ultracite and TanStack Charts, can also expose packaged skills through Intent.
+Other dependencies, including Ultracite, can also expose packaged skills through Intent.
 
 Give your agent [llms.txt](/llms.txt) to discover Erbium’s documentation. Each documentation page is also available as Markdown by appending `.md` to its URL. Install [examples and stories](/docs/getting-started) alongside components when the agent needs composition and usage guidance.
 

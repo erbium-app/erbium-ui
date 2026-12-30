@@ -2,7 +2,7 @@ import {
   componentDocumentation,
   variantDocumentation,
 } from "@erbium/content/markdown";
-import { Chart } from "@erbium/ui/charts/chart";
+import { ChartRoot as Chart } from "@erbium/ui/charts/chart";
 
 import type { Meta, StoryObj } from "#types";
 

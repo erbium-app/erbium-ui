@@ -1,18 +1,83 @@
-.erbium-chart,
-.erbium-chart-tooltip {
-  /* TanStack Charts paints categorical series from these variables, so a
-     definition that sets no colors still uses Erbium's chart palette: the six
-     Vitesse accents, designed separately for light and dark. */
-  --ts-chart-1: var(--chart-1);
-  --ts-chart-2: var(--chart-2);
-  --ts-chart-3: var(--chart-3);
-  --ts-chart-4: var(--chart-4);
-  --ts-chart-5: var(--chart-5);
-  --ts-chart-6: var(--chart-6);
-  --ts-chart-focus-fill: var(--background);
-  --ts-chart-crosshair-marker-fill: var(--background);
-  --ts-chart-crosshair-label-halo: var(--background);
+@import "@bklit/ui/tailwind.css";
 
-  /* The tooltip card itself is drawn by `ChartTooltipBody` with the overlay
-     surface: TanStack Charts clears its own card styles for a custom body. */
+.erbium-chart {
+  --chart-background: var(--background);
+  --chart-foreground: var(--foreground);
+  --chart-foreground-muted: var(--muted-foreground);
+  --chart-label: var(--muted-foreground);
+  --chart-grid: var(--border);
+  --chart-crosshair: var(--foreground);
+  --chart-positive: var(--chart-1);
+  --chart-negative: var(--destructive);
+  --chart-marker-background: var(--popover);
+  --chart-marker-border: var(--border);
+  --chart-marker-foreground: var(--popover-foreground);
+  --chart-tooltip-background: var(--popover);
+  --chart-tooltip-muted: var(--muted-foreground);
+  --chart-tooltip-foreground: var(--popover-foreground);
+  --chart-scale-mix: var(--background);
+
+  @apply m-0 flex min-w-0 flex-col gap-group text-metadata tabular-nums;
+}
+
+.erbium-chart [data-chart-legend] {
+  @apply flex flex-wrap items-center justify-center gap-1;
+}
+
+.erbium-chart [data-chart-legend] button {
+  @apply inline-flex items-center gap-2 rounded-md px-2 py-1 text-muted-foreground hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring;
+}
+
+.erbium-chart [data-chart-legend] button[aria-pressed="false"] {
+  @apply line-through opacity-60;
+}
+
+.erbium-chart [data-chart-legend] span {
+  @apply size-2 rounded-full;
+
+  background-color: var(--chart-swatch);
+}
+
+.erbium-chart [data-chart-plot] {
+  @apply relative min-w-0;
+
+  height: var(--chart-height);
+}
+
+.erbium-chart [data-chart-plot] > :first-child {
+  @apply mx-auto size-full;
+}
+
+.erbium-chart output {
+  @apply flex items-center justify-center rounded-lg border border-dashed text-muted-foreground;
+}
+
+.erbium-chart [data-chart-values] {
+  @apply overflow-auto text-muted-foreground;
+}
+
+.erbium-chart [data-chart-values] summary {
+  @apply cursor-pointer;
+}
+
+.erbium-chart [data-chart-center] {
+  @apply flex flex-col items-center;
+}
+
+.erbium-chart [data-chart-matrix] {
+  @apply border-separate border-spacing-1 text-muted-foreground;
+}
+
+.erbium-chart [data-chart-matrix] td {
+  @apply rounded-sm text-center;
+
+  background-color: color-mix(
+    in oklab,
+    var(--chart-cell) var(--chart-strength),
+    transparent
+  );
+}
+
+.erbium-chart [data-chart-matrix] td:not(:hover) span {
+  @apply sr-only;
 }

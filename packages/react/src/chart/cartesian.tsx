@@ -1,0 +1,305 @@
+import {
+  LineChart as Lines,
+  AreaChart as Areas,
+  BarChart as Bars,
+  ComposedChart as Mixed,
+  Line,
+  Area,
+  Bar,
+  BarSquares,
+  BarLollipop,
+  SeriesBar,
+  Grid,
+  XAxis,
+  YAxis,
+  BarXAxis,
+  BarYAxis,
+  ChartTooltip,
+  Band,
+  Background,
+  TrendLine,
+  Weekends,
+  Deadline,
+  ChartBrush,
+  ProfitLossLine as SignedLine,
+  ChartCallout,
+  ReferenceArea,
+  ProjectionLine,
+  ChartMarkers,
+  LineBackdrop,
+} from "@bklit/ui";
+import { curveLinear, curveMonotoneX, curveStepAfter } from "d3-shape";
+import * as React from "react";
+
+import { chartPosition, chartNumberFormat, formatChartIndex } from "./core";
+import type { ChartSeries, ChartValue, ResolvedChartSeries } from "./core";
+import { ChartFrame, useChartSeries } from "./parts";
+import type { ChartFrameProps } from "./parts";
+
+type ChartBackground = "dots" | "grid" | "horizontal" | "vertical";
+
+type ChartVariant = "default" | "squares" | "lollipop" | "glow";
+
+const curves = {
+  smooth: curveMonotoneX,
+  linear: curveLinear,
+  step: curveStepAfter,
+};
+
+export type ChartCurve = keyof typeof curves;
+
+export type ChartIndexType = "time" | "category" | "number";
+
+type Mark = "line" | "area" | "bar" | "profit-loss";
+
+type Kind = Mark | "composed";
+
+export interface PlotSeries<K extends string = string> extends ChartSeries<K> {
+  mark?: Mark;
+}
+
+export interface CartesianProps<
+  I extends string,
+  K extends string,
+> extends ChartFrameProps {
+  data: readonly (Record<I, ChartValue> & Partial<Record<K, number | null>>)[];
+  index: I;
+  indexType?: ChartIndexType;
+  indexFormat?: (value: ChartValue) => string;
+  series: readonly PlotSeries<K>[];
+  axis?: boolean;
+  grid?: boolean;
+  curve?: ChartCurve;
+  points?: boolean;
+  stacked?: boolean;
+  orientation?: "horizontal" | "vertical";
+  variant?: ChartVariant;
+  fill?: "gradient" | "solid";
+  band?: { lower: string; upper: string; label?: string };
+  background?: ChartBackground;
+  trend?: K;
+  children?: React.ReactNode;
+}
+
+const barVariants = {
+  default: Bar,
+  squares: BarSquares,
+  lollipop: BarLollipop,
+  glow: Bar,
+};
+
+const markElement = (
+  item: ResolvedChartSeries,
+  kind: Kind,
+  props: Pick<
+    CartesianProps<string, string>,
+    "variant" | "curve" | "points" | "fill"
+  >
+) => {
+  const { key, color } = item;
+  const curve = curves[props.curve ?? "smooth"];
+
+  if (kind === "profit-loss") {
+    return <SignedLine key={key} dataKey={key} />;
+  }
+
+  if (kind === "area") {
+    return (
+      <Area
+        key={key}
+        dataKey={key}
+        stroke={color}
+        fill={color}
+        curve={curve}
+        gradientToOpacity={props.fill === "solid" ? 0.35 : 0}
+        showMarkers={props.points}
+      />
+    );
+  }
+
+  if (kind === "bar") {
+    return <SeriesBar key={key} dataKey={key} fill={color} />;
+  }
+
+  return (
+    <Line
+      key={key}
+      dataKey={key}
+      stroke={color}
+      curve={curve}
+      showMarkers={props.points}
+      glow={props.variant === "glow"}
+    />
+  );
+};
+
+const Cartesian = <I extends string, K extends string>(
+  props: CartesianProps<I, K> & { kind: Kind }
+) => {
+  const {
+    data,
+    index,
+    series,
+    kind,
+    indexFormat,
+    grid = true,
+    axis = true,
+    tooltip = true,
+    band,
+    orientation,
+    stacked,
+    background,
+    trend,
+    children,
+  } = props;
+
+  const state = useChartSeries(series, props);
+  const format = props.format ?? chartNumberFormat(undefined, props.locale);
+
+  const labelFor =
+    indexFormat ??
+    ((value: ChartValue) => formatChartIndex(value, props.locale));
+
+  const labels = data.map((row) => labelFor(row[index]));
+
+  const bars = kind === "bar";
+
+  const rows = data.map((row, i) => ({
+    ...row,
+    __position: bars
+      ? labels[i]
+      : chartPosition(
+          props.indexType === "category" ? String(row[index]) : row[index],
+          i
+        ),
+  }));
+
+  const Shell = {
+    bar: Bars,
+    line: Lines,
+    area: Areas,
+    composed: Mixed,
+    "profit-loss": Lines,
+  }[kind];
+
+  const Column = barVariants[props.variant ?? "default"];
+  const marks = new Map(series.map((item) => [item.key, item.mark]));
+
+  const summary = (
+    <table>
+      <tbody>
+        {data.map((row, i) => (
+          <tr key={String(row[index])}>
+            <th scope="row">{labels[i]}</th>
+            {state.visible.map((item) => (
+              <td key={item.key}>
+                {item.label}{" "}
+                {Number.isFinite(row[item.key])
+                  ? format(Number(row[item.key]))
+                  : "—"}
+              </td>
+            ))}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+
+  return (
+    <ChartFrame
+      {...props}
+      state={state}
+      empty={data.length === 0 || state.visible.length === 0}
+      summary={summary}
+    >
+      <Shell
+        data={rows}
+        xDataKey="__position"
+        aspectRatio="auto"
+        orientation={orientation}
+        stacked={stacked}
+      >
+        {background !== undefined && <Background pattern={background} />}
+        {grid && <Grid horizontal />}
+        {band !== undefined && (
+          <Band
+            lowerKey={band.lower}
+            upperKey={band.upper}
+            label={band.label}
+            fill={state.visible[0]?.color}
+          />
+        )}
+        {state.visible.map((item) =>
+          bars ? (
+            <Column key={item.key} dataKey={item.key} fill={item.color} />
+          ) : (
+            markElement(
+              item,
+              kind === "composed" ? (marks.get(item.key) ?? "line") : kind,
+              props
+            )
+          )
+        )}
+        {trend !== undefined && <TrendLine dataKey={trend} />}
+        {children}
+        {axis &&
+          (bars ? (
+            <BarXAxis formatValue={format} />
+          ) : (
+            <XAxis labels={labels} />
+          ))}
+        {axis && (bars ? <BarYAxis /> : <YAxis formatValue={format} />)}
+        {tooltip && (
+          <ChartTooltip
+            dateLabels={labels}
+            rows={(point) =>
+              state.visible.flatMap((item) =>
+                Number.isFinite(point[item.key])
+                  ? [
+                      {
+                        color: item.color,
+                        label: item.label,
+                        value: format(Number(point[item.key])),
+                      },
+                    ]
+                  : []
+              )
+            }
+          />
+        )}
+      </Shell>
+    </ChartFrame>
+  );
+};
+
+export const LineChart = <I extends string, K extends string>(
+  props: CartesianProps<I, K>
+) => <Cartesian {...props} kind="line" />;
+
+export const AreaChart = <I extends string, K extends string>(
+  props: CartesianProps<I, K>
+) => <Cartesian {...props} kind="area" />;
+
+export const BarChart = <I extends string, K extends string>(
+  props: CartesianProps<I, K>
+) => <Cartesian {...props} kind="bar" />;
+
+export const ComposedChart = <I extends string, K extends string>(
+  props: CartesianProps<I, K>
+) => <Cartesian {...props} kind="composed" />;
+
+export const ProfitLossLine = <I extends string, K extends string>(
+  props: CartesianProps<I, K>
+) => <Cartesian {...props} kind="profit-loss" />;
+
+export const overlays = {
+  ReferenceArea,
+  Weekends,
+  Deadline,
+  Brush: ChartBrush,
+  Callout: ChartCallout,
+
+  Projection: ProjectionLine,
+  Markers: ChartMarkers,
+  Backdrop: LineBackdrop,
+};
