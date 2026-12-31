@@ -9,7 +9,7 @@ import { Button } from "@erbium/ui/components/button";
 import { Icon } from "@erbium/ui/components/icon";
 import { Link } from "@erbium/ui/components/link";
 import { LogoLoader } from "@erbium/ui/components/logo-loader";
-import { MenuItem, MenuList } from "@erbium/ui/components/menu";
+import { MenuItem, MenuList, MenuRenameItem } from "@erbium/ui/components/menu";
 import {
   SidebarBack,
   SidebarFooter,
@@ -20,6 +20,7 @@ import {
   SidebarItemLabel,
   SidebarItemLink,
   SidebarItemMenu,
+  SidebarItemRename,
   SidebarList,
   SidebarNav,
   SidebarPanel,
@@ -40,8 +41,9 @@ import {
   Outlet,
   RouterProvider,
   useLocation,
+  useRouter,
 } from "@tanstack/react-router";
-import { useMemo } from "react";
+import { startTransition, useMemo, useOptimistic } from "react";
 
 // Each project waits this long for its data, as a slow API would.
 const loadTime = 600;
@@ -51,22 +53,47 @@ interface Project {
   name: string;
 }
 
+/** Stands in for the API, which the loaders read and a rename writes. */
+interface ProjectStore {
+  list: () => readonly Project[];
+  rename: (id: string, name: string) => void;
+}
+
 interface ShellContext {
   collapsible: SidebarCollapsible;
+  store: ProjectStore;
 }
 
 // The example's router is not registered, so its hooks read through typed selectors.
 const selectCollapsible = (context: ShellContext) => context.collapsible;
+const selectStore = (context: ShellContext) => context.store;
+
+const selectProjects = (data: { projects: readonly Project[] }) =>
+  data.projects;
+
 const selectProject = (data: { project: Project }) => data.project;
 
 const selectView = (location: { pathname: string }) =>
   location.pathname.startsWith("/settings") ? "settings" : "app";
 
-const projects: readonly [Project, ...Project[]] = [
+const initialProjects: readonly [Project, ...Project[]] = [
   { id: "atlas", name: "Atlas redesign" },
   { id: "beacon", name: "Beacon onboarding" },
   { id: "comet", name: "Comet billing" },
 ];
+
+const createProjectStore = (): ProjectStore => {
+  let projects: readonly Project[] = initialProjects;
+
+  return {
+    list: () => projects,
+    rename: (id, name) => {
+      projects = projects.map((project) =>
+        project.id === id ? { ...project, name } : project
+      );
+    },
+  };
+};
 
 const wait = async (ms: number) => {
   // Browsers have no promise-based timer, so the delay wraps `setTimeout`.
@@ -88,6 +115,45 @@ const Brand = () => (
     Erbium
   </span>
 );
+
+const ProjectRow = ({ project }: { project: Project }): React.ReactElement => {
+  const router = useRouter();
+  const store = shellRoute.useRouteContext({ select: selectStore });
+  // The new name shows at once, while the loaders fetch it for the header.
+  const [name, showName] = useOptimistic(project.name);
+
+  const rename = (next: string) => {
+    startTransition(async () => {
+      showName(next);
+      store.rename(project.id, next);
+      await router.invalidate();
+    });
+  };
+
+  return (
+    <SidebarItem value={project.id}>
+      <SidebarItemLink
+        to="/projects/$projectId"
+        params={{ projectId: project.id }}
+      >
+        <SidebarItemLabel>{name}</SidebarItemLabel>
+      </SidebarItemLink>
+      <SidebarItemRename label="Project name" value={name} onRename={rename} />
+      <SidebarItemMenu>
+        <MenuList>
+          <MenuRenameItem />
+          <MenuItem>Share</MenuItem>
+          <MenuItem variant="error">Archive</MenuItem>
+        </MenuList>
+      </SidebarItemMenu>
+    </SidebarItem>
+  );
+};
+
+const ProjectRows = (): React.ReactElement[] =>
+  shellRoute
+    .useLoaderData({ select: selectProjects })
+    .map((project) => <ProjectRow key={project.id} project={project} />);
 
 const AppNavigation = () => (
   <SidebarNav label="Main">
@@ -115,23 +181,7 @@ const AppNavigation = () => (
       </SidebarSectionAction>
       <SidebarSectionContent>
         <SidebarList>
-          {projects.map((project) => (
-            <SidebarItem key={project.id} value={project.id}>
-              <SidebarItemLink
-                to="/projects/$projectId"
-                params={{ projectId: project.id }}
-              >
-                <SidebarItemLabel>{project.name}</SidebarItemLabel>
-              </SidebarItemLink>
-              <SidebarItemMenu>
-                <MenuList>
-                  <MenuItem>Rename</MenuItem>
-                  <MenuItem>Share</MenuItem>
-                  <MenuItem variant="error">Archive</MenuItem>
-                </MenuList>
-              </SidebarItemMenu>
-            </SidebarItem>
-          ))}
+          <ProjectRows />
         </SidebarList>
       </SidebarSectionContent>
     </SidebarSection>
@@ -238,6 +288,7 @@ const shellRoute = createRoute({
   component: Shell,
   getParentRoute: () => rootRoute,
   id: "shell",
+  loader: ({ context }) => ({ projects: context.store.list() }),
 });
 
 const inboxRoute = createRoute({
@@ -257,8 +308,10 @@ const projectsRoute = createRoute({
   staticData: { crumb: "Projects" },
 });
 
-const projectsIndexRoute = createRoute({
-  component: () => (
+const ProjectsPage = (): React.ReactElement => {
+  const projects = shellRoute.useLoaderData({ select: selectProjects });
+
+  return (
     <Page>
       <ul className="flex flex-col gap-related">
         {projects.map((project) => (
@@ -274,7 +327,11 @@ const projectsIndexRoute = createRoute({
         ))}
       </ul>
     </Page>
-  ),
+  );
+};
+
+const projectsIndexRoute = createRoute({
+  component: ProjectsPage,
   getParentRoute: () => projectsRoute,
   path: "/",
 });
@@ -283,11 +340,15 @@ const projectRoute = createRoute({
   component: ProjectPage,
   getParentRoute: () => projectsRoute,
   // Returning `crumb` names the route from its data, so the header shows the project's name.
-  loader: async ({ params }) => {
-    await wait(loadTime);
+  loader: async ({ cause, context, params }) => {
+    // Opening a project waits; loading the open one again, after a rename, doesn't.
+    if (cause !== "stay") {
+      await wait(loadTime);
+    }
 
     const project =
-      projects.find(({ id }) => id === params.projectId) ?? projects[0];
+      context.store.list().find(({ id }) => id === params.projectId) ??
+      initialProjects[0];
 
     return { crumb: project.name, project };
   },
@@ -339,7 +400,7 @@ export default function AppShellExample({
   const router = useMemo(
     () =>
       createRouter({
-        context: { collapsible },
+        context: { collapsible, store: createProjectStore() },
         defaultPreload: "intent",
         history: createMemoryHistory({ initialEntries: ["/projects/atlas"] }),
         routeTree,

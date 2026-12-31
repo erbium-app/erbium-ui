@@ -2980,18 +2980,18 @@
     "title": "Components/Editable",
     "variants": [
       {
-        "exportName": "Label",
-        "slug": "label",
-        "source": "src/editable/variants/label.tsx",
-        "usage": ["src/editable/examples/editable-label.tsx"],
-        "title": "Label"
+        "exportName": "Overview",
+        "slug": "overview",
+        "source": "src/editable/variants/overview.tsx",
+        "usage": ["src/editable/examples/editable-demo.tsx"],
+        "title": "Overview"
       },
       {
-        "exportName": "RenameTab",
-        "slug": "rename-tab",
-        "source": "src/editable/variants/rename-tab.tsx",
-        "usage": ["src/editable/examples/editable-demo.tsx"],
-        "title": "Rename Tab"
+        "exportName": "RecordDetails",
+        "slug": "record-details",
+        "source": "src/editable/variants/record-details.tsx",
+        "usage": ["src/editable/examples/editable-details.tsx"],
+        "title": "Record Details"
       }
     ]
   },

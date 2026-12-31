@@ -6,10 +6,10 @@ import { Editable } from "@erbium/ui/components/editable";
 
 import type { Meta, StoryObj } from "#types";
 
-import RenameTabSource from "./examples/editable-demo.tsx?raw";
-import LabelSource from "./examples/editable-label.tsx?raw";
-import LabelExample from "./variants/label";
-import RenameTabExample from "./variants/rename-tab";
+import OverviewSource from "./examples/editable-demo.tsx?raw";
+import RecordDetailsSource from "./examples/editable-details.tsx?raw";
+import OverviewExample from "./variants/overview";
+import RecordDetailsExample from "./variants/record-details";
 
 const meta = {
   component: Editable,
@@ -19,7 +19,7 @@ const meta = {
         component: componentDocumentation("editable"),
       },
     },
-    layout: "centered",
+    layout: "padded",
   },
   tags: ["autodocs"],
 } satisfies Meta<typeof Editable>;
@@ -28,22 +28,25 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
-export const Label: Story = {
+export const Overview: Story = {
   parameters: {
     docs: {
-      description: { story: variantDocumentation("editable", "label") },
-      source: { code: LabelSource },
+      description: { story: variantDocumentation("editable", "overview") },
+      source: { code: OverviewSource },
     },
   },
-  render: LabelExample,
+  render: OverviewExample,
 };
 
-export const RenameTab: Story = {
+export const RecordDetails: Story = {
   parameters: {
     docs: {
-      description: { story: variantDocumentation("editable", "rename-tab") },
-      source: { code: RenameTabSource },
+      description: {
+        story: variantDocumentation("editable", "record-details"),
+      },
+      source: { code: RecordDetailsSource },
     },
+    layout: "centered",
   },
-  render: RenameTabExample,
+  render: RecordDetailsExample,
 };

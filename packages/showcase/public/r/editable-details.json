@@ -1,0 +1,21 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "editable-details",
+  "type": "registry:component",
+  "title": "editable details",
+  "description": "Erbium editable details example.",
+  "registryDependencies": [
+    "@erbium/avatar",
+    "@erbium/card",
+    "@erbium/editable",
+    "@erbium/styles"
+  ],
+  "files": [
+    {
+      "content": "import { Avatar, AvatarFallback } from \"@/registry/erbium/ui/avatar\";\nimport {\n  Card,\n  CardContent,\n  CardDescription,\n  CardHeader,\n  CardTitle,\n} from \"@/registry/erbium/ui/card\";\nimport {\n  Editable,\n  EditableInput,\n  EditableLabel,\n  EditablePreview,\n} from \"@/registry/erbium/ui/editable\";\nimport { useState } from \"react\";\n\nconst details = [\n  { key: \"role\", label: \"Job title\", inputMode: \"text\" },\n  { key: \"email\", label: \"Email\", inputMode: \"email\" },\n  { key: \"phone\", label: \"Phone\", inputMode: \"tel\" },\n  { key: \"website\", label: \"Website\", inputMode: \"url\" },\n] as const;\n\ntype Detail = (typeof details)[number][\"key\"];\n\nconst initialContact: Record<Detail, string> = {\n  role: \"Head of Operations\",\n  email: \"maya.okafor@example.com\",\n  phone: \"\",\n  website: \"northwind.example\",\n};\n\nconst initials = (name: string) =>\n  name\n    .split(\" \")\n    .map((part) => part[0])\n    .join(\"\")\n    .slice(0, 2);\n\nexport default function EditableDetailsExample() {\n  const [name, setName] = useState(\"Maya Okafor\");\n  const [contact, setContact] = useState(initialContact);\n\n  return (\n    <Card className=\"w-full max-w-sm\">\n      <CardHeader>\n        <div className=\"flex items-center gap-group\">\n          <Avatar>\n            <AvatarFallback>{initials(name)}</AvatarFallback>\n          </Avatar>\n          <div className=\"min-w-0 flex-1\">\n            <CardTitle>\n              <EditableLabel\n                label=\"Contact name\"\n                maxLength={80}\n                value={name}\n                onRename={setName}\n              />\n            </CardTitle>\n            <CardDescription>Customer at Northwind</CardDescription>\n          </div>\n        </div>\n      </CardHeader>\n      <CardContent>\n        <dl className=\"flex flex-col gap-tight\">\n          {details.map(({ key, label, inputMode }) => (\n            <div key={key} className=\"flex items-center gap-related\">\n              <dt className=\"w-20 shrink-0 text-muted-foreground\">{label}</dt>\n              <dd className=\"flex min-w-0 flex-1 rounded-md px-2 py-1 outline-ring transition-colors focus-within:bg-accent focus-within:outline-2 hover:bg-accent\">\n                <Editable\n                  className=\"w-full text-caption\"\n                  placeholder=\"Add\"\n                  value={contact[key]}\n                  onValueChange={(value) => {\n                    setContact((current) => ({\n                      ...current,\n                      [key]: value.trim(),\n                    }));\n                  }}\n                >\n                  <EditablePreview />\n                  <EditableInput\n                    aria-label={label}\n                    autoComplete=\"off\"\n                    inputMode={inputMode}\n                    maxLength={120}\n                  />\n                </Editable>\n              </dd>\n            </div>\n          ))}\n        </dl>\n      </CardContent>\n    </Card>\n  );\n}\n",
+      "path": "src/editable/examples/editable-details.tsx",
+      "target": "@components/showcase/editable/examples/editable-details.tsx",
+      "type": "registry:component"
+    }
+  ]
+}

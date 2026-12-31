@@ -13329,14 +13329,38 @@
       "title": "editable demo",
       "description": "Erbium editable demo example.",
       "registryDependencies": [
+        "@erbium/breadcrumb",
+        "@erbium/button",
         "@erbium/editable",
-        "@erbium/kbd",
+        "@erbium/icon",
+        "@erbium/item",
+        "@erbium/menu",
+        "@erbium/sidebar",
         "@erbium/styles"
       ],
       "files": [
         {
           "path": "src/editable/examples/editable-demo.tsx",
           "target": "@components/showcase/editable/examples/editable-demo.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "editable-details",
+      "type": "registry:component",
+      "title": "editable details",
+      "description": "Erbium editable details example.",
+      "registryDependencies": [
+        "@erbium/avatar",
+        "@erbium/card",
+        "@erbium/editable",
+        "@erbium/styles"
+      ],
+      "files": [
+        {
+          "path": "src/editable/examples/editable-details.tsx",
+          "target": "@components/showcase/editable/examples/editable-details.tsx",
           "type": "registry:component"
         }
       ]
@@ -13345,47 +13369,25 @@
       "description": "All editable examples.",
       "name": "editable-examples",
       "registryDependencies": [
-        "@erbium-examples/editable-label",
-        "@erbium-examples/editable-rename-tab"
+        "@erbium-examples/editable-overview",
+        "@erbium-examples/editable-record-details"
       ],
       "title": "Editable examples",
       "type": "registry:item"
     },
     {
-      "name": "editable-label",
+      "name": "editable-overview",
       "type": "registry:block",
-      "title": "Editable: Label",
-      "description": "A name edited where it stands. Click it, or choose Rename from the menu. Enter or leaving the field renames; Escape doesn't.",
+      "title": "Editable: Overview",
+      "description": "A project in a workspace. Click the title or the description to edit it, or rename a project or a document from its menu. Double-clicking a document's name works too. A project's new name shows everywhere at once.",
       "registryDependencies": [
+        "@erbium/breadcrumb",
         "@erbium/button",
-        "@erbium/card",
         "@erbium/editable",
         "@erbium/icon",
         "@erbium/item",
         "@erbium/menu",
-        "@erbium/styles"
-      ],
-      "files": [
-        {
-          "path": "src/editable/examples/editable-label.tsx",
-          "target": "@components/showcase/editable/examples/editable-label.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/editable/variants/label.tsx",
-          "target": "@components/showcase/editable/variants/label.tsx",
-          "type": "registry:component"
-        }
-      ]
-    },
-    {
-      "name": "editable-rename-tab",
-      "type": "registry:block",
-      "title": "Editable: Rename Tab",
-      "description": "",
-      "registryDependencies": [
-        "@erbium/editable",
-        "@erbium/kbd",
+        "@erbium/sidebar",
         "@erbium/styles"
       ],
       "files": [
@@ -13395,8 +13397,32 @@
           "type": "registry:component"
         },
         {
-          "path": "src/editable/variants/rename-tab.tsx",
-          "target": "@components/showcase/editable/variants/rename-tab.tsx",
+          "path": "src/editable/variants/overview.tsx",
+          "target": "@components/showcase/editable/variants/overview.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "editable-record-details",
+      "type": "registry:block",
+      "title": "Editable: Record Details",
+      "description": "A contact whose fields are edited one at a time, without a form or a save button. An empty field shows its placeholder.",
+      "registryDependencies": [
+        "@erbium/avatar",
+        "@erbium/card",
+        "@erbium/editable",
+        "@erbium/styles"
+      ],
+      "files": [
+        {
+          "path": "src/editable/examples/editable-details.tsx",
+          "target": "@components/showcase/editable/examples/editable-details.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/editable/variants/record-details.tsx",
+          "target": "@components/showcase/editable/variants/record-details.tsx",
           "type": "registry:component"
         }
       ]
@@ -13408,14 +13434,16 @@
       "description": "All editable variants as portable React CSF stories.",
       "devDependencies": ["@storybook/react@^10.6.1"],
       "registryDependencies": [
+        "@erbium/avatar",
+        "@erbium/breadcrumb",
         "@erbium/button",
         "@erbium/card",
         "@erbium/csp-provider",
         "@erbium/editable",
         "@erbium/icon",
         "@erbium/item",
-        "@erbium/kbd",
         "@erbium/menu",
+        "@erbium/sidebar",
         "@erbium/skeleton",
         "@erbium/styles",
         "@erbium/toast",
@@ -13434,18 +13462,18 @@
           "type": "registry:component"
         },
         {
-          "path": "src/editable/examples/editable-label.tsx",
-          "target": "@components/showcase/editable/examples/editable-label.tsx",
+          "path": "src/editable/examples/editable-details.tsx",
+          "target": "@components/showcase/editable/examples/editable-details.tsx",
           "type": "registry:component"
         },
         {
-          "path": "src/editable/variants/label.tsx",
-          "target": "@components/showcase/editable/variants/label.tsx",
+          "path": "src/editable/variants/overview.tsx",
+          "target": "@components/showcase/editable/variants/overview.tsx",
           "type": "registry:component"
         },
         {
-          "path": "src/editable/variants/rename-tab.tsx",
-          "target": "@components/showcase/editable/variants/rename-tab.tsx",
+          "path": "src/editable/variants/record-details.tsx",
+          "target": "@components/showcase/editable/variants/record-details.tsx",
           "type": "registry:component"
         },
         {
@@ -27616,7 +27644,7 @@
       "name": "sidebar-row-menus",
       "type": "registry:component",
       "title": "Sidebar: Row actions",
-      "description": "Hover a row for its controls or preview, or right-click it. `SidebarItemMenu` opens from both ⋯ and a right-click, unless a `SidebarItemContextMenu` replaces the second. Previews never show on touch screens or to screen readers, so keep them supplementary.",
+      "description": "Hover a row for its controls or preview, or right-click it. `SidebarItemMenu` opens from both ⋯ and a right-click, unless a `SidebarItemContextMenu` replaces the second. Rename edits the name in place, as in the **Rename** example. Previews never show on touch screens or to screen readers, so keep them supplementary.",
       "dependencies": ["@base-ui/react@^1.10.0"],
       "registryDependencies": [
         "@erbium/icon",

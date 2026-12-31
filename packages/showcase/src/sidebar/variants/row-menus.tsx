@@ -1,6 +1,6 @@
 import { Toggle } from "@base-ui/react/toggle";
 import { Icon } from "@erbium/ui/components/icon";
-import { MenuItem, MenuList } from "@erbium/ui/components/menu";
+import { MenuItem, MenuList, MenuRenameItem } from "@erbium/ui/components/menu";
 import {
   SidebarItem,
   SidebarItemAction,
@@ -9,12 +9,17 @@ import {
   SidebarItemLabel,
   SidebarItemMenu,
   SidebarItemPreview,
+  SidebarItemRename,
   SidebarList,
   SidebarNav,
   SidebarSection,
 } from "@erbium/ui/components/sidebar";
+import { useState } from "react";
 
 export default function SidebarRowMenusExample() {
+  const [page, setPage] = useState("Action and menu");
+  const [bookmark, setBookmark] = useState("Separate context menu");
+
   return (
     <div className="flex w-64 flex-col rounded-lg border bg-sidebar py-2 text-sidebar-foreground">
       <SidebarNav label="Documents">
@@ -23,8 +28,9 @@ export default function SidebarRowMenusExample() {
             <SidebarItem>
               <SidebarItemButton active>
                 <Icon name="file-01" />
-                <SidebarItemLabel>Action and menu</SidebarItemLabel>
+                <SidebarItemLabel>{page}</SidebarItemLabel>
               </SidebarItemButton>
+              <SidebarItemRename value={page} onRename={setPage} />
               <SidebarItemAction
                 aria-label="Star"
                 render={<Toggle defaultPressed />}
@@ -33,7 +39,7 @@ export default function SidebarRowMenusExample() {
               </SidebarItemAction>
               <SidebarItemMenu>
                 <MenuList>
-                  <MenuItem>Rename</MenuItem>
+                  <MenuRenameItem />
                   <MenuItem variant="error">Delete</MenuItem>
                 </MenuList>
               </SidebarItemMenu>
@@ -41,11 +47,12 @@ export default function SidebarRowMenusExample() {
             <SidebarItem>
               <SidebarItemButton>
                 <Icon name="bookmark-01" />
-                <SidebarItemLabel>Separate context menu</SidebarItemLabel>
+                <SidebarItemLabel>{bookmark}</SidebarItemLabel>
               </SidebarItemButton>
+              <SidebarItemRename value={bookmark} onRename={setBookmark} />
               <SidebarItemMenu>
                 <MenuList>
-                  <MenuItem>Rename</MenuItem>
+                  <MenuRenameItem />
                 </MenuList>
               </SidebarItemMenu>
               <SidebarItemContextMenu>

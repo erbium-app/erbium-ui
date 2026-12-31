@@ -3,6 +3,9 @@ import meta, * as showcases from "@erbium/showcase/editable";
 
 export default { ...meta, title: "Components/Editable" };
 
-export const Label = { ...showcases.Label, name: "Label" };
+export const Overview = { ...showcases.Overview, name: "Overview" };
 
-export const RenameTab = { ...showcases.RenameTab, name: "Rename Tab" };
+export const RecordDetails = {
+  ...showcases.RecordDetails,
+  name: "Record Details",
+};

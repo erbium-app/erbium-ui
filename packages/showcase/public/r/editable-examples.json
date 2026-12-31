@@ -3,8 +3,8 @@
   "description": "All editable examples.",
   "name": "editable-examples",
   "registryDependencies": [
-    "@erbium-examples/editable-label",
-    "@erbium-examples/editable-rename-tab"
+    "@erbium-examples/editable-overview",
+    "@erbium-examples/editable-record-details"
   ],
   "title": "Editable examples",
   "type": "registry:item"
