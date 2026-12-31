@@ -1699,7 +1699,7 @@ const sidebarItemClassName = cn(
   // mounts focus guards beside an open menu's trigger, so `:last-child` would not hold.
   "has-data-sidebar-float:pe-1",
   "has-[>[data-slot=editable]]:not-has-[[data-sidebar-primary][aria-current]]:bg-sidebar-accent",
-  // The width the trailing controls cover, which the label's fade spans.
+  // The width the trailing controls cover, which the label's fade stays clear of.
   "[--sidebar-item-floats:--spacing(6)] has-[[data-sidebar-float]~[data-sidebar-float]]:[--sidebar-item-floats:--spacing(12)]"
 );
 
@@ -1816,9 +1816,11 @@ const SidebarItem = ({
 /*
  * The main control. Its `::after` stretches over the row, so a press anywhere on the row
  * activates it. It never narrows below the icon panel's square, so while the panel's width animates the
- * badge and trailing controls slide under the panel's edge instead of squeezing the icon. While a trailing control floats over its end, the end fades out under it.
+ * badge and trailing controls slide under the panel's edge instead of squeezing the icon. While a
+ * trailing control floats over its end, its content fades out before the control, so no text shows
+ * under it. The icon panel hides those controls, so nothing fades there.
  */
-const sidebarPrimaryClassName = `flex min-h-row min-w-control-lg flex-1 items-center gap-tight self-stretch overflow-hidden rounded-[inherit] ${sidebarItemPadding} py-0.5 text-start outline-hidden select-none after:absolute after:inset-0 after:rounded-[inherit] group-has-[>[data-slot=editable]]/sidebar-item:pointer-events-none disabled:pointer-events-none aria-disabled:pointer-events-none hover-capable:sidebar-item-revealed:truncate-fade hover-capable:sidebar-item-revealed:[--truncate-fade-size:calc(var(--sidebar-item-floats)+(--spacing(4)))] [&>svg]:shrink-0 [&>svg:not([class*='size-'])]:size-3.5`;
+const sidebarPrimaryClassName = `flex min-h-row min-w-control-lg flex-1 items-center gap-tight self-stretch overflow-hidden rounded-[inherit] ${sidebarItemPadding} py-0.5 text-start outline-hidden select-none after:absolute after:inset-0 after:rounded-[inherit] group-has-[>[data-slot=editable]]/sidebar-item:pointer-events-none disabled:pointer-events-none aria-disabled:pointer-events-none hover-capable:sidebar-item-revealed:truncate-fade hover-capable:sidebar-item-revealed:[--truncate-fade-inset:var(--sidebar-item-floats)] hover-capable:sidebar-item-revealed:[--truncate-fade-size:--spacing(6)] group-data-[collapsible=icon]/sidebar:mask-none [&>svg]:shrink-0 [&>svg:not([class*='size-'])]:size-3.5`;
 
 // Spread rather than written into a props literal, where a hyphenated key would not type.
 const primaryAttributes = { "data-sidebar-primary": "" };
@@ -1977,10 +1979,10 @@ const SidebarItemLabel = ({
       id={labelId}
       variant="fade"
       tooltip={preview === null ? { side: "inline-end" } : false}
-      // The row's own fade may widen `--truncate-fade-size`; the label keeps its own length.
+      // The row sets its own fade's length and inset, which inherit; the label keeps its own.
       // While renaming it keeps its room under the field, which shows the same text.
       className={cn(
-        "flex-1 [--truncate-fade-size:--spacing(8)] group-has-[>[data-slot=editable]]/sidebar-item:opacity-0 group-has-[>[data-slot=editable]]/sidebar-item:[anchor-name:--sidebar-item-label]",
+        "flex-1 [--truncate-fade-inset:0px] [--truncate-fade-size:--spacing(8)] group-has-[>[data-slot=editable]]/sidebar-item:opacity-0 group-has-[>[data-slot=editable]]/sidebar-item:[anchor-name:--sidebar-item-label]",
         className
       )}
       {...props}
