@@ -18,6 +18,8 @@ export const Search = { ...showcases.Search, name: "Search" };
 
 export const RowMenus = { ...showcases.RowMenus, name: "Row actions" };
 
+export const Rename = { ...showcases.Rename, name: "Rename" };
+
 export const Inset = { ...showcases.Inset, name: "Inset" };
 
 export const RightToLeft = { ...showcases.RightToLeft, name: "Right to left" };

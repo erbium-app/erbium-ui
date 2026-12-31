@@ -1,0 +1,30 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "editable-label",
+  "type": "registry:block",
+  "title": "Editable: Label",
+  "description": "A name edited where it stands. Click it, or choose Rename from the menu. Enter or leaving the field renames; Escape doesn't.",
+  "registryDependencies": [
+    "@erbium/button",
+    "@erbium/card",
+    "@erbium/editable",
+    "@erbium/icon",
+    "@erbium/item",
+    "@erbium/menu",
+    "@erbium/styles"
+  ],
+  "files": [
+    {
+      "content": "import { Button } from \"@/registry/erbium/ui/button.jsx\";\nimport {\n  Card,\n  CardAction,\n  CardContent,\n  CardHeader,\n  CardTitle,\n} from \"@/registry/erbium/ui/card\";\nimport {\n  EditableLabel,\n  EditableLabelGroup,\n} from \"@/registry/erbium/ui/editable\";\nimport { Icon } from \"@/registry/erbium/ui/icon.jsx\";\nimport {\n  Item,\n  ItemContent,\n  ItemDescription,\n  ItemGroup,\n  ItemTitle,\n} from \"@/registry/erbium/ui/item\";\nimport {\n  Menu,\n  MenuContent,\n  MenuItem,\n  MenuList,\n  MenuRenameItem,\n  MenuSeparator,\n  MenuTrigger,\n} from \"@/registry/erbium/ui/menu.jsx\";\nimport { useState } from \"react\";\n\nexport default function EditableLabelExample() {\n  const [report, setReport] = useState(\"Quarterly revenue\");\n  const [source, setSource] = useState(\"Billing events\");\n\n  return (\n    <EditableLabelGroup>\n      <Card className=\"w-96\">\n        <CardHeader>\n          <CardTitle>\n            <EditableLabel\n              label=\"Report name\"\n              maxLength={80}\n              value={report}\n              onRename={setReport}\n            />\n          </CardTitle>\n          <CardAction>\n            <Menu>\n              <MenuTrigger\n                render={\n                  <Button\n                    variant=\"ghost\"\n                    size=\"icon-sm\"\n                    aria-label=\"Report actions\"\n                  />\n                }\n              >\n                <Icon name=\"more-horizontal\" />\n              </MenuTrigger>\n              <MenuContent align=\"end\">\n                <MenuList>\n                  <MenuRenameItem />\n                  <MenuSeparator />\n                  <MenuItem variant=\"error\">Delete</MenuItem>\n                </MenuList>\n              </MenuContent>\n            </Menu>\n          </CardAction>\n        </CardHeader>\n        <CardContent>\n          <EditableLabelGroup>\n            <ItemGroup>\n              <Item size=\"sm\">\n                <ItemContent>\n                  <ItemTitle>\n                    <EditableLabel\n                      label=\"Source name\"\n                      maxLength={80}\n                      value={source}\n                      onRename={setSource}\n                    />\n                  </ItemTitle>\n                  <ItemDescription>Updated every hour</ItemDescription>\n                </ItemContent>\n              </Item>\n            </ItemGroup>\n          </EditableLabelGroup>\n        </CardContent>\n      </Card>\n    </EditableLabelGroup>\n  );\n}\n",
+      "path": "src/editable/examples/editable-label.tsx",
+      "target": "@components/showcase/editable/examples/editable-label.tsx",
+      "type": "registry:component"
+    },
+    {
+      "content": "import EditableLabelExample from \"../examples/editable-label\";\n\nconst Example = () => <EditableLabelExample />;\n\nexport default Example;\n",
+      "path": "src/editable/variants/label.tsx",
+      "target": "@components/showcase/editable/variants/label.tsx",
+      "type": "registry:component"
+    }
+  ]
+}

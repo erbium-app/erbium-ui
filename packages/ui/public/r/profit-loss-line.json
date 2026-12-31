@@ -4,7 +4,7 @@
   "type": "registry:component",
   "title": "Profit Loss Line",
   "description": "Erbium profit loss line component.",
-  "dependencies": ["@erbium-ui/react@^0.23.0"],
+  "dependencies": ["@erbium-ui/react@^0.24.0"],
   "registryDependencies": ["@erbium/utils"],
   "files": [
     {

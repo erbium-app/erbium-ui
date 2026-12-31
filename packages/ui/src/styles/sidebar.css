@@ -13,3 +13,17 @@
   initial-value: 1;
   syntax: "<number>";
 }
+
+/*
+ * The field that renames a row lies over the row's label, wherever its icon and badge leave it. Only
+ * one row is renamed at a time, so one anchor name serves them all. A browser without anchor
+ * positioning gives the field the row's width.
+ */
+@utility sidebar-item-rename {
+  inset: 0 --spacing(2);
+
+  @supports (anchor-name: --label) {
+    inset: anchor(top) anchor(right) anchor(bottom) anchor(left);
+    position-anchor: --sidebar-item-label;
+  }
+}

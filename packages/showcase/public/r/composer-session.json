@@ -4,7 +4,7 @@
   "type": "registry:block",
   "title": "Composer: Session",
   "description": "Choose **Ask for something**. Allow or reject the command, then answer the question. Your draft returns after both answers.",
-  "dependencies": ["@erbium-ui/react@^0.23.0"],
+  "dependencies": ["@erbium-ui/react@^0.24.0"],
   "registryDependencies": [
     "@erbium/approval",
     "@erbium/button",

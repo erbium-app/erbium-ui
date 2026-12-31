@@ -4,7 +4,7 @@
   "type": "registry:component",
   "title": "Funnel Chart",
   "description": "Erbium funnel chart component.",
-  "dependencies": ["@erbium-ui/react@^0.23.0"],
+  "dependencies": ["@erbium-ui/react@^0.24.0"],
   "registryDependencies": ["@erbium/utils"],
   "files": [
     {

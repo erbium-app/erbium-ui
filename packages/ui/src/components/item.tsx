@@ -149,7 +149,7 @@ const ItemTitle = ({ className, ...props }: React.ComponentProps<"div">) => (
   <div
     data-slot="item-title"
     className={cn(
-      "line-clamp-1 flex w-fit items-center gap-related text-control underline-offset-4 has-data-[slot=badge]:overflow-visible",
+      "line-clamp-1 flex w-fit items-center gap-related text-control underline-offset-4 has-data-[slot=badge]:overflow-visible has-data-[slot=editable]:w-full has-data-[slot=editable]:overflow-visible",
       className
     )}
     {...props}

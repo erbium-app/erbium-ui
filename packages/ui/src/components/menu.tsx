@@ -16,6 +16,7 @@ import { searchInputClassName } from "#classes/menu-search";
 import { useSearchHighlight } from "#hooks/use-search-highlight";
 import { linkAttributes } from "#lib/external-link";
 import { focusSearchInput } from "#lib/focus-search-input";
+import { LabelEditingContext, useLabelEditing } from "#lib/label-editing";
 import { matchesSearch } from "#lib/search-match";
 import { cn } from "#lib/utils";
 
@@ -197,24 +198,31 @@ const MenuPopup = ({
   className,
   children,
   ...props
-}: MenuPopupProps) => (
-  <MenuPrimitive.Portal container={container}>
-    <MenuPrimitive.Positioner
-      className={menuPositionerClassName}
-      align={align}
-      alignOffset={alignOffset}
-      side={side}
-      sideOffset={sideOffset}
-    >
-      <MenuPrimitive.Popup
-        className={cn(menuPopupClassName, className)}
-        {...props}
+}: MenuPopupProps) => {
+  // A menu that starts editing a label leaves focus to the field instead of taking it back.
+  const finalFocus =
+    React.use(LabelEditingContext)?.editing === true ? false : undefined;
+
+  return (
+    <MenuPrimitive.Portal container={container}>
+      <MenuPrimitive.Positioner
+        className={menuPositionerClassName}
+        align={align}
+        alignOffset={alignOffset}
+        side={side}
+        sideOffset={sideOffset}
       >
-        {children}
-      </MenuPrimitive.Popup>
-    </MenuPrimitive.Positioner>
-  </MenuPrimitive.Portal>
-);
+        <MenuPrimitive.Popup
+          className={cn(menuPopupClassName, className)}
+          finalFocus={finalFocus}
+          {...props}
+        >
+          {children}
+        </MenuPrimitive.Popup>
+      </MenuPrimitive.Positioner>
+    </MenuPrimitive.Portal>
+  );
+};
 
 const Menu = ({
   searchable = false,
@@ -280,6 +288,35 @@ const MenuItem = ({
     {...props}
   />
 );
+
+/**
+ * Edits the name of what the menu belongs to, in place. The menu and the `EditableLabel` share an
+ * `EditableLabelGroup`; a sidebar row and a workspace tab have their own.
+ */
+const MenuRenameItem = ({
+  disabled = false,
+  onClick,
+  children = "Rename",
+  ...props
+}: React.ComponentProps<typeof MenuItem>) => {
+  const label = useLabelEditing("MenuRenameItem");
+
+  return (
+    <MenuItem
+      disabled={disabled || label.disabled}
+      onClick={(event) => {
+        onClick?.(event);
+
+        if (!event.defaultPrevented) {
+          label.setEditing(true);
+        }
+      }}
+      {...props}
+    >
+      {children}
+    </MenuItem>
+  );
+};
 
 /** A row that navigates. Pass the link as `render` to keep the router's link behavior. */
 const MenuLinkItem = ({
@@ -438,6 +475,7 @@ export {
   MenuPopup,
   MenuRadioGroup,
   MenuRadioItem,
+  MenuRenameItem,
   MenuScroll,
   MenuSearch,
   MenuSearchProvider,

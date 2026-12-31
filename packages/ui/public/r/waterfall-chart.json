@@ -4,7 +4,7 @@
   "type": "registry:component",
   "title": "Waterfall Chart",
   "description": "Erbium waterfall chart component.",
-  "dependencies": ["@erbium-ui/react@^0.23.0"],
+  "dependencies": ["@erbium-ui/react@^0.24.0"],
   "registryDependencies": ["@erbium/utils"],
   "files": [
     {

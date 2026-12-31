@@ -52,7 +52,9 @@ SidebarRoot
 │   │                   │   └── SidebarItemLabel
 │   │                   ├── SidebarItemBadge
 │   │                   ├── SidebarItemAction
+│   │                   ├── SidebarItemRename
 │   │                   ├── SidebarItemMenu
+│   │                   │   └── MenuRenameItem
 │   │                   ├── SidebarItemContextMenu
 │   │                   └── SidebarItemPreview
 │   ├── SidebarFooter
@@ -95,6 +97,8 @@ SidebarRoot
 | `SidebarItemButton` | `active` | Marks the current row. Links mark themselves. |
 | `SidebarItemButton`, `SidebarItemLink` | `size="lg"` | Fits a logo or an avatar beside two lines. |
 | `SidebarItemMenu`, `SidebarItemContextMenu` | `searchable` | Filters the actions with a `MenuSearch`. |
+| `SidebarItemRename` | `value`, `onRename` | The name, and what to do with a new one. It comes trimmed, and never empty or unchanged. |
+| `SidebarItemRename` | `label`, `maxLength` | Names the field, and limits it. |
 
 ### useSidebar
 

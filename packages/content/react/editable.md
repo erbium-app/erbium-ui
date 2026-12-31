@@ -86,6 +86,7 @@ Renders a `<div>`.
 | `submitMode` | `"enter" \| "blur" \| "both" \| "none"` | `"both"` |
 | `selectOnEdit` | `boolean` | `true` |
 | `placeholder`, `maxLength` |  | — |
+| `finalFocus` | `() => HTMLElement \| null` | the part that started editing |
 | `disabled`, `readOnly`, `required` | `boolean` | `false` |
 | `name` | `string` | — |
 

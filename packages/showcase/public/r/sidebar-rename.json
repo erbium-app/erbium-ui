@@ -1,0 +1,21 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "sidebar-rename",
+  "type": "registry:component",
+  "title": "Sidebar: Rename",
+  "description": "Choose Rename from a row's menu to edit its name in place. `SidebarItemRename` lays a field exactly over the label, and `MenuRenameItem` in the menu starts it. Enter or leaving the field renames; Escape doesn't. Update `value` at once in `onRename`, so the old name never shows in between.",
+  "registryDependencies": [
+    "@erbium/icon",
+    "@erbium/menu",
+    "@erbium/sidebar",
+    "@erbium/styles"
+  ],
+  "files": [
+    {
+      "content": "import { Icon } from \"@/registry/erbium/ui/icon.jsx\";\nimport {\n  MenuItem,\n  MenuList,\n  MenuRenameItem,\n  MenuSeparator,\n} from \"@/registry/erbium/ui/menu.jsx\";\nimport {\n  SidebarItem,\n  SidebarItemButton,\n  SidebarItemLabel,\n  SidebarItemMenu,\n  SidebarItemRename,\n  SidebarList,\n  SidebarNav,\n  SidebarSection,\n  SidebarSectionLabel,\n} from \"@/registry/erbium/ui/sidebar\";\nimport { useState } from \"react\";\n\nconst initialChats = [\n  { id: \"launch\", name: \"Launch plan\" },\n  { id: \"pricing\", name: \"Pricing page copy for the spring campaign\" },\n  { id: \"research\", name: \"Interview notes\" },\n];\n\nexport default function SidebarRenameExample() {\n  const [chats, setChats] = useState(initialChats);\n\n  const rename = (id: string, name: string) => {\n    setChats((current) =>\n      current.map((chat) => (chat.id === id ? { ...chat, name } : chat))\n    );\n  };\n\n  return (\n    <div className=\"flex w-64 flex-col rounded-lg border bg-sidebar py-2 text-sidebar-foreground\">\n      <SidebarNav label=\"Chats\">\n        <SidebarSection>\n          <SidebarSectionLabel>Chats</SidebarSectionLabel>\n          <SidebarList>\n            {chats.map(({ id, name }) => (\n              <SidebarItem key={id} value={id}>\n                <SidebarItemButton active={id === \"launch\"}>\n                  <Icon name=\"file-01\" />\n                  <SidebarItemLabel>{name}</SidebarItemLabel>\n                </SidebarItemButton>\n                <SidebarItemRename\n                  label=\"Chat name\"\n                  maxLength={80}\n                  value={name}\n                  onRename={(next) => {\n                    rename(id, next);\n                  }}\n                />\n                <SidebarItemMenu>\n                  <MenuList>\n                    <MenuRenameItem />\n                    <MenuSeparator />\n                    <MenuItem variant=\"error\">Delete</MenuItem>\n                  </MenuList>\n                </SidebarItemMenu>\n              </SidebarItem>\n            ))}\n          </SidebarList>\n        </SidebarSection>\n      </SidebarNav>\n    </div>\n  );\n}\n",
+      "path": "src/sidebar/variants/rename.tsx",
+      "target": "@components/showcase/sidebar/variants/rename.tsx",
+      "type": "registry:component"
+    }
+  ]
+}

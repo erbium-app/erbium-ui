@@ -1,0 +1,15 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "label-editing",
+  "type": "registry:lib",
+  "title": "Label Editing",
+  "description": "Erbium label editing lib.",
+  "files": [
+    {
+      "path": "src/lib/label-editing.ts",
+      "target": "@lib/label-editing.ts",
+      "type": "registry:lib",
+      "content": "import * as React from \"react\";\n\n/*\n * Whether a label is being edited, shared by the label and what starts it: a menu's\n * `MenuRenameItem`, a double click or a key on the row. It is apart from both, so a menu does not\n * bring the field with it.\n */\n\ninterface LabelEditing {\n  disabled: boolean;\n  editing: boolean;\n  setEditing: (editing: boolean) => void;\n}\n\nconst LabelEditingContext = React.createContext<LabelEditing | null>(null);\n\nconst useLabelEditing = (part: string) => {\n  const context = React.use(LabelEditingContext);\n\n  if (context === null) {\n    throw new Error(`${part} must be used within an EditableLabelGroup.`);\n  }\n\n  return context;\n};\n\nexport { LabelEditingContext, useLabelEditing };\n"
+    }
+  ]
+}

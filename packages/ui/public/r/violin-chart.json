@@ -4,7 +4,7 @@
   "type": "registry:component",
   "title": "Violin Chart",
   "description": "Erbium violin chart component.",
-  "dependencies": ["@erbium-ui/react@^0.23.0"],
+  "dependencies": ["@erbium-ui/react@^0.24.0"],
   "registryDependencies": ["@erbium/utils"],
   "files": [
     {

@@ -23,6 +23,8 @@ Give the breadcrumb a container with a bounded width. In a flex or grid layout, 
 | --- | --- |
 | `items` | Parent pages in path order. Each entry has a text `label` and Router's link options: `to` (with `params` and `search`) for a route, or `href` for a fully built URL. Use a stable `id` if destinations or labels repeat. |
 | `currentPage` | The label for the current page. Pass an empty `items` array to show this label by itself. |
+| `onRename` | Makes the current page's name [editable in place](/docs/components/editable), and receives the new name. |
+| `renameLabel` | Names the field that renames the page. Defaults to "Page name". |
 | `separator` | Optional text or icon between crumbs. Defaults to a chevron. |
 | `overflowLabel` | Optional accessible name for the ellipsis button. |
 

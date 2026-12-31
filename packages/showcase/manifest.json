@@ -2980,6 +2980,13 @@
     "title": "Components/Editable",
     "variants": [
       {
+        "exportName": "Label",
+        "slug": "label",
+        "source": "src/editable/variants/label.tsx",
+        "usage": ["src/editable/examples/editable-label.tsx"],
+        "title": "Label"
+      },
+      {
         "exportName": "RenameTab",
         "slug": "rename-tab",
         "source": "src/editable/variants/rename-tab.tsx",
@@ -6110,6 +6117,13 @@
         "source": "src/sidebar/variants/row-menus.tsx",
         "usage": ["src/sidebar/variants/row-menus.tsx"],
         "title": "Row actions"
+      },
+      {
+        "exportName": "Rename",
+        "slug": "rename",
+        "source": "src/sidebar/variants/rename.tsx",
+        "usage": ["src/sidebar/variants/rename.tsx"],
+        "title": "Rename"
       },
       {
         "exportName": "Inset",

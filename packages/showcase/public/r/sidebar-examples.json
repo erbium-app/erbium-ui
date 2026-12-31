@@ -9,6 +9,7 @@
     "@erbium-examples/sidebar-views",
     "@erbium-examples/sidebar-search",
     "@erbium-examples/sidebar-row-menus",
+    "@erbium-examples/sidebar-rename",
     "@erbium-examples/sidebar-inset",
     "@erbium-examples/sidebar-right-to-left"
   ],

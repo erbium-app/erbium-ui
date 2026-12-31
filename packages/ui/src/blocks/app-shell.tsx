@@ -4,6 +4,7 @@ import * as React from "react";
 
 import { Breadcrumb } from "#components/breadcrumb";
 import type { BreadcrumbDestination } from "#components/breadcrumb";
+import { EditableLabel } from "#components/editable";
 import { SidebarRoot, SidebarTrigger } from "#components/sidebar";
 import { Truncate } from "#components/truncate";
 import { useRouterPending } from "#hooks/use-router-pending";
@@ -194,15 +195,42 @@ const AppShellBreadcrumbs = ({
   );
 };
 
+type AppShellTitleProps = Omit<React.ComponentProps<"h1">, "children"> & {
+  /** Makes the heading editable in place, and receives the new name. */
+  onRename?: ((name: string) => void) | undefined;
+  /** Names the field that renames the page. @default "Page name" */
+  renameLabel?: string;
+};
+
 /** The current route's crumb as the page heading. */
 const AppShellTitle = ({
   className,
+  onRename,
+  renameLabel = "Page name",
   ...props
-}: Omit<React.ComponentProps<"h1">, "children">) => {
+}: AppShellTitleProps) => {
   const current = useAppShellCrumbs().at(-1);
 
   if (current === undefined) {
     return null;
+  }
+
+  if (onRename !== undefined) {
+    return (
+      <h1
+        data-slot="app-shell-title"
+        className={cn("min-w-0 flex-1 text-control", className)}
+        {...props}
+      >
+        <EditableLabel
+          // Another page's name starts afresh.
+          key={current.id}
+          value={current.label}
+          label={renameLabel}
+          onRename={onRename}
+        />
+      </h1>
+    );
   }
 
   return (
@@ -300,4 +328,4 @@ export {
   useAppShellCrumbs,
 };
 
-export type { AppShellProps, AppShellScrollMode };
+export type { AppShellProps, AppShellScrollMode, AppShellTitleProps };

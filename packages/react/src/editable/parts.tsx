@@ -1,6 +1,7 @@
 import { mergeProps } from "@base-ui/react/merge-props";
 import { useRender } from "@base-ui/react/use-render";
 import * as React from "react";
+import { flushSync } from "react-dom";
 
 import { createChangeDetails } from "#internal/change-details";
 import type { ChangeDetails } from "#internal/change-details";
@@ -121,6 +122,11 @@ interface EditableRootProps extends Omit<
   readOnly?: boolean;
   required?: boolean;
   maxLength?: number;
+  /**
+   * Where focus goes when a key or a button ends editing, such as the row whose menu started it.
+   * By default it returns to the part that did. A blur has already moved focus, so it stays.
+   */
+  finalFocus?: (() => HTMLElement | null | undefined) | undefined;
   /** Submits the committed value with a form under this name. */
   name?: string;
 }
@@ -143,6 +149,7 @@ const EditableRoot = ({
   readOnly = false,
   required = false,
   maxLength,
+  finalFocus,
   name,
   render,
   children,
@@ -162,47 +169,29 @@ const EditableRoot = ({
   const returningFocus = React.useRef(false);
   // Where focus goes when editing ends by key or button: the part that started it.
   const returnTo = React.useRef<"preview" | "trigger">("preview");
-  // Whether the end of the current edit should move focus back.
-  const restoreFocus = React.useRef(false);
 
   const state = React.useMemo<EditableState>(
     () => ({ disabled, editing, readOnly, empty: value === "" }),
     [disabled, editing, readOnly, value]
   );
 
-  // Moves focus when the mode changes: into the input when editing starts, and back to the part
-  // that started it when a key or button ends it.
-  const onModeChange = React.useEffectEvent((isEditing: boolean) => {
-    if (isEditing) {
-      const input = inputRef.current;
+  // An effect, because `editing` can also start from outside.
+  const focusInput = React.useEffectEvent(() => {
+    const input = inputRef.current;
 
-      input?.focus();
+    input?.focus();
 
-      if (selectOnEdit) {
-        input?.select();
-      } else {
-        input?.setSelectionRange(input.value.length, input.value.length);
-      }
-
-      return;
-    }
-
-    if (restoreFocus.current) {
-      restoreFocus.current = false;
-
-      const target =
-        returnTo.current === "trigger"
-          ? triggerRef.current
-          : previewRef.current;
-
-      returningFocus.current = true;
-      target?.focus();
-      returningFocus.current = false;
+    if (selectOnEdit) {
+      input?.select();
+    } else {
+      input?.setSelectionRange(input.value.length, input.value.length);
     }
   });
 
   React.useEffect(() => {
-    onModeChange(editing);
+    if (editing) {
+      focusInput();
+    }
   }, [editing]);
 
   const context = React.useMemo<EditableContextValue>(() => {
@@ -217,6 +206,39 @@ const EditableRoot = ({
 
       if (!details.isCanceled) {
         setEditing(next);
+      }
+    };
+
+    const returnFocus = () => {
+      const started =
+        returnTo.current === "trigger"
+          ? triggerRef.current
+          : previewRef.current;
+
+      returningFocus.current = true;
+      (finalFocus?.() ?? started)?.focus();
+      returningFocus.current = false;
+    };
+
+    // Ends editing before focus moves, so that leaving the input is not a second end. The part
+    // that started may only render again once editing is over.
+    const finish = (
+      reason: EditableSubmitReason | EditableCancelReason,
+      event?: NativeEvent
+    ) => {
+      if (reason === "blur") {
+        changeEditing(false, reason, event);
+
+        return;
+      }
+
+      flushSync(() => {
+        changeEditing(false, reason, event);
+      });
+
+      // A consumer can keep it editing.
+      if (rootRef.current?.dataset.editing === undefined) {
+        returnFocus();
       }
     };
 
@@ -244,8 +266,7 @@ const EditableRoot = ({
       }
 
       onSubmit?.(draft, details);
-      restoreFocus.current = reason !== "blur";
-      changeEditing(false, reason, event);
+      finish(reason, event);
     };
 
     const cancel = (reason: EditableCancelReason, event?: NativeEvent) => {
@@ -262,8 +283,7 @@ const EditableRoot = ({
       }
 
       setDraft(value);
-      restoreFocus.current = reason !== "blur";
-      changeEditing(false, reason, event);
+      finish(reason, event);
     };
 
     // Enter and blur commit only when the submit mode includes them; a blur that does not
@@ -315,6 +335,7 @@ const EditableRoot = ({
     disabled,
     draft,
     editing,
+    finalFocus,
     maxLength,
     onCancel,
     onEditingChange,
@@ -451,7 +472,9 @@ const EditableInput = ({
           }
 
           if (event.key === "Escape") {
+            // A dialog around it closes on the next press, not this one.
             event.preventDefault();
+            event.stopPropagation();
             context.cancel("escape", event);
           } else if (event.key === "Enter") {
             const multiline = event.currentTarget.tagName === "TEXTAREA";

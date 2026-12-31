@@ -4,7 +4,7 @@
   "type": "registry:block",
   "title": "Trace: Tool Calls",
   "description": "Each command starts as a running row. Expand a settled tool to read its output.",
-  "dependencies": ["@erbium-ui/react@^0.23.0"],
+  "dependencies": ["@erbium-ui/react@^0.24.0"],
   "registryDependencies": ["@erbium/button", "@erbium/styles", "@erbium/trace"],
   "files": [
     {

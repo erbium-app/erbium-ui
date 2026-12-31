@@ -261,7 +261,7 @@
     },
     "packages/react": {
       "name": "@erbium-ui/react",
-      "version": "0.23.0",
+      "version": "0.24.0",
       "dependencies": {
         "@bklit/ui": "0.1.0-beta.1",
         "d3-array": "^3.2.5",

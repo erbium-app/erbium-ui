@@ -2,7 +2,10 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "description": "All editable examples.",
   "name": "editable-examples",
-  "registryDependencies": ["@erbium-examples/editable-rename-tab"],
+  "registryDependencies": [
+    "@erbium-examples/editable-label",
+    "@erbium-examples/editable-rename-tab"
+  ],
   "title": "Editable examples",
   "type": "registry:item"
 }

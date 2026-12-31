@@ -45,6 +45,7 @@ const {
   SidebarItemLabel,
   SidebarItemMenu,
   SidebarItemPreview,
+  SidebarItemRename,
   SidebarList,
   SidebarNav,
   SidebarPanel,
@@ -62,6 +63,7 @@ const {
   SidebarViews,
 } = await import("#components/sidebar");
 
+const { MenuRenameItem } = await import("#components/menu");
 const { TooltipProvider } = await import("#components/tooltip");
 
 const viewportHeight = 400;
@@ -163,6 +165,136 @@ describe("SidebarItem", () => {
     expect(screen.getByRole("listitem")).toBe(item);
     expect(screen.getByRole("button", { name: "Chat" })).toBe(button);
     expect(button.hasAttribute("disabled")).toBe(false);
+  });
+});
+
+const renderRenamable = () => {
+  const onRename = vi.fn<(name: string) => void>();
+  const onOpen = vi.fn<() => void>();
+
+  render(
+    <SidebarNav label="Chats">
+      <SidebarList>
+        <SidebarItem>
+          <SidebarItemButton onClick={onOpen}>
+            <SidebarItemLabel>Plans</SidebarItemLabel>
+          </SidebarItemButton>
+          <SidebarItemRename
+            value="Plans"
+            label="Chat name"
+            onRename={onRename}
+          />
+          <SidebarItemMenu>
+            <MenuRenameItem />
+          </SidebarItemMenu>
+        </SidebarItem>
+      </SidebarList>
+    </SidebarNav>
+  );
+
+  return { onOpen, onRename };
+};
+
+const nameField = () => screen.queryByRole("textbox", { name: "Chat name" });
+
+/** Starts a rename from the ⋯ menu or a right-click, and waits for the menu to close. */
+const rename = async (from: "menu" | "context menu" = "menu") => {
+  if (from === "menu") {
+    fireEvent.click(screen.getByRole("button", { name: /More actions/u }));
+  } else {
+    fireEvent.contextMenu(screen.getByRole("listitem"));
+  }
+
+  fireEvent.click(await screen.findByRole("menuitem", { name: "Rename" }));
+
+  await vi.waitFor(() => {
+    expect(screen.queryByRole("menu")).toBeNull();
+  });
+
+  const input = nameField();
+
+  if (!(input instanceof HTMLInputElement)) {
+    throw new TypeError("The row has no field.");
+  }
+
+  return input;
+};
+
+describe("SidebarItemRename", () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it.each(["menu", "context menu"] as const)(
+    "keeps focus and selects the name when started from the %s",
+    async (from) => {
+      renderRenamable();
+      const input = await rename(from);
+
+      expect(document.activeElement).toBe(input);
+      expect(input.value.slice(input.selectionStart ?? 0)).toBe("Plans");
+      expect(input.selectionEnd).toBe(5);
+    }
+  );
+
+  it("leaves the label in the row and goes beside its button", async () => {
+    renderRenamable();
+    const label = screen.getByText("Plans");
+    const button = screen.getByRole("button", { name: "Plans" });
+    const input = await rename();
+
+    expect(button.contains(label)).toBe(true);
+    expect(button.contains(input)).toBe(false);
+    expect(screen.getByRole("listitem").contains(input)).toBe(true);
+  });
+
+  it("renames once on Enter and gives focus back to the row", async () => {
+    const { onRename, onOpen } = renderRenamable();
+    const input = await rename();
+    fireEvent.change(input, { target: { value: "  Summer plans " } });
+    fireEvent.keyDown(input, { key: "Enter" });
+
+    expect(onRename.mock.calls).toStrictEqual([["Summer plans"]]);
+    expect(onOpen).not.toHaveBeenCalled();
+    expect(nameField()).toBeNull();
+
+    expect(document.activeElement).toBe(
+      screen.getByRole("button", { name: /More actions/u })
+    );
+  });
+
+  it("renames when focus leaves, and doesn't take it back", async () => {
+    const { onRename } = renderRenamable();
+    const row = screen.getByRole("button", { name: "Plans" });
+    const input = await rename();
+    fireEvent.change(input, { target: { value: "Summer" } });
+
+    act(() => {
+      row.focus();
+    });
+
+    expect(onRename.mock.calls).toStrictEqual([["Summer"]]);
+    expect(document.activeElement).toBe(row);
+  });
+
+  it.each([
+    ["Escape", "Summer"],
+    ["Enter", "   "],
+    ["Enter", "Plans"],
+  ])("renames nothing on %s with %j", async (key, value) => {
+    const onKeyDown = vi.fn<() => void>();
+    document.addEventListener("keydown", onKeyDown);
+    const { onRename } = renderRenamable();
+    const input = await rename();
+    onKeyDown.mockClear();
+    fireEvent.change(input, { target: { value } });
+    fireEvent.keyDown(input, { key });
+    document.removeEventListener("keydown", onKeyDown);
+
+    expect(onRename).not.toHaveBeenCalled();
+    expect(nameField()).toBeNull();
+    // A dialog around the sidebar must not hear Escape.
+    expect(onKeyDown).toHaveBeenCalledTimes(key === "Escape" ? 0 : 1);
   });
 });
 

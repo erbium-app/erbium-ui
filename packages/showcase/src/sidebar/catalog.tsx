@@ -13,6 +13,8 @@ import OverviewExample from "./variants/overview";
 import PlaygroundExample, {
   defaultProps as PlaygroundDefaults,
 } from "./variants/playground";
+import RenameExample from "./variants/rename";
+import RenameSource from "./variants/rename.tsx?raw";
 import RightToLeftExample from "./variants/right-to-left";
 import RightToLeftSource from "./variants/right-to-left.tsx?raw";
 import RowMenusExample from "./variants/row-menus";
@@ -115,6 +117,16 @@ export const RowMenus: Story = {
     },
   },
   render: RowMenusExample,
+};
+
+export const Rename: Story = {
+  parameters: {
+    docs: {
+      description: { story: variantDocumentation("sidebar", "rename") },
+      source: { code: RenameSource },
+    },
+  },
+  render: RenameExample,
 };
 
 export const Inset: Story = {

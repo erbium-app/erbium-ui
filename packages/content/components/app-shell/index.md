@@ -175,6 +175,8 @@ The header reads the active route matches, so pages do not build their own heade
   </AppShellHeader>
   ```
 
+  Pass `onRename` to either to edit the current page's name in place. The name comes from the route, so update the loader's data at once and then save it.
+
 - **Actions**: a route sets `staticData: { actions: ProjectActions }`, and `AppShellActions` renders the deepest route's actions. Children of `AppShellActions` render on every route. Actions are components outside the page, so state they share with the page belongs in search params or a query, not in page state.
 
 ## Navigation

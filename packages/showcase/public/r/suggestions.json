@@ -4,7 +4,7 @@
   "type": "registry:component",
   "title": "suggestions",
   "description": "Erbium suggestions example.",
-  "dependencies": ["@erbium-ui/react@^0.23.0", "@tiptap/pm@3.35.3"],
+  "dependencies": ["@erbium-ui/react@^0.24.0", "@tiptap/pm@3.35.3"],
   "registryDependencies": [
     "@erbium/button",
     "@erbium/dialog",

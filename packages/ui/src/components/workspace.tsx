@@ -17,14 +17,15 @@ import type {
 } from "react-resizable-panels";
 
 import { foldItems } from "#lib/animate-items";
+import { useLabelEditing } from "#lib/label-editing";
 import { cn } from "#lib/utils";
 
 import { Chip, ChipLabel, ChipRemove } from "./chip";
 import type { ChipProps, ChipRemoveProps } from "./chip";
 import { ContextMenuContent } from "./context-menu";
 import { useDirection } from "./direction";
-import { Editable, EditableInput, EditablePreview } from "./editable";
-import { MenuItem } from "./menu";
+import { EditableLabel, EditableLabelGroup } from "./editable";
+import { MenuItem, MenuRenameItem } from "./menu";
 import type { MenuPopupProps } from "./menu";
 import { ResizableHandle } from "./resizable";
 import { Truncate } from "./truncate";
@@ -210,12 +211,8 @@ const Workspace = <TabData, TabsetData = unknown>({
 interface WorkspaceTabContextValue {
   tab: TabNode;
   title: string;
-  renaming: boolean;
-  setRenaming: (renaming: boolean) => void;
-  /** Called by the rename row: renaming waits for its menu to close and release focus. */
-  requestRename: () => void;
-  /** Starts a requested rename, and reports whether there was one. */
-  startRequestedRename: () => boolean;
+  /** The element that is the tab, which takes focus back after a rename. */
+  element: React.RefObject<HTMLElement | null>;
 }
 
 const WorkspaceTabContext =
@@ -232,7 +229,7 @@ const useWorkspaceTab = (part: string) => {
 };
 
 /**
- * Holds one tab's rename state, shared by its title and its menu. It renders no element: compose
+ * Gives a tab's parts the tab, and lets its menu rename it. It renders no element: compose
  * a `ContextMenu` with a `WorkspaceTabTrigger` and a `WorkspaceTabMenuContent` inside.
  */
 const WorkspaceTab = ({
@@ -245,35 +242,15 @@ const WorkspaceTab = ({
   fallbackTitle?: string;
   children: React.ReactNode;
 }) => {
-  const [renaming, setRenaming] = React.useState(false);
-  const renameRequested = React.useRef(false);
-
   const title = tab.title ?? fallbackTitle ?? tab.id;
+  const element = React.useRef<HTMLElement>(null);
+  const context = React.useMemo(() => ({ element, tab, title }), [tab, title]);
 
-  const context = React.useMemo(
-    () => ({
-      tab,
-      title,
-      renaming,
-      setRenaming,
-      requestRename: () => {
-        renameRequested.current = true;
-      },
-      startRequestedRename: () => {
-        const requested = renameRequested.current;
-
-        if (requested) {
-          renameRequested.current = false;
-          setRenaming(true);
-        }
-
-        return requested;
-      },
-    }),
-    [tab, title, renaming]
+  return (
+    <WorkspaceTabContext value={context}>
+      <EditableLabelGroup>{children}</EditableLabelGroup>
+    </WorkspaceTabContext>
   );
-
-  return <WorkspaceTabContext value={context}>{children}</WorkspaceTabContext>;
 };
 
 type WorkspaceTabTriggerProps = ChipProps & {
@@ -313,8 +290,9 @@ const WorkspaceTabTrigger = ({
   onKeyDown,
   ...props
 }: WorkspaceTabTriggerProps) => {
-  const { setRenaming } = useWorkspaceTab("WorkspaceTabTrigger");
-  const tabRef = useMergedRefs(ref, tabListRef);
+  const { element } = useWorkspaceTab("WorkspaceTabTrigger");
+  const { setEditing } = useLabelEditing("WorkspaceTabTrigger");
+  const tabRef = useMergedRefs(ref, tabListRef, element);
 
   return (
     <Chip
@@ -339,7 +317,7 @@ const WorkspaceTabTrigger = ({
         // Keys from the rename field or the close button are theirs.
         if (event.key === "F2" && event.target === event.currentTarget) {
           event.preventDefault();
-          setRenaming(true);
+          setEditing(true);
         }
 
         onKeyDown?.(event);
@@ -353,95 +331,42 @@ const WorkspaceTabTrigger = ({
 const WorkspaceTabTitle = (
   props: Omit<React.ComponentProps<typeof ChipLabel>, "children">
 ) => {
-  const { tab, title, renaming, setRenaming } =
-    useWorkspaceTab("WorkspaceTabTitle");
-
+  const { element, tab, title } = useWorkspaceTab("WorkspaceTabTitle");
+  const { editing, setEditing } = useLabelEditing("WorkspaceTabTitle");
   const workspace = useParentWorkspace();
-  // The tab to focus again when a key ends renaming; a blur has already moved focus elsewhere.
-  const returnFocus = React.useRef<HTMLElement | null>(null);
 
-  React.useEffect(() => {
-    if (!renaming) {
-      returnFocus.current?.focus();
-      returnFocus.current = null;
-    }
-  }, [renaming]);
-
-  if (!renaming) {
-    return (
-      <ChipLabel
-        onDoubleClick={() => {
-          setRenaming(true);
-        }}
-        {...props}
-      >
-        {title}
-      </ChipLabel>
-    );
-  }
-
-  return (
-    <Editable
-      editing
+  return editing ? (
+    <EditableLabel
       value={title}
-      className="min-w-0 flex-1"
-      onEditingChange={setRenaming}
-      onSubmit={(value) => {
-        const next = value.trim();
-
-        if (next !== "" && next !== title) {
-          workspace?.updateTab(tab.id, { title: next });
-        }
+      label="Tab name"
+      finalFocus={() => element.current}
+      className="flex-1"
+      onRename={(name) => {
+        workspace?.updateTab(tab.id, { title: name });
       }}
+    />
+  ) : (
+    <ChipLabel
+      onDoubleClick={() => {
+        setEditing(true);
+      }}
+      {...props}
     >
-      <EditablePreview />
-      <EditableInput
-        aria-label="Tab name"
-        onKeyDown={(event) => {
-          if (event.key === "Enter" || event.key === "Escape") {
-            returnFocus.current =
-              event.currentTarget.closest<HTMLElement>('[role="tab"]');
-          }
-        }}
-        // The field keeps the browser's own menu, for cut, copy and paste.
-        onContextMenu={(event) => {
-          event.stopPropagation();
-        }}
-      />
-    </Editable>
+      {title}
+    </ChipLabel>
   );
 };
 
 /** The menu of a tab. Compose the tab's rows, and any of your own, inside. */
-const WorkspaceTabMenuContent = (props: MenuPopupProps) => {
-  const { startRequestedRename } = useWorkspaceTab("WorkspaceTabMenuContent");
-
-  // Returning `false` leaves focus alone, for the rename field to take.
-  return (
-    <ContextMenuContent finalFocus={() => !startRequestedRename()} {...props} />
-  );
-};
+const WorkspaceTabMenuContent = (props: MenuPopupProps) => (
+  <ContextMenuContent {...props} />
+);
 
 type WorkspaceTabItemProps = React.ComponentProps<typeof MenuItem>;
 
-const WorkspaceTabRenameItem = ({
-  onClick,
-  ...props
-}: WorkspaceTabItemProps) => {
-  const { requestRename } = useWorkspaceTab("WorkspaceTabRenameItem");
-
-  return (
-    <MenuItem
-      onClick={(event) => {
-        onClick?.(event);
-        requestRename();
-      }}
-      {...props}
-    >
-      Rename
-    </MenuItem>
-  );
-};
+const WorkspaceTabRenameItem = (props: WorkspaceTabItemProps) => (
+  <MenuRenameItem {...props} />
+);
 
 /** Closes the tab, as its close button does. Hidden for a tab that cannot be closed. */
 const WorkspaceTabCloseItem = (props: WorkspaceTabItemProps) => (

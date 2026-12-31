@@ -6,6 +6,7 @@ import * as React from "react";
 import { Truncate } from "#components/truncate";
 import { cn } from "#lib/utils";
 
+import { EditableLabel } from "./editable";
 import { Icon } from "./icon";
 import { linkFromTarget, linkTarget } from "./link";
 import type {
@@ -48,7 +49,10 @@ const BreadcrumbItem = ({
 }: React.ComponentProps<"li">) => (
   <li
     data-slot="breadcrumb-item"
-    className={cn("inline-flex items-center gap-tight", className)}
+    className={cn(
+      "inline-flex items-center gap-tight has-data-[slot=editable]:min-w-0 has-data-[slot=editable]:flex-1",
+      className
+    )}
     {...props}
   />
 );
@@ -105,7 +109,10 @@ const BreadcrumbPage = ({
   <span
     data-slot="breadcrumb-page"
     aria-current="page"
-    className={cn("font-normal text-foreground", className)}
+    className={cn(
+      "font-normal text-foreground has-data-[slot=editable]:min-w-0 has-data-[slot=editable]:flex-1",
+      className
+    )}
     {...props}
   />
 );
@@ -257,6 +264,10 @@ type BreadcrumbTrailProps = Omit<
   /** Ancestors in path order, excluding the current page. */
   items: readonly BreadcrumbDestination[];
   currentPage: string;
+  /** Makes the current page's name editable in place, and receives the new name. */
+  onRename?: ((name: string) => void) | undefined;
+  /** Names the field that renames the page. @default "Page name" */
+  renameLabel?: string;
   separator?: React.ReactNode;
   /** Accessible name of the overflow menu button. */
   overflowLabel?: string;
@@ -267,6 +278,8 @@ type BreadcrumbTrailProps = Omit<
 const BreadcrumbTrail = ({
   items,
   currentPage,
+  onRename,
+  renameLabel = "Page name",
   separator,
   overflowLabel,
   container,
@@ -374,13 +387,19 @@ const BreadcrumbTrail = ({
         })}
         <BreadcrumbItem className="min-w-0">
           <BreadcrumbPage className={hidden && "min-w-0"}>
-            {hidden ? (
+            {onRename !== undefined && (
+              <EditableLabel
+                value={currentPage}
+                label={renameLabel}
+                onRename={onRename}
+              />
+            )}
+            {onRename === undefined && hidden && (
               <Truncate variant="fade" tooltip>
                 {currentPage}
               </Truncate>
-            ) : (
-              currentPage
             )}
+            {onRename === undefined && !hidden && currentPage}
           </BreadcrumbPage>
         </BreadcrumbItem>
       </BreadcrumbList>
@@ -418,6 +437,8 @@ type BreadcrumbProps =
   | (React.ComponentProps<typeof BreadcrumbNav> & {
       items?: never;
       currentPage?: never;
+      onRename?: never;
+      renameLabel?: never;
       separator?: never;
       overflowLabel?: never;
       container?: never;

@@ -14,6 +14,7 @@ import { useEventListener } from "#hooks/use-event-listener";
 import { useIsMobile } from "#hooks/use-is-mobile";
 import { useSearchHighlight } from "#hooks/use-search-highlight";
 import { animateItems, landItems } from "#lib/animate-items";
+import { useLabelEditing } from "#lib/label-editing";
 import { ModalHotkeysScope } from "#lib/modal-hotkeys-scope";
 import { updateResizeGlow } from "#lib/resize-glow";
 import { matchesWords, searchWords } from "#lib/search-match";
@@ -31,6 +32,8 @@ import {
   ContextMenuContent,
   ContextMenuTrigger,
 } from "./context-menu";
+import { EditableLabel, EditableLabelGroup } from "./editable";
+import type { EditableLabelProps } from "./editable";
 import {
   createHoverCardHandle,
   HoverCard,
@@ -1695,6 +1698,7 @@ const sidebarItemClassName = cn(
   // Trailing controls keep their distance from the row's end through its padding. Base UI
   // mounts focus guards beside an open menu's trigger, so `:last-child` would not hold.
   "has-data-sidebar-float:pe-1",
+  "has-[>[data-slot=editable]]:not-has-[[data-sidebar-primary][aria-current]]:bg-sidebar-accent",
   // The width the trailing controls cover, which the label's fade spans.
   "[--sidebar-item-floats:--spacing(6)] has-[[data-sidebar-float]~[data-sidebar-float]]:[--sidebar-item-floats:--spacing(12)]"
 );
@@ -1722,6 +1726,7 @@ const SidebarItem = ({
   const store = React.useMemo(() => createItemStore(), []);
   const menuHandle = React.useMemo(() => MenuPrimitive.createHandle(), []);
   const labelId = React.useId();
+  const iconOnly = useIconOnly();
   const row = React.useRef<HTMLLIElement>(null);
   const rowRef = useMergedRefs(ref, row);
   const navPreview = React.use(SidebarPreviewContext);
@@ -1773,34 +1778,37 @@ const SidebarItem = ({
 
   return (
     <SidebarItemContext value={context}>
-      {/* Base UI treats a menu inside a context menu's trigger as the context menu's own, so
+      {/* A collapsed icon panel shows no names to edit. */}
+      <EditableLabelGroup disabled={iconOnly}>
+        {/* Base UI treats a menu inside a context menu's trigger as the context menu's own, so
           a row without a context menu renders none: a menu in the row works as anywhere. A
           disabled one stays, so turning it on keeps the row's element. */}
-      {contextMenu === "none" ? (
-        rowElement
-      ) : (
-        <ContextMenu
-          disabled={contextMenu === "disabled"}
-          searchable={contextMenu === "searchable"}
-          onOpenChange={closePreview}
-        >
-          <ContextMenuTrigger render={rowElement} />
-          <ContextMenuContent align="start" side="bottom">
-            <ItemMenuContent select={selectContextMenu} />
-          </ContextMenuContent>
-        </ContextMenu>
-      )}
-      {(menu === "on" || menu === "searchable") && (
-        <Menu
-          handle={menuHandle}
-          searchable={menu === "searchable"}
-          onOpenChange={closePreview}
-        >
-          <MenuContent align="start" side="bottom">
-            <ItemMenuContent select={selectMenu} />
-          </MenuContent>
-        </Menu>
-      )}
+        {contextMenu === "none" ? (
+          rowElement
+        ) : (
+          <ContextMenu
+            disabled={contextMenu === "disabled"}
+            searchable={contextMenu === "searchable"}
+            onOpenChange={closePreview}
+          >
+            <ContextMenuTrigger render={rowElement} />
+            <ContextMenuContent align="start" side="bottom">
+              <ItemMenuContent select={selectContextMenu} />
+            </ContextMenuContent>
+          </ContextMenu>
+        )}
+        {(menu === "on" || menu === "searchable") && (
+          <Menu
+            handle={menuHandle}
+            searchable={menu === "searchable"}
+            onOpenChange={closePreview}
+          >
+            <MenuContent align="start" side="bottom">
+              <ItemMenuContent select={selectMenu} />
+            </MenuContent>
+          </Menu>
+        )}
+      </EditableLabelGroup>
     </SidebarItemContext>
   );
 };
@@ -1810,7 +1818,7 @@ const SidebarItem = ({
  * activates it. It never narrows below the icon panel's square, so while the panel's width animates the
  * badge and trailing controls slide under the panel's edge instead of squeezing the icon. While a trailing control floats over its end, the end fades out under it.
  */
-const sidebarPrimaryClassName = `flex min-h-row min-w-control-lg flex-1 items-center gap-tight self-stretch overflow-hidden rounded-[inherit] ${sidebarItemPadding} py-0.5 text-start outline-hidden select-none after:absolute after:inset-0 after:rounded-[inherit] disabled:pointer-events-none aria-disabled:pointer-events-none hover-capable:sidebar-item-revealed:truncate-fade hover-capable:sidebar-item-revealed:[--truncate-fade-size:calc(var(--sidebar-item-floats)+(--spacing(4)))] [&>svg]:shrink-0 [&>svg:not([class*='size-'])]:size-3.5`;
+const sidebarPrimaryClassName = `flex min-h-row min-w-control-lg flex-1 items-center gap-tight self-stretch overflow-hidden rounded-[inherit] ${sidebarItemPadding} py-0.5 text-start outline-hidden select-none after:absolute after:inset-0 after:rounded-[inherit] group-has-[>[data-slot=editable]]/sidebar-item:pointer-events-none disabled:pointer-events-none aria-disabled:pointer-events-none hover-capable:sidebar-item-revealed:truncate-fade hover-capable:sidebar-item-revealed:[--truncate-fade-size:calc(var(--sidebar-item-floats)+(--spacing(4)))] [&>svg]:shrink-0 [&>svg:not([class*='size-'])]:size-3.5`;
 
 // Spread rather than written into a props literal, where a hyphenated key would not type.
 const primaryAttributes = { "data-sidebar-primary": "" };
@@ -1970,7 +1978,11 @@ const SidebarItemLabel = ({
       variant="fade"
       tooltip={preview === null ? { side: "inline-end" } : false}
       // The row's own fade may widen `--truncate-fade-size`; the label keeps its own length.
-      className={cn("flex-1 [--truncate-fade-size:--spacing(8)]", className)}
+      // While renaming it keeps its room under the field, which shows the same text.
+      className={cn(
+        "flex-1 [--truncate-fade-size:--spacing(8)] group-has-[>[data-slot=editable]]/sidebar-item:opacity-0 group-has-[>[data-slot=editable]]/sidebar-item:[anchor-name:--sidebar-item-label]",
+        className
+      )}
       {...props}
     >
       {children}
@@ -2003,7 +2015,7 @@ const SidebarItemBadge = ({
  * in the row and always shows.
  */
 const sidebarFloatClassName =
-  "relative z-1 flex size-6 shrink-0 touch-target items-center justify-center rounded-md text-sidebar-foreground outline-hidden focus-inset transition-opacity duration-ui ease-ui-out group-data-[collapsible=icon]/sidebar:hidden hover:bg-sidebar-accent-pressed engaged:bg-sidebar-accent-pressed hover-capable:-ms-(--sidebar-item-floats) hover-capable:opacity-0 hover-capable:sidebar-item-revealed:opacity-100 hover-capable:[[data-sidebar-float]~&]:ms-0 [&>svg]:size-3.5 [&>svg]:shrink-0";
+  "relative z-1 flex size-6 shrink-0 touch-target items-center justify-center rounded-md text-sidebar-foreground outline-hidden focus-inset transition-opacity duration-ui ease-ui-out group-has-[>[data-slot=editable]]/sidebar-item:invisible group-data-[collapsible=icon]/sidebar:hidden hover:bg-sidebar-accent-pressed engaged:bg-sidebar-accent-pressed hover-capable:-ms-(--sidebar-item-floats) hover-capable:opacity-0 hover-capable:sidebar-item-revealed:opacity-100 hover-capable:[[data-sidebar-float]~&]:ms-0 [&>svg]:size-3.5 [&>svg]:shrink-0";
 
 const floatAttributes = { "data-sidebar-float": "" };
 
@@ -2078,6 +2090,37 @@ const SidebarItemMenu = ({
       <Icon name="more-horizontal" aria-hidden="true" />
     </MenuTrigger>
   );
+};
+
+type SidebarItemRenameProps = Omit<
+  EditableLabelProps,
+  "finalFocus" | "onRename" | "triggerMode"
+> & { onRename: (name: string) => void };
+
+/**
+ * Edits the row's name in place of its label, once a `MenuRenameItem` in one of the row's menus
+ * starts it. It renders nothing before. It goes beside the row's link or button, which can't hold a
+ * field, and lies over the label, which keeps its room, so nothing moves.
+ */
+const SidebarItemRename = ({ className, ...props }: SidebarItemRenameProps) => {
+  const { row } = useSidebarItem("SidebarItemRename").previewPayload;
+  const { editing } = useLabelEditing("SidebarItemRename");
+
+  return editing ? (
+    <EditableLabel
+      // The row's ⋯ button, as when its menu closes, or else the row.
+      finalFocus={() =>
+        row.current?.querySelector<HTMLElement>(
+          '[data-slot="sidebar-item-menu"]'
+        ) ?? row.current?.querySelector<HTMLElement>("[data-sidebar-primary]")
+      }
+      className={cn(
+        "absolute sidebar-item-rename z-1 w-auto content-center",
+        className
+      )}
+      {...props}
+    />
+  ) : null;
 };
 
 interface SidebarItemContextMenuProps {
@@ -2801,6 +2844,7 @@ export {
   SidebarItemLink,
   SidebarItemMenu,
   SidebarItemPreview,
+  SidebarItemRename,
   SidebarList,
   SidebarNav,
   SidebarPanel,
@@ -2831,6 +2875,7 @@ export type {
   SidebarItemMenuProps,
   SidebarItemPreviewProps,
   SidebarItemProps,
+  SidebarItemRenameProps,
   SidebarNavProps,
   SidebarPanelProps,
   SidebarRootProps,

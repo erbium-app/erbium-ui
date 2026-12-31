@@ -48,19 +48,19 @@ describe("Editable parts", () => {
     const { rerender } = render(<Title defaultValue="Draft" />);
 
     expect(preview().textContent).toBe("Draft");
-    expect(Object.hasOwn(preview().dataset, "empty")).toBeFalsy();
+    expect(Object.hasOwn(preview().dataset, "empty")).toBe(false);
 
     rerender(<Title key="empty" />);
 
     expect(preview().textContent).toBe("Untitled");
-    expect(Object.hasOwn(preview().dataset, "empty")).toBeTruthy();
+    expect(Object.hasOwn(preview().dataset, "empty")).toBe(true);
   });
 
   it("keeps the input inert until editing starts", () => {
     render(<Title defaultValue="Draft" />);
 
     expect(input().getAttribute("tabindex")).toBe("-1");
-    expect(input().hasAttribute("readonly")).toBeTruthy();
+    expect(input().hasAttribute("readonly")).toBe(true);
     expect(input().getAttribute("aria-hidden")).toBe("true");
   });
 
@@ -108,6 +108,31 @@ describe("Editable parts", () => {
     expect(document.activeElement).toBe(preview());
   });
 
+  it.each(["Enter", "Escape"])(
+    "sends focus to finalFocus on %s, before the key handler returns",
+    async (key) => {
+      const user = userEvent.setup();
+      const onSubmit = vi.fn<NonNullable<EditableRootProps["onSubmit"]>>();
+
+      render(
+        <>
+          <Title
+            defaultValue="Draft"
+            finalFocus={() => screen.getByText("Row")}
+            onSubmit={onSubmit}
+          />
+          <button type="button">Row</button>
+        </>
+      );
+      await user.click(preview());
+      fireEvent.keyDown(input(), { key });
+
+      expect(document.activeElement).toBe(screen.getByText("Row"));
+      // Leaving the input is not a second end.
+      expect(onSubmit).toHaveBeenCalledTimes(key === "Enter" ? 1 : 0);
+    }
+  );
+
   it("commits on blur without moving focus back", async () => {
     const user = userEvent.setup();
     const onSubmit = vi.fn<NonNullable<EditableRootProps["onSubmit"]>>();
@@ -140,7 +165,7 @@ describe("Editable parts", () => {
     await user.keyboard("Lost");
     await user.click(screen.getByText("Elsewhere"));
 
-    expect(screen.getByText("Draft")).toBeTruthy();
+    expect(screen.getByText("Draft")).not.toBeNull();
   });
 
   it("ignores Enter during IME composition", async () => {
@@ -154,7 +179,7 @@ describe("Editable parts", () => {
       keyCode: 229,
     });
 
-    expect(Object.hasOwn(input().dataset, "editing")).toBeTruthy();
+    expect(Object.hasOwn(input().dataset, "editing")).toBe(true);
   });
 
   it("rejects a commit when onValueChange cancels it", async () => {
@@ -173,7 +198,7 @@ describe("Editable parts", () => {
     await user.click(preview());
     await user.keyboard("{Backspace}{Enter}");
 
-    expect(Object.hasOwn(input().dataset, "editing")).toBeTruthy();
+    expect(Object.hasOwn(input().dataset, "editing")).toBe(true);
     expect(document.activeElement).toBe(input());
   });
 
@@ -186,24 +211,24 @@ describe("Editable parts", () => {
 
     await user.click(preview());
 
-    expect(Object.hasOwn(input().dataset, "editing")).toBeFalsy();
+    expect(Object.hasOwn(input().dataset, "editing")).toBe(false);
 
     await user.dblClick(preview());
 
-    expect(Object.hasOwn(input().dataset, "editing")).toBeTruthy();
+    expect(Object.hasOwn(input().dataset, "editing")).toBe(true);
 
     unmount();
 
     render(<Title defaultValue="Draft" activationMode="focus" />);
     await user.tab();
 
-    expect(Object.hasOwn(input().dataset, "editing")).toBeTruthy();
+    expect(Object.hasOwn(input().dataset, "editing")).toBe(true);
 
     await user.keyboard("{Escape}");
 
     // Focus returns to the preview without reopening the editor.
     expect(document.activeElement).toBe(preview());
-    expect(Object.hasOwn(input().dataset, "editing")).toBeFalsy();
+    expect(Object.hasOwn(input().dataset, "editing")).toBe(false);
   });
 
   it("does not edit while disabled or read-only", async () => {
@@ -212,8 +237,8 @@ describe("Editable parts", () => {
     render(<Title defaultValue="Draft" readOnly />);
     await user.click(screen.getByText("Draft"));
 
-    expect(Object.hasOwn(input().dataset, "editing")).toBeFalsy();
-    expect(Object.hasOwn(input().dataset, "readonly")).toBeTruthy();
+    expect(Object.hasOwn(input().dataset, "editing")).toBe(false);
+    expect(Object.hasOwn(input().dataset, "readonly")).toBe(true);
   });
 
   it("uses Trigger, Submit and Cancel buttons and returns focus to the trigger", async () => {
@@ -238,7 +263,7 @@ describe("Editable parts", () => {
     await user.keyboard("Saved");
     await user.click(screen.getByText("Save"));
 
-    expect(screen.getByText("Saved")).toBeTruthy();
+    expect(screen.getByText("Saved")).not.toBeNull();
     expect(document.activeElement).toBe(screen.getByText("Edit"));
 
     await user.click(screen.getByText("Edit"));
@@ -262,11 +287,11 @@ describe("Editable parts", () => {
 
     const notes = screen.getByLabelText<HTMLTextAreaElement>("Notes");
 
-    expect(Object.hasOwn(notes.dataset, "editing")).toBeTruthy();
+    expect(Object.hasOwn(notes.dataset, "editing")).toBe(true);
 
     await user.keyboard("{Control>}{Enter}{/Control}");
 
-    expect(Object.hasOwn(notes.dataset, "editing")).toBeFalsy();
+    expect(Object.hasOwn(notes.dataset, "editing")).toBe(false);
     expect(notes.value).toBe("One\nTwo");
   });
 
